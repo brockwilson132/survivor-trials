@@ -18,7 +18,7 @@ export function registerParts(G) {
   // --- people
   const wound = (w, io) => ({ ...plain(w), by: io.ref(w.by?.isCreature ? null : w.by), latched: false });
   function person(a, io) { const h = a.health, o = { id: io.ref(a), x: plain(a, PERSON), pos: io.v(a.pos), yaw: r4(a.yaw || 0), up: !!(a.climbing || a.falling || a.isPlayer && P()?.mode !== 'ground' && !P()?.swimming), h: plain(h), parts: plain(h.parts), wounds: h.wounds.map(w => wound(w, io)), lastBy: io.ref(h.lastBy?.isCreature ? null : h.lastBy), v: plain(a.vitals), inv: { ...a.inv }, pad: plain(a.padding || {}), skill: plain(a.skill), allies: io.refs(a.allies) };
-    if (a.isPlayer) { const g = P().gear.slots || { belt: [] }; o.hands = [io.uid(a.held.left), io.uid(a.held.right)]; o.slots = [io.uid(g.back), io.uid(g.hip), ...g.belt.map(io.uid)]; }
+    if (a.isPlayer) { const g = P().gear?.slots || { belt: [] }; o.hands = [io.uid(a.held.left), io.uid(a.held.right)]; o.slots = [io.uid(g.back), io.uid(g.hip), ...g.belt.map(io.uid)]; }
     const m = a.mind; if (m) { o.m = plain(m, MIND); o.vec = VECS.map(k => io.v(m[k])); for (const k of LISTS) o[k] = [...m[k]].map(r4); o.been = (m.been || []).map(io.v); o.was = io.refs(m.allyWas); o.fav = io.ref(m.fav); o.kill = io.ref(m.lastKill); if (a.pastDef) o.past = PASTS.indexOf(a.pastDef);
       o.know = m.know.map(k => k.t > -1e8 || k.dead ? { a: io.ref(k.a), x: plain(k, KNOW), pos: io.v(k.pos), foe: io.ref(k.foe) } : null).filter(Boolean); }
     return o; }
