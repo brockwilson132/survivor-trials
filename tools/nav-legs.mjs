@@ -1,0 +1,8 @@
+// node tools/nav-legs.mjs : walks the straight legs of many routes between decks against real collision, 4 maps in each arena, water at 0. No browser. Prints the legs that stick or fall.
+import { boot } from './rivals-stubs.mjs'; const G = await boot(), W = G.world, V = G.THREE.Vector3; W.doors.set?.(1);
+// walks one straight leg like the test does
+const leg = (a, w) => { const p = a.clone(); let n = 0; while (Math.hypot(w.x - p.x, w.z - p.z) > .35) { const d = Math.hypot(w.x - p.x, w.z - p.z), s = Math.min(.12, d); p.x += (w.x - p.x) / d * s; p.z += (w.z - p.z) / d * s; W.collide(p, .3, 1.7); const g = W.ground(p.x, p.y, p.z); if (g === -Infinity || g < p.y - 1.6) return ['fall', p]; p.y = g; if (++n > 400) return ['stuck', p]; } return Math.abs(p.y - w.y) > 1 ? ['wrong height', p] : null; };
+const f = v => [v.x, v.y, v.z].map(q => q.toFixed(1)).join(); 
+for (const arena of ['flood', 'frost']) for (const seed of [1, 2, 3, 4]) { W.makeNow(seed, arena); const D = W.nav.list((y, t) => t === 1), seen = new Set(); let bad = {}, legs = 0; const P0 = D[0];
+  for (let i = 0; i < D.length; i += 2) { const b = D[i], a = D[(i * 7 + 13) % D.length], P = W.nav.path(a, b); for (let k = 1; k < P.length; k++) { if (P[k].kind === 'climb' || P[k].kind === 'swim') continue; const key = f(P[k - 1]) + '>' + f(P[k]); if (seen.has(key)) continue; seen.add(key); legs++; const r = leg(P[k - 1], P[k]); if (r) bad[key] = r[0] + ' at ' + f(r[1]) + ' ' + P[k].kind; } }
+  console.log(arena, seed, 'legs', legs, 'bad', Object.keys(bad).length); for (const k of Object.keys(bad).slice(0, 14)) console.log('   ', k, bad[k]); } process.exit(0);
