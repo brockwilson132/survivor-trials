@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { fbm, cells, rand, cl, sm, canvas, tileDraw, hsl, Pack, finish, coverage } from './look-bake.js';
 import { CELL } from './look-cell.js';
+import { leafPhoto } from './look-land.js';
 export const SOIL = 12, LAYERS = 13;
 const pick = (a, r) => a[r() * a.length | 0];
 // Fallen needles: many thin strokes, darker underneath, with twigs, cones and a few leaves.
@@ -54,8 +55,8 @@ export function macroMap(renderer) {
 }
 export { CELL };
 export function leafArray(renderer) {
-  const Z = 1024, r = rand(9), out = new Uint8Array(Z * Z * 4 * 2), scale = [];
-  const paint = (layer, fill, f) => { const [, g] = canvas(Z); g.lineCap = 'round'; const cell = ([, x, y, s], fn) => { g.save(); g.beginPath(); g.rect(x * Z + 3, y * Z + 3, s * Z - 6, s * Z - 6); g.clip(); g.translate(x * Z, y * Z); g.scale(s * 2, s * 2); fn(); g.restore(); }; f(g, cell); const d = g.getImageData(0, 0, Z, Z).data, o = layer * Z * Z * 4; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; for (let k = 0; k < 3; k++) out[o + i + k] = d[i + k] * a + fill[k] * (1 - a); out[o + i + 3] = d[i + 3]; } scale[layer] = coverage(d, Z); };
+  const Z = 1024, r = rand(9), photo = leafPhoto(), PHOTO = [['fern', 'broad', 'grass', 'sorrel', 'heath'], ['sprayA', 'sprayB', 'drape', 'branch']], out = new Uint8Array(Z * Z * 4 * 2), scale = [];
+  const paint = (layer, fill, f) => { const [, g] = canvas(Z); g.lineCap = 'round'; const cell = ([, x, y, s], fn) => { g.save(); g.beginPath(); g.rect(x * Z + 3, y * Z + 3, s * Z - 6, s * Z - 6); g.clip(); g.translate(x * Z, y * Z); g.scale(s * 2, s * 2); fn(); g.restore(); }; f(g, cell); if (photo) for (const k of PHOTO[layer]) { const [, u, v, q] = CELL[k], x = u * Z, y = v * Z, w = q * Z, e = k === 'branch' ? 27 : 0; g.save(); g.beginPath(); g.rect(x, y, w, w - e); g.rect(x, y + w - e, w - e, e); g.clip(); /* the bark swatch in the corner stays */ g.clearRect(x, y, w, w); g.drawImage(photo, x, y + layer * Z, w, w, x, y, w, w); g.restore(); } const d = g.getImageData(0, 0, Z, Z).data, o = layer * Z * Z * 4; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; for (let k = 0; k < 3; k++) out[o + i + k] = d[i + k] * a + fill[k] * (1 - a); out[o + i + 3] = d[i + 3]; } scale[layer] = coverage(d, Z); };
   paint(1, [38, 47, 26], (g, cell) => {
     // Needles stand all round a twig: a dark set behind, a lit set in front. li lifts the tone.
     const needles = (x0, y0, x1, y1, len, li, pass) => { const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0), n = L / 1.75 | 0; for (let i = 0; i <= n; i++) { const t = i / n, px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, s = i % 2 ? 1 : -1, sp = (pass ? .55 : .95) + (r() - .5) * .7, l = len * (.72 + r() * .45) * (1 - t * .28), an = a + s * sp; g.strokeStyle = pass ? hsl(84 + r() * 34, 20 + r() * 14, 15 + li + r() * 12 + t * 7) : hsl(100 + r() * 40, 22, 7 + r() * 5 + li * .3); g.lineWidth = pass ? 1.5 + r() * .8 : 2.4; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(an) * l, py + Math.sin(an) * l); g.stroke(); } };

@@ -22,3 +22,8 @@ To make them again: put the package's 2k pictures and the concrete's colour pict
 
 Also Poly Haven, CC0, from aframe-enviropacks 0.10.0 (its `backstops` pictures): clear day abandoned_tank_farm_02, winter day and grey cloud winter_lake_01, red evening the_sky_is_on_fire.
 Houses, trees and wires are painted over. To make it again: `python3 tools/look-sky.py <folder with the backstops>`.
+
+# The leaves in art/leaf.webp
+
+Also Poly Haven, CC0, from polyhaven.com itself (the 2k colour and cut-out pictures of its plant models): fronds fern_02, needles fir_tree_01 (its twig pictures), bushes shrub_04 and shrub_01, clover shrub_sorrel_01, grass grass_medium_02.
+Hanging lichen and bare twigs are drawn in js/look-tex.js. To make it again: `node tools/look-bake.mjs /tmp/bake`, then `python3 tools/look-leaf.py <pictures> /tmp/bake`.
