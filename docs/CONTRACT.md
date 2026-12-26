@@ -88,7 +88,11 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - `uniform` `{cut: {top, layer, legs, boots}, colors: {top, layer, legs, boots, trim}, material, badge: {shape, color, at}, number: {at, color}}`. `clothes(uniform)` gives it in the shape of `looks.clothes`.
 - `favours` `{attribute: 0..1}` over `strength, endurance, agility, stealth, survival, charm`. A person's own are `actor.attributes[name]`, 0 to 1 with .5 ordinary; without them their skills stand in (`trait(actor, name)`).
 - `ease(actor, name)` is what a system multiplies a cost by: 1 where nothing is favoured, at most about 8% either way. An advantage is felt, it never decides a match.
-- The player must not be told the arena for certain before the doors open. `?arena=flood` fixes it for tests; a page opened with `?seed=` stays in the first arena unless told otherwise.
+- `land`, `water`, `sky` and `pressure` say which ground is grown, where its water stands, which table of light and weather it uses, and what drives people together. `G.world.arena` is the arena of the ground that stands. `G.arena.cold` is true where a killing cold comes down instead of water coming up.
+- `js/frost.js`, as `G.frost`: `level` and `next` (metres, `Infinity` where there is none), `lower(to, seconds)`, `chill(pos)` 0..1, `around` 0..1 at the player's head. The same `siren` and `surge` events announce it, with `level` as the height nothing lives above. `G.world.nav.lid` keeps places picked at random below it.
+- In the frozen valley `G.weather.rain` stays 0 and `G.weather.snow` holds the snowfall. `G.world.lake` is the ice in the middle, `G.world.surface()` also answers 'snow' and 'ice'.
+- A new arena is one entry in `ARENAS` plus one layout in `LANDS` (`js/world-make.js`). Check its maps with `tools/world-valley.mjs`, its matches with `tools/rivals-sim.mjs arena=<id>` and saving with `tools/save-test.mjs arena=<id>`.
+- The player must not be told the arena for certain before the doors open. `?arena=flood` or `?arena=frost` fixes it for tests; a page opened with `?seed=` stays in the first arena unless told otherwise.
 
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
