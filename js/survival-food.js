@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 import { is, idOf } from './survival-recipes.js';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, hyp = Math.hypot, SIDES = ['left', 'right'];
-export const SUPPLY = { hares: 6, patches: .62, reeds: 7, snare: 210, bite: [9, 26] };
+// [short match, match of several days]. high: patches on ground that stays dry after the first and after the second rise.
+export const SUPPLY = { hares: [6, 9], patches: .62, high: [[4.6, 9, 9], [9.6, 20, 5]], reeds: 7, snare: 210, bite: [9, 26], pace: [1, .62], starve: [1080, 2100], regrow: .4 };
 export function createFood(G, S, props) {
-  const F = { sites: [], hares: SUPPLY.hares, standing: 0 }, plants = [], v = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), lines = { left: null, right: null }, told = { hungry: false, starving: false }; let look = 0, trapT = 0, smellT = 0;
+  const by = p => G.days?.pick ? G.days.pick(p[0], p[1]) : p[0], F = { sites: [], hares: SUPPLY.hares[0], standing: 0 }, plants = [], v = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), lines = { left: null, right: null }, told = { hungry: false, starving: false }; let look = 0, trapT = 0, smellT = 0;
   const H = (x, z) => G.world?.height?.(x, z) ?? 0, level = (x, z) => G.water?.at?.(x, z) ?? G.water?.level ?? -1e3, deep = (x, z) => level(x, z) - H(x, z), me = () => G.player?.actor, say = (n, p, g = 1) => G.audio?.play?.(n, { pos: p, gain: g });
 
   // ---- wild plants: ordinary loose items, standing where they grow ----
@@ -16,8 +17,10 @@ export function createFood(G, S, props) {
   const KINDS = [['berries', 5, 3], ['mushroom', 2.4, 2], ['nightberries', 1.7, 2]];
   function patch(p) { let t = G.rng() * KINDS.reduce((n, k) => n + k[1], 0), k = KINDS[0]; for (const e of KINDS) { if ((t -= e[1]) < 0) { k = e; break; } } const a = G.rng() * 6.283; for (let i = 0; i < k[2]; i++) { const b = a + i * 2.1, r = .16 + G.rng() * .3, x = p.x + Math.cos(b) * r, z = p.z + Math.sin(b) * r; if (Math.abs(H(x, z) - p.y) < .6 && deep(x, z) < .05) plant(k[0], x, z); } }
   function reeds(n) { let made = 0; for (let i = 0; i < 500 && made < n; i++) { const x = (G.rng() - .5) * 228, z = -58 + G.rng() * 174, d = deep(x, z); if (d < .12 || d > .55 || plants.some(o => hyp(o.pos.x - x, o.pos.z - z) < 14)) continue; made++; for (let k = 0; k < 2; k++) { const it = plant('cattail', x + (k ? .25 : 0), z + (k ? .18 : 0)); if (it) plants.push(it); } } }
-  F.seed = () => { F.sites = (G.world?.spots?.herb || []).map(s => s.pos || s); F.hares = SUPPLY.hares; if (!G.items?.defs?.berries) return; for (const p of F.sites) if (G.rng() < SUPPLY.patches && deep(p.x, p.z) < 0) patch(p); scan(); reeds(SUPPLY.reeds); scan(); };
-  F.regrow = (share = .4) => { scan(); for (const p of F.sites) if (F.left(p) === 0 && G.rng() < SUPPLY.patches * share && deep(p.x, p.z) < 0 && !watched(p, 25)) patch(p); if (plants.length < 60) reeds(Math.round(SUPPLY.reeds * share)); F.hares = Math.min(SUPPLY.hares, F.hares + Math.ceil(SUPPLY.hares * share)); G.creatures?.restock?.(); scan(); };
+  /** Dry ground between two heights, spread out: what is left to search once the low forest is under water. */
+  function high([lo, hi, n]) { for (let i = 0, made = 0; i < 900 && made < n; i++) { const x = (G.rng() - .5) * 226, z = -56 + G.rng() * 170, y = H(x, z); if (y < lo || y > hi || F.sites.some(s => hyp(s.x - x, s.z - z) < 13)) continue; made++; F.sites.push(new THREE.Vector3(x, y, z)); } }
+  F.seed = () => { F.sites = (G.world?.spots?.herb || []).map(s => s.pos || s); for (const h of SUPPLY.high) high(h); F.hares = by(SUPPLY.hares); if (!G.items?.defs?.berries) return; for (const p of F.sites) if (G.rng() < SUPPLY.patches && deep(p.x, p.z) < 0) patch(p); scan(); reeds(SUPPLY.reeds); scan(); };
+  F.regrow = (share = SUPPLY.regrow) => { scan(); for (const p of F.sites) if (F.left(p) === 0 && G.rng() < SUPPLY.patches * share && deep(p.x, p.z) < 0 && !watched(p, 25)) patch(p); if (plants.length < 60) reeds(Math.round(SUPPLY.reeds * share)); const most = by(SUPPLY.hares); F.hares = Math.min(most, F.hares + Math.ceil(most * share)); G.creatures?.restock?.(); scan(); };
   /** Read from the items themselves, so a restored match needs nothing extra. Plants the water has covered are gone. */
   function scan() { plants.length = 0; for (const it of G.items?.all || []) if (it.def?.wild && it.placed && !it.holder && !it.gone) plants.push(it); for (let i = plants.length - 1; i >= 0; i--) { const it = plants[i]; if (deep(it.pos.x, it.pos.z) > (it.id === 'cattail' ? 1 : .3)) { plants.splice(i, 1); G.items.remove(it); } } F.standing = plants.length; }
   const watched = (p, r) => { for (const a of S.actors()) if (a.alive !== false && a.pos && hyp(a.pos.x - p.x, a.pos.z - p.z) < r) return true; return false; };
@@ -28,7 +31,7 @@ export function createFood(G, S, props) {
   const far = p => { const a = me(); return !a?.pos || hyp(a.pos.x - p.x, a.pos.z - p.z) > 22; };
   function game(kind, r, reach) { for (const g of G.creatures?.groups || []) if (g.kind === kind && hyp(g.pos.x - r.pos.x, g.pos.z - r.pos.z) < reach && far(g.pos)) { const m = g.m.find(m => m.alive); if (m) { m.alive = false; m.hidden = true; m.meat = 0; return true; } } return false; }
   F.provide = r => { const sk = r.skill || {}, wise = r.area === 'hunt' || r.area === 'Hunt'; let got = 0;
-    for (const it of plants.filter(i => hyp(i.pos.x - r.pos.x, i.pos.z - r.pos.z) < 7).sort((a, b) => (a.def.toxin ? 1 : 0) - (b.def.toxin ? 1 : 0))) { if (it.gone || it.holder || got >= 2) continue; if (it.def.toxin) { if (wise || got || r.vitals.food > .2 || G.rng() > .12) continue; } const id = it.id; pull(it); S.gain(r, id, 1); got++; if (S.use(r, id)) say('eat', r.pos, .5); }
+    for (const it of plants.filter(i => hyp(i.pos.x - r.pos.x, i.pos.z - r.pos.z) < 7).sort((a, b) => (a.def.toxin ? 1 : 0) - (b.def.toxin ? 1 : 0))) { if (it.gone || it.holder || got >= 2) continue; if (it.def.toxin) { if (wise || got || r.vitals.food > .2 || G.rng() > .07) continue; } const id = it.id; pull(it); S.gain(r, id, 1); got++; if (S.use(r, id)) say('eat', r.pos, .5); }
     if (got) return true; const p = .14 + (sk.track ?? sk.snare ?? .3) * .3 + (wise ? .2 : 0);
     if ((r.trade === 'fisher' || r.area === 'water') && G.rng() < p + .25 && game('fish', r, 60)) { S.gain(r, 'rawfish', 1); return true; }
     if (G.rng() < p && (game('bird', r, 55) || F.hares > 0 && far(r.pos) && F.hares-- > 0)) { S.gain(r, 'rawmeat', 1); return true; } return false; };
@@ -63,8 +66,12 @@ export function createFood(G, S, props) {
   function growl(a, dt) { const f = a.vitals?.food; if (!(f < .27) || a.sleeping) return; a._growl = (a._growl ?? 12 + Math.random() * 40) - dt; if (a._growl > 0) return; a._growl = 38 + Math.random() * 50 + f * 120; const u = me(); if (a.isPlayer || u?.pos && a.pos.distanceTo(u.pos) < 13) say('stomach', a.pos, a.isPlayer ? .7 : 1); if (a.isPlayer) G.events.emit('noise', { pos: a.pos, loudness: .13, by: a }); }
   function tell() { const f = me()?.vitals?.food ?? 1, T = (k, on, off, text) => { if (f < on && !told[k]) { told[k] = true; G.ui?.toast?.(text, { icon: 'food', seconds: 4 }); } else if (f > off) told[k] = false; }; T('hungry', .32, .45, 'Hungry. Your hands are starting to shake'); T('starving', .08, .25, 'Starving. Find food or you will die'); }
 
-  F.init = () => { G.events.on('harvest', ({ creature, actor }) => { if (creature && creature.kind !== 'fish') F.smell(creature.pos, actor, 9, .45); }); G.events.on('day', () => F.regrow()); G.events.on('surge', () => G.creatures?.restock?.('fish')); G.events.on('pickup', ({ item, actor }) => { if (actor?.isPlayer && item?.def?.toxin && (actor.area === 'hunt' || actor.area === 'Hunt')) G.ui?.toast?.('Nightberries. Poison', { icon: 'food', seconds: 4 }); }); };
-  F.reset = () => { plants.length = 0; F.standing = 0; F.sites = []; F.hares = SUPPLY.hares; look = trapT = smellT = 0; told.hungry = told.starving = false; for (const s of SIDES) reel(s); for (const a of S.actors()) { a._growl = undefined; a._starve = a._tox = a._faint = 0; } };
+  // Items save themselves, so only what they do not show is kept here.
+  G.save?.register('forage', { version: 1,
+    save: io => ({ hares: F.hares, sites: F.sites.map(io.v), told: { ...told }, people: S.actors().map(a => [io.ref(a), a._starve || 0, a._tox || 0, a._faint || 0]) }),
+    load(d, io) { F.hares = d.hares; F.sites = d.sites.map(p => new THREE.Vector3(p[0], p[1], p[2])); Object.assign(told, d.told); for (const [id, s, x, f] of d.people) { const a = io.actor(id); if (a) { a._starve = s; a._tox = x; a._faint = f; } } scan(); } });
+  F.init = () => { G.events.on('harvest', ({ creature, actor }) => { if (creature?.pos && creature.kind !== 'fish') F.smell(creature.pos, actor, 9, .45); }); G.events.on('dawn', () => { if (G.days?.long) F.regrow(); }); G.events.on('surge', () => G.creatures?.restock?.('fish')); G.events.on('pickup', ({ item, actor }) => { if (actor?.isPlayer && item?.def?.toxin && (actor.area === 'hunt' || actor.area === 'Hunt')) G.ui?.toast?.('Nightberries. Poison', { icon: 'food', seconds: 4 }); }); };
+  F.reset = () => { plants.length = 0; F.standing = 0; F.sites = []; F.hares = by(SUPPLY.hares); S.pace.food = by(SUPPLY.pace); S.pace.starve = by(SUPPLY.starve); look = trapT = smellT = 0; told.hungry = told.starving = false; for (const s of SIDES) reel(s); for (const a of S.actors()) { a._growl = undefined; a._starve = a._tox = a._faint = 0; } };
   F.update = dt => { if (G.state !== 'play') { for (const s of SIDES) reel(s); return; } fishing(dt); smellT -= dt; if ((look += dt) > 2) { look = 0; scan(); tell(); } if ((trapT += dt) > 4) { snares(trapT); for (const a of S.actors()) if (a.alive !== false && a.pos) growl(a, trapT); trapT = 0; } };
   return F;
 }
