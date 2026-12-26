@@ -95,6 +95,5 @@ Each entry in `show.character.deeds` holds `kind` (what it was), `pub` (how it l
 
 ## Next steps
 
-1. **Screens that twist what you did** (idea 6). The evening pictures already choose a deed and can correct a mistake, so they could also tell a lie.
-2. **What you say.** Speaking to a lens belongs here: the event `lens {state: 'met'}` says when you are looking into one. Promises are followed today only through meetings, sharing and the interview. Free conversation could report a promise, a lie, a confession or an apology through `deed()`.
-3. **The coach** could tell you in plain words what people are saying about you.
+1. **What you say.** Speaking to a lens belongs here: the event `lens {state: 'met'}` says when you are looking into one. Promises are followed today only through meetings, sharing and the interview. Free conversation could report a promise, a lie, a confession or an apology through `deed()`.
+2. **The coach** could tell you in plain words what people are saying about you.
