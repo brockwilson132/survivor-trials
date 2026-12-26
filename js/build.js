@@ -1,7 +1,7 @@
 // Who you are: six attributes, the contestant you made yourself, and what training added. No scene access, so it can be tested alone.
 // An attribute is 0 to 1 with .5 ordinary, on actor.attributes. Screens show it times ten. Attributes never do anything by themselves: they
 // raise and lower the finer skills in rivals-roster.js, which every other system already reads. How you behave is judged elsewhere (show-judge.js) and is not an attribute.
-import { ROSTER, SKILLS, byId, FIRST_PICK } from './rivals-roster.js';
+import { ROSTER, SKILLS, byId, FIRST_PICK, raised } from './rivals-roster.js';
 import { DISTRICTS, byN, sentBy, homeOf } from './districts.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, r3 = v => Math.round(v * 1000) / 1000;
 export const ATTRS = [
@@ -32,7 +32,7 @@ export const LIFT = .6;
 const HOME = {
   fight: { tradeName: 'Quarry hand', skill: { block: .12, steady: .2, melee: .06 }, reason: 'The quarry took your father’s back and then his job. The prize is a house with stairs he does not have to climb.' },
   hunt: { tradeName: 'Herder', skill: { track: .22, ranged: .08, snare: .08 }, reason: 'Two bad winters and the flock is gone. You know what a third one would be.' },
-  water: { tradeName: 'Boat hand', skill: { swim: .24, cold: .14 }, reason: 'The town sinks a little each year. The prize would move your family uphill.' },
+  water: { tradeName: 'Boat hand', skill: { swim: .24, cold: .14 }, reason: 'The district sinks a little each year. The prize would move your family uphill.' },
   height: { tradeName: 'Line hand', skill: { climb: .22, craft: .1, stamina: .06 }, reason: 'You hung the cable the drums come in on. Nobody asked what you were paid.' },
   city: { tradeName: 'Dock runner', skill: { lock: .2, read: .12, stealth: .06 }, reason: 'You owe somebody who does not wait, and they know where your sister works.' },
   make: { tradeName: 'Shift hand', skill: { craft: .14, stamina: .14, fire: .1 }, reason: 'You put your name in extra times, for extra flour. This is the bill.' },
@@ -63,8 +63,8 @@ export const slotOf = (district, sex) => sentBy(district, sex) || FIRST_PICK;
 /** A contestant in the shape of a roster entry. */
 export function person(c) {
   c = tidy(c); const h = HOME[c.area], b = BODY[c.body], f = FACE[c.face], name = c.name || FIRST[c.sex][c.first] + ' ' + LAST[c.last], slot = c.slot || slotOf(c.district, c.sex), attributes = Object.fromEntries(IDS.map(id => [id, c.points[id] / 10])), at = byId[slot];
-  return { id: 'own', own: true, slot, district: c.district, area: c.area, trade: 'own', tradeName: h.tradeName, name, short: name.split(' ')[0], sex: c.sex, age: c.age, temper: { nerve: .6, risk: .5, temper: .35, warmth: .5, honesty: .6, talk: .5, patience: .5 }, reason: h.reason, weakness: 'Nobody here knows it yet. Keep it that way.', wants: [], hides: false, attributes, skill: skills(attributes, c.area),
-    looks: { sex: c.sex, age: c.age, number: ROSTER.indexOf(at) + 1, height: c.tall, muscle: b[1], fat: b[2], skin: SKIN[c.skin], hair: { style: STYLES[c.hair][0], color: HAIRC[c.hairc] }, eyes: EYES[c.eyes], face: { jaw: f[1], nose: f[2], cheek: f[3] }, marks: [...MARKS[c.mark][1]], clothes: { ...at.looks.clothes } } };
+  return { id: 'own', own: true, slot, district: c.district, area: c.area, trade: 'own', tradeName: h.tradeName, name, short: name.split(' ')[0], sex: c.sex, age: c.age, temper: { nerve: .6, risk: .5, temper: .35, warmth: .5, honesty: .6, talk: .5, patience: .5 }, reason: h.reason, weakness: 'Nobody here knows it yet. Keep it that way.', wants: [], hides: false, attributes, skill: raised(skills(attributes, c.area), c.district),
+    looks: { sex: c.sex, age: c.age, number: ROSTER.indexOf(at) + 1, district: c.district, height: c.tall, muscle: b[1], fat: b[2], skin: SKIN[c.skin], hair: { style: STYLES[c.hair][0], color: HAIRC[c.hairc] }, eyes: EYES[c.eyes], face: { jaw: f[1], nose: f[2], cheek: f[3] }, marks: [...MARKS[c.mark][1]], clothes: { ...at.looks.clothes } } };
 }
 
 /** Costs that no skill touches: need (thirst and hunger), chill (losing warmth in cold and water), load (what carrying slows), price (what a drum costs). 1 for an ordinary person. */

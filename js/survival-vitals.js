@@ -63,9 +63,9 @@ export function stepVitals(a, dt, env) {
   v.antibiotic = Math.max(0, v.antibiotic - dt); v.painkiller = Math.max(0, v.painkiller - dt); v.daze = Math.max(0, v.daze - dt / 90);
   // needs
   const hot = clamp((v.warmth - .92) * 5), chill = clamp((.45 - v.warmth) * 2.4);
-  const need = a.fit?.need ?? 1; // endurance, see build.js
+  const need = a.fit?.need ?? 1, spare = a.area === 'make' ? .84 : 1, hollow = a.weak?.kind === 'hungry'; if (v.venom > 0 && a.weak?.kind === 'venom') { h.blood -= v.venom * .0016 * dt; v.stamina = Math.min(v.stamina, 1 - v.venom * .7); } // endurance, see build.js
   v.water = clamp(v.water - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
-  v.food = clamp(v.food - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
+  v.food = clamp(v.food - dt * need * spare * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
   v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.rest ?? 1) * (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
   if (loss < .0006 && h.blood < BLOOD.full) h.blood = Math.min(BLOOD.full, h.blood + dt * .0007 * clamp(v.water * 1.6) * (.5 + v.food * .5) * (env.sleeping ? 2 : 1));
   // poisoned: a taste makes you ill, a handful kills within two minutes of the first cramp
@@ -75,7 +75,7 @@ export function stepVitals(a, dt, env) {
   a._dry = v.water <= 0 ? (a._dry || 0) + dt : Math.max(0, (a._dry || 0) - dt * 4); a._cold = v.warmth < .05 ? (a._cold || 0) + dt * (1 + (env.chill || 0) * 1.5) : Math.max(0, (a._cold || 0) - dt * 3); a._fever = fever > .97 ? (a._fever || 0) + dt : Math.max(0, (a._fever || 0) - dt);
   // effects other systems read
   // Hunger is felt from under half: first the hands, then the legs, then spells of greying out that come faster with effort.
-  const hg = clamp((.46 - v.food) / .46), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
+  const hg = clamp(((hollow ? .6 : .46) - v.food) / (hollow ? .6 : .46)), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
   if (v.food < .14) { a._faint = (a._faint || 0) + dt * (1 + ex * 1.6) / 46; const f = a._faint % 1; if (f > .88) faint = Math.sin((f - .88) / .12 * Math.PI) * (.35 + .4 * gone); }
   const e = a.fx, bl = clamp((h.blood - BLOOD.out) / (BLOOD.weak + .5 - BLOOD.out)), numb = v.painkiller > 0 ? .35 : 1; pain = clamp(pain * numb * (tough ? .7 : 1));
   e.pain = pain; e.fever = fever; e.shiver = clamp((.42 - v.warmth) * 3); e.steady = clamp(1 - pain * .45 - e.shiver * .45 - weak * .42 - clamp(.3 - v.sleep) * 1.2 - v.sick * .3 - (1 - bl) * .3 - v.daze * .5, .08, 1);
