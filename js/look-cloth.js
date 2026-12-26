@@ -89,7 +89,7 @@ export const bodyColor = (N, photo = false) => `
 export const SKIN_NORMAL = `#include <normal_fragment_maps>
 { float dst=length(vViewPosition); vec3 vp=-vViewPosition; normal=tilt(vp,normal,gDA,gDB,gS*faceDirection); normal=bumpN(vp,normal,gH*smoothstep(9.,2.,dst)); if(gEye>.01) normal=normalize(mix(normal,(viewMatrix*vec4(gEN,0.)).xyz,gEye)); }`;
 /** Runs after the lights: shade, the sky on wet things, and light caught in the fuzz of wool. */
-export const SKIN_LATE = `gAO=clamp(gAO,0.,1.); reflectedLight.indirectDiffuse*=mix(vec3(gAO),pow(vec3(gAO),vec3(.72,1.,1.08)),gSkin); reflectedLight.directDiffuse*=mix(1.,gAO,.55); { float sunLum=dot(reflectedLight.directDiffuse,vec3(.30,.59,.11)); reflectedLight.directDiffuse/=1.+max(0.,sunLum-.17)*2.6; } /* bright skin and cloth keep their detail in full sun */ reflectedLight.directSpecular*=gAO; reflectedLight.indirectSpecular*=gAO;
+export const SKIN_LATE = `gAO=clamp(gAO,0.,1.); reflectedLight.indirectDiffuse*=mix(vec3(gAO),pow(vec3(gAO),vec3(.72,1.,1.08))*vec3(1.12,1.,.90),gSkin); /* light that has passed through skin comes back warmer */ reflectedLight.directDiffuse*=mix(1.,gAO,.55); { float sunLum=dot(reflectedLight.directDiffuse,vec3(.30,.59,.11)); reflectedLight.directDiffuse/=1.+max(0.,sunLum-.17)*2.6; } /* bright skin and cloth keep their detail in full sun */ reflectedLight.directSpecular*=gAO; reflectedLight.indirectSpecular*=gAO;
 #if NUM_HEMI_LIGHTS > 0
 { vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),hd=normalize(hemisphereLights[0].direction); float up=dot(rv,hd),nv=saturate(dot(normal,vd)); vec3 sky=mix(hemisphereLights[0].groundColor*.8,hemisphereLights[0].skyColor,smoothstep(-.3,.7,up)); float fr=.04+.55*pow(1.-nv,4.); float win=gEye>.5?smoothstep(.45,.62,up)*3.2+.35:smoothstep(-.1,.8,up); reflectedLight.indirectSpecular+=sky*fr*gGloss*.55*win+sky*gSkin*(.035+.10*pow(1.-nv,4.))*(1.-gRough)*smoothstep(-.3,.7,up)*gAO;
   reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.8+.02)*hemisphereLights[0].skyColor*gFuzz*pow(1.-nv,3.)*.20*gAO; { float dl=gSkin*(1.-smoothstep(.030,.150,dot(diffuseColor.rgb,vec3(.33,.5,.17))));
@@ -99,7 +99,7 @@ dl*=1.-.85*smoothstep(2.6,6.,max(directionalLights[0].color.r,directionalLights[
  reflectedLight.indirectSpecular+=(sky*.6+hemisphereLights[0].skyColor*.4)*dl*(.007+.032*pow(1.-nv,2.5))*gAO; reflectedLight.indirectDiffuse*=1.+.45*dl; } reflectedLight.indirectDiffuse+=vec3(.55,.10,.045)*diffuseColor.rgb*hemisphereLights[0].skyColor*gThin*gSkin*.20; }
 #endif`;
 /** Direct light for skin: soft red edge to shadow, light through ears and fingers, one broad and one tight shine. */
-export const light = s => s.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; float rawNL = dot( geometryNormal, directLight.direction ); vec3 skinIrr = mix( irradiance, saturate( ( vec3( rawNL ) + vec3( .46, .24, .16 ) ) / vec3( 1.46, 1.24, 1.16 ) ) * directLight.color, gSkin );').replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', `reflectedLight.directDiffuse += skinIrr * diffuseBRDF * ( 1.0 - F );
+export const light = s => s.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; float rawNL = dot( geometryNormal, directLight.direction ); vec3 skinIrr = mix( irradiance, saturate( ( vec3( rawNL ) + vec3( .40, .26, .20 ) ) / vec3( 1.40, 1.26, 1.20 ) ) * directLight.color, gSkin );').replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', `reflectedLight.directDiffuse += skinIrr * diffuseBRDF * ( 1.0 - F );
 	if ( gSkin > .01 ) { float NH = saturate( dot( geometryNormal, halfDir ) ), r2 = material.roughness * .66; reflectedLight.directSpecular *= .66; reflectedLight.directSpecular += irradiance * D_GGX( r2 * r2, NH ) * F * .25 * .26 / max( .12, dotVH * dotVH ) * gSkin; reflectedLight.directDiffuse += directLight.color * diffuseBRDF * vec3( 1.15, .24, .10 ) * gThin * gSkin * saturate( .35 - rawNL * .9 ) * saturate( .45 - dot( geometryViewDir, directLight.direction ) * .55 ) * 1.8; }`));
 // ---------------------------------------------------------------- hair. aR: distance from the scalp, how full, shade, kind * 32 (0 shell, 1 card, 2 knit, 2.5 cap, 3 solid lock). aT: across and along in metres, with the strand direction packed above
 export function hairHooks(m, u) {
@@ -111,7 +111,7 @@ transformed+=m0.xyz*.014*uFx.x;
 #endif
 vA=aR; vec2 oc=floor(aT/2.); vT=aT-oc*2.-1.; vP=position; oc=oc/127.-1.; vec3 sd=vec3(oc,1.-abs(oc.x)-abs(oc.y)); if(sd.z<0.) sd.xy=(1.-abs(sd.yx))*vec2(sd.x<0.?-1.:1.,sd.y<0.?-1.:1.); vStr=normalMatrix*normalize(sd);`);
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; 
+varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; uniform sampler2D uLockT; 
 #ifdef PHOTO
 uniform sampler2D uLashT;
 #endif
@@ -122,7 +122,11 @@ uniform sampler2D uLashT;
           al=min(1.,texture2D(uLashT,w,-.5).g*1.25); if(al<.12) discard; col=vec3(.010,.007,.006)+uHairC*.03; }
         else
 #endif
-        if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);
+        if(k>1.1&&k<1.4){ vec2 w=(vT+.95)/1.9; vec4 a=texture2D(uLockT,w); // a lock of hair
+          float ck=a.g-(1.-vA.y)*.55; al=clamp((ck-.42)/max(fwidth(ck),.08)+.5,0.,1.); if(al<.10) discard; float s=a.r,far=smoothstep(2.,7.,dist); s=mix(s,.52,far*.6);
+          vec4 n=surf(vP.xy*.8+vP.zx*.5,0,px); float pale=smoothstep(.10,.45,dot(uHairC,vec3(.3,.6,.1))); vec3 hc=mix(uHairC,vec3(dot(uHairC,vec3(.3,.6,.1))),.18+.12*pale); col=hc*mix(.30+1.15*s,.50+.75*s,pale)*(.84+.32*n.r); col=mix(col,col*vec3(1.14,1.05,.94)+hc*.05,vA.x*w.y*.7); col*=mix(vec3(1.),mix(vec3(1.10,.98,.90),vec3(.92,1.,1.06),a.b),.5); // strands differ a little in hue, tips are lighter
+          col=mix(col,vec3(.50,.485,.46)*(.35+.7*s),step(a.b,(uGrey-.05)*.9)*.6); gAO=mix(.25,1.,vA.z)*mix(.62,1.,smoothstep(.15,.60,s)); col*=mix(1.,.80,pale); gS=vec2((s-.55)*.9,0.); gRough=.55; gLift=1.; gTone=a.b*.6+s*.4; }
+        else if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);
           if(k<.1&&!gl_FrontFacing) discard;
           if(card){ float e=1.-vA.y,side=min(1.,abs(vA.w*255.-32.)/3.); al=smoothstep(.0,.16,s*.9+n.g*.25+.32-e*1.15-smoothstep(.30,1.,side)*.62); } else if(k<.6){ float lim=mix(.12,mix(.60,.44,uCurl),vA.x*vA.x)+(1.-vA.y)*.62; lim=mix(lim,min(lim,.40),smoothstep(3.,9.,dist)*.7); al=smoothstep(lim-.07,lim+.07,s*.8+n.g*.2); }
           if(al<.25) discard; float pale=smoothstep(.22,.55,dot(uHairC,vec3(.3,.6,.1))); col=uHairC*mix(.34+1.05*s,.66+.50*s,pale)*(.80+.40*n.r); col=mix(col,col*vec3(1.18,1.06,.92)+uHairC*.10,smoothstep(.2,1.,vA.x)*.55); col=mix(col,vec3(.50,.485,.46)*(.35+.7*s),mix(step(fract(sin(floor(vT.x*2400.)*12.9898)*43758.5),uGrey-.06),max(0.,uGrey-.06),smoothstep(.25,.9,fwidth(vT.x)*2400.))*.45*smoothstep(1.6,.6,dist)); gAO=mix(.22,1.,vA.z)*mix(.55,1.,smoothstep(.20,.70,s)); col*=mix(1.,.62,pale); gAO=mix(gAO,sqrt(gAO),pale*.85); gS=(a.xy*2.-1.)*.9; gRough=.55; gLift=1.; gTone=s; }

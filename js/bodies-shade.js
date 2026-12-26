@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { bodyUniforms, BODY_VP, BODY_VB, BODY_FP, bodyColor, SKIN_NORMAL, SKIN_LATE, light, skinColor, hairHooks } from './look-cloth.js';
 import { quality } from './look-props.js';
 import { ready as photo, use, photoHead } from './people.js';
+import { lockTexture } from './look-hair.js';
 export const MAXW = 10;
 const { floor, max, min } = Math;
 // One tiling noise texture shared by bodies, items and effects. R soft, G fine, B creases, A thread.
@@ -70,7 +71,7 @@ const fetchPic = async (n, file, color) => { const r = await fetch(new URL(file,
 export async function loadPeople() { if (photo()) return true; try { const r = await fetch(new URL('people.bin', ART)); if (!r.ok) throw new Error('people.bin ' + r.status); const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
   await Promise.all([...Object.keys(h.skins).map(k => k.replace('young_', '')).map(k => fetchPic('skin-' + k, 'skin-' + k + '.jpg', true)), ...['brows', 'lash'].map(k => fetchPic(k, k + '.png'))]); use(buf); return true; } catch (e) { console.warn('real heads not loaded: ' + e.message); return false; } }
 /** Hands the pictures to the graphics card ahead of time, so that nobody's first sight costs a frame. */
-export const sendPictures = renderer => { if (photo()) for (const t of pics.values()) renderer.initTexture(t); };
+export const sendPictures = renderer => { if (photo()) for (const t of pics.values()) renderer.initTexture(t); renderer.initTexture(lockTexture()); };
 const col = h => new THREE.Color(h);
 /** What turns the skin of the picture into somebody's own. Half of the picture's warmth stays, or pale skin turns to chalk. */
 export const tintOf = (c, m) => { const l = v => v[0] * .3 + v[1] * .59 + v[2] * .11, k = l(c) / l(m); return c.map((v, i) => Math.min(1.7, Math.max(.25, k * (v / m[i] / k) ** .55))); };
@@ -101,7 +102,7 @@ export function bodyMaterial(S, self = false) {
 /** The numbers that follow the cut of the clothes, for a body that changes into another uniform. */
 export function recut(u, S) { const { P } = S; u.uGeo.value.set(S.hem, S.sleeveEnd, S.hp[1], S.H); u.uSt.value.set(TOP[P.top] || 2, LAY[P.layer] || 0, S.open, S.layerSleeve ? 1 : 0); u.uFeat.value.z = P.top === 'rashguard' ? 0 : P.f ? 2 : 1; }
 export function hairMaterial(S, body) {
-  const { P } = S, st = P.hair.style, u = { uN: { value: noiseTex() }, uHairC: { value: col(P.hair.color) }, uCurl: { value: { curly: 1, 'locs-short': .3, wavy: .4, fade: .8 }[st] || .05 }, uGrey: { value: P.age > 44 ? .16 : .04 }, uHatC: { value: col(P.layerColor) }, uCond: body.userData.u.uCond, uSoak: { value: 0 } };
+  const { P } = S, st = P.hair.style, u = { uN: { value: noiseTex() }, uHairC: { value: col(P.hair.color) }, uCurl: { value: { curly: 1, 'locs-short': .3, wavy: .4, fade: .8 }[st] || .05 }, uGrey: { value: P.age > 44 ? .16 : .04 }, uHatC: { value: col(P.layerColor) }, uCond: body.userData.u.uCond, uSoak: { value: 0 }, uLockT: { value: lockTexture() } };
   const real = photo(); if (real) Object.assign(u, { uFx: body.userData.u.uFx, uLashT: { value: pic('lash') } });
   const m = std('st-hair' + (real ? 'real' : '') + quality(), { side: THREE.DoubleSide, alphaToCoverage: true, ...(real ? { defines: { STANDARD: '', PHOTO: '' } } : {}) }); return hairHooks(m, u);
 }

@@ -10,9 +10,9 @@ const arr = (T, [at, n]) => new T(D.buf, B + at, n);
 
 /** Face shapes, -1..1 each. K comes from bodies-faces.js, so a face keeps its character. */
 export function faceShape(P) {
-  const K = P.K, thin = max(0, -K.cf), full = max(0, K.cf), F = {
-    width: K.w * .30, fat: (P.fat - .40) * .8 - .15 + K.cf * .30, square: K.js * .30 + K.j * .10, round: full * .30 - thin * .2, young: P.age < 24 ? 1 : P.age < 30 ? .3 : 0, jaw: K.j * .45, chinW: K.c * .5, chinH: K.l * .45, chinP: K.cp * .5, cleft: P.marks.includes('cleft') ? .8 : 0,
-    cheek: K.cb * .55, cheekV: K.cf * .35, noseW: K.nw * .5, noseL: K.nl * .4, noseP: K.np * .45, noseH: K.nh * .5, noseT: K.nt * .5, noseB: K.nw * .3, mouthW: K.mw * .5, lips: K.lf * .5, lipH: K.lf * .35, eyeS: K.es * .30 + (P.age < 24 ? .12 : 0), eyeH: K.es * .35, eyeT: K.et * .7, fold: K.hd * .5, bags: K.ag * .3, browY: K.by * .35 - .15, browA: K.ba * .3, browF: K.br * .4, fore: K.br * .2, ears: (K.w * 7.3 % 1) * .4, earS: (K.c * 5.1 % 1) * .3, neck: (P.muscle - .4) * .5 };
+  const K = P.K, thin = max(0, -K.cf) * (P.age < 24 ? .5 : 1), full = max(0, K.cf), F = {
+    width: K.w * .30, fat: (P.fat - .40) * .8 - .15 + K.cf * .30, square: K.js * .30 + K.j * .10, round: full * .30 - thin * .2, young: P.age < 24 ? 1.35 : P.age < 30 ? .3 : 0, jaw: K.j * .38, chinW: K.c * .5, chinH: K.l * .30, chinP: K.cp * .5, cleft: P.marks.includes('cleft') ? .8 : 0,
+    cheek: K.cb * .32, cheekV: P.age < 24 ? .10 + K.cf * .18 : K.cf * .35, noseW: K.nw * .5, noseL: K.nl * .32, noseP: K.np * .36, noseH: K.nh * .34, noseT: K.nt * .5, noseB: K.nw * .3, mouthW: K.mw * .5, lips: K.lf * .5, lipH: K.lf * .35, eyeS: K.es * .22 + (P.age < 24 ? P.f ? .12 : .26 : 0), eyeH: K.es * .35, eyeT: K.et * .7, fold: K.hd * .5, bags: K.ag * .3, browY: K.by * .35 - .15, browA: K.ba * .3, browF: K.br * .4, fore: K.br * .2, ears: (K.w * 7.3 % 1) * .4, earS: (K.c * 5.1 % 1) * .3, neck: (P.muscle - .4) * .5 };
   for (const k in F) if (!(F[k] === F[k])) F[k] = 0; return F;
 }
 // Whose face leans which way; everybody else goes by skin.
@@ -24,14 +24,14 @@ export function photoHead(S) {
   const skin = P.photo && D.skins['young_' + P.photo] ? P.photo : race + '_' + sex + (race === 'caucasian' && P.K.w > 0 ? '2' : ''), E = [0, S.O[1], S.O[2] - S.F.ez * S.hs];
   const F = faceShape(P), mw = abs(avg(q => q.corner[0])) * k * (1 + F.mouthW * .08), my = avg(q => q.corner[1]) * k, ex = abs(avg(q => q.eye[0])) * k;
   // A calm face at rest, a little different for everybody: heavier or lighter lids, lower brows, corners of the mouth
-  const lid = cl(.09 + K.hd * .05 - K.es * .04 + (K.c * 3.7 % 1) * .03 - (mix.some(([i]) => /^asian/.test(D.bases[i])) ? .06 : 0), 0, .17), rest = { blink: lid, browDn: cl(.30 - K.by * .14 - K.ba * .08 + K.br * .08, .10, .5), smile: cl(.05 + (K.mw * 2.3 % 1) * .06 + K.cf * .03, 0, .13) };
+  const lid = cl(.05 + K.hd * .05 - K.es * .04 + (K.c * 3.7 % 1) * .03 - (mix.some(([i]) => /^asian/.test(D.bases[i])) ? .06 : 0), 0, .12), rest = { jaw: -.020, blink: lid, browDn: cl(.17 - K.by * .14 - K.ba * .08 + K.br * .08, 0, .35), smile: cl(.12 + (K.mw * 2.3 % 1) * .06 + K.cf * .03, .06, .22) };
   return S.photo = { rest, mix, k, E, F, skin, mean: D.skins['young_' + skin], my: my / S.hs, mw: mw / S.hs, ex: ex / S.hs, ball: avg(q => q.ball) * k };
 }
 const move = (part, name) => part.shapes['>' + name];
 /** Every place of a part for one person, in rest space. */
 function places(part, S) {
   const H = photoHead(S), n = part.places * 3, p = new Float32Array(n); for (const [i, w] of H.mix) { const b = arr(Int16Array, part.base[i]), q = w * part.step; for (let j = 0; j < n; j++) p[j] += b[j] * q; }
-  for (const k of [...Object.keys(H.F), ...Object.keys(H.rest)]) { const v = H.F[k] ?? H.rest[k], s = part.shapes[k in H.F ? (v < 0 ? '-' : '+') + k : '>' + k]; if (!s || !v) continue; const ix = arr(Uint16Array, s.idx), d = arr(Int8Array, s.d), q = abs(v) * s.step; for (let j = 0; j < ix.length; j++) for (let c = 0; c < 3; c++) p[ix[j] * 3 + c] += d[j * 3 + c] * q; }
+  for (const k of [...Object.keys(H.F), ...Object.keys(H.rest)]) { const v = H.F[k] ?? H.rest[k], s = part.shapes[k in H.F ? (v < 0 ? '-' : '+') + k : '>' + k]; if (!s || !v) continue; const ix = arr(Uint16Array, s.idx), d = arr(Int8Array, s.d), q = (k in H.F ? abs(v) : v) * s.step; for (let j = 0; j < ix.length; j++) for (let c = 0; c < 3; c++) p[ix[j] * 3 + c] += d[j * 3 + c] * q; }
   for (let j = 0; j < n; j += 3) for (let c = 0; c < 3; c++) p[j + c] = p[j + c] * H.k + H.E[c]; return p;
 }
 function normals(part, p) { const at = arr(Uint16Array, part.at), ix = arr(Uint16Array, part.lods[0]), n = new Float32Array(p.length); for (let t = 0; t < ix.length; t += 3) { const a = at[ix[t]] * 3, b = at[ix[t + 1]] * 3, c = at[ix[t + 2]] * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], u = p[c] - p[a], v = p[c + 1] - p[a + 1], w = p[c + 2] - p[a + 2], N = [y * w - z * v, z * u - x * w, x * v - y * u]; for (const i of [a, b, c]) for (let q = 0; q < 3; q++) n[i + q] += N[q]; }
@@ -48,7 +48,7 @@ export function headMesh(o, S, lod, B, vert, extra) {
   const base = o.p.length / 3; o.uv ||= []; o.m ||= [[], [], []]; while (o.uv.length < base * 2) o.uv.push(0, 0); for (const a of o.m) while (a.length < base * 4) a.push(0);
   for (let i = 0; i < top; i++) { const v = at[i], q = [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], h = [q[0] / hs, (q[1] - O[1]) / hs, (q[2] - O[2]) / hs], kd = kind[v];
     // Below the collar the neck narrows, so that it never shows through the clothes.
-    const c = -.128 - .030 * ss(.02, -.05, h[2]) - .012 * ss(.02, .06, abs(h[0])), tuck = ss(c, c - .030, h[1]); if (tuck > 0 && !kd) { const r = hypot(h[0], h[2] - .030) || 1, want = min(r, lerp(r, min(r, .050), tuck)); q[0] *= want / r; q[2] = O[2] + (.030 + (h[2] - .030) * want / r) * hs; }
+    const c = -.128 - .030 * ss(.02, -.05, h[2]) - .012 * ss(.02, .06, abs(h[0])), tuck = ss(c, c - .030, h[1]); if (tuck > 0 && !kd) { const r = hypot(h[0], h[2] - .030) || 1, want = min(r, lerp(r, min(r, .050 - .026 * ss(-.150, -.180, h[1])), tuck)); q[0] *= want / r; q[2] = O[2] + (.030 + (h[2] - .030) * want / r) * hs; }
     const k = kd ? 1 : ss(-.155, -.075, h[1] + max(0, h[2]) * .35), m = kd === 0 ? extra(h) : [0, 0], w = [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, h[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, h[1]))]];
     vert(o, ...q, n[v * 3], n[v * 3 + 1], n[v * 3 + 2], w, .5 + m[0] * 12, m[1], lod > 1 ? .45 + .55 * sh[v] / 255 : sh[v] / 255, kd === 1 ? 5.5 : kd === 2 ? 6 : 5); o.uv.push(uv[i * 2], uv[i * 2 + 1]); for (let a = 0; a < 3; a++) for (let c = 0; c < 4; c++) o.m[a].push(mv[a][v * 4 + c]); }
   for (const i of ix) o.i.push(base + i);
