@@ -1,5 +1,5 @@
 {
- "version": "30577fe7ed86a963",
+ "version": "6e2f6196beb44a89",
  "files": {
   "index.html": "a3a9f49291b34382acadaa25200d6fdfc020cfc304172b62edc60bdf5c007738",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -71,11 +71,12 @@
   "js/minds-pair.js": "de7dee7246158db483073591582c918620eab6ac8283e98ea5ad7997abb5095c",
   "js/minds-send.js": "1595858616d6babcd774f7260a81f3f4970ec2690f5efaa4e4e9389bcfba3a3c",
   "js/minds.js": "0e05d7d6678de88120f54f5f7850e40c23474a6f2e67f6df740c37cf714a8057",
-  "js/player-bag.js": "ac2bce5b0023595406793cfde1af5406238e4ab05aa4079204af8c212483b27b",
+  "js/player-bag.js": "6b9362260684c497168f39cbaa40fc9d80b1c6184a60be11d6b30451ec599620",
   "js/player-body.js": "ec06f20621db89935686d21ac6afd32081761ba453037d95b353679ac89212f9",
-  "js/player-gear.js": "3670bb5b2f18065f89eddc771c4ab8dfa620ded0c67c1246fd6b8cde4937e223",
+  "js/player-gear.js": "59324df4635a3ea94cf448f2d9e4de6362703e12a22ede12fe64b9bc76ad3cf2",
   "js/player-handmesh.js": "58df0108e917936cc7fe8355181f163fcc0b78aaba1c2039a23a7c8d84f03b62",
   "js/player-hands.js": "915bdf7778a5e40295df928265c0888f622fbdebf071dc80c68b5a78b95891e2",
+  "js/player-lesson.js": "5955e9d34004321aafd7c680db1c60c1dbb3eba02b3b00cce7cd97c4c80832ad",
   "js/player-move.js": "e686981ebc07720adff1776c3eb5f7dd77600ba35ca8b0af774f1ada81aea15f",
   "js/player-sit.js": "dc5a872f9561775f13c97d8ec64295f74ab199d7dd6217d68beeb4ea094053c9",
   "js/player-view.js": "c6982b57362cfd338e0b32fe64a1d6d39408b2a4099f756bee68ce5bde1e4404",
