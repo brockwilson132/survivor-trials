@@ -1,5 +1,5 @@
 {
- "version": "3ebffadc9f975a3b",
+ "version": "2f1abcd33ab9065b",
  "files": {
   "index.html": "50e41daccbbe93e5c94e8923fd69960567afbb2aed302133ad676d1b2fec1ae2",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -88,7 +88,7 @@
   "js/rivals-search.js": "19ed4d03ecba155c47afbf08a47b7f6b0e290dc6f516315aac0d9c494641b843",
   "js/rivals-speech.js": "0ee82fb6a0229f83d6b099690803cf1295463d37ea03cbed320a43b3bbd0d7ed",
   "js/rivals-store.js": "5247f755985a5e77d028a558c9bacb6fc104f16307f4635b4448366cfe9f1d38",
-  "js/rivals-talk.js": "5f277618e74ff89c9534ca33d5874495c5e1912b8f4f453d58168e93169f7568",
+  "js/rivals-talk.js": "2cd752c5812a28c9c81789b30104c853762b3187bfb956eab54e4ef0b07a7189",
   "js/rivals-tracks.js": "25dcd69068a0609b922f2c07d31bebc352cd234ec0be3bd8f9b76bb8a69f2f63",
   "js/rivals-until.js": "ba1e5eeb2dea0546b849e9c954abb3fb0bcaa5ad568d87731a8dfd7a4d658081",
   "js/rivals-watch.js": "afa46ea83ba6bf1a24795439d54782ac0dbb834bc0015dd54f3bc2019c8fe4a4",
@@ -125,7 +125,7 @@
   "js/show-social.js": "af2bac6e380df1ad5a131f72604f68274e81f3c9c823d37a4d5cb9fd128c8a1c",
   "js/show-sponsors.js": "06c0d533f341588d5776c7337e3544d9a9a1f0835d8d9ccf4749d1dd86eddb40",
   "js/show-supper.js": "d770d5ecdd16b117a03bbe332c84d8ba75e3c7534d4e5e639d56b2ff594ad48e",
-  "js/show-talk.js": "d860c8c706d499650e9d4fd8cba5c8d32fd5c5b83a00b85893c0877dd28113eb",
+  "js/show-talk.js": "42f9d0338a92045b2c3d946f14ab94f7b962e2a2c8d920604f9a25d4f01c7eb6",
   "js/show-tests.js": "fb5f59a66dfe7066e4ae003f2f51baa9f77801dde3cf8ed07815a6539870b800",
   "js/show-toll.js": "7842f6eb7dc0675c0cf739bc9fef70e2f9b90de042af3e6e28c6f7f69bca9d54",
   "js/show-trial.js": "e4a1e7ea36da5a0a2c04078da1809acfced16e5db9fd1661013097285c34704e",
@@ -154,7 +154,7 @@
   "js/voice-questions.js": "6e7562e1a7ea70dcedf7f4aec6d277ab4cd7ffeadd3285e87ff2f14ddbe3acc0",
   "js/voice-sense.js": "e34c7ef9c7e6a41c13bdc5aaae109483af1b916160aedcd60229b5caba8b5622",
   "js/voice-weights.js": "ae2f6b186999c9a292f2c80c7cf1c15b4172d8c0ac283b1bbe04745afec9fbfa",
-  "js/voice.js": "a1cca436b16b947624b2dc296d9f75b42f9171aad8c54131e3a378ec9eef304d",
+  "js/voice.js": "0771fe4a3020a412a6642dbfde8f05fc75488c8d214056f3b952a39fbe8ec61f",
   "js/warm.js": "5f98cf7c8274166ba8dc27e0d0e56a58ffbd5f1a0c6ed7f51a37d95c89c75813",
   "js/water.js": "337bfe7e3b45a47fce2fd72f5363de75157dec6703b6dc73ccb59884e4d781cf",
   "js/weather.js": "60f91110d73262db541764f8f9c1ad66510461474323b74f9c261353ec8b8cac",
