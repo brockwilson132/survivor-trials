@@ -6,6 +6,7 @@ import { breaths } from './rivals-lives.js';
 import { createFree, TOWNS } from './voice-free.js';
 import { read } from './voice-sense.js';
 import { createChat, createMemory } from './voice-chat.js';
+import { createBrain } from './voice-brain.js';
 import { Panel, C, icon, text as put, box, FONT } from './ui-draw.js';
 const PART = { head: 'head', neck: 'neck', chest: 'ribs', belly: 'side', armL: 'left arm', armR: 'right arm', handL: 'left hand', handR: 'right hand', legL: 'left leg', legR: 'right leg', footL: 'left foot', footR: 'right foot' };
 const KIND = { food: (X, id) => X.isFood(id) && id !== 'nightberries', med: (X, id) => X.isMed(id), weapon: (X, id) => X.isWeapon(id), water: (X, id) => /bottle|filter/.test(id), rope: (X, id) => /rope|line/.test(id), fire: (X, id) => /lighter|torch/.test(id) };
@@ -15,7 +16,7 @@ export function createFreeTalk(G, R, X, V, M) {
   let convs = new Map(), gone = new Map(), tolls = 0, was = false, st = 'off', who = null, talkId = 0, tick = 0, page = 0, clock = 0, queue = [], hinted = 0, card = null, sent = null, chat = null, F = null, lift = 0;
   const live = () => G.state === 'play', conv = r => { let c = convs.get(r.id); if (!c) convs.set(r.id, c = { n: 0, at: -99, asked: null, topics: new Set(), used: new Set(), run: 0, log: [] }); return c; };
   const words = () => { if (F) return F; chat = S()?.chat || createChat({ memory: createMemory('talk'), rng: Math.random }); return F = createFree({ rng: Math.random, chat }); };
-  const T = { get state() { return st; }, get who() { return who; }, conv, brain: null, last: null, count: 0 };
+  const T = { get state() { return st; }, get who() { return who; }, conv, brain: createBrain(G), last: null, count: 0 };
 
   // --- who knows who is dead. A toll says that somebody died, not who.
   const seenBy = a => { let g = gone.get(a.id); if (!g) gone.set(a.id, g = { t: R.now, saw: [], told: [] }); return g; };
@@ -83,7 +84,7 @@ export function createFreeTalk(G, R, X, V, M) {
     if (c.run > 14 && live() && !r.allies.has(p)) { out.say += ' ' + words().line('enough', w.tone); out.end = true; c.enough = clock + 90; c.run = 0; }
     let ask = out.ask; if (!ask && !out.end && !m.fight && trust(r) > -.1 && !w.foe() && !c.asked && (!out.id || /^(hello|heal|town|howold|name|nice|sleepq|hungryq|joke|tellme|love|people|draw|pack|sorry|thanks|trustme|ally|time)$/.test(out.id)) && !/\?\s*$/.test(out.say) && Math.random() < .25 + (r.temper.talk ?? .5) * .35) ask = words().askBack(r, c, w, () => chat.next());
     // the brain may put the same thing in its own words; the outcome above stands whatever it says
-    let line = out.say; const b = T.brain || (T.brain = S()?.brain); if (b?.ready && line && !m.fight) { const s = await b.reply({ r, text: rd.text || text, line, id: out.id, conv: c, world: w, ask: ask?.text || null, log: c.log }); if (id !== talkId && who === r) return null; if (s) { line = s.text; if (s.asked) ask = { ...(ask || { id: 'ai', subj: 'talk', wants: 'open' }), text: null }; else if (s.text) ask = null; } if (!r.alive) return null; }
+    let line = out.say; const b = T.brain; if (b?.ready && line && !m.fight) { const s = await b.reply({ r, text: rd.text || text, line, id: out.id, conv: c, world: w, ask: ask?.text || null, log: c.log }); if (id !== talkId && who === r) return null; if (s) { line = s.text; if (s.asked) ask = { ...(ask || { id: 'ai', subj: 'talk', wants: 'open' }), text: null }; else if (s.text) ask = null; } if (!r.alive) return null; }
     const t = say(r, [out.pre, line, ask?.text]); if (ask) c.asked = { ...ask, text: ask.text || line }; c.end = out.end; if (sent === r) { m.wait = 0; m.lookAt = null; } else hold(r, Math.min(16, t + (out.end ? .5 : 7))); if (out.end) later(t, () => { if (m.lookAt === p) m.lookAt = null; if (live()) m.wait = 0; }, r);
     if (!live() && !hadPact && out.id === 'ally' && w.ally() && S()?.rooms?.room === 'canteen') later(t + .2, () => S()?.scenes?.planWith?.(r), r);
     log(c, text, line); T.last = { rival: r, text, line, id: out.id, asked: ask }; E.emit('talked', { rival: r, text, line, id: out.id }); return T.last; };
@@ -108,7 +109,7 @@ export function createFreeTalk(G, R, X, V, M) {
     if (hinted < 2 && (T._h = (T._h || 0) - dt) <= 0) { T._h = 1; const r = near(); if (r && r.pos.distanceTo(P().pos) < (live() ? 9 : 3) && (live() ? hinted < 2 : hinted < 1)) { hinted = live() ? 2 : 1; const mic = S()?.voice?.mode !== 'cards'; G.ui?.toast?.(`${mic ? 'Hold' : 'Press'} ${G.input.xr ? 'X' : 'T'} and talk to ${r.short}`, { icon: 'mic', seconds: 6 }); } }
     if ((T._w = (T._w || 0) - dt) <= 0) { T._w = .5; for (const r of R.list) { const c = convs.get(r.id); if (!c || c.end || !c.asked || clock - c.at > 30 || clock - c.at < 3 || !r.alive || r.mind.fight) continue; if (r.pos.distanceTo(P().pos) > (live() ? 11 : 5)) { c.end = true; c.asked = null; if (!c.left) { c.left = 1; say(r, [words().line('walkoff', tone(r))]); } if (live()) r.mind.wait = 0; r.mind.lookAt = null; } } } };
   T.stop = () => { queue = []; st = 'off'; who = null; strip.show(false); card = null; };
-  T.reset = () => { T.stop(); convs = new Map(); gone = new Map(); tolls = 0; was = false; clock = 0; hinted = 0; talkId++; T.last = null; T.count = 0; F?.reset(); T._h = T._w = 0; T.lone = -99; };
+  T.reset = () => { T.stop(); convs = new Map(); gone = new Map(); tolls = 0; was = false; clock = 0; hinted = 0; talkId++; T.last = null; T.count = 0; T.brain?.reset?.(); F?.reset(); T._h = T._w = 0; T.lone = -99; };
   T.knows = knows; T.falseNews = falseNews; T.say = say; T.world = world;
   G.save?.register?.('talks', { version: 1, save: () => ({ tolls, gone: [...gone].map(([k, g]) => [k, g.t, g.saw, g.told]), convs: [...convs].map(([k, c]) => [k, [...c.topics], [...c.used], c.log]) }), load: o => { tolls = o.tolls || 0; gone = new Map((o.gone || []).map(([k, t, saw, told]) => [k, { t, saw, told }])); convs = new Map(); for (const [k, tp, us, lg] of o.convs || []) convs.set(k, { n: 1, at: -99, asked: null, topics: new Set(tp), used: new Set(us), run: 0, log: lg || [] }); } });
   return T;

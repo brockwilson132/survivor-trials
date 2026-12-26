@@ -60,7 +60,7 @@ const ASKED = [
 const BACK = { fear: ['Yes. I’m scared of all of it. Ask me again when the door opens.', 'Of course I am. Anyone who says no is lying to you.'], kill: ['I tell myself I could. Then I look at people\'s faces.', 'I don’t know. I hope nobody makes me find out.', 'If somebody comes at me, yes. I think so.'], plan: ['Trees first. Then water, then somewhere high. I’m not going near those weapons.', 'I’m going to run until I can’t hear anyone, and then I’ll think.', 'If I told everyone that, it would stop being a plan.'], win: ['I have to believe it, or I wouldn’t get out of bed.', 'No. But I didn’t think I’d get this far either.'], how: ['Not good. Better for somebody asking.', 'I’ve been better. I can’t eat.', 'I’m all right as long as I don’t look at the clock.'] };
 const ME = { high: ['I like you. That’s what worries me.', 'I trust you more than anyone else in here. That isn’t saying much, but it’s true.'], mid: ['I haven’t decided. You seem decent. So does everybody, tonight.', 'I don’t want to hurt you. I can’t promise more than that.'], low: ['Honestly? I don’t trust you.', 'I wouldn’t turn my back on you.'] };
 /** Why each of them came, and who is at home, for when you ask. */
-const WHY = {
+export const WHY = {
   wielgosz: ['The gym I grew up in burned down, and nine families lost their savings in it. I want to pay them back.', 'My aunt. And nine families who are owed money.'],
   achterberg: ['I keep coming fourth because some judge says so. I want to win one thing nobody can argue with.', 'A sister. She’s prouder of me than I am.'],
   mabuza: ['A man kept me alive out there, and he’s stuck behind a border. This money gets him out.', 'Only Yusuf. He isn’t blood, but he’s family.'],
