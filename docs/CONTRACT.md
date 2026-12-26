@@ -83,6 +83,12 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - `show.rulings` (`show-rulings.js`): `call('price'|'truce'|'lines', who?)`, `now`, `truce()`, `priced(actor)`. Events `ruling`, `ruling-end`, `truce-broken`.
 - `show.draw` (`show-draw.js`): `town(actor)`, `from(actor)`, `coach`, `actor.how` ('drawn'|'signed'|'sent').
 
+- **The doors** (`show-release.js`, `G.show.release`): over the last 8 s of the count the doors rise to .8 (still blocking the way). After the horn `G.audio.quiet` goes to 1 for up to 15 s, which holds back sounds further than 4 m, the forest and the music. It ends early on a blow, 36 m from your door, or when somebody within 17 m is coming for you.
+- **Keeping watch** (`rivals-watch.js`, `R.watch`): a tired ally asks you. `card()` is the shared way to put a rival's short question to the player. Event `watch` {rival, how: begin | sound | done | hand | warned | left | stolen | hurt}. What they lay down are ordinary loose items; taking one is theft.
+- **An agreed end** (`rivals-until.js`, `R.until`): `n` is the number agreed, `early` how much sooner each ally secretly means to stop, `holds(r, player)` keeps `R.waver` still until then. Counts on `toll`. Events `until`, `until-early`, `parted`.
+- **Asking the coach** (`show-ask.js`, `G.show.ask`): one empty hand held overhead for 1.5 s, alone. Far off: told the direction. Within 45 m: nothing is said, then three quiet sounds from that way.
+- **After** (`show-after.js`): `S.talk.ask` needs `pos` and `look`, or its card stays at the middle of the map.
+
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
 - `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.
