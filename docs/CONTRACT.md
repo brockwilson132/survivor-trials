@@ -82,6 +82,14 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - `show.rulings` (`show-rulings.js`): `call('price'|'truce'|'lines', who?)`, `now`, `truce()`, `priced(actor)`. Events `ruling`, `ruling-end`, `truce-broken`.
 - `show.draw` (`show-draw.js`): `town(actor)`, `from(actor)`, `coach`, `actor.how` ('drawn'|'signed'|'sent').
 
+## Arenas
+`js/arena.js`, as `G.arena`. A match is played in one arena; everything that differs between them is data in `ARENAS` there, and other systems read `G.arena` instead of asking for an arena by name.
+- `id`, `name`, `uniform`, `favours`. Settled before every `G.reset` (so any `reset(seed)` may read it), kept with a saved match, and the same for everyone in it.
+- `uniform` `{cut: {top, layer, legs, boots}, colors: {top, layer, legs, boots, trim}, material, badge: {shape, color, at}, number: {at, color}}`. `clothes(uniform)` gives it in the shape of `looks.clothes`.
+- `favours` `{attribute: 0..1}` over `strength, endurance, agility, stealth, survival, charm`. A person's own are `actor.attributes[name]`, 0 to 1 with .5 ordinary; without them their skills stand in (`trait(actor, name)`).
+- `ease(actor, name)` is what a system multiplies a cost by: 1 where nothing is favoured, at most about 8% either way. An advantage is felt, it never decides a match.
+- The player must not be told the arena for certain before the doors open. `?arena=flood` fixes it for tests; a page opened with `?seed=` stays in the first arena unless told otherwise.
+
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
 - `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.
