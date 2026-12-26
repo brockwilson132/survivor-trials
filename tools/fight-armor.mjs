@@ -1,0 +1,4 @@
+// node tools/fight-armor.mjs [seed=5] [minutes=6] : who picks up and wears armor in a match with nobody playing. No browser.
+import { boot } from './rivals-stubs.mjs'; const [seed = 5, min = 6] = process.argv.slice(2).map(Number), G = await boot({ stub: [], skip: [], player: null }), on = {}, hits = { n: 0, stopped: 0, ruined: 0 };
+G.events.on('worn', e => { if (e.on) on[e.id] = (on[e.id] || 0) + 1; else if (e.ruined) hits.ruined++; }); G.events.on('armor', e => { hits.n++; hits.stopped += e.stopped; }); G.match.start({ quick: true, seed });
+for (let t = 0; t < min * 60; t += .1) G.step(.1); console.log(JSON.stringify({ seed, put_on: on, blows_on_armor: hits.n, stopped: +hits.stopped.toFixed(2), broken: hits.ruined, wearing: G.rivals.list.filter(r => r.alive && r.worn && Object.keys(r.worn).length).length, alive: G.rivals.list.filter(r => r.alive).length })); process.exit(Object.keys(on).length ? 0 : 1);
