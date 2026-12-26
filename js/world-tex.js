@@ -1,8 +1,8 @@
 // World textures, all made in code: a tiling surface array (colour + height, normals), a leaf atlas and a decal atlas.
 import * as THREE from 'three';
-export const L = { BARK: 0, MOSS: 1, FLOOR: 2, MUD: 3, CONCRETE: 4, PLANK: 5, STEEL: 6, ROCK: 7, MASONRY: 8, BARK2: 9, ROPE: 10, PANEL: 11 };
+import { L, mulberry } from './world-util.js';
+export { L, mulberry };
 const S = 512, M = S - 1, N = S * S;
-export const mulberry = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // Tiling value noise. fx, fy are lattice cells across the tile.
 function fbm(fx, fy, oct, seed, gain = .5) {

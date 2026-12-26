@@ -132,11 +132,18 @@ export const SOUNDS = {
   crowd_cheer: [3.2, 2, .5, 400, 6, d => crowd(d, 14, 1.25, 1.12, .5)],
   crowd_gasp: [1.6, 2, .5, 400, 6, d => crowd(d, 11, 1.1, .8, .45)],
   crowd_groan: [2.2, 2, .45, 400, 5, d => crowd(d, 12, .95, .72, .3)],
+  phone_click: [.5, 1, .5, 60, 5, d => { M(d, { f: 1250, g: .6, modes: WOOD }); M(d, { t: .07, f: 860, g: .5, modes: WOOD }); N(d, { t: .1, dur: .35, a: .02, f: 2300, q: .6, g: .25, p: .8 }); }],
+  caller_m: [2.8, 3, .5, 60, 6, d => line(d, ri(105, 135), male)], caller_f: [2.8, 3, .5, 60, 6, d => line(d, ri(185, 230), female)],
+  crowd_laugh: [2.4, 2, .5, 400, 6, d => { for (let i = 0; i < 9; i++) { const w = R() < .5, b = (w ? 230 : 130) * ri(.85, 1.25), t0 = R() * .5, form = w ? female : male; for (let k = 0; k < 6; k++) V(d, { t: t0 + k * ri(.15, .21), dur: .12, f: b * (1.25 - k * .06), f2: b * (1 - k * .05), form, form2: open, breath: .45, g: .3 * (1 - k * .12) }); } N(d, { dur: 2, a: .3, p: 1.8, f: 1200, q: .5, g: .14 }); }],
+  crowd_boo: [2.8, 2, .5, 400, 6, d => { for (let i = 0; i < 12; i++) { const w = R() < .4, b = (w ? 180 : 100) * ri(.85, 1.2); V(d, { t: R() * .6, dur: ri(1.2, 2), a: .2, p: 1.1, f: b, f2: b * .86, form: [330, 760, 2200], form2: [300, 680, 2100], breath: .25, g: .16 }); } N(d, { dur: 2.6, a: .4, f: 600, q: .5, g: .2 }); }],
+  crowd_murmur: [2.2, 2, .45, 400, 4, d => crowd(d, 10, .9, .97, .22)],
+  clink: [.4, 3, .22, 16, 1, d => { M(d, { f: ri(1700, 2900), g: .6, modes: STEEL.map(m => [m[0], m[1], m[2] * .25]) }); if (R() < .5) M(d, { t: .09, f: ri(1500, 2600), g: .4, modes: STEEL.map(m => [m[0], m[1], .03]) }); }],
   tick: [.05, 1, .22, 60, 3, d => M(d, { f: 900, g: .7, modes: [[1, 1, .008], [2.1, .4, .005]] })],
   select: [.3, 1, .35, 60, 4, d => { M(d, { f: 523, g: .6, modes: [[1, 1, .05], [2, .3, .03]] }); M(d, { t: .06, f: 784, g: .5, modes: [[1, 1, .06], [2, .2, .03]] }); }],
   back: [.25, 1, .3, 60, 4, d => M(d, { f: 330, g: .6, modes: [[1, 1, .06], [2, .3, .03]] })],
   splinter: [.4, 2, .6, 34, 4, d => { for (let i = 0; i < 6; i++) M(d, { t: i * ri(.01, .04), f: ri(500, 1400), g: .5, modes: WOOD }); N(d, { dur: .15, f: 2600, g: .5 }); }],
 };
+function line(d, b, form) { let t = 0; while (t < 2.4) { const L = ri(.09, .2); V(d, { t, dur: L + .04, a: .02, p: .8, f: b * ri(.93, 1.2), f2: b * ri(.85, 1.08), form, form2: [open, ee, uh][R() * 3 | 0], breath: .18, g: 1 }); t += L + (R() < .16 ? .2 : ri(.01, .04)); } N(d, { dur: 2.75, a: .02, p: .15, f: 2600, q: .5, g: .06 }); const H = svf('h', .8), P = svf('l', .8); for (let i = 0; i < d.length; i++) d[i] = Math.tanh(P(H(d[i], 380), 2900) * 2.6); } // a voice down a telephone
 function talk(d, b, form) { for (let i = 0, t = 0; t < .75; i++) { const L = ri(.09, .19); V(d, { t, dur: L + .04, a: .02, p: .8, f: b * ri(.95, 1.2), f2: b * ri(.85, 1.05), form, form2: [open, ee, uh][R() * 3 | 0], breath: .2, g: .9 }); t += L + ri(.01, .05); } }
 
 // Beds: [seconds, level, reach, recipe]. The end is blended into the start so they repeat without a seam.
@@ -150,6 +157,7 @@ export const LOOPS = {
   fire: [5, .5, 20, d => { slow(d, 'b', 280, 90, .6, .8, 6); scatter(d, 170, t => N(d, { t, dur: ri(.004, .02), f: ri(1200, 5200), q: 1.5, g: ri(.1, .9) })); }],
   motor: [3, .7, 75, d => { let p = 0; const F = svf('l', 1.4); for (let i = 0; i < d.length; i++) { p += 74 * (1 + .008 * Math.sin(i / SR * TAU)) / SR; const t = p % 1; d[i] += F((2 * t - 1) + .6 * (2 * (p * 2.98 % 1) - 1), 950 + 350 * Math.sin(p * TAU / 8)) * .5; } for (let t = 0; t < 2.95; t += .11) M(d, { t, f: 640, g: .16, modes: STEEL.map(m => [m[0], m[1], .03]) }); }],
   crowd: [7, .22, 90, d => { slow(d, 'b', 560, 160, .8, .7, 4); for (let i = 0; i < 26; i++) { const w = R() < .5; V(d, { t: ri(0, 6), dur: ri(.3, .9), f: (w ? 200 : 115) * ri(.9, 1.2), form: w ? female : male, form2: uh, breath: .4, g: .1 }); } }],
+  hum: [5, .3, 0, d => { for (let i = 0; i < d.length; i++) { const t = i / SR; d[i] += Math.sin(t * TAU * 60) * .5 + Math.sin(t * TAU * 120) * .28 + Math.sin(t * TAU * 180) * .1; } slow(d, 'b', 1900, 300, .6, .12, 2); scatter(d, 5, t => M(d, { t, f: 1500, g: .12, modes: WOOD })); }],
   flies: [4, .2, 6, d => { for (const f of [178, 203]) { let p = 0; for (let i = 0; i < d.length; i++) { const t = i / SR; p += f * (1 + .06 * Math.sin(t * TAU * .5 + f)) / SR; d[i] += (2 * (p % 1) - 1) * .22 * (.5 + .5 * Math.sin(t * TAU * .75 + f)); } } }],
 };
 function slow(d, k, f, sw, q, g, rate) { const F = svf(k, q), L = d.length, a = R() * 9, b = R() * 9; for (let i = 0; i < L; i++) { const u = i / L * TAU, m = Math.sin(u * rate + a) * .6 + Math.sin(u * (rate + 3) + b) * .4; d[i] += F(R() * 2 - 1, f + sw * m) * g * (.72 + .28 * m); } }

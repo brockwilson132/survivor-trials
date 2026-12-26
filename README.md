@@ -17,8 +17,9 @@ Play: https://brockwilson132.github.io/survivor-trials/
 
 1. Open the Browser app in the headset and go to the address above.
 2. Wait for the title page to finish loading, then choose **Enter VR** and allow it if the browser asks.
-3. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger.
-4. Choose **Practice first** or **Straight to release**.
+3. If the title page shows a microphone button and you want to answer out loud, press it before you enter VR. It is optional. See **Microphone and speech**.
+4. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger.
+5. Choose **Practice first** to play the days before the match (about 15 minutes), or **Straight to release** to start at the doors.
 
 After the first complete visit the game is kept on the device and also opens without a connection. When you are online it checks for a new version each time it opens and downloads only the files that changed.
 
@@ -107,7 +108,7 @@ The game is made for hands. On a screen you can answer people who approach you, 
 
 ## First things to try
 
-1. Choose **Practice first**. There are three sessions of 75 seconds. Try the bow and the climbing wall, and look steadily at a rival to see how good they are. The amber button on the hall sign skips ahead.
+1. Choose **Practice first**. There are three sessions of about 85 seconds. Try the bow and the climbing wall, and look steadily at a rival to see how good they are. To leave any part early, pause and choose **Skip this part**.
 2. Reach over each shoulder and to your belt until it is automatic. You will need it in the dark.
 3. When the doors open, decide quickly: run for the gear marked with orange flags, farthest out and best, or take what is near and get into the trees.
 4. Drink early, but river water can make you sick. Boil it in a bottle at a fire, or filter it.
@@ -116,9 +117,26 @@ The game is made for hands. On a screen you can answer people who approach you, 
 7. Look at the wrist display for the time to the next rise, and climb before the siren, not after it.
 8. Stand still with your hands low when someone comes near. Not everyone wants a fight.
 
-## Showcase
+## The days before
 
-After practice you have two minutes alone at the same stations in front of four sponsors. Each one values different work. If any sponsor's bar reaches 60, you earn one drum to call during the match.
+**Practice first** plays these in order. Each part can be skipped from the pause menu.
+
+1. **Arrival.** The twenty of you meet.
+2. **Practice.** Three sessions in the hall. Rivals train too, and some come over to talk. What you show, others see.
+3. **The wait.** You sit outside while others are called in.
+4. **The trial.** You are alone in the hall with producers behind the glass. Nobody tells you what they want, and no marks appear. Do anything, or nothing, and leave when you like.
+5. **The canteen.** One sheet hangs there: twenty names in order, with no reasons. The same turn can land a few places higher or lower in another match. The top six each earn one drum to call during the match. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
+6. **The interview.** Callers ask four or five questions while the crowd listens. Good answers win favour, and favour brings sponsors. The game may hold you to a promise you make here.
+
+## Microphone and speech
+
+You can answer in your own words in the hall, the canteen and the interview, or choose one of four written answers. The game is complete without a microphone.
+
+- **Permission** is asked for only when you press the microphone button on the title page.
+- **To speak**, hold the button on the desk, or point at the bar on the card and hold the trigger. On a keyboard, hold T. The microphone is used only while you hold.
+- **Turning speech into words** is done by the browser. Depending on the browser, it may send your voice to its maker's speech service. The game cannot control that. Choose the written answers if you do not want it.
+- **Reading the words** is done on your device with simple rules. The game itself sends your words nowhere, records no sound, and keeps no text after the match.
+- **It often misses the point of everyday speech.** On 40 test answers it had never seen, it named the intended tone in 13 and picked a wrong one in 2. It treated the rest as neutral, which costs you nothing. Short, direct answers work best, and you can say an answer again once. It is a game rule, not a judgement of your real feelings or honesty.
 
 ## Settings
 
@@ -135,6 +153,9 @@ Open them from the gear button beside the contestant card, or pause during a mat
 | Blood | Low, Full, Heavy | Low removes blood spray and stains. Wounds stay visible |
 | Rivals | Easier, Fair, Hard | Changes how well they fight, how much their hits hurt you and how soon the producers interfere |
 | Volume | 0 to 100 | All sound |
+| Own body | On, Off | Shows or hides your own body when you look down |
+| Graphics | High, Low | Low is easier on the headset |
+| Microphone | On, Off | Off always uses the written answers. It shows Cards when speech is not available |
 
 Settings and records are saved in the browser on your device. Every match starts fresh; nothing else carries over.
 
@@ -142,6 +163,7 @@ Settings and records are saved in the browser on your device. Every match starts
 
 - **It has not been tested on a real headset.** It has been run in a desktop browser and an emulated Quest 3. Speed, comfort, hand angles and reach distances still need checking on the device.
 - Frame rate at 72 Hz with all twenty people on the map has not been measured on the device.
+- Speaking has only been tested with typed text and a stand-in for the browser's speech service, not with a real voice or headset. If it does not work, the written answers do.
 - Controllers only. Hand tracking without controllers does not work.
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
 - There is no online play and no saving in the middle of a match.
@@ -153,3 +175,10 @@ Settings and records are saved in the browser on your device. Every match starts
 - 3D engine: [three.js](https://threejs.org), release 188, copyright 2010-2026 three.js authors, used under the MIT License. The full text is in `vendor/three.LICENSE`.
 - The world, people, models, textures, text and sounds are original and are generated by the game's own code. Nothing was downloaded for them.
 - No licence has been chosen yet for the game's own code and content.
+
+## What is new
+- A different forest each match: old forest, narrow channels, island lake, ravine or drowned village.
+- The days before the match: training, a judged trial, the canteen and a spoken interview.
+- A deadlier opening, betrayals with a motive, and a last fight around the lit bridge.
+- You can see your own body. Turn it off under Own body in settings.
+- New trees, ground, water, light, skin, cloth and weapons. Graphics start on Low. Choose High in settings, then reload the page.

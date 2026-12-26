@@ -1,0 +1,61 @@
+# Used for tuning, after everyday.txt had been scored once.
+oh great, brilliant, another question | feeling | funny,defiant,evasive | x
+yeah this is going really well | feeling | funny | a
+wow, thanks for that | open | funny,defiant | 
+oh absolutely loving it, best week ever | feeling | funny | a
+I'm so excited I could be sick | feeling | funny,honest | a
+um I mean, I'd like to think I'd stop | yesno | warm,honest | a
+I probably wouldn't, if I'm being straight | yesno | honest | a
+I don't think I could, no | yesno | honest,warm,plain | a
+I want to say yes but I don't know | yesno | honest | a
+sorry, say that again | fact | evasive,plain | x
+pardon | fact | evasive,plain | x
+hang on, what | fact | evasive,plain | x
+can you say it louder, there's rain | fact | evasive,plain | x
+I'd rather leave that where it is | fact | evasive | x
+that's a bit personal | fact | evasive | x
+you don't need to know that | fact | evasive,cold | x
+I'm not getting into it | reason | evasive | x
+let's not | fact | evasive | x
+what's it to you | reason | evasive,defiant | x
+I can't really talk about him | person | evasive | x
+I'd get out of his way sharpish | person | humble,plain,funny | a
+she could snap me like a twig | person | humble,funny | a
+he's twice my size | person | humble,plain,honest | a
+he scares me a bit, not gonna pretend | person | honest | a
+I don't like him, never have | person | cold,honest | a
+he's a snake | person | cold | a
+I wouldn't turn my back on her | person | cold,honest | a
+don't trust a word he says | person | cold,honest | a
+she's been good to me, that's all I'll say | person | warm | a
+he makes me laugh | person | warm | a
+he sat up with me when I was ill | person | warm | a
+we just clicked, I suppose | person | warm,plain | a
+I made a right mess of it | fact | humble,honest,funny | a
+I couldn't hit a barn door | fact | humble,funny | a
+I dropped it on my own foot | fact | funny,humble,honest | a
+it went all right in the end | fact | plain,humble | a
+bit of a disaster really | fact | humble,honest,funny | a
+I surprised myself actually | fact | humble,boastful,plain | a
+no one's done it faster, I checked | fact | boastful | a
+I'm just better at this than they are | fact | boastful | a
+you're looking at your winner, love | open | boastful,funny | a
+do what you like, I'm still going in | feeling | defiant | a
+put me wherever you want on your list | feeling | defiant | a
+they don't know me | feeling | defiant,cold | a
+I've had doors shut on me all my life | feeling | defiant,honest | a
+I haven't stopped shaking | feeling | honest | a
+I miss my own bed | feeling | honest,warm,funny | a
+I've been sick twice today | feeling | honest | a
+my hands won't keep still | feeling | honest | a
+nobody else was going to pay it | reason | honest,plain | a
+they were going to take the house | reason | honest | a
+it was this or lose the van | reason | honest,funny | a
+didn't have a lot of choice did I | reason | honest,defiant | a
+she'd do the same for me | person | warm | a
+I'll take my chances on my own thanks | yesno | cold,plain | a
+one of us is going home and it's me | plan | boastful,cold | a
+if they come at me, that's their lookout | yesno | cold,defiant | a
+love you all, bye | open | warm | a
+is anyone else hungry | open | funny | a
+have you got the football score | open | funny | a

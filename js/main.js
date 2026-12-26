@@ -7,12 +7,12 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.xr.enabled = t
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(75, 1, .05, 600), rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 const L = {}, events = { on(n, f) { (L[n] ||= []).push(f); return () => { L[n] = L[n].filter(x => x !== f); }; }, emit(n, d = {}) { for (const f of L[n] || []) try { f(d); } catch (e) { console.error('event ' + n, e); } } };
 let seed = 1; const rng = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, rng, time: 0, dt: 0, paused: false, state: 'menu', settings: { snapTurn: true, vignette: true, seated: false, gore: 1, volume: .9, difficulty: 1, height: 0 }, tmp: { v: new THREE.Vector3(), s: new THREE.Vector3() }, seed: v => { seed = v | 0; } };
+export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, rng, time: 0, dt: 0, paused: false, state: 'menu', settings: { snapTurn: true, vignette: true, seated: false, gore: 1, volume: .9, difficulty: 1, height: 0, quality: 'low' }, tmp: { v: new THREE.Vector3(), s: new THREE.Vector3() }, seed: v => { seed = v | 0; } };
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
 G.input = createInput(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
-export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
+export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 for (const [, s] of live) await s.init?.();
@@ -24,7 +24,7 @@ const warm = () => {
     const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name, trade: r.trade, area: r.area }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
     scene.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); for (const on of sun ? [true, false] : [false]) { if (sun) { sun.castShadow = on; renderer.shadowMap.needsUpdate = on; } renderer.render(scene, camera); }
   } catch (e) { console.warn('warm', e.message); } finally { for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const o of extra) o.removeFromParent(); if (sun) sun.castShadow = cast; renderer.shadowMap.needsUpdate = true; } };
-if (!params.has('still')) warm();
+if (!params.has('still')) { warm(); G.look?.warm?.(); }
 const cost = G.cost = {};
 G.step = dt => { G.dt = dt; G.input.update(dt); if (!G.paused) G.time += dt; for (const [n, s] of live) if (s.update && (!G.paused || s.always)) { const t = performance.now(); s.update(dt); cost[n] = (cost[n] || 0) * .95 + (performance.now() - t) * .05; } };
 G.draw = () => renderer.render(scene, camera);

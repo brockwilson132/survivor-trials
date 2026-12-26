@@ -1,6 +1,7 @@
 // Two visible hands and whatever they hold. Held things are sprung bodies: the real hand sets a target, mass and balance decide how fast the thing gets there.
 import * as THREE from 'three';
 import { makeHand, gripPose, POSES } from './player-handmesh.js';
+import { weaveOf } from './look-cloth.js';
 import { shapeOf } from './combat-shape.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, SIDES = ['left', 'right'], other = s => s === 'left' ? 'right' : 'left', FX = new THREE.Vector3(0, 0, -1), AX = new THREE.Vector3(1, 0, 0), FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
 
@@ -10,11 +11,11 @@ export function createHands(G, P) {
   for (const s of SIDES) H[s] = mk(s);
   const S = { H, near: { left: null, right: null } }; let near = 0; const slip = { left: 0, right: 0 };
   S.init = () => { for (const s of SIDES) { const h = H[s].vis = makeHand(s === 'left'); rig.add(h.root); } S.look(A.looks); };
-  S.look = l => { for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, l?.clothes ? l.clothes.layerColor ?? l.clothes.topColor : 0x3b4c4f); };
+  S.look = l => { for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, l?.clothes ? (l.clothes.layer && l.clothes.layer !== 'vest' ? l.clothes.layerColor : null) ?? l.clothes.topColor : 0x3b4c4f, weaveOf(l?.clothes)); };
   S.wrist = s => H[s].vis ? H[s].vis.wrist : G.input.hands[s].pos; S.palm = s => H[s].vis ? H[s].vis.palm : G.input.hands[s].pos;
   S.load = () => { let m = 0; for (const s of SIDES) if (H[s].item) m += H[s].shape.mass; return m + (P.gear?.mass?.() || 0); };
   S.reset = () => { for (const s of SIDES) { const h = H[s]; if (h.item) { G.items?.remove?.(h.item); h.item.mesh?.removeFromParent(); } Object.assign(h, { item: null, shape: null, support: null, over: null, stuck: null, grab: null, latch: false, fresh: true, flip: false }); if (h.vis) { h.vis.U.uBlood.value = h.vis.U.uMud.value = h.vis.U.uWet.value = 0; } } };
-  S.stain = (blood = 0, mud = 0) => { for (const s of SIDES) { const U = H[s].vis?.U; if (!U) continue; U.uBlood.value = cl(U.uBlood.value + blood, 0, .8); U.uMud.value = cl(U.uMud.value + mud, 0, .5); } };
+  S.stain = (blood = 0, mud = 0) => { P.body?.stain(blood); for (const s of SIDES) { const U = H[s].vis?.U; if (!U) continue; U.uBlood.value = cl(U.uBlood.value + blood, 0, .8); U.uMud.value = cl(U.uMud.value + mud, 0, .5); } };
 
   // ---- taking and letting go ----
   const latchMode = () => G.settings.toggleGrip ?? !G.input.xr;
@@ -96,7 +97,7 @@ export function createHands(G, P) {
       else if (P.gear.open === s) pose = gripPose(.012); else if (h.grab) pose = gripPose(.028);
       else pose = c.down.squeeze ? c.down.trigger ? POSES.fist : POSES.hook : P.mode === 'swim' ? POSES.paddle : c.trigger > .5 ? POSES.pinch : S.near[s] ? POSES.open : POSES.relax;
       if (h.over) { p = t.copy(h.over.pos).applyMatrix4(inv); if (h.over.quat) qq = q.copy(riq).multiply(h.over.quat); pose = h.over.pose || POSES.hook; }
-      vis.root.position.copy(p); vis.root.quaternion.copy(qq); if (!h.over && !h.item && !hold && G.combat?.offset) G.combat.offset(s, vis.root); vis.pose(pose, k); vis.root.updateMatrixWorld(true); vis.points(); if (P.shoulder) vis.forearm(P.elbow(s), P.shoulder[s]); vis.root.updateMatrixWorld(true);
+      vis.root.position.copy(p); vis.root.quaternion.copy(qq); if (!h.over && !h.item && !hold && G.combat?.offset) G.combat.offset(s, vis.root); vis.pose(pose, k); vis.root.updateMatrixWorld(true); vis.points(); if (P.shoulder) vis.forearm(P.elbow(s), P.body?.shoulder[s] || P.shoulder[s]); vis.root.updateMatrixWorld(true);
       if (P.submerged || G.input.hands[s].pos.y < (G.water?.level ?? -1e9)) { vis.U.uBlood.value *= Math.exp(-dt * .5); vis.U.uMud.value *= Math.exp(-dt * .8); vis.U.uWet.value = 1; } else vis.U.uWet.value = Math.max(G.weather?.rain > .3 ? .6 : 0, vis.U.uWet.value - dt * .03); }
     // light touch when something can be taken; checked a few times a second
     if ((near -= dt) < 0) { near = .12; for (const s of SIDES) { const h = H[s]; if (h.item || h.support || P.climbing) { S.near[s] = null; continue; } const it = pickNear(s, .3) && S.nearD < .25 || !!climbable(S.palm(s), .15); if (it && !S.near[s]) I.hands[s].pulse(.12, 12); S.near[s] = it; } }

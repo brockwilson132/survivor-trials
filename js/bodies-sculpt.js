@@ -96,13 +96,18 @@ export function sculpt(spec) {
   }
   const yTop = .853 * H, yBot = .490 * H;
   const chestSoft = f ? (Y ? .002 : .010) + fa * .010 : 0;
+  let cut = false;
   function body(x, y, z) {
-    x = abs(x); let t = torso(x, y, z), lo = coat ? hem : yBot; t = smax(t, y - yTop, .01); if (y < lo + .05) t = smax(t, lo - y, .012);
+    x = abs(x); let t = torso(x, y, z), lo = coat ? hem : yBot; t = smax(t, y - (cut ? .838 * H : yTop), .01); if (y < lo + .05) t = smax(t, lo - y, .012);
     if (chestSoft && y > .66 * H) t = smin(t, ell(x, y, z, .046 * H, .722 * H, -.036 * H - tk * .6, .040 * H, .034 * H, .022 * H + chestSoft + tk * .4), .065);
     if (y < hp[1] + .14) { const l = leg(x, y, z); t = coat && y > hem ? min(t, l) : smin(t, l, .035); }
     if (y > .76 * H) t = smin(t, cap(x, y, z, .020 * H, .858 * H, .020 * H, .088 * H, (f ? .8145 : .8175) * H, .008 * H, (f ? .0135 : .0165) * H + mu * .004 + tk * .6, .0125 * H + tk * .6), .045);
-    const a = arm(x, y, z); return smin(t, a, lerp(.012, .050, ss(sh[1] - .13, sh[1] - .02, y)));
+    let a = arm(x, y, z); if (cut) { const s = (x - sh[0]) * ad[0] + (y - sh[1]) * ad[1]; a = smax(a, s - .060, .025); } return smin(t, a, lerp(.012, .050, ss(sh[1] - .13, sh[1] - .02, y)));
   }
+  // The player's own body: no arms past the shoulder, because their hands have arms already.
+  // Its chest and belly are a little flatter, since the eyes sit further forward over them than a mirror would show.
+  const slim = (y, z) => z < 0 ? z * (1 - .30 * ss(.48 * H, .60 * H, y)) : z;
+  const trunk = (x, y, z) => { cut = true; const d = body(x, y, z); cut = false; return d; };
   const armS = (x, y) => (abs(x) - sh[0]) * ad[0] + (y - sh[1]) * ad[1];
   const sd = (hash(P.id) % 97) * 1.7, stiff = P.top === 'rashguard' && !Y ? .25 : coat || P.layer === 'jacket' ? 1.15 : 1;
   // Cloth folds: compression rings at elbows, knees and cuffs, drape across the torso.
@@ -172,7 +177,7 @@ export function sculpt(spec) {
     d = smin(d, cap(x, y, z, 0, .07, .002, 0, .150, .006, .046, .049), .03);
     const w = z < -.05 ? lerp(.037, .050, ss(-.04, -.13, z)) * sqrt(max(0, 1 - ss(-.155, -.222, z) * .8)) : .037 + .001 * z, sole = max(max(abs(x - cx) - w, max(-.216 - z, z - .068)), abs(y - .012) - .012); return smin(d, max(sole, y - .024), .008) * fg;
   }
-  return { P, H, J, F, O, hs, sh, el, wr, ad, ul, fl, hl, hg, hp, kn, an, to, hem, sleeveEnd, sl, open, layerSleeve: !!(Y && Y[1]), body, arm, leg, torso, head, hand, palm, finger, FP, FR, boot, fold, handToRest, armS, armR, legR, nr, fg, tk,
+  return { P, H, J, F, O, hs, sh, el, wr, ad, ul, fl, hl, hg, hp, kn, an, to, hem, sleeveEnd, sl, open, layerSleeve: !!(Y && Y[1]), body, trunk, slim, arm, leg, torso, head, hand, palm, finger, FP, FR, boot, fold, handToRest, armS, armR, legR, nr, fg, tk,
     // Distance in rest space for the whole person; used to put wounds on the surface.
     full(x, y, z) { const h = head(x / hs, (y - O[1]) / hs, (z - O[2]) / hs) * hs; return min(h, body(x, y, z), boot(abs(x), y, z)); } };
 }
@@ -215,14 +220,22 @@ const hr = (t, k) => { let i = 0; while (i < HR.length - 2 && HR[i + 1][0] < t) 
 const WP = [[0, 0], [.14, .25], [.23, .34], [.34, .43], [.38, .50], [.77, .77], [.85, .86], [1, 1]], warp = t => { let i = 0; while (i < 6 && WP[i + 1][0] < t) i++; return lerp(WP[i][1], WP[i + 1][1], (t - WP[i][0]) / (WP[i + 1][0] - WP[i][0])); };
 export function headRay(S, t, ang, fn = S.head, start = .03) { const oy = hr(t, 1), e = hr(t, 2), of = hr(t, 3), ce = cos(e), dx = sin(ang) * ce, dy = sin(e), dz = -cos(ang) * ce; let r = start; for (let i = 0; i < 26; i++) { const d = fn(dx * r, oy + dy * r, -of + dz * r); r -= d * .85; if (abs(d) < 5e-5) break; } return [dx * r, oy + dy * r, -of + dz * r, dx, dy, dz]; }
 
-export function meshBody(S, lod) {
-  const o = mkOut(), L = LODS[lod], { J, H, sh, ul, fl, hp, kn, an, O, hs, ad } = S, W = (x, y, z) => {
+const weigher = S => { const { H, sh, ul, fl, hp, kn, an, ad } = S; return (x, y, z) => {
     const s = S.armS(x, y), R = x > 0, a = abs(x), r = [], px = a - sh[0] - ad[0] * s, py = y - sh[1] - ad[1] * s, rr = hypot(px, py, z - sh[2]), wd = lerp(.045, .012, ss(.03, .15, s)), aw = ss(-.05, .07, s) * ss(2.1, 1.4, rr / lerp(S.armR[0] + .02, S.armR[1] + .02, cl(s / ul))) * ss(-wd, wd, S.torso(a, y, z) - S.arm(a, y, z));
     const lw = ss(hp[1] + .045, hp[1] - .075, y); let tw = 1 - max(aw, lw);
     if (aw > 0) { const k = ss(ul - .045, ul + .045, s), h = ss(ul + fl - .02, ul + fl + .015, s); r.push([B[R ? 'uarmR' : 'uarmL'], aw * (1 - k)], [B[R ? 'farmR' : 'farmL'], aw * k * (1 - h)], [B[R ? 'handR' : 'handL'], aw * k * h]); }
     if (lw > 0) { const k = ss(kn[1] + .05, kn[1] - .05, y), side = y > hp[1] - .1 ? ss(-.022, .022, x) : R ? 1 : 0, q = lw * (1 - aw), t = q * (1 - k); r.push([B.thighR, t * side], [B.thighL, t * (1 - side)]); const e = ss(an[1] + .05, an[1] - .01, y); r.push([B[R ? 'shinR' : 'shinL'], q * k * (1 - e)], [B[R ? 'footR' : 'footL'], q * k * e]); }
     if (tw > 0) { const h = ss(.625 * H, .555 * H, y), c = ss(.655 * H, .735 * H, y), n = ss(.825 * H, .855 * H, y), v = ss(.05 * H, .10 * H, a) * ss(.75 * H, .81 * H, y) * .7; r.push([B.hips, tw * h], [B.spine, tw * (1 - h) * (1 - c)], [B.chest, tw * c * (1 - n) * (1 - v)], [B[R ? 'clavR' : 'clavL'], tw * c * (1 - n) * v], [B.neck, tw * n]); }
-    return [r, aw, lw]; };
+    return [r, aw, lw]; }; };
+function boots(o, S, cell) { const { an } = S; for (const k of [1, -1]) {
+    const BW = (x, y, z) => { const s = k > 0 ? 'R' : 'L', a = ss(an[1] + .055, an[1] + .11, y), t = ss(S.to[2] + .03, S.to[2] - .02, z); return [[B['shin' + s], a], [B['foot' + s], (1 - a) * (1 - t)], [B['toe' + s], (1 - a) * t]]; }, g = S.fg;
+    const bd = (x, y, z) => S.boot(x * k, y, z); nets(bd, [k * an[0] - .07 * g, -.03, an[2] - .245 * g], [k * an[0] + .07 * g, .215 * g, an[2] + .09 * g], cell, (x, y, z) => { grad(bd, x, y, z, .004); const n = [...nrm]; return vert(o, x, max(0, y), z, ...n, BW(x, y, z), k > 0 ? 1 : 0, 0, occ(bd, x, y, z, n, .02) * lerp(.6, 1, ss(0, .05, y)), 3); }, o); } }
+/** Torso, legs and boots only, for looking down at yourself. */
+export function meshSelf(S) { const o = mkOut(), { H, sh } = S, W = weigher(S), f = S.trunk, up = { [B.uarmR]: B.clavR, [B.farmR]: B.clavR, [B.handR]: B.clavR, [B.uarmL]: B.clavL, [B.farmL]: B.clavL, [B.handL]: B.clavL }; let aw0 = 0; const folded = (x, y, z) => f(x, y, z) - S.fold(x, y, z, aw0), r = sh[0] + .12;
+  nets(f, [-r, .055 * H, -.27], [r, .885 * H, .25], .0240 * H / 1.75, (x, y, z) => { const [w, aw, lw] = W(x, y, z); aw0 = aw; for (const b of w) b[0] = up[b[0]] ?? b[0]; grad(f, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, .007); const n = [...nrm]; return vert(o, x, y, S.slim(y, z), ...n, w, aw, lw, occ(f, x, y, z, n, .035), 0); }, o);
+  boots(o, S, .0165); return pack(o); }
+export function meshBody(S, lod) {
+  const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
   nets(S.body, [-(S.wr[0] + .09), .055 * H, -.27], [S.wr[0] + .09, .885 * H, .25], L.body, (x, y, z) => {
     const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
@@ -234,10 +247,7 @@ export function meshBody(S, lod) {
     if (lod > 1) { q[0] *= 1.035; q[1] *= 1.02; q[2] *= 1.035; } if (lod > 1 && sm > 0) { const st = styleOf(S), c = st?.[5]?.curtain, th = thick(S, q[0], q[1], q[2], sm) + (c && q[1] < .03 ? .018 : 0); q[0] += q[3] * th; q[1] += q[4] * th; q[2] += q[5] * th; }
     hv.push(vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], ...n, [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, q[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, q[1]))]], .5 + sm * 12, bm, ao, 1)); }
   const hi = (i, j) => i ? base + 1 + (i - 1) * C + (j % C + C) % C : base; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { if (i) o.i.push(hi(i, j), hi(i, j + 1), hi(i + 1, j + 1), hi(i, j), hi(i + 1, j + 1), hi(i + 1, j)); else o.i.push(base, hi(1, j + 1), hi(1, j)); }
-  collars(o, S, lod); ears(o, S, lod); for (const k of [1, -1]) { hands(o, S, L, k, lod);
-    // Boots
-    const BW = (x, y, z) => { const s = k > 0 ? 'R' : 'L', a = ss(an[1] + .055, an[1] + .11, y), t = ss(S.to[2] + .03, S.to[2] - .02, z); return [[B['shin' + s], a], [B['foot' + s], (1 - a) * (1 - t)], [B['toe' + s], (1 - a) * t]]; }, g = S.fg;
-    const bd = (x, y, z) => S.boot(x * k, y, z); nets(bd, [k * an[0] - .07 * g, -.03, an[2] - .245 * g], [k * an[0] + .07 * g, .215 * g, an[2] + .09 * g], L.boot, (x, y, z) => { grad(bd, x, y, z, .004); const n = [...nrm]; return vert(o, x, max(0, y), z, ...n, BW(x, y, z), k > 0 ? 1 : 0, 0, occ(bd, x, y, z, n, .02) * lerp(.6, 1, ss(0, .05, y)), 3); }, o); }
+  collars(o, S, lod); ears(o, S, lod); for (const k of [1, -1]) { hands(o, S, L, k, lod); } boots(o, S, L.boot);
   return pack(o);
 }
 // Collars and hoods give the neckline a real edge. Profiles are [out from the neck, up] in metres.
@@ -277,4 +287,4 @@ function hands(o, S, L, k, lod) {
 }
 function pack(o) { const n = new Int8Array(o.n.length); for (let i = 0; i < n.length; i++) n[i] = Math.round(cl(o.n[i], -1, 1) * 127); return { p: new Float32Array(o.p), n, si: new Uint8Array(o.si), sw: new Uint8Array(o.sw), r: new Uint8Array(o.r), i: o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i) }; }
 export { mkOut, vert, grad, pack, nets, occ, hr, smin, smax, ell, cap, ss, cl, lerp, hash };
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const { key, spec, lods } = e.data, S = sculpt(spec); for (const lod of lods) { const g = meshBody(S, lod), h = meshHair(S, lod); self.postMessage({ key, lod, g, h, last: lod === lods[lods.length - 1] }, [...Object.values(g), ...(h ? Object.values(h) : [])].map(a => a.buffer)); } };
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const { key, spec, lods } = e.data, S = sculpt(spec); for (const lod of lods) { const me = lod === 'self', g = me ? meshSelf(S) : meshBody(S, lod), h = me ? null : meshHair(S, lod); self.postMessage({ key, lod, g, h, last: lod === lods[lods.length - 1] }, [...Object.values(g), ...(h ? Object.values(h) : [])].map(a => a.buffer)); } };

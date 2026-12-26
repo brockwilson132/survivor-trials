@@ -1,0 +1,61 @@
+# Sixty everyday answers, written the way people talk. Never tuned against.
+um, I dunno, I just, I needed to do something I guess | reason | honest,evasive,plain,humble | a
+yeah no it's fine, it's all fine, everything's great | feeling | funny,evasive,plain,defiant | a
+oh sure, I'm having the time of my life | feeling | funny,defiant | a
+well I mean, look, I'm not gonna sit here and say I'm not scared | yesno | honest | a
+uh, the guy with the beard? he's, he's alright actually | person | warm,plain | a
+she's trouble that one | person | cold,plain,honest | a
+I mean what do you think | feeling | evasive,defiant | x
+my kids think I'm on a work trip so, yeah | person | honest,warm,funny | a f
+honestly? I just want to go to bed | feeling | honest,funny | a
+like, I trained hard, I did what they said, I don't know what else you want | fact | defiant,honest,plain,humble | a
+it was a bit rubbish wasn't it, my shooting | fact | humble,honest,funny | a
+oh I was brilliant, did you not see, I hit the wall and everything | fact | funny | a
+yeah I'd, I'd probably, I don't know, I'd let him go I think | plan | warm,honest | a v:mercy
+nah. nah I couldn't do that | yesno | warm,honest,plain | a
+if it's him or me then sorry mate | yesno | cold,honest,funny | a
+I've got a bad feeling about the water if I'm honest with you | feeling | honest | a
+everyone keeps asking me that and I still haven't got an answer | reason | honest,evasive | 
+because my rent's due | reason | honest,funny,plain | a
+right well I'm not the biggest and I'm not the fastest but I don't get bored | fact | humble,honest,funny,plain,defiant | a
+um can you repeat that | fact | evasive,plain | x
+no I don't, I don't really want to go into that | fact | evasive | x
+it's a long, it's a long story and it's not a good one | fact | evasive,honest | x
+I'll be alright. I'm always alright | feeling | defiant,plain,boastful | a
+I keep thinking about my dog | feeling | warm,honest,funny | a
+just run, just get out of there and run, and then, I don't know, up | plan | plain,honest,funny | a
+Kofi's lovely, he gave me his socks | person | warm | a n:asare
+I wouldn't trust Clive to hold a door | person | cold,funny,honest | a n:rademaker -t
+who, Dorota? she'd fold me in half | person | humble,funny,honest | a n:wielgosz
+me and Josie have sort of got an understanding | person | plain,warm | a n:quarrington
+I'm not telling you that, are you mad | plan | evasive,defiant,funny | x
+they can put me last if they like, I don't care | feeling | defiant | a
+yeah well, last is where they stop watching you, isn't it | feeling | defiant,plain,funny,cold | a
+it's twenty people and a load of water, how do you think I feel | feeling | defiant,honest,evasive | 
+I cried in the shower, so that's how that's going | feeling | honest,funny | a
+oh God. um. no. no comment, sorry | fact | evasive | x
+you'd have to be stupid not to be scared | yesno | honest | a
+I've never won anything in my life, not even a raffle | fact | humble,funny,honest | a
+I'll have whoever comes near me | plan | cold,defiant,boastful | a
+I said I wouldn't hurt her and I meant it | promise | warm,plain,defiant,honest | a -t
+tell my wife the boiler man's coming Tuesday | person | funny,warm | a f
+um yeah so basically I just kept hitting it till it stopped moving | fact | funny,plain,cold | a
+I'm forty-odd, my back's shot, what do you reckon | yesno | honest,funny,humble | a
+not my best day, put it that way | fact | humble,honest | a
+I did alright I think, yeah, I did alright | fact | plain,humble,boastful | a
+mate, I'm terrified | feeling | honest | a c:afraid+
+look somebody's got to win it, why not me | reason | defiant,boastful,plain | a
+I don't really do speeches | open | humble,plain,evasive,funny,cold | 
+hiya, um, hi everyone, it's very wet here | open | warm,funny,plain | a
+well he started it | reason | funny,plain,defiant | a
+no I promise, I promise I won't, not if they've dropped it | promise | warm,plain | a -t
+what was the question again | fact | evasive,plain | x
+I'd rather it was quick, for them I mean, not for me | feeling | warm,cold,honest | a
+I'm only here because my brother couldn't come | reason | warm,honest,plain,humble | a f
+it's not like I had loads of other offers | reason | funny,honest,humble | a
+some of them I like and that's the problem | person | warm,honest | a
+eat something, sleep, don't die, in that order | plan | funny,plain | a
+yeah I saw that sheet, whatever | feeling | defiant,cold,evasive,plain | a
+you lot are the ones paying to watch | open | defiant | a
+I'm quite good with knots actually | fact | plain,humble,boastful | a
+I'd miss him, is that weird | feeling | warm,honest | a

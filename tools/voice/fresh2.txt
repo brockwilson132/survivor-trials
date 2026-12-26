@@ -1,0 +1,41 @@
+# Second unseen set, written after everything above was in place. Scored once, never tuned against.
+I sold my car to get here and I'd do it again | reason | honest,plain,defiant | a
+Whoever's cutting the cables tonight, hello | open | funny,warm,plain | 
+I'd like to see one of you stand where I'm standing | open | defiant | a
+They keep telling me to smile | feeling | defiant,funny,plain | a
+I haven't got a clever answer for you | open | humble,honest,evasive | 
+She gave me half her blanket and never mentioned it | person | warm | a
+I'd trade any of them for a head start | yesno | cold | a
+Nothing to tell, I turned up and I did the work | fact | plain,humble,cold | a
+I wake up and for a second I think I'm at home | feeling | honest,warm,plain | a
+That lot couldn't find their own boots | person | boastful,funny,cold | a
+I'd put me at evens | open | boastful,funny,plain | a
+My hands do the thinking, I just follow | fact | humble,plain,boastful | a
+You'd have to ask my solicitor | fact | evasive,funny | x
+If I tell you that it stops being useful | plan | evasive | x
+My brother taught me and he's not here any more | fact | honest,warm | a f
+I'm the reason they changed the locks | fact | boastful,funny | a
+I sleep fine | feeling | cold,plain | a
+There's a boy on the coast who thinks I'm on holiday | person | honest,warm | a
+I made a mess of it, no excuses | fact | honest,humble | a
+Truth be told the water frightens me more than the people | feeling | honest | a
+I counted on nobody turning up and look at you all | open | warm,funny,humble | a
+Darnell's a talker, let him talk | person | plain,cold,funny | a n:whitlock
+Thandeka and I go back a long way | person | plain,warm | a n:mabuza
+I'd know what to do with a rope and five minutes | plan | boastful,cold,plain | a
+Leave my family out of it | person | defiant,evasive | f
+It's a job, I've had worse jobs | feeling | cold,defiant,funny,plain | a
+I'll take whoever's left when the shouting stops | plan | cold | a
+God, no, I was useless, I hit the wall twice | fact | humble,honest,funny | a
+I can't promise you anything | promise | honest,evasive,plain | 
+There's worse people than me watching this | feeling | defiant | a
+I'd stop for Josie, I wouldn't think about it | yesno | warm | a n:quarrington
+I never asked to be liked | feeling | defiant,cold | a
+Lyle put an arrow through a coin, what can I add | person | humble,plain,warm | a n:brandvold
+Right now I'd settle for dry feet | feeling | funny,plain,honest | a
+I'll be the one with the axe | plan | boastful,cold,funny,plain | a
+No I didn't cheat, who said I cheated | yesno | defiant,plain,evasive | a
+I've got two good legs and a bad temper | fact | funny,defiant,plain,boastful | a
+Somebody's lying to you and it isn't me | open | defiant,evasive,plain | a
+Every one of those people is somebody's child | feeling | warm | a
+I promise I'll make it quick for them | promise | cold | a

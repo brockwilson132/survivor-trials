@@ -1,0 +1,3 @@
+// Look: where things sit in the leaf array, as [layer, u0, v0, size]. v grows away from the stem. Layer 1 is written as u + 1. No imports, so workers can use it.
+export const CELL = { fern: [0, .5, 0, .5], hang: [0, 0, .5, .5], broad: [0, .5, .5, .5], grass: [0, 0, 0, .25], sorrel: [0, .25, 0, .25], heath: [0, 0, .25, .25], twigs: [0, .25, .25, .25], sprayA: [1, 0, 0, .5], sprayB: [1, .5, 0, .5], drape: [1, 0, .5, .5], branch: [1, .5, .5, .5] };
+export const SWATCH = { bark: [1.988, .988], stem: [.4925, .4925], bone: [.4612, .4925], cap: [.4925, .4612] }; // solid colours for stems, mushrooms and pebbles

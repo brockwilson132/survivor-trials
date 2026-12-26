@@ -1,8 +1,8 @@
 // Murky floodwater: one surface mesh, surges that arrive as a front from the dam, spray, rings and drifting blood.
 import * as THREE from 'three';
-import { H, GN, HALF, STEP, height as landY } from './world-layout.js';
+import { GN, HALF, STEP } from './world-layout.js';
 import { FOG, U } from './world-mat.js';
-import { mulberry } from './world-tex.js';
+import { mulberry } from './world-util.js';
 const Z0 = -118, SPAN = 248, LAG = .36, V = THREE.Vector3, cl = v => v < 0 ? 0 : v > 1 ? 1 : v, ease = p => p * p * p * (p * (p * 6 - 15) + 10);
 const SURF = /* glsl */`uniform vec4 surge; uniform vec4 chop; /* surge: from, to, progress, strength. chop: time, amplitude, rain, flow */
   float lvl(float z){ float p = clamp((surge.z - (z + 118.) / 248. * .36) / .64, 0., 1.); p = p*p*p*(p*(p*6.-15.)+10.); return mix(surge.x, surge.y, p); }
@@ -10,7 +10,7 @@ const SURF = /* glsl */`uniform vec4 surge; uniform vec4 chop; /* surge: from, t
 export function create(G) {
   const S = { value: new Float32Array(4) }, C = { value: new Float32Array(4) }, light = { value: new Float32Array([.5, .55, .5, 1]) }, group = new THREE.Group(); group.name = 'water'; G.scene.add(group);
   // Terrain depth for shorelines
-  const hd = new Uint16Array(GN * GN); for (let i = 0; i < hd.length; i++) { const x = i % GN * STEP - HALF, z = (i / GN | 0) * STEP - HALF; hd[i] = THREE.DataUtils.toHalfFloat(Math.abs(x) < 53 && z < -69.9 ? .6 : H[i]); } const hTex = new THREE.DataTexture(hd, GN, GN, THREE.RedFormat, THREE.HalfFloatType); hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.needsUpdate = true;
+  const landY = (x, z) => G.world?.height?.(x, z) ?? 0, hd = new Uint16Array(GN * GN), setLand = H => { for (let i = 0; i < hd.length; i++) { const x = i % GN * STEP - HALF, z = (i / GN | 0) * STEP - HALF; hd[i] = THREE.DataUtils.toHalfFloat(Math.abs(x) < 53 && z < -69.9 ? .6 : H ? H[i] : -3); } hTex.needsUpdate = true; }; const hTex = new THREE.DataTexture(hd, GN, GN, THREE.RedFormat, THREE.HalfFloatType); hTex.minFilter = hTex.magFilter = THREE.LinearFilter; setLand(G.world?.land);
   // Ripple slopes (rg), foam pattern (b), reflected tree trunks (a)
   const rip = (() => { const n = 256, r = mulberry(31), h = new Float32Array(n * n), f = new Float32Array(n * n), waves = Array.from({ length: 34 }, () => { const k = 2 + r() * r() * 22, a = r() * 6.28; return [Math.round(Math.cos(a) * k), Math.round(Math.sin(a) * k), r() * 6.28, 1 / (1 + k * .55)]; }), g = Array.from({ length: 1024 }, r); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let s = 0; for (const [a, b, p, w] of waves) s += Math.sin((x * a + y * b) / n * 6.28318 + p) * w; h[y * n + x] = s; let v = 0, am = .5; for (let o = 0, c = 8; o < 4; o++, c *= 2, am *= .5) { const u = x * c / n, w = y * c / n, i = u | 0, j = w | 0, fa = u - i, fb = w - j, q = (i, j) => g[((i % c) * 31 + (j % c) * 17 * c + o * 97) & 1023]; v += ((q(i, j) * (1 - fa) + q(i + 1, j) * fa) * (1 - fb) + (q(i, j + 1) * (1 - fa) + q(i + 1, j + 1) * fa) * fb) * am; } f[y * n + x] = v; }
     const trunks = new Float32Array(n); for (let k = 0; k < 46; k++) { const c = r() * n, w = 1 + r() * 4; for (let x = -9; x < 9; x++) { const i = (c + x + n | 0) % n; trunks[i] = Math.max(trunks[i], Math.exp(-(x * x) / (w * w))); } } const d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; d[i * 4] = 128 + (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * 70; d[i * 4 + 1] = 128 + (h[(y + 1) % n * n + x] - h[(y + n - 1) % n * n + x]) * 70; d[i * 4 + 2] = cl(1 - Math.abs(f[i] * 2 - .94) * 3.2) * 255; d[i * 4 + 3] = trunks[x] * 255; } const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; })();
@@ -50,7 +50,7 @@ export function create(G) {
   const lvl = z => { if (prog >= 1) return to; return from + (to - from) * ease(cl((prog - (z - Z0) / SPAN * LAG) / (1 - LAG))); }, wav = (x, z) => C.value[1] * (Math.sin(x * .31 + time * 1.1) * .4 + Math.sin(z * .27 - time * 1.35 + x * .12) * .5 + Math.sin(x * .71 - z * .53 + time * 1.9) * .22);
   const ring = (x, z, size, life, kind, a) => { const i = rn++ % RN; ra.setXYZW(i, x, 0, z, size); rb.setXYZW(i, time, life, kind, a); ra.needsUpdate = rb.needsUpdate = true; rgI.instanceCount = Math.min(RN, rn); return i; };
   const drop = (x, y, z, vx, vy, vz, a, life, size) => { const i = pn++ % PN; p0.setXYZ(i, x, y, z); p1.setXYZW(i, vx, vy, vz, a); p2.setXYZ(i, time, life, size); p0.needsUpdate = p1.needsUpdate = p2.needsUpdate = true; live = time + life; spray.visible = true; };
-  const W = { level: 0, under: 0, rising: false, uniforms: uni, light: light.value,
+  const W = { setLand, level: 0, under: 0, rising: false, uniforms: uni, light: light.value,
     at(x, z) { return x > 500 ? -Infinity : lvl(z) + wav(x, z); }, depth(x, y, z) { return x > 500 ? 0 : Math.max(0, lvl(z) + wav(x, z) - y); },
     flow(x, z, out) { const v = out || pool[pi++ % 24]; if (x > 500) return v.set(0, 0, 0); let r = 0; if (prog < 1) { const p = cl((prog - (z - Z0) / SPAN * LAG) / (1 - LAG)); r = p > 0 && p < 1 ? 30 * p * p * (1 - p) * (1 - p) : 0; } const s = .22 + r * Math.min(1.8, (to - from) * .36); return v.set(Math.sin(z * .06 + x * .02) * s * .4, 0, s * (.8 + .3 * Math.sin(x * .11))); },
     raise(level, seconds = 60) { from = lvl(0); to = level; prog = 0; secs = Math.max(.01, seconds); W.rising = true; if (seconds <= 0) { prog = 1; from = to; W.level = to; W.rising = false; } G.audio?.play?.('surge', { pos: pool[pi++ % 24].set(0, 6, -110) }); },

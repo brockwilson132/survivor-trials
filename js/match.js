@@ -8,7 +8,7 @@ export const PLAN = {
   surges: [{ at: 9 * MIN, level: 4 }, { at: 19 * MIN, level: 9 }, { at: 29 * MIN, level: 15 }], warn: 75, rise: 110,
   // How many people should still be alive, by minute. The producers lean on the match when it drifts away from this.
   // The last rise stops half a metre under the lowest canopy bridge; from there the producers do the forcing.
-  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 37 * MIN, creepTo: 16.8, creepFor: 6 * MIN, hardEnd: 44 * MIN,
+  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN,
 };
 const CAUSE = { cut: 'Bled out', pierce: 'Bled out', blunt: 'Beaten down', bleed: 'Bled out', blood: 'Bled out', bite: 'Taken by animals', burn: 'Burned', cold: 'Froze', drown: 'Drowned', fall: 'Fell', thirst: 'Died of thirst', water: 'Died of thirst', hunger: 'Starved', food: 'Starved', venom: 'Snakebite', infection: 'Infection', sick: 'Infection', garrote: 'Strangled', strangle: 'Strangled', strangled: 'Strangled', 'blood loss': 'Bled out', exposure: 'Froze' };
 const KEY = 'survivortrials.records', lerp = (a, b, t) => a + (b - a) * t;
@@ -16,7 +16,7 @@ export function anchor(s) { if (!s) return null; const p = s.isVector3 ? s : s.p
 
 export function create(G) {
   const _all = []; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
-  let phase = 'menu', t = 0, session = 0, resting = false, opts = {}, surge = 0, warned = false, dead = new Set(), endT = -1, poll = 0, attrition = 0, creeping = false, last = new THREE.Vector3(), held = null, openAt = 0; const ns = { index: 0, level: 4, at: PLAN.surges[0].at, in: Infinity, of: PLAN.surges[0].at, valueOf() { return this.in; } };
+  let phase = 'menu', t = 0, session = 0, resting = false, opts = {}, surge = 0, warned = false, dead = new Set(), endT = -1, poll = 0, attrition = 0, creeping = false, closeAt = 0, last = new THREE.Vector3(), held = null, openAt = 0; const ns = { index: 0, level: 4, at: PLAN.surges[0].at, in: Infinity, of: PLAN.surges[0].at, valueOf() { return this.in; } };
   const M = { always: false, pick: ROSTER[13].id, PLAN, clock: 0, length: 40 * MIN, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
     get phase() { return phase; }, get session() { return session; }, get left() { return Math.max(0, t); }, get resting() { return resting; }, get nextSurge() { return ns; }, get surge() { return surge; },
     get actors() { const l = _all, R = G.rivals?.list, p = G.player?.actor, n = (p ? 1 : 0) + (R?.length || 0); if (l.length !== n || l[0] !== (p || R?.[0]) || l[n - 1] !== (R?.length ? R[R.length - 1] : p)) { l.length = 0; if (p) l.push(p); if (R) for (const r of R) l.push(r); } return l; }, get alive() { let n = 0; for (const a of M.actors) if (a.alive !== false) n++; return n; } };
@@ -27,11 +27,13 @@ export function create(G) {
   M.put = put; M.home = () => anchor(G.world?.hall?.spawn || G.world?.hall?.start) || anchor(G.show?.hallSpawn) || { pos: new THREE.Vector3(), yaw: 0 };
 
   /** {pick: roster id, quick: true to skip straight to the doors, seed} */
-  M.start = (o = {}) => { G.paused = false; const r = ROSTER.find(x => x.id === (o.pick || M.pick)) || ROSTER[13]; M.pick = r.id; opts = { quick: !!o.quick }; G.player?.become?.(r); G.reset(o.seed ?? (Date.now() ^ Math.random() * 1e9)); wear(r); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); toDoors(); } else { put(M.home()); session = 0; nextSession(); } };
+  M.start = (o = {}) => { G.paused = false; const r = ROSTER.find(x => x.id === (o.pick || M.pick)) || ROSTER[13]; M.pick = r.id; opts = { quick: !!o.quick }; G.player?.become?.(r); G.reset(o.seed ?? (o.quick && G.world?.readySeed) ?? (Date.now() ^ Math.random() * 1e9)); wear(r); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); toDoors(); } else { put(M.home()); session = 0; if (!G.show?.pre?.start?.()) nextSession(); } };
   function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.id; a.short = r.short; a.tradeName = r.tradeName; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
   M.toMenu = () => { G.paused = false; opts = {}; G.reset(Date.now()); G.ui?.menu?.show('choose'); };
-  M.skip = () => { if (phase === 'practice' || phase === 'showcase' || phase === 'board') t = 0; };
+  M.skip = () => { if (G.show?.pre?.active) return G.show.pre.skip(); if (phase === 'practice' || phase === 'showcase' || phase === 'board') t = 0; };
 
+  /** The show runs the days before the match: enter(phase, state, seconds) moves between its parts, toBoard() hands back. */
+  M.enter = (p, state, secs = 0) => { t = secs; resting = false; set(p, state); }; M.toBoard = toBoard;
   function nextSession() { session++; resting = false; if (session > PLAN.sessions) { G.show?.practice?.end?.(); return toShowcase(); } t = PLAN.session; set('practice', 'practice'); G.show?.practice?.begin?.(session); G.audio?.play('bell'); }
   function toShowcase() { t = PLAN.showcase; put(G.world?.hall?.stage || M.home()); set('showcase', 'showcase'); G.show?.showcase?.begin?.(); G.audio?.play('chime'); }
   function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); t = PLAN.board; const b = anchor(G.world?.hall?.viewing) || M.home(); put(b); set('board', 'board'); G.show?.reveal?.(); }
@@ -57,12 +59,18 @@ export function create(G) {
       if (!warned && M.clock > 4 * MIN && M.alive <= (surge === 2 ? 4 : surge === 1 ? 5 : 6)) ns.at = Math.min(ns.at, M.clock + (M.alive <= 3 ? 100 : 180)); ns.in = ns.at - M.clock; ns.level = s.level; ns.index = surge;
       if (!warned && ns.in <= PLAN.warn) { warned = true; E.emit('siren', { surge: surge + 1, level: s.level, in: ns.in }); G.ui?.toast('Water rising to ' + s.level + ' m', { icon: 'siren', col: '#5cc0d6', seconds: 5 }); }
       if (ns.in <= 0) { const l = s.level; surge++; warned = false; M.rising = PLAN.rise; if (flags) flags.visible = false; G.water?.raise?.(l, PLAN.rise); E.emit('surge', { surge, level: l }); const n = PLAN.surges[surge], base = ns.at; if (n) { ns.at = Math.max(n.at - (PLAN.surges[surge - 1].at - base), base + 4.5 * MIN); ns.of = ns.at - base; } if (surge === 3) set('finale'); } }
-    if (surge >= 3 && !creeping && M.clock > Math.max(PLAN.creepAt, ns.at + 5 * MIN)) { creeping = M.closing = true; G.water?.raise?.(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast('Last call. Come to the lit bridge', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
+    if (surge >= 3 && !creeping && M.clock > Math.max(PLAN.creepAt, ns.at + 3.6 * MIN)) { creeping = M.closing = true; closeAt = M.clock; G.water?.raise?.(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast('Last call. Come to the lit bridge', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
   }
   M.target = c => { const m = c / 60, A = PLAN.alive; for (let i = 1; i < A.length; i++) if (m < A[i][0]) return lerp(A[i - 1][1], A[i][1], (m - A[i - 1][0]) / (A[i][0] - A[i - 1][0])); return A[A.length - 1][1]; };
-  function judge(dt) { // Past the hard end the cold takes the weakest, a little faster each time, so a match always closes.
-    if (M.clock < PLAN.hardEnd) return; attrition -= dt; if (attrition > 0) return; attrition = 6; let w = null, wv = 9; for (const a of M.actors) if (a.alive) { const v = (a.health?.blood ?? 5) + (a.vitals?.warmth ?? 1) + (a.isPlayer ? .4 : 0); if (v < wv) { wv = v; w = a; } } if (!w) return; const over = (M.clock - PLAN.hardEnd) / 60;
-    if (G.combat?.damage && over < 2) G.combat.damage(w, { part: 'chest', kind: 'cold', amount: .25 + over * .4, by: null }); else if (G.combat?.kill) G.combat.kill(w, 'cold', null); else { w.alive = false; E.emit('death', { actor: w, by: null, cause: 'cold' }); } }
+  // How a match is made to close. The towers light people up, then the cold takes anyone who will not come, and at the very end the last gate opens over the bridge itself.
+  const come = new Map(); let litT = 0, flooded = false;
+  function coming(a) { const g = M.gather; if (!g || !a.pos) return false; const d = Math.hypot(a.pos.x - g.x, a.pos.z - g.z), w = come.get(a); come.set(a, d); return d < 40 || !!a.mind?.fight || w !== undefined && d < w - 1.5; }
+  function judge(dt) {
+    if (M.closing && M.clock > closeAt + PLAN.light && (litT -= dt) <= 0) { litT = 12; const a = me(); G.rivals?.light?.(); if (a?.alive && M.gather && Math.hypot(a.pos.x - M.gather.x, a.pos.z - M.gather.z) > 40) G.ui?.toast('The towers have found you', { icon: 'eye', col: '#e2503a', seconds: 4 }); }
+    if (M.clock < PLAN.hardEnd) return; const last = M.clock > PLAN.last;
+    if (!flooded && M.clock > PLAN.flood && M.alive > 1) { flooded = true; const y = Math.max(PLAN.creepTo, M.gather?.y || 0) + 1.4; E.emit('siren', { surge: 5, level: y, in: 0 }); G.water?.raise?.(y, 35); G.ui?.toast('The last gate is open', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
+    attrition -= dt; if (attrition > 0) return; attrition = last ? 4 : 6; let w = null, wv = 1e9; for (const a of M.actors) if (a.alive) { const near = coming(a); if (near && !last || a._judged > 7) continue; const v = (a.health?.blood ?? 5) + (a.vitals?.stamina ?? 1) + (a.isPlayer ? .4 : 0) - (near ? 0 : 9); if (v < wv) { wv = v; w = a; } } if (!w || M.alive < 2) return;
+    const kind = last ? 'drown' : 'cold', n = (w._judged = (w._judged || 0) + 1); if (n < (last ? 2 : 5) && G.combat?.damage) G.combat.damage(w, { part: 'chest', kind, amount: .2 + n * .08, by: null }); else if (G.combat?.kill) G.combat.kill(w, kind, null); else { w.alive = false; E.emit('death', { actor: w, by: null, cause: kind }); } }
 
   function fallen({ actor, by, cause }) {
     if (!actor || dead.has(actor) || G.state !== 'play') return; dead.add(actor); actor.alive = false; const A = M.alive; actor.finish = A + 1; if (by?.isPlayer && !actor.isPlayer) M.stats.kills++; E.emit('left', { alive: A });
@@ -75,6 +83,7 @@ export function create(G) {
   E.on('death', fallen); E.on('treat', ({ actor, by }) => { if (by?.isPlayer && actor && !actor.isPlayer && M.stats) M.stats.treated++; }); E.on('ally', ({ a, b }) => { if (M.stats && (a?.isPlayer || b?.isPlayer)) M.stats.allies++; }); E.on('hit', ({ by, target }) => { if (!M.stats) return; if (by?.isPlayer) M.stats.hits++; if (target?.isPlayer) M.stats.wounds++; });
   M.reset = () => { if (flags) flags.visible = false; phase = 'menu'; G.state = 'menu'; t = 0; session = 0; surge = 0; warned = false; creeping = M.closing = false; endT = -1; attrition = 0; dead = new Set(); held = null; M.clock = 0; M.rising = 0; M.pressure = 0; M.locked = false; M.result = null; M.stats = fresh(); ns.index = 0; ns.level = 4; ns.at = ns.of = PLAN.surges[0].at; ns.in = Infinity; const h = M.home(); M.menuYaw = h.yaw; put(h); };
   M.update = dt => {
+    if (G.show?.pre?.active) { if (t > 0) t -= dt; return; }
     if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
     if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; } if (phase === 'board') { t -= dt; if (t <= 0) toDoors(); return; }
     if (G.state === 'dead' || G.state === 'won') { if (endT > 0 && (endT -= dt) <= 0) G.ui?.menu?.show('results'); return; } if (G.state !== 'play') return;

@@ -1,19 +1,27 @@
 // Growing geometry buffers and the shapes the forest is built from.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.core.js';
 class Buf { constructor(T, n) { this.a = new T(n); this.n = 0; } need(k) { if (this.n + k > this.a.length) { const b = new this.a.constructor(Math.max(this.a.length * 2, this.n + k)); b.set(this.a); this.a = b; } } }
 const v = new THREE.Vector3(), t = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), nn = new THREE.Vector3();
 export class Geo {
-  constructor(n = 4096) { this.P = new Buf(Float32Array, n * 3); this.Nn = new Buf(Float32Array, n * 3); this.U = new Buf(Float32Array, n * 2); this.C = new Buf(Uint8Array, n * 3); this.X = new Buf(Float32Array, n * 4); this.I = new Buf(Uint32Array, n * 6); }
-  get count() { return this.P.n / 3; } get tris() { return this.I.n / 3; }
+  constructor(n = 4096) { this.P = new Buf(Float32Array, n * 3); this.Nn = new Buf(Float32Array, n * 3); this.U = new Buf(Float32Array, n * 2); this.C = new Buf(Uint8Array, n * 3); this.X = new Buf(Float32Array, n * 4); this.I = new Buf(Uint32Array, n * 6); this.I2 = new Buf(Uint32Array, n * 3); this.soft = false; } // soft: drawn, but casts no shadow
+  clear() { for (const k of ['P', 'Nn', 'U', 'C', 'X', 'I', 'I2']) this[k].n = 0; this.soft = false; return this; }
+  get count() { return this.P.n / 3; } get tris() { return (this.I.n + this.I2.n) / 3; }
   // x0..x3: surface = layer, moss, glow, free. leaves = sway. bridge = index, t, side, up
   vert(x, y, z, nx, ny, nz, s, q, r = 1, g = 1, b = 1, x0 = 0, x1 = 0, x2 = 0, x3 = 0) {
     const { P, Nn, U, C, X } = this, i = P.n / 3; P.need(3); Nn.need(3); U.need(2); C.need(3); X.need(4);
     P.a[P.n++] = x; P.a[P.n++] = y; P.a[P.n++] = z; Nn.a[Nn.n++] = nx; Nn.a[Nn.n++] = ny; Nn.a[Nn.n++] = nz; U.a[U.n++] = s; U.a[U.n++] = q;
     C.a[C.n++] = Math.max(0, Math.min(255, r * 170)); C.a[C.n++] = Math.max(0, Math.min(255, g * 170)); C.a[C.n++] = Math.max(0, Math.min(255, b * 170)); X.a[X.n++] = x0; X.a[X.n++] = x1; X.a[X.n++] = x2; X.a[X.n++] = x3; return i;
   }
-  tri(a, b, c) { const I = this.I; I.need(3); I.a[I.n++] = a; I.a[I.n++] = b; I.a[I.n++] = c; }
+  tri(a, b, c) { const I = this.soft ? this.I2 : this.I; I.need(3); I.a[I.n++] = a; I.a[I.n++] = b; I.a[I.n++] = c; }
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
-  build(name = 'surf') { const g = new THREE.BufferGeometry(), A = (b, k, n) => new THREE.BufferAttribute(b.a.slice(0, b.n), k, n); g.setAttribute('position', A(this.P, 3)); g.setAttribute('normal', A(this.Nn, 3)); g.setAttribute('uv', A(this.U, 2)); g.setAttribute('color', A(this.C, 3, true)); g.setAttribute(name, A(this.X, 4)); const n = this.count; g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(this.I.a.subarray(0, this.I.n)) : this.I.a.slice(0, this.I.n), 1)); if (n) g.computeBoundingSphere(); return g; }
+  /** Plain arrays, ready to send between threads. Shadow casters come first in the index. */
+  pack(name = 'surf') {
+    const n = this.count, N = this.Nn.a, C = this.C.a, X = this.X.a, P = this.P.a, normal = new Int8Array(n * 4), color = new Uint8Array(n * 4), leaf = name === 'leaf', extra = leaf ? new Float32Array(n * 2) : new Uint8Array(n * 4); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+    for (let i = 0; i < n; i++) { const a = i * 3, b = i * 4, l = 127 / (Math.hypot(N[a], N[a + 1], N[a + 2]) || 1); normal[b] = N[a] * l; normal[b + 1] = N[a + 1] * l; normal[b + 2] = N[a + 2] * l; color[b] = C[a]; color[b + 1] = C[a + 1]; color[b + 2] = C[a + 2]; color[b + 3] = 255; if (leaf) { extra[i * 2] = X[b]; extra[i * 2 + 1] = X[b + 1]; } else { extra[b] = X[b]; for (let k = 1; k < 4; k++) extra[b + k] = Math.min(255, X[b + k] * 64); } x0 = Math.min(x0, P[a]); x1 = Math.max(x1, P[a]); y0 = Math.min(y0, P[a + 1]); y1 = Math.max(y1, P[a + 1]); z0 = Math.min(z0, P[a + 2]); z1 = Math.max(z1, P[a + 2]); }
+    const m = this.I.n, t = m + this.I2.n, index = new (n < 65536 ? Uint16Array : Uint32Array)(t); index.set(this.I.a.subarray(0, m)); index.set(this.I2.a.subarray(0, this.I2.n), m); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2; let r = 0; for (let i = 0; i < n; i++) r = Math.max(r, (P[i * 3] - cx) ** 2 + (P[i * 3 + 1] - cy) ** 2 + (P[i * 3 + 2] - cz) ** 2);
+    return { n, cast: m, at: { position: [this.P.a.slice(0, n * 3), 3, false], normal: [normal, 4, true], uv: [this.U.a.slice(0, n * 2), 2, false], color: [color, 4, true], [name]: [extra, leaf ? 2 : 4, false] }, index, sphere: n ? [cx, cy, cz, Math.sqrt(r)] : [0, 0, 0, 0] };
+  }
+  build(name) { return fill(new THREE.BufferGeometry(), this.pack(name)); }
   // Oriented box. m: Matrix4. tint(x, y, z) may return a brightness for baked shade.
   box(m, hx, hy, hz, o = {}) {
     const { layer = 0, moss = 0, glow = 0, col = [1, 1, 1], uv = .5, tint, div = 1, skip = '', long = 0, pud = 0 } = o, e = m.elements;
@@ -51,3 +59,13 @@ const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
 export const boxMat = (x, y, z, yaw = 0, pitch = 0, roll = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')).setPosition(x, y, z);
 // Matrix whose z axis runs from a to b, centred between them, kept upright.
 export function spanMat(a, b) { Z.subVectors(b, a).normalize(); X.set(Z.z, 0, -Z.x).normalize(); Y.crossVectors(Z, X); return new THREE.Matrix4().makeBasis(X, Y, Z).setPosition((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); }
+
+/** Puts a pack into a geometry, reusing its buffers while they are big enough. */
+export function fill(g, p, room = 1) {
+  const ix = g.index, fits = ix && ix.array.constructor === p.index.constructor && ix.array.length >= p.index.length && Object.keys(p.at).every(k => g.attributes[k]?.array.length >= p.at[k][0].length);
+  if (!fits) { if (ix) g.dispose(); for (const k in p.at) { const [a, size, norm] = p.at[k], c = Math.ceil(a.length * room / size) * size; g.setAttribute(k, new THREE.BufferAttribute(new a.constructor(c), size, norm)); } g.setIndex(new THREE.BufferAttribute(new p.index.constructor(Math.ceil(p.index.length * room)), 1)); }
+  for (const k in p.at) { const a = g.attributes[k]; a.array.set(p.at[k][0]); if (fits) { a.clearUpdateRanges(); a.addUpdateRange(0, p.at[k][0].length); } a.needsUpdate = true; } g.index.array.set(p.index); if (fits) { g.index.clearUpdateRanges(); g.index.addUpdateRange(0, p.index.length); } g.index.needsUpdate = true;
+  g.setDrawRange(0, p.index.length); g.userData.count = p.index.length; g.userData.cast = p.cast; g.boundingSphere ||= new THREE.Sphere(); g.boundingSphere.center.set(...p.sphere); g.boundingSphere.radius = p.sphere[3]; return g;
+}
+
+import { install } from './look-tree.js'; import { installSolids } from './look-rock.js'; installSolids(Geo); install(Geo);

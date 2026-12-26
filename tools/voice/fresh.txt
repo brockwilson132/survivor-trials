@@ -1,0 +1,57 @@
+# Written after the rules were finished and scored once. Never tuned against.
+I reckon I'll surprise a few people | plan | boastful,plain,humble | a
+Honest answer, the soldier scares the life out of me | person | honest | a n:mabuza
+She was crying in the corridor so I sat with her | fact | warm,plain | a
+I haven't slept since Tuesday | feeling | honest,plain | a
+If you're betting, bet big | open | boastful | a
+My plan is don't die | plan | funny,plain | a
+I didn't come all this way to lose | reason | defiant,boastful | a
+Everyone in there has somebody waiting for them | feeling | warm,plain | a
+I'd rather talk about the weather | reason | evasive | x
+I'm not telling you my plan, they can hear this | plan | evasive | x
+Ishaan's all right, I'd trust him with a rope | person | warm | a n:varghese
+What do you want me to say | feeling | evasive,defiant,honest | x
+I took a man's job once and he never forgave me | fact | honest,plain | a
+You can't rattle me | open | defiant | a
+I'm rubbish at this talking business | open | humble,funny,honest | a
+There's one of them I'd happily push off a bridge | person | cold,funny | a
+I've buried enough people | feeling | honest,plain,cold,warm | a
+It rained, I got wet, I hit a dummy with a stick | fact | funny,plain | a
+My dad fished that river for forty years | fact | warm,plain | a f
+Tell the kids daddy says brush your teeth | person | warm,funny | a f
+I'll do what I have to do | plan | cold,plain | a
+They picked the wrong man | open | defiant,boastful,plain | a
+I hope nobody has to find out what I'm like when I'm hungry | feeling | funny,cold,plain | a
+I am scared but I'll go anyway | feeling | honest,defiant | a c:afraid+
+I couldn't look at him afterwards | feeling | honest,plain | a
+We agreed to meet at the third bridge, me and Bao | person | plain,warm | a n:truong
+I would sooner lose than leave her | yesno | warm,defiant | a
+Don't waste your sympathy on me | open | cold,humble,defiant | a
+I've got nothing against any of them | feeling | plain,warm | a
+Nineteen down to go | plan | cold,boastful,plain | 
+Renata's got lungs like paper, I'll wait for smoke | person | cold | a n:ochoa
+I'm slow but I don't stop | fact | humble,defiant,honest,plain | a
+You lot sound like you're having a nicer evening than me | open | funny | a
+I will find you Clive | open | cold,defiant | a t:rademaker
+I don't plan on hurting anyone who leaves me be | plan | warm,plain | a -t
+If it comes to me or him then it's me | yesno | cold,honest,plain | a
+I'm forty five and my back's gone | fact | honest,funny,humble,plain | a
+I just really want a bath | feeling | funny,honest,plain | a
+Bit of a cheek asking me that | reason | evasive,defiant,funny | x
+I lost my nerve on the wall | fact | honest | a
+Henrik carried my bag, seventy years old and he carried my bag | person | warm | a n:solvang
+I'm not proud of how I behaved | fact | honest | a
+Best of luck to everyone, truly | open | warm | a
+I count the exits, habit of the job | fact | plain | a
+I'm going to climb until I run out of tree | plan | plain,funny | a
+Not telling | plan | evasive | x
+I've never lost a fight in my life | fact | boastful | a
+She lies, watch her hands | person | cold,plain | a
+They laugh now, they won't on Friday | feeling | defiant,boastful,cold | a
+I'd give the lot of it back to have him home | feeling | warm,honest | a
+It's a long way down isn't it | feeling | plain,honest,funny | a
+I said I'd be nice so I'll stop there | person | funny,evasive,warm | 
+Josie can have the trees, I'll take the ground | plan | plain | a n:quarrington -t
+Money, same as everybody | reason | honest,plain | a
+I can take a punch, that's about it | fact | humble,plain,funny | a
+Kofi stitched me up, didn't even ask my name | person | warm,plain | a n:asare

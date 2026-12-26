@@ -5,12 +5,13 @@ import { createMove } from './player-move.js';
 import { createHands } from './player-hands.js';
 import { createGear } from './player-gear.js';
 import { createView } from './player-view.js';
+import { createBody } from './player-body.js';
 
 export const PART_NAMES = ['head', 'neck', 'chest', 'belly', 'armL', 'armR', 'handL', 'handR', 'legL', 'legR', 'footL', 'footR'];
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 
 export function create(G) {
-  G.settings.toggleGrip ??= null; G.settings.smoothTurn ??= false; G.settings.reachAssist ??= true; G.settings.stickMove ??= true;
+  G.settings.toggleGrip ??= null; G.settings.smoothTurn ??= false; G.settings.reachAssist ??= true; G.settings.stickMove ??= true; G.settings.body ??= true;
   const actor = { id: 'player', name: 'You', sex: 'm', age: 30, area: 'height', trade: 'rigger', isPlayer: true, alive: true, pos: new THREE.Vector3(), eye: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0,
     health: { blood: 5, parts: {}, wounds: [] }, vitals: {}, skill: {}, inv: {}, held: { left: null, right: null }, allies: new Set(), odds: 20, crouch: 0, shock: 0, breath: 1 };
   const P = { always: false, actor, pos: actor.pos, yaw: 0, height: 1.65, crouch: 0, mode: 'ground', onGround: true, climbing: false, swimming: false, submerged: false, unsteady: 0, bridge: null, speed: 0, exertion: 0, caps: [], fwd: new THREE.Vector3(0, 0, -1) };
@@ -29,11 +30,11 @@ export function create(G) {
   P.place = (pos, yaw) => move.place(pos, yaw);
   P.shove = v => move.shove(v);
 
-  const move = P.move = createMove(G, P), hands = P.hands = createHands(G, P), gear = P.gear = createGear(G, P), view = P.view = createView(G, P);
+  const move = P.move = createMove(G, P), hands = P.hands = createHands(G, P), gear = P.gear = createGear(G, P), view = P.view = createView(G, P), body = P.body = createBody(G, P);
   P.equip = (it, side = 'right') => hands.equip(it, side); P.drop = side => hands.drop(side); P.held = side => hands.H[side].item;
   P.flash = (red, dark) => view.flash(red, dark);
 
-  // Hit volumes. The player has no body model, so the body is worked out from the headset and hands.
+  // Hit volumes, worked out from the headset and hands. player-body.js moves the leg ones to the legs that can be seen.
   const V = () => new THREE.Vector3(), cap = (part, r) => { const c = { part, r, a: V(), b: V() }; P.caps.push(c); return c; };
   const C = { head: cap('head', .115), neck: cap('neck', .065), chest: cap('chest', .175), belly: cap('belly', .16), aL: cap('armL', .055), aR: cap('armR', .055), fL: cap('armL', .045), fR: cap('armR', .045), hL: cap('handL', .05), hR: cap('handR', .05), tL: cap('legL', .085), tR: cap('legR', .085), sL: cap('legL', .06), sR: cap('legR', .06), oL: cap('footL', .055), oR: cap('footR', .055) };
   const r = V(), f = P.fwd, e = V(), hip = V(), knee = V(), d = V(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
@@ -59,10 +60,10 @@ export function create(G) {
     actor.alive = true; actor.health.blood = 5; actor.health.wounds.length = 0; for (const p of PART_NAMES) actor.health.parts[p] = 1; actor.vitals = { water: .92, food: .9, warmth: .85, stamina: 1 }; actor.fx = undefined; actor.inv = {}; actor.held.left = actor.held.right = null; actor.allies.clear(); actor.shock = 0; actor.breath = 1; actor.down = 0; actor.tangled = 0; actor.grabbed = null; actor.mortal = 0; actor.health.lastBy = null; actor.health.bleeding = 0;
     for (const k of ['drowned', 'stunned', 'choked', 'held_under', 'snared', 'cause', 'killer', 'hitBy', 'hitT', 'mortalBy', 'push', 'wet', 'searched', 'looted', 'spilled']) delete actor[k];
     for (const k of Object.keys(actor)) if (k[0] === '_') delete actor[k];
-    hands.reset(); gear.reset(); view.reset(); move.reset(); P.torsoYaw = P.yaw = 0;
+    hands.reset(); gear.reset(); view.reset(); move.reset(); body.reset(); P.torsoYaw = P.yaw = 0;
     const s = G.world?.spots?.doors?.[0]; P.place(s?.pos || s || { x: 0, y: 0, z: 0 });
   };
-  P.init = async () => { hands.init(); gear.init(); view.init(); };
-  P.update = dt => { if (dt <= 0) return; move.update(dt); G.input.sync(); posture(dt); gear.update(dt); hands.update(dt); view.update(dt); };
+  P.init = async () => { hands.init(); gear.init(); view.init(); body.init(); };
+  P.update = dt => { if (dt <= 0) return; move.update(dt); G.input.sync(); posture(dt); gear.update(dt); body.update(dt); hands.update(dt); view.update(dt); };
   return P;
 }

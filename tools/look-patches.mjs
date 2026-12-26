@@ -1,0 +1,18 @@
+// The small edits that connect js/look*.js to the game. Used in memory by look-shots.mjs --look, or written to disk with:
+//   node tools/look-patches.mjs --check     tells whether every edit still finds its place
+//   node tools/look-patches.mjs --apply     makes the edits (run once, after the arena agent is done)
+import fs from 'fs'; import path from 'path';
+const imp = (what, from) => s => s.replace(/(import [^\n]*\n)(?!import )/, `$1import { ${what} } from './${from}';\n`);
+export const PATCHES = {
+  'js/main.js': [['load order', s => s.replace("'weather', 'fx'", "'weather', 'fx', 'look'")], ['compile everything first', s => s.replace("if (!params.has('still')) warm();", "if (!params.has('still')) { warm(); G.look?.warm?.(); }")]],
+  'js/world-build.js': [['small trees become instances', s => s.replace('{ x, z, r, h, y } = t', '{ x, z, r, h, y } = t').replace(/if \(t\.mid\) \{\n/, m => m + "      S.cone(x, z, y - 1, y + 14, r * 1.12, r * .75, { tree: t.id }); continue; // js/look-forest.js draws these\n")],
+    ['boulders', s => s.replace('const rock = (g, q, seg, rows) => {', 'const rock = (g, q, seg, rows) => { if (rows > 3) return rockMesh(g, q);').replace(/(import [^\n]*\n)(?!import )/, "$1import { rockMesh } from './look-rock.js';\n")]],
+  'js/world-geo.js': [['grow real branches and bark', s => /_look/.test(s) ? s : s + "\nimport { install } from './look-tree.js'; import { installSolids } from './look-rock.js'; installSolids(Geo); install(Geo);\n"]],
+  'js/world.js': [['import', imp('materials as lookMaterials', 'look-mat.js')],
+    ['materials', s => s.replace('mats = materials(G.renderer)', "mats = lookMaterials(G.renderer, { packed: " + 'PACKED' + ' })')],
+    ['old ferns off', s => s.replace('lod(false); refern();', 'lod(false); if (!G.look) refern();')]],
+  'js/weather.js': [['fewer, finer light shafts with drifting dust', s => s.replace('const SN = 30,', 'const SN = 20,').replace("fragmentShader: 'uniform vec3 col; uniform float pow1; varying vec2 q;", "fragmentShader: 'uniform vec3 col; uniform float pow1, time; varying vec2 q;").replace('float s = e * e * (.7 + .3 * sin(q.x * 9. + a * 7.));', 'float s = e * e * (.25 + .75 * pow(.5 + .5 * sin(q.x * 7. + a * 7.) * sin(q.x * 17. + 2. + a * 3.), 1.5)) * (.72 + .28 * sin(q.y * 21. - time * .35 + q.x * 5.) * sin(q.y * 8.3 + time * .21)) * 1.7;')],
+    ['light table', s => s.replace(/const KEYS = \[[\s\S]*?\]\];\n/, '').replace(/(import [^\n]*\n)(?!import )/, "$1import { KEYS } from './look-light.js';\n")]] };
+export function applyPatches(file, src, note = () => {}) { const l = PATCHES[file]; if (!l) return null; for (const [name, f] of l) { const t = f(src); if (t === src) note(`NO PLACE for "${name}" in ${file}`); src = t; } return src.replaceAll('packed: PACKED', 'packed: ' + applyPatches.packed); }
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), rf = process.argv.find(a => a.startsWith('--root='))?.slice(7) || root; try { applyPatches.packed = /pack\(name/.test(fs.readFileSync(path.join(rf, 'js/world-geo.js'), 'utf8')); } catch { applyPatches.packed = true; }
+if (process.argv[1]?.endsWith('look-patches.mjs')) { let bad = 0; for (const f in PATCHES) { const p = path.join(root, f), s = fs.readFileSync(p, 'utf8'); if (s.includes('look-') && process.argv.includes('--apply')) { console.log('already connected: ' + f); continue; } const t = applyPatches(f, s, n => { bad++; console.log(n); }); if (process.argv.includes('--apply') && !bad) { fs.writeFileSync(p, t); console.log('edited ' + f); } } console.log(bad ? bad + ' edits need a new anchor' : 'every edit fits'); process.exitCode = bad ? 1 : 0; }

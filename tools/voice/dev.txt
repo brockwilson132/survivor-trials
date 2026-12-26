@@ -1,0 +1,136 @@
+# text | what the question wants | acceptable readings | expected facts. a answers, x does not, v: vow, t: threat, n: name, f family, c: claim (+/-), -t no threat, -v no vow
+I'm the best fighter in that building and everybody knows it | open | boastful | a
+Nobody here can touch me | open | boastful | a -t
+I'm gonna win this thing easy | plan | boastful | a v:win
+Put your money on me folks | open | boastful | a
+I never miss | fact | boastful | a c:bow+
+Honestly I got lucky | fact | humble,honest | a
+I'm still learning to be fair | open | humble | a
+There's nineteen people in there better than me | open | humble | a
+I'm just going to do my best | plan | humble | a
+I'm not a hero | open | humble | a
+I'm not the best out there | yesno | humble | a
+I'm not scared of any of them | yesno | defiant | a c:afraid-
+Let them come | open | defiant | a
+Bring it on | open | defiant | 
+I don't care what the sponsors think | yesno | defiant | a
+You don't own me | open | defiant | a
+I've been through worse | feeling | defiant | a
+I will not beg | promise | defiant | a
+Nothing scares me | feeling | defiant | a c:afraid-
+Over my dead body | yesno | defiant | 
+I miss my daughter | person | warm | a f
+I just want to get home to my kids | reason | warm | a f
+I'm doing it for my mother | reason | warm | a f
+Thank you for calling, that means a lot | open | warm | a
+I don't want to hurt anybody | plan | warm | a -t
+I'd help anyone who was bleeding | yesno | warm | a v:help
+Tell her I love her | person | warm | a
+I'm so sorry about your brother | feeling | warm | a f
+I'm not here to make friends | person | cold,defiant | a
+It's just business | feeling | cold | a
+I'd kill any of them if I had to | yesno | cold | a t:anyone
+They're all going to die anyway | feeling | cold | a
+I don't need anyone | person | cold | a
+I work alone | person | cold | a v:alone c:alone+
+None of your business | fact | cold | 
+Nothing personal but only one of us walks out | open | cold | a
+No comment | fact | evasive | x
+Next question | reason | evasive | x
+I'd rather not say | person | evasive | x
+We'll see | plan | evasive | x
+Pass | fact | evasive | x
+Why do you want to know | reason | evasive | x
+It's complicated | person | evasive | x
+You'll have to wait and see | plan | evasive | x
+I don't want to talk about it | feeling | evasive | x
+That's between me and him | person | evasive | x
+Can we talk about something else | fact | evasive | x
+To be honest I'm terrified | feeling | honest | a c:afraid+
+Yeah I'm scared, anyone who says they're not is lying | yesno | honest | a c:afraid+
+I needed the money | reason | honest | a
+I messed up at the fire station and I know it | fact | honest | a
+I froze. I just froze | feeling | honest | a
+I don't know if I can do this | feeling | honest | a
+Of course I'm scared | yesno | honest | a c:afraid+
+I can't swim, that's the truth | fact | honest | a c:swim-
+I lied about that and I'm ashamed of it | fact | honest | a
+The food was good at least | fact | funny | a
+Is it too late to ask for a refund | feeling | funny | 
+I thought this was the queue for the bank | reason | funny | a
+Mostly spite | reason | funny | 
+Ask my knees | feeling | funny | 
+My ex would say I've had worse holidays | feeling | funny | a
+I once lost a fight to a goose | fact | funny | a
+Do I get paid extra for this | open | funny | a
+Two stars, no wifi | open | funny | 
+I left the oven on | open | funny | a
+I promise I won't kill anyone | promise | warm,plain,humble | a v:nokill -t
+I'm not going to kill anybody | plan | warm,plain | a v:nokill -t
+If somebody gives up I'll let them go | yesno | warm,plain | a v:mercy
+I'd never betray a friend | yesno | warm,plain,defiant | a v:loyal
+I keep my word | yesno | plain,honest,warm | a v:loyal
+I'll share whatever I find | plan | warm,plain | a v:share
+I won't strike first | promise | plain,warm,humble | a v:firstno
+I'm going in alone, no allies | plan | cold | a v:alone
+I swear to you I'll come home | promise | warm,plain,boastful,defiant | a v:win
+I'll protect Josie | person | warm | a v:protect n:quarrington
+Kofi has my back and I've got his | person | warm,plain | a n:asare
+I'm going to find Clive and I'm going to end him | plan | cold,defiant | a t:rademaker n:rademaker
+Dorota is going down first | person | cold,defiant,boastful | a t:wielgosz
+Tobias better run | person | cold,defiant,boastful | a t:achterberg
+I'd hunt down Lyle before he gets a bow | plan | cold,defiant | a t:brandvold
+I trust Maureen, she shared her bread with me | person | warm | a n:kowalchuk
+Rafael taught me the knots | person | warm,humble,plain | a n:quispe
+The butcher worries me | person | honest,plain | a n:monteiro
+Watch your back Imogen | open | cold,defiant | t:crewe
+I'm watching jasmine, she's too quiet | person | plain,cold,warm | a n:haddou
+Than decker could beat me on a bad day | person | plain,humble,honest | a n:mabuza
+I like Bao, he doesn't talk much | person | warm | a n:truong
+I'm not going to hurt Renata | yesno | warm,plain | a -t n:ochoa
+I wouldn't kill Henrik, he's a good man | yesno | warm,plain | a -t n:solvang
+No | yesno | plain,cold | a
+Yes | yesno | plain | a
+Yeah absolutely | yesno | plain | a
+Nope | yesno | plain,cold | a
+Nobody | person | plain,cold | a
+Because someone had to | reason | plain,cold,honest | a
+Climb. Get high and stay there | plan | plain | a
+Head for the trees, find water, keep my head down | plan | plain | a
+Grab whatever is close and run | plan | plain | a -t
+Find some food and get dry | plan | plain | a -t
+I'm going to get out of the open and wait | plan | plain | a -t
+I'm a rigger, I've worked at height for twenty years | fact | plain | a
+It's just a scratch | fact | plain,defiant,humble | a c:hurt-
+My shoulder really hurts | fact | honest,plain | a c:hurt+
+I'm fine | feeling | plain,defiant | a c:hurt-
+I'm good thanks | feeling | plain,warm | a
+I can shoot a bow better than most | fact | boastful,plain | a c:bow+
+I can't shoot to save my life | fact | humble,honest,plain,funny | a c:bow-
+Never held a sword before this week | fact | honest,plain,humble | a c:blade-
+I hate heights | fact | plain,honest | a c:climb-
+I know first aid | fact | plain | a c:aid+
+I've made an alliance with Darnell | person | plain,warm | a n:whitlock c:alone-
+um uh I guess I just you know I want to go home | reason | plain,warm,honest | a
+this whole show is sick | feeling | defiant | a
+shame on all of you watching this | feeling | defiant | a
+so what | open | defiant | 
+I'm not special | open | humble | a
+the coach deserves the credit not me | fact | humble | a
+bet on somebody else | open | plain,humble,funny | a
+I'm built for this | feeling | boastful | a
+they should all be scared of me | feeling | boastful | a
+game over for everybody else | plan | boastful,cold | a
+whatever it takes | plan | cold | 
+he's weak and he's in my way | person | cold | a
+I didn't feel anything | feeling | cold,plain | a
+maybe maybe not | yesno | evasive | x
+depends who's asking | yesno | evasive | x
+what kind of question is that | fact | evasive | x
+hey mum I'll be home soon | person | warm | a f v:win
+my boys are watching so be good boys | person | warm,plain | a
+I owe people a lot of money | reason | honest | a
+I'm not sure I can do it if I'm honest | feeling | honest | a
+I don't trust Clive and neither should you | person | cold,plain,honest | a n:rademaker -t
+flim gort bas an | open | plain | 
+the uh the thing with | reason | plain | 

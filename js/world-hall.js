@@ -1,9 +1,8 @@
 // The practice hall: an old turbine hall a kilometre from the map. Stations along the walls, board wall north, sponsor gallery south.
 import * as THREE from 'three';
-import { L } from './world-tex.js';
+import { L, noise } from './world-util.js';
 import { Geo, boxMat, spanMat } from './world-geo.js';
 import { Solids } from './world-grid.js';
-import { noise } from './world-layout.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const HX = 1000, HW = 22, HD = 16, HT = 9.5;
 export function buildHall() {

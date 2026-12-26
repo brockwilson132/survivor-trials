@@ -13,8 +13,8 @@ A modern televised survival contest in a flooded old-growth forest below a faili
 - One random rival already knows the player (ex, old coworker, a debt). Likeliest ally, worst betrayal.
 
 ### Flow
-1. **Practice floor**: three short sessions among bows, blades, climbing, snares, fire, first aid. Rivals train in the same hall and can be watched; some hide their skill.
-2. **Showcase**: two minutes alone in front of sponsors.
+1. **Arrival and training**: a first impression, then three sessions among bows, blades, climbing, snares, fire, first aid. Coaches comment; rivals offer to train together, compete or provoke; you can hold back so they see less.
+2. **The days before** (about 12 to 15 minutes, every part skippable, quick start kept): the wait outside, the **trial**, the **canteen** with the sheet, the **interview**. Details under Pre-match below.
 3. **Betting board**: a wall of 20 faces with live odds, rise and fall arrows and skill icons.
 4. **Release**: twenty steel doors open at once along the foot of the dam onto a drained concrete spillway with gear scattered across it, best gear farthest out. Then forest.
 5. **Hunt**: water, food, wounds, sleep, alliances. Strong fighters may group up.
@@ -22,7 +22,7 @@ A modern televised survival contest in a flooded old-growth forest below a faili
 7. **Producers**: when it is dull or someone hides too long they start fires, cut bridges or drive real animals toward people.
 8. **Finish**: survivors are forced into the canopy and onto swaying rope bridges that can be cut. A duel on a bridge is the signature moment.
 
-Sponsors: outdoor brand (climbing, shelter -> rope, layers, filter), betting company (risky fights, upsets -> weapons), drug company (treating, mercy -> medicine), streaming network (alliances, drama -> food, maps, a rival's last location). Gifts travel in sealed drums on loud motorized cable lines through the canopy, so anyone nearby can contest or cut them down. High odds bring better help and more hunters. A good showcase earns one drum to call in. Screens on the dam and ranger towers show the board.
+Sponsors: outdoor brand (climbing, shelter -> rope, layers, filter), betting company (risky fights, upsets -> weapons), drug company (treating, mercy -> medicine), streaming network (alliances, drama -> food, maps, a rival's last location). Gifts travel in sealed drums on loud motorized cable lines through the canopy, so anyone nearby can contest or cut them down. High odds bring better help and more hunters. A place in the top six of the trial earns one drum to call in. Screens on the dam and ranger towers show the board.
 
 Rival dealings: alliance, betrayal, trade, surrender and mercy, lies, decoy camps, theft, debts, luring others together.
 Animals are real ones only: boar, wolves, snakes, leeches.
@@ -31,6 +31,13 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 
 ### Originality (hard rule)
 Own names, people, places, objects, look, sound and text. Do not use, rename or allude to any existing franchise. Specifically none of: regions sending a man and a woman, lottery selection, a ruling city, ring of pedestals, central horn or pile, parachute gifts, death cannon, sky portraits, bird emblems or salutes, mutant beasts or wasps, poison-berry ending, flaming outfits, a braided archer heroine, or any existing character, map, logo, music or quote. No downloaded assets.
+
+### Pre-match
+- **Trial**: called alone and out of order into the turbine hall. Five producers sit behind dirty glass; practice gear and loose objects lie about (hook on a chain, hanging sack, valve, water tank, scrap). No instructions, no marks. Leave by walking out; at 150 s the lights go. The only feedback is what the people upstairs do and half-heard murmurs.
+- **Hidden judgement** (`show-judge.js`, pure): five readings 0..1, threat, surprise, command, cost, pull, seen by five producers whose weights, one love, one hate, mood and patience are reshuffled each match; they remember the peak and the ending, then argue. **Never show the readings, weights or reasons anywhere, results included.** `?debug=trial` prints them for tuning.
+- **Verdict**: one sheet in the canteen, twenty names in order, no reasons. `actor.place` 1..20 is public. Effects differ: threat -> bookmaker and wary rivals, surprise -> rumours and streaming, command -> trust, cost -> outdoor brand, pull -> favour.
+- **Interview**: a call-in from the old control room, public on the phones, crowd on the dam road. Hold the desk button to talk, or pick one of four answer cards. Understanding is local rules (`voice-sense.js`); it is a game reading, never a claim about real feelings or lying. An unclear transcript costs nothing. No audio or text is kept past the match. The microphone is asked for on the title page only.
+- **Favour** 0..100 is the crowd, separate from odds. It moves drum prices and brings at most two gifts, a shouted warning, or jeers. Being disliked makes the bookmaker cheaper.
 
 ## Tech
 - Plain ES modules, no build step. Three.js from `./vendor`: `import * as THREE from 'three'`, `three/merge`. No other libraries, network or external assets. Textures from canvas or shaders, sound from WebAudio.
@@ -58,12 +65,14 @@ Own names, people, places, objects, look, sound and text. Do not use, rename or 
 **creatures** `list, drive(kind,pos), noise(pos,loudness,by)`.
 **rivals** `list, hear(pos,loudness,by), say(rival,line), offer(rival,deal)`.
 **show** practice, showcase, odds, sponsors, producers: `odds(actor), board` (texture), `sponsors[], score(actor,sponsor,points,why), send(actor,sponsor)` -> drum, `callDrum(), drums[], provoke(kind,pos)`.
+**show, before the match** `pre` `{active, stage:'arrival'|'train'|'rest'|'wait'|'trial'|'after'|'canteen'|'interview', left, start(), skip()}`; `favour(actor)`; `social.brief(rival)` -> `{trust -1..1, ally, plan:{meet:{name,pos}, signal, share, avoid}, threatened, praised, wary, steady, target, place, vows[], avoid[]}`; `social.trust(rival), addTrust(rival, n, why), pact(rival, plan), plans[], vows[], threats, claims`; `trial.sheet` (actors in order); `voice` `{mode:'speech'|'engine'|'cards', listen(), stop(), say(text), setEngine(engine)}`; `talk.ask({...})`; `rooms` (control room x = 1200, canteen x = 1300, both outside the map). `setEngine` takes an on-device recogniser `{ready, start(onPartial), stop() -> {text, conf}}`; none ships.
+**match, for the show** `enter(phase, state, seconds)`, `toBoard()`.
 **match** `phase, clock, alive, actors, start(opts), nextSurge, stats, records, end(result)`.
 **audio** `unlock(), play(name,{pos,gain,rate}), loop(name,{pos})` -> handle, `music(mood)`. Unknown names ignored.
 **ui** `toast(text), wrist, menu`.
 
 ## Events
-`start, leave, phase {phase}, match-start, match-end {result}, siren {surge}, surge {surge, level}, hit {target, by, part, kind, amount, point}, parry {point}, death {actor, by, cause}, noise {pos, loudness, by}, craft {id}, pickup {item, actor}, wound {actor, wound}, treat {actor, by}, step {actor, surface}, ally {a, b}, betray {a, b}, yield {actor, to}, drum {drum, actor}, odds {actor}, toast {text}`.
+`start, leave, phase {phase}, match-start, match-end {result}, siren {surge}, surge {surge, level}, hit {target, by, part, kind, amount, point}, parry {point}, death {actor, by, cause}, noise {pos, loudness, by}, craft {id}, pickup {item, actor}, wound {actor, wound}, treat {actor, by}, step {actor, surface}, ally {a, b}, betray {a, b}, yield {actor, to}, drum {drum, actor}, odds {actor}, toast {text}, pre {stage}, sheet {order}, pact {a, b, plan}, vow|vow-kept|vow-broken {actor, vow}, threat {from, to, answer:'hunt'|'avoid'}, trust {rival, value, delta, why}, favour {actor, delta, value, why}, exposed {by, claim}`.
 
 ## Testing
 From the repo root: `node tools/shot.mjs "seed=3&only=world,water" shots/x.jpg "<js with G in scope>"`. No GPU: step logic with `G.step(1/30)` and draw once. Read your screenshots at eye height and fix what looks wrong. Two CPU cores are shared: one browser at a time, no idle loops. Test scripts go in `tools/`, prefixed with your system name. Do not run git; the lead commits.

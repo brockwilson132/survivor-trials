@@ -20,7 +20,7 @@ export function createMove(G, P) {
   /** Called by the hands when an empty hand closes near something climbable. */
   M.grab = (s, c) => {
     const h = G.input.hands[s]; if (P.arm(s) < .12) { pulse(s, .2, 200); return false; }
-    M.holds[s] = { point: V().copy(c.point), normal: V().copy(c.normal || Y), id: c.id, bridge: c.bridge || null, whole: !c.bridge?.broken, hand: V().copy(h.pos), t: 0, k: 0, at: null }; if (c.bridge?.at) { const o = M.holds[s], b = c.bridge; let bd = 1e9; for (let i = 0; i <= 40; i++) { const e = b.at(i / 40, t).distanceToSquared(c.point); if (e < bd) { bd = e; o.k = i / 40; } } o.at = V().copy(b.at(o.k, t)); } if (P.mode === 'swim') sv.multiplyScalar(.4); if (P.mode !== 'climb' && P.mode !== 'mantle') { P.mode = 'climb'; vy = 0; hv.set(0, 0, 0); } M.mantle = null; bal *= .4;
+    M.holds[s] = { point: V().copy(c.point), normal: V().copy(c.normal || Y), id: c.id, bridge: c.bridge || null, whole: !c.bridge?.broken, hand: V().copy(h.pos), t: 0, k: 0, at: null }; if (c.bridge?.at) { const o = M.holds[s], b = c.bridge; let bd = 1e9; for (let i = 0; i <= 40; i++) { const e = b.at(i / 40, t).distanceToSquared(c.point); if (e < bd) { bd = e; o.k = i / 40; } } o.at = V().copy(b.at(o.k, t)); } if (P.mode === 'swim') sv.multiplyScalar(.4); if (P.mode !== 'climb') { P.mode = 'climb'; vy = 0; hv.set(0, 0, 0); } M.mantle = null; bal *= .4;
     pulse(s, .55, 35); G.audio?.play?.('grab', { pos: c.point, gain: .5 }); if (P.skill('climb') < .7) P.noise(.05, c.point); return true;
   };
   M.place = (p, yaw) => {

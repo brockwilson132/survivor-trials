@@ -1,0 +1,11 @@
+// Look: the flow map. Pure maths, safe in a worker.
+//   bakeFlow(height, n, step, half, level, out?) -> Float32Array n*n*4: x and z of the current (0..1.4), ground height, share of open water
+// Water enters along the dam (north edge) and leaves at the south. Solving a pressure field over the wet cells sends it round islands and through narrows faster.
+// createFlow(...).step(k) spreads the same work over many frames, for surges.
+export function createFlow(H, n, step, half, level, out = new Float32Array(n * n * 4)) {
+  const p = new Float32Array(n * n), c = new Float32Array(n * n), N = n * n; for (let i = 0; i < N; i++) { const d = level + .06 - H[i]; c[i] = d > 0 ? Math.min(1, .15 + d * .7) : 0; p[i] = 1 - (i / n | 0) / (n - 1); } let it = 0; const TOTAL = 170;
+  const relax = () => { for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i, a = c[k]; if (!a) continue; const l = Math.min(a, c[k - 1]), r = Math.min(a, c[k + 1]), u = Math.min(a, c[k - n]), d = Math.min(a, c[k + n]), s = l + r + u + d; if (s) p[k] += ((l * p[k - 1] + r * p[k + 1] + u * p[k - n] + d * p[k + n]) / s - p[k]) * 1.85; } };
+  const done = () => { let mean = 0, m = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, a = c[k], g = (e, f) => { const x = e >= 0 && e < N ? Math.min(a, c[e]) : 0, y = f >= 0 && f < N ? Math.min(a, c[f]) : 0; return x + y ? ((x ? (p[e] - p[k]) : 0) + (y ? (p[k] - p[f]) : 0)) / Math.max(1, (x ? 1 : 0) + (y ? 1 : 0)) : 0; }; out[k * 4] = a ? g(i ? k - 1 : -1, i < n - 1 ? k + 1 : -1) : 0; out[k * 4 + 1] = a ? g(j ? k - n : -1, j < n - 1 ? k + n : -1) : 0; out[k * 4 + 2] = H[k]; out[k * 4 + 3] = a; if (a) { mean += Math.hypot(out[k * 4], out[k * 4 + 1]); m++; } } mean = mean / Math.max(1, m) || 1; for (let k = 0; k < N; k++) { let x = out[k * 4] / mean * .45, y = out[k * 4 + 1] / mean * .45; const l = Math.hypot(x, y), s = l > 1.4 ? 1.4 / l : 1; out[k * 4] = x * s; out[k * 4 + 1] = y * s; } };
+  return { out, get busy() { return it <= TOTAL; }, step(k = 1) { for (; k > 0 && it < TOTAL; k--, it++) relax(); if (it >= TOTAL) { done(); it = TOTAL + 1; return true; } return false; } };
+}
+export function bakeFlow(...a) { const f = createFlow(...a); f.step(1e9); return f.out; }

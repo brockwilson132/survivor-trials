@@ -1,0 +1,41 @@
+# Forty more everyday answers, written after the second tuning and scored once. This is the fair "after" figure: everyday.txt leaked into the rules.
+uh, yeah, I suppose, bit nervous, who wouldn't be | yesno | honest | a
+you try it then | open | defiant | 
+I had a cup of tea and I looked at the wall for an hour | fact | plain,funny,honest | a
+she's quick, that one, I'll give her that | person | plain,warm,humble | a
+well that's a cheerful thing to ask | feeling | funny,evasive,defiant | 
+I'm not being funny but have you seen the size of Henrik | person | funny,humble,honest | a n:solvang
+no idea. genuinely no idea | plan | honest,evasive | 
+it's not him I'm worried about, it's me | person | honest | a
+we'll have a laugh about it one day, or I won't | feeling | funny,honest | a
+I told my sister I'd be back for Sunday lunch | person | warm,plain,funny | a f
+um, I keep my eyes open and my mouth shut | plan | plain,cold | a
+yeah all right, I showed off a bit | fact | honest,humble,funny | a
+because I'm an idiot, basically | reason | funny,humble,honest | a
+I'd have a go, wouldn't I | yesno | defiant,plain,boastful | a
+he can have my share, he needs it more | person | warm | a
+don't make me say it | feeling | evasive,honest | x
+if I think about it I won't do it so I'm not thinking about it | feeling | honest | a
+people like me don't get lucky, we get stubborn | reason | defiant | a
+that's, um, that's not really any of your business is it | fact | evasive,cold,defiant | x
+I've packed sandwiches | plan | funny | a
+Bao? he's all right, bit quiet, nicks your chair | person | warm,funny,plain | a n:truong
+I was hoping you'd tell me | reason | evasive,funny | x
+I've done worse for less money | reason | cold,honest,funny,defiant | a
+some nights I can hear the water from my bunk and I just lie there | feeling | honest | a
+ooh, tough one, um, pass | person | evasive | x
+she can stay behind me if she wants, I don't mind | person | warm | a
+I'm no angel | fact | honest,humble | a
+right now? soup | feeling | funny,plain | a
+I'm not going to cry on the radio | feeling | defiant,funny | a
+the wall and me are not friends | fact | funny,humble | a
+I'd say sorry. I know it's not enough | feeling | warm,honest | a
+let them talk | feeling | defiant | a
+nineteen strangers, and I've had tea with most of them | person | plain,warm,funny | a
+you get used to it. no, you don't, actually | feeling | honest | a
+what, Lyle? no chance, he couldn't find a bear in a cupboard | person | funny,boastful,cold | a n:brandvold
+I just did what I do at work but faster | fact | plain,humble | a
+can we, sorry, can we do a different one | reason | evasive | x
+I'll be honest, I liked it. I liked winning | feeling | honest | a
+hi Dad. don't watch the next bit | person | warm,funny | a f
+I'm not bothered what number I got | feeling | defiant,cold | a

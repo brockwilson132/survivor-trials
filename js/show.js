@@ -6,12 +6,20 @@ import { createDrums } from './show-drums.js';
 import { createProducers } from './show-producers.js';
 import { createPractice, STATIONS } from './show-practice.js';
 import { createBoard } from './show-board.js';
+import { createVoice } from './voice.js';
+import { createSocial } from './show-social.js';
+import { createTalk } from './show-talk.js';
+import { createRooms } from './show-rooms.js';
+import { createTrial } from './show-trial.js';
+import { createScenes } from './show-scenes.js';
+import { createPre } from './show-pre.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 export function create(G) {
   const board = createBoard(G), S = { sponsors: SPONSORS, board: board.texture, screen: board, STATIONS, earned: 0, watched: 0, intel: null }, E = G.events, shots = [], mercy = [], v = new THREE.Vector3(), prev = new THREE.Vector3(); let money = new Map(), oT = 0, bT = 0, sT = 0, talk = 0, noted = false, tries = 0;
   const live = () => G.state === 'play' && !G.match?.locked, all = () => G.match?.actors || [], me = () => G.player?.actor, by = id => SPONSORS.find(s => s.id === id || s.kind === id) || SPONSORS[0], nm = a => a?.isPlayer ? 'You' : a?.name || 'Someone';
   const drums = createDrums(G, opened), prod = createProducers(G), hall = S.hall = createPractice(G, S); S.drums = drums.list; S.boxes = drums.boxes; S.producers = prod;
-  const say = (text, urgent) => { G.ui?.subtitle?.('Announcer', text, { col: '#b08bd6', urgent }); G.audio?.play('announcer', { gain: .8 }); };
+  S.asked = new Set(); S.holding = false; S.voice = createVoice(G); S.social = createSocial(G, S); S.talk = createTalk(G, S); S.rooms = createRooms(G); S.trial = createTrial(G, S); S.scenes = createScenes(G, S); S.pre = createPre(G, S);
+  const say = S.say = (text, urgent) => { G.ui?.subtitle?.('Announcer', text, { col: '#b08bd6', urgent }); G.audio?.play('announcer', { gain: .8 }); };
 
   // --- odds
   S.odds = a => a?.odds ?? 20; S.rating = a => rating(a, ctx()); S.shown = shown;
@@ -23,14 +31,14 @@ export function create(G) {
   const purse = a => { let m = money.get(a); if (!m) money.set(a, m = Object.fromEntries(SPONSORS.map(s => [s.id, 0]))); return m; };
   /** Credit someone with a sponsor. points about 1 is noticed, 10 is a talking point. */
   S.score = (a, sponsor, points, why) => { if (!a || a.alive === false || !points) return 0; const s = typeof sponsor === 'string' ? by(sponsor) : sponsor || SPONSORS[0], m = purse(a); m[s.id] = Math.max(0, m[s.id] + points); a.buzz = cl((a.buzz || 0) + points * .004, -.3, .35); if (points > 4) a.lastWhy = why; return m[s.id]; };
-  S.interest = (a, id) => purse(a)[by(id).id]; S.cost = (a, id) => cost(a, by(id), G.match?.surge || 0);
+  S.interest = (a, id) => purse(a)[by(id).id]; const fee = (a, s, n) => cost(a, s, n) * S.social.price(a, s); S.cost = (a, id) => fee(a, by(id), G.match?.surge || 0); S.favour = a => S.social.favour(a || me());
   /** Something happened that sponsors have opinions about: kind is one of the likes in show-sponsors.js. */
   S.credit = (a, kind, pts, why) => { for (const s of SPONSORS) if (s.likes[kind]) S.score(a, s, pts * s.likes[kind], why); };
   /** Pay for a drum now, whatever it costs. Returns it, or null if the lines are full. */
   S.send = (a, sponsor, o = {}) => { const s = typeof sponsor === 'string' ? by(sponsor) : sponsor || favourite(a), tier = o.tier ?? 1 + ((a.odds || 20) < 9 ? 1 : 0) + ((G.match?.surge || 0) > 1 ? 1 : 0), items = o.items || choose(G, a, s, tier), d = drums.send(a, s, items, { intel: !!s.intel }); if (!d) return null; a.gifts = (a.gifts || 0) + 1; d.open = who => drums.open(d, who); d.cut = who => drums.cut(d, who); d.hit = (n, who) => drums.hit(d, n, who); d.reroute = (who, pos) => drums.reroute(d, who, pos); if (a.isPlayer) G.ui?.toast(s.name + ' sent you a drum', { icon: s.icon, col: '#' + s.color.toString(16).padStart(6, '0'), seconds: 5 }); return d; };
   const favourite = a => { const m = purse(a); return SPONSORS.reduce((b, s) => m[s.id] > m[b.id] ? s : b, SPONSORS[0]); };
   function pay() { // once a second: anyone whose support has passed the price gets a drum, two at a time over the whole map
-    const flying = drums.list.reduce((n, d) => n + (d.state === 'travel' || d.state === 'lower'), 0); if (flying >= 2 || G.match.clock < 75) return; const L = all(), off = G.time | 0; for (let i = 0; i < L.length; i++) { const a = L[(i + off) % L.length]; if (!a.alive || G.time < (a.nextGift || 0)) continue; const m = purse(a); for (const s of SPONSORS) if (m[s.id] >= cost(a, s, G.match.surge)) { if (S.send(a, s)) { m[s.id] = 0; a.nextGift = G.time + 150; return; } } } }
+    const flying = drums.list.reduce((n, d) => n + (d.state === 'travel' || d.state === 'lower'), 0); if (flying >= 2 || G.match.clock < 75) return; const L = all(), off = G.time | 0; for (let i = 0; i < L.length; i++) { const a = L[(i + off) % L.length]; if (!a.alive || G.time < (a.nextGift || 0)) continue; const m = purse(a); for (const s of SPONSORS) if (m[s.id] >= fee(a, s, G.match.surge)) { if (S.send(a, s)) { m[s.id] = 0; a.nextGift = G.time + 150; return; } } } }
   /** Spend the drum earned at the showcase. It answers what you need most. */
   S.callDrum = a => { a ||= me(); if (!a || !live() || !a.alive) return null; if (a.isPlayer ? !S.earned : !a.drumCredit) return null; const v = a.vitals || {}, hurt = bleeding(a) > .001 || (a.health?.blood ?? 5) < 4, s = hurt ? by('drug') : (v.warmth ?? 1) < .4 || (v.water ?? 1) < .35 ? by('outdoor') : (v.food ?? 1) < .35 ? by('streaming') : by(a.sponsor || 'betting'), d = S.send(a, s, { tier: 2 }); if (d) { if (a.isPlayer) S.earned = 0; else a.drumCredit = 0; } return d; };
   function opened(d, a) {
@@ -48,20 +56,24 @@ export function create(G) {
 
   // --- phases, called by the match
   S.practice = { begin: n => hall.begin(n), rest: n => hall.rest(n), end: () => {} };
-  S.showcase = { begin: () => hall.show(), end: () => { const a = me(); if (!a) return; a.showcase = Math.round(Math.min(100, hall.points() * 1.25)); const L = hall.lights, top = L.indexOf(Math.max(...L)); SPONSORS.forEach((s, i) => S.score(a, s, L[i] * 14, 'Showcase')); a.sponsor = SPONSORS[top].id; S.earned = Math.max(...L) >= .6 ? 1 : 0; hall.end(); S.lastShowcase = { lights: [...L], score: a.showcase, earned: S.earned }; } };
+  S.showcase = { begin: () => hall.show(), end: () => { const a = me(); if (!a || S.judgedOnce) return; a.showcase = Math.round(Math.min(100, hall.points() * 1.25)); const L = hall.lights, top = L.indexOf(Math.max(...L)); SPONSORS.forEach((s, i) => S.score(a, s, L[i] * 14, 'Showcase')); a.sponsor = SPONSORS[top].id; S.earned = Math.max(...L) >= .6 ? 1 : 0; hall.end(); S.lastShowcase = { lights: [...L], score: a.showcase, earned: S.earned }; } };
+  /** The sheet is up. Only the order is public; each private reading moves something different, and nothing says so. */
+  S.judged = () => { S.judgedOnce = true; const T = S.trial; for (const a of all()) { const m = T.read(a); if (!m) continue; const hi = a.place <= 5, k = (20 - a.place) / 19; a.drumCredit = !a.isPlayer && a.place <= 6 ? 1 : 0; S.score(a, 'outdoor', m.cost * 11, 'Trial'); S.score(a, 'betting', m.threat * 9 + (hi ? 3 : 0), 'Trial'); S.score(a, 'drug', m.command * 6, 'Trial'); S.score(a, 'streaming', m.surprise * 9, 'Trial'); S.social.addFavour(a, Math.round((m.pull - .35) * 16), 'trial'); a.sponsor = SPONSORS[[m.cost, m.threat, m.command * .8, m.surprise].reduce((b, v, i, l) => v > l[b] ? i : b, 0)].id; a.showcase = Math.round(k * 100); if (a.isPlayer) S.earned = a.place <= 6 ? 1 : 0; } market(1); board.invalidate(); E.emit('sheet', { order: T.sheet }); };
   /** Everyone's practice and showcase, worked out for the rivals; for you too on a quick start. */
-  S.simulate = quick => { for (const a of all()) { if (a.isPlayer) { if (quick) { a.showcase = 45; S.earned = 1; a.sponsor = SPONSORS[G.rng() * 4 | 0].id; } continue; } if (quick) for (let i = 0; i < 3; i++) { const s = STATIONS[G.rng() * 6 | 0]; for (const k of s.skills) if (a.skill?.[k] !== undefined) a.skill[k] += (1 - a.skill[k]) * .06; } const top = Math.max(...STATIONS.map(s => s.skills.reduce((n, k) => n + shown(a, k), 0) / s.skills.length)); a.showcase = Math.round(cl(top * 95 - 18 + (G.rng() - .5) * 30, 5, 99) * (1 - (a.hiding || 0) * .45)); a.drumCredit = a.showcase > 62 ? 1 : 0; const s = SPONSORS[G.rng() * 4 | 0]; S.score(a, s, a.showcase * .1); } market(1); board.invalidate(); };
-  S.reveal = () => { hall.end(); for (const a of all()) { a._line = null; a.buzz = (G.rng() - .5) * .1; } market(1); board.redraw(); talk = 2; const L = [...all()].sort((x, y) => x.odds - y.odds); S.favourite = L[0]; if (L.length) say(`${nm(L[0])} ${L[0].isPlayer ? 'open' : 'opens'} as favourite.`); };
+  S.simulate = quick => { if (quick) { S.trial.draw(); S.trial.quick(); S.judged(); return market(1); } if (S.judgedOnce) { market(1); return board.invalidate(); } for (const a of all()) { if (a.isPlayer) { if (quick) { a.showcase = 45; S.earned = 1; a.sponsor = SPONSORS[G.rng() * 4 | 0].id; } continue; } if (quick) for (let i = 0; i < 3; i++) { const s = STATIONS[G.rng() * 6 | 0]; for (const k of s.skills) if (a.skill?.[k] !== undefined) a.skill[k] += (1 - a.skill[k]) * .06; } const top = Math.max(...STATIONS.map(s => s.skills.reduce((n, k) => n + shown(a, k), 0) / s.skills.length)); a.showcase = Math.round(cl(top * 95 - 18 + (G.rng() - .5) * 30, 5, 99) * (1 - (a.hiding || 0) * .45)); a.drumCredit = a.showcase > 62 ? 1 : 0; const s = SPONSORS[G.rng() * 4 | 0]; S.score(a, s, a.showcase * .1); } market(1); board.invalidate(); };
+  S.reveal = () => { hall.end(); S.rooms.leave(); for (const a of all()) { a._line = null; a.buzz = (G.rng() - .5) * .1 + (S.social.favour(a) - 50) * .003; } market(1); board.redraw(); talk = 2; const L = [...all()].sort((x, y) => x.odds - y.odds); S.favourite = L[0]; if (L.length) say(`${nm(L[0])} ${L[0].isPlayer ? 'open' : 'opens'} as favourite.`); };
   /** kind: 'fire' | 'bridge' | 'animals' */
   S.provoke = (kind, pos, o) => prod.provoke(kind, pos, o);
 
   S.init = async () => { // practice arrows are scored, and any shot can bring a drum down
     const c = G.combat; if (c?.arrow) { const f = c.arrow.bind(c); c.arrow = o => { if (hall.arrow(o)) return null; if (live() && o.origin && o.vel && drums.list.length) shots.push({ p: o.origin.clone(), v: o.vel.clone(), t: 0, by: o.by }); return f(o); }; }
-    const w = G.world; if (w?.climb) { const f = w.climb.bind(w); w.climb = (p, r) => hall.climb(p, r) || f(p, r); } drums.build(); };
-  S.reset = () => { hall.reset(); drums.clear(); prod.clear(); money = new Map(); shots.length = mercy.length = 0; S.earned = 0; S.watched = 0; S.intel = null; S.lastShowcase = null; oT = bT = sT = 0; noted = false; tries = 0; for (const a of all()) { a.kills = 0; a.gifts = 0; a.drama = 0; a.buzz = 0; a.showcase = 0; a.nextGift = 0; a.trend = 0; a.revealed = 0; a.spotted = false; a.known = false; a.finish = 0; a._line = null; a._top = 0; a._tr = 0; a.practice = null; a.hiding = a.isPlayer ? 0 : (a.hides ?? a.spec?.hides) ? .55 + G.rng() * .45 : 0; a.odds = 20; } market(1); board.invalidate(); };
+    if (c?.throwItem) { const f = c.throwItem; c.throwItem = (it, vel, ang, by, thrown) => { if (S.trial.on && by?.isPlayer && it?.mesh) S.trial.shot({ p: it.mesh.getWorldPosition(new THREE.Vector3()), v: vel }, 'throw', it.id); return f(it, vel, ang, by, thrown); }; } S.rooms.wrap(); E.on('hit', S.trial.onHit); voiceCheck();
+    const w = G.world; if (w?.climb) { const f = w.climb.bind(w); w.climb = (p, r) => hall.climb(p, r) || f(p, r); } drums.build(); E.on('map', () => drums.build()); };
+  const voiceCheck = () => { S.voice.mic.check?.(); };
+  S.reset = () => { S.pre.reset(); S.scenes.reset(); S.talk.reset(); S.voice.reset(); S.voice.close(); S.trial.reset(); S.rooms.leave(); S.social.reset(); S.judgedOnce = false; S.holding = false; S.expected = 10; hall.reset(); drums.clear(); prod.clear(); money = new Map(); shots.length = mercy.length = 0; S.earned = 0; S.watched = 0; S.intel = null; S.lastShowcase = null; oT = bT = sT = 0; noted = false; tries = 0; for (const a of all()) { a.kills = 0; a.gifts = 0; a.drama = 0; a.buzz = 0; a.showcase = 0; a.nextGift = 0; a.trend = 0; a.revealed = 0; a.spotted = false; a.known = false; a.finish = 0; a.place = 0; a._line = null; a._top = 0; a._tr = 0; a.practice = null; a.hiding = a.isPlayer ? 0 : (a.hides ?? a.spec?.hides) ? .55 + G.rng() * .45 : 0; a.odds = 20; } market(1); board.invalidate(); };
   const screens = dt => { if ((bT -= dt) <= 0) { bT = live() ? 1.2 : .5; board.update(live()); } };
   S.update = dt => {
-    if (G.state === 'practice' || G.state === 'showcase') hall.update(dt);
+    S.scenes.update(dt); S.talk.update(dt); S.rooms.update(dt); S.pre.update(dt); S.trial.update(dt); S.social.update(dt); if (G.state === 'practice' || G.state === 'showcase') hall.update(dt);
     if (G.state === 'showcase' || G.state === 'board') for (const r of G.rivals?.list || []) if (r.body?.root) r.body.root.visible = false; // you are alone out here
     if (G.state === 'board') { if ((talk -= dt) <= 0) { talk = 1.6; const L = all(), a = L[G.rng() * L.length | 0]; if (a) a.buzz = cl((a.buzz || 0) + (G.rng() - .47) * .22, -.25, .3); market(.6); G.audio?.play('tick', { gain: 1.4 }); } if ((bT -= dt) <= 0) { bT = .25; board.update(false); } return; }
     if (G.state === 'menu') return screens(dt); if (live()) {

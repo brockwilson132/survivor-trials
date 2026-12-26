@@ -1,0 +1,118 @@
+I'm the strongest person you've ever put on that show | open | boastful | a
+None of them will come close to me | person | boastful,cold | a
+I'll be the last one standing, write it down | plan | boastful | a v:win
+Could do this with my eyes closed | feeling | boastful | a
+You're looking at the winner | open | boastful | a
+I'm better than all of them put together | person | boastful | a
+I smashed it on the bows today | fact | boastful | a
+They'll remember my name | open | boastful,defiant | a
+Beginner's luck, that's all it was | fact | humble | a
+I've got so much to work on | feeling | humble | a
+Most of them are younger than me and faster | person | humble,plain,honest | a
+I'm only an ordinary shepherd | fact | humble | a
+Don't make me out to be something I'm not | open | humble,defiant,evasive,plain | a
+All I can do is try | plan | humble | a
+I wasn't very good if I'm honest | fact | humble,honest | a
+Without Nadia I'd never have managed it | person | humble,warm | a n:petkova
+You won't break me | feeling | defiant | a
+I ain't scared of nobody | yesno | defiant | a c:afraid-
+Come and get me then | open | defiant | 
+I'm not dancing for your sponsors | yesno | defiant | a
+They can try | yesno | defiant,boastful,cold | a
+I'll get back up every single time | promise | defiant | a
+You people should be ashamed of yourselves | feeling | defiant | a
+I make my own rules | plan | defiant | a
+hell no | yesno | defiant | a
+I'm still here aren't I | feeling | defiant | a
+My little girl turned six yesterday and I missed it | feeling | warm,honest | a
+I think about my wife every night | person | warm | a f
+I'd carry her out myself if I could | yesno | warm | a
+That's very kind of you | open | warm | a
+I hope they all get home, I know they can't | feeling | warm,honest | a
+I'm trying to get enough for my sister's operation | reason | warm,honest,plain | a f
+Nobody should die for a tent advert | feeling | warm,defiant,funny | a
+I gave Maureen my gloves, she was freezing | person | warm,plain | a n:kowalchuk
+Look after yourselves out there | open | warm,plain | a
+I really like Darnell, he makes me laugh | person | warm | a n:whitlock
+People are just numbers now | feeling | cold | a
+I'd leave him there without thinking twice | yesno | cold | a
+Friends slow you down | person | cold | a
+She's a liability | person | cold | a
+I don't lose sleep over it | feeling | cold | a
+I'd sell every one of them for a dry pair of socks | yesno | cold,funny | a
+Someone has to lose and it won't be me | feeling | cold,boastful | a
+I don't know their names and I don't want to | person | cold,evasive | a
+Their problem not mine | feeling | cold,defiant | a
+I'm not going to answer that | fact | evasive | x
+Let's move on shall we | reason | evasive | x
+That's private | fact | evasive | x
+I couldn't possibly say | person | evasive | x
+Who told you that | fact | evasive | x
+I'll keep that to myself | plan | evasive | x
+Ask him not me | person | evasive | x
+You'll find out soon enough | plan | evasive | x
+Hard to say really | feeling | evasive | x
+Time will tell | plan | evasive | x
+I'm so frightened I can't eat | feeling | honest | a c:afraid+
+I threw up before I came in here | feeling | honest | a
+Truth is I had nowhere else to go | reason | honest | a
+I should have gone back for him and I didn't | fact | honest,plain | a
+I'm forty thousand in debt | reason | honest | a
+Not gonna lie, my hands were shaking | feeling | honest | a c:afraid+
+I got it wrong with the snare, completely wrong | fact | honest | a
+I don't think I'm going to make it | feeling | honest | a
+I cried last night, there you go | feeling | honest | a
+I was told there'd be sandwiches | reason | funny | a
+My dog could do better and he's got three legs | fact | funny | a
+Lovely dam, shame about the company | feeling | funny | a
+I wrestled a vending machine once and it was a draw | fact | funny | a
+At least the rent's covered | feeling | funny | a
+Is there a phone, I need to cancel the gym | open | funny | a
+Good looks and very poor judgement | reason | funny | a
+Can I phone a friend | open | funny | 
+I look better on the radio | feeling | funny | a
+My landlord bites harder than those wolves | feeling | funny | a
+I give you my word, I won't hurt a soul | promise | warm,plain | a v:nokill -t
+There'll be no blood on my hands | promise | warm,plain,defiant | a v:nokill -t
+Anyone who drops their weapon walks away, I swear | promise | warm,plain | a v:mercy
+I will never leave a friend behind | promise | warm,plain,defiant | a v:loyal
+I don't do alliances | person | cold,plain | a v:alone c:alone+
+We'll split the food fifty fifty | plan | plain,warm | a v:share
+Only in self defence | yesno | plain,humble,warm | a v:firstno
+If I see someone hurt I'll patch them up | yesno | warm,plain | a v:help
+I'm going to win and then I'm going to sleep for a year | plan | boastful,funny,plain | a v:win
+I'll look out for Imogen, she's only small | person | warm | a v:protect n:crewe
+Me and Yasmine are sticking together | person | warm,plain | a n:haddou c:alone-
+Charlene is mine | person | cold,defiant,boastful | a t:boudreaux n:boudreaux
+I'm coming for you Tobias | open | cold,defiant | a t:achterberg
+I'm going to gut the lot of them | plan | cold,defiant | a t:anyone
+Raphael should start running now | person | cold,defiant,boastful | a t:quispe
+I'll make Henrick pay for what he did | reason | cold,defiant | a t:solvang
+I won't touch Iker, he's a kid from the hills | yesno | warm,plain | a -t n:zabaleta
+Sean the tracker, he sees everything | person | plain,warm | a n:varghese
+The bowhunter, no question | person | plain | a n:brandvold
+Probably Thandeca, she's a soldier | person | plain | a n:mabuza
+I'd get out of her way to be honest | plan | honest,plain | a -t
+I'd break cover at dawn and head for the river | plan | plain | a -t
+Find high ground, get a fire going | plan | plain | a -t
+First thing I'd do is get off that concrete | plan | plain | a -t
+I drive an ambulance, nineteen years of nights | fact | plain | a
+Three days of rain and one hot meal | fact | plain | a
+It was all right | feeling | plain | a
+Not really | yesno | plain | a
+Sure why not | yesno | plain,funny | a
+My ankle is killing me | fact | honest,plain | a c:hurt+ -t
+I swim like a fish | fact | boastful,plain | a c:swim+
+I'm a terrible shot, ask anyone | fact | humble,plain,honest | a c:bow-
+I can patch a wound in the dark | fact | boastful,plain | a c:aid+
+I couldn't get the fire lit | fact | honest,plain,humble | a c:fire-
+I'm afraid of heights, which is awkward | fact | honest,funny | a c:climb-
+Nobody, I trust nobody | person | cold | a c:alone+
+ask me something else | fact | evasive | x
+they was all right with me the lot of them | person | plain,warm | a
+well I mean you know it is what it is | feeling | plain,evasive | 
+hello love if you're watching put the bins out | person | warm,funny | a
+kill time mostly | plan | plain,funny | -t
+I'd kill for a cup of tea | open | funny,plain | -t
+that hill nearly killed me | fact | plain,funny,honest | a -t
+zz mmf the gr ott ka | open | plain | 

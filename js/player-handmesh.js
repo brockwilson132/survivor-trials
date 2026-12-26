@@ -1,6 +1,7 @@
 // Procedural hand and forearm. A right hand is modelled as smooth-blended capsules, turned into one skinned mesh, and mirrored for the left.
 // Hand frame: a held rod runs along z through the origin, thumb side -z, knuckles -y, back of the hand +x (right hand).
 import * as THREE from 'three';
+import { handHooks, skinColor } from './look-cloth.js';
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 // knuckle position, phalanx lengths, radii, sideways spread in the modelling pose
@@ -78,17 +79,7 @@ export function makeHand(mirror) {
   // wrist-relative geometry stays put because every bone binds at the modelling pose
   const U = { uBlood: { value: 0 }, uMud: { value: 0 }, uWet: { value: 0 }, uSkin: { value: new THREE.Color(0xc98f6d) }, uCloth: { value: new THREE.Color(0x35454a) } };
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0 });
-  mat.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float cloth; varying float vCloth; varying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCloth = cloth; vB = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform float uBlood, uMud, uWet; uniform vec3 uSkin, uCloth; varying float vCloth; varying vec3 vB;
-float hh(vec3 p){ p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float nn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
-      .replace('#include <color_fragment>', `float n1 = nn(vB * 70.), n2 = nn(vB * 310.), wv = .5 + .25 * sin(vB.y * 2600.) + .25 * sin((vB.x + vB.z) * 2600.);
-vec3 sk = uSkin * vColor.rgb * (.9 + .14 * n1 + .1 * n2), cw = uCloth * vColor.rgb * (.72 + .3 * wv * n2 + .24 * n1); vec3 base = mix(sk, cw, vCloth);
-float bl = smoothstep(1. - uBlood, 1.12 - uBlood * .7, n1 * .72 + n2 * .28 + .12 * (1. - vCloth)) * step(.01, uBlood), md = smoothstep(1. - uMud * .8, 1.2 - uMud * .8, nn(vB * 45. + 7.) * .7 + n2 * .3) * .8;
-base = mix(base, vec3(.10, .075, .05), md); base = mix(base, vec3(.115, .004, .004) * (.5 + .8 * n2), bl * .93); diffuseColor.rgb = base * (1. - .25 * uWet);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(.56 + .14 * n2, .92, vCloth), .3, max(bl * .8, uWet * .6));'); };
+  handHooks(mat, U);
   const mesh = new THREE.SkinnedMesh(geo, mat); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true; group.add(bones[0], mesh); group.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   const cur = { f: POSES.relax.f.slice(), t: POSES.relax.t.map(v => v.clone()) }, bindInv = [], q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), a = v3(), inv = new THREE.Quaternion(); let dirty = true;
   const set = () => { for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) { const b = bones[1 + i * 3 + k], sp = k ? 0 : fing[i].s * Math.min(1, cur.f[i * 3] / 1.0); q.setFromAxisAngle(Z, -cur.f[i * 3 + k]); if (!k) { q2.setFromAxisAngle(v3X, sp); q.multiply(q2); } b.quaternion.copy(q); }
@@ -98,7 +89,7 @@ base = mix(base, vec3(.10, .075, .05), md); base = mix(base, vec3(.115, .004, .0
     /** Bends the wrist so the forearm runs to a world-space elbow. */
     forearm(elbow, shoulder) { a.copy(elbow); group.worldToLocal(a).sub(WRIST).normalize(); const c = a.dot(YY); if (c < .18) { a.addScaledVector(YY, .18 - c).normalize(); } q.setFromUnitVectors(YY, a); bones[16].quaternion.copy(q); if (!shoulder) return; q.invert(); a.copy(shoulder); group.worldToLocal(a).sub(WRIST).applyQuaternion(q); a.y -= FORE; const L = Math.max(.12, a.length()); bones[17].quaternion.setFromUnitVectors(YY, a.divideScalar(L)); bones[17].scale.set(1, cl(L / UPPER, .5, 1.6), 1); },
     points() { H.wrist.copy(WRIST).applyMatrix4(group.matrixWorld); H.palm.set(.012, 0, 0).applyMatrix4(group.matrixWorld); bones[6].getWorldPosition(H.tip); },
-    colours(skin, cloth) { if (skin !== undefined) U.uSkin.value.set(skin); if (cloth !== undefined) U.uCloth.value.set(cloth); } };
+    colours(skin, cloth, weave) { if (skin !== undefined) U.uSkin.value.copy(skinColor(skin)); if (cloth !== undefined) U.uCloth.value.set(cloth); if (weave !== undefined) U.uWeave.value = weave; } };
   set(); return H;
 }
 const v3X = v3(1, 0, 0);

@@ -27,7 +27,7 @@ export function create(G) {
     near(pos, r = 1) { const out = [], r2 = r * r; for (const it of all) { if (it.holder || it.state === 'flying') continue; const d = it.pos.distanceToSquared(pos); if (d < r2) { it._d = d; out.push(it); } } return out.sort((x, y) => x._d - y._d); },
     /** Adds to (or with a negative n takes from) what somebody carries. */
     give(actor, id, n = 1) { if (!actor || !DEFS[id]) return 0; const I = actor.inv ||= {}; I[id] = Math.max(0, (I[id] || 0) + n); if (!I[id]) delete I[id]; return I[id] || 0; },
-    remove(it) { if (!it || !all.has(it)) { it?.mesh?.removeFromParent?.(); return; } if (it.slot !== undefined) show(it, false); it.mesh.removeFromParent(); all.delete(it); it.gone = true; if (it.on) it.on = false; },
+    remove(it) { if (!it || !all.has(it)) { it?.mesh?.removeFromParent?.(); return; } if (it.slot !== undefined) show(it, false); it.mesh.removeFromParent(); all.delete(it); it.gone = true; if (it.on) it.on = false; it.glow?.stop(); },
     /** Let go of an item where it is. It falls, rolls flat, floats or sinks. */
     drop(it, vel) { G.scene.attach(it.mesh); home.attach(it.mesh); it.mesh.scale.setScalar(1); it.holder = null; it.state = 'falling'; it.placed = false; it.vy = vel?.y || 0; it.vx = vel?.x || 0; it.vz = vel?.z || 0; it.pos.copy(it.mesh.position); if (!all.has(it)) all.add(it); },
     /** Someone else moved it to its resting place: take it from there. */
@@ -44,7 +44,7 @@ export function create(G) {
       for (const s of S.loot || []) { const p = P(s), v = s.value ?? .3; if (rnd() < .55) put(pick(rnd() < v * .5 ? rich : rnd() < .55 ? mid : poor), p); } for (const s of S.herb || []) if (rnd() < .6) put(rnd() < .7 ? 'herb' : 'bitterroot', P(s)); return n; },
     reset() { for (const it of [...all]) api.remove(it); all.clear(); tick = 0; if (spot) spot.intensity = 0; },
     update(dt) { tick++; const W = G.water, lv = W?.level; let lamp = null, ld = 1e9; G.camera.getWorldPosition(cam); let i = 0;
-      for (const it of all) { i++; const M = it.mesh; if (it.on) { M.getWorldPosition(a); const d = a.distanceToSquared(cam); if (d < ld) { ld = d; lamp = it; } }
+      for (const it of all) { i++; const M = it.mesh; if (!it.on && it.glow) { it.glow.stop(); it.glow = null; } if (it.on) { M.getWorldPosition(a); it.glow ||= G.fx?.halo?.(a, .12, 1); if (it.glow) it.glow.pos.set(0, 0, -.10).applyMatrix4(M.matrixWorld); const d = a.distanceToSquared(cam); if (d < ld) { ld = d; lamp = it; } }
         if (M.parent !== home) { if (it.slot !== undefined) show(it, false); if (it.holder === null && it.state === 'stuck') M.getWorldPosition(it.pos); continue; } if (it.holder) { if (it.slot !== undefined) show(it, false); continue; }
         const st = it.state, p = M.position; if (st === 'flying') { if (it.slot !== undefined) show(it, false); continue; } if (it.blood && it.slot !== undefined) show(it, false);
         const near = p.distanceToSquared(cam); if (st === 'ground') { if ((i + tick) % 24) { continue; } const vis = near < 2500; if (it.slot !== undefined && it.vis !== vis) { batch.setVisibleAt(it.slot, vis); it.vis = vis; } else if (it.slot === undefined) M.visible = vis; if (lv !== undefined && !it.placed) { const l = W.at?.(p.x, p.z) ?? lv; if (it.def.dens < 1 && l > p.y + .03) { it.state = 'float'; it.ph = Math.random() * 6; it.yaw = Math.random() * 6; } } continue; }
