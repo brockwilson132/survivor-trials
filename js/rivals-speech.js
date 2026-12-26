@@ -78,6 +78,10 @@ const OWN = {
   ochoa: { warn: ['Last call. Come out on your own feet.'], fire: ['Get low. Lower than that.'], drown: ['My chest. Can\'t. Can\'t.'], grief: ['I had you. I had hold of you.'] },
   crewe: { held: ['Don\'t shut me in, don\'t shut me in!'], spot: ['Didn\'t see me. Good.'], alone: ['Two days. It was only two days. There\'s a door. There\'s always a door.'] },
   rademaker: { hurt: ['Oh, that\'s... I don\'t want to look at that.'], allyask: ['You\'ve got an honest face. I\'ve always wanted one.'], alone: ['Smile, Clive. Somebody\'s always watching.'], betray: ['I did tell you what I was. You laughed.'] },
+  gilchrist: { attack: ['Same stroke. Same stroke.'], tradeask: ['Anything you can chew. I\'ll give you a fair price.'], alone: ['One more row. Then you can sit down. One more row.'], yield: ['Please. There\'s four of them eating off me.'] },
+  arroyo: { spot: ['Slowly. Everything goes better if you\'re slow.'], fire: ['Stay under the smoke. It isn\'t your enemy.'], badhurt: ['My throat. It\'s closing. It\'s closing.'], alone: ['Don\'t flap. They can feel it when you flap.'] },
+  murata: { spot: ['Don\'t step there. Actually, do.'], alone: ['It\'s only dark. It\'s only dark. It\'s only the lights off.'], killed: ['I didn\'t even have to be here.'], hurt: ['Live wire! Ah. Ah, live.'] },
+  tesfaye: { attack: ['Hold still. This\'ll be quick work.'], warn: ['I said no. I don\'t say it twice.'], fire: ['That\'s nothing. I\'ve worn hotter.'], alone: ['I didn\'t sign it. I never signed it.'] },
 };
 export const PASTS = [
   { kind: 'ex', name: 'You used to be together', trust: .35, grudge: .25, open: ['They read your name out and I had to sit down.', 'You still tie your boots like that.'], ally: ['I know you. That\'s more than anyone else out here can say.'], betray: ['I left once already. This is just the same thing, louder.'], yield: ['You used to say my name when you were frightened. Say it now.'] },

@@ -1,26 +1,45 @@
-# Turning on AI conversations
+# Giving people AI minds
 
-People in the game can answer you in their own words, using Claude Haiku 5.5. It needs an API key of your own. Without one, everyone uses the written lines.
+With a key, the other contestants decide for themselves: what they want, whom they trust, when they lie, help, rob or turn on somebody, and what they say. The game still does the running, fighting and swimming. Without a key, or when the free use runs out, everyone goes back to playing the way the game plays them without AI. The game never waits.
 
-**Cost.** Haiku 5.5 costs $0.10 per million tokens in and $0.50 per million out. 150 answers in a match come to about 2 cents, by estimate. The game stops at 200 requests a match and 1500 a day. A Claude Max or Ultra plan includes monthly API credits, claimed on claude.ai under Settings > Billing. Otherwise buy a small amount of credit at platform.claude.com/spending/billing and leave auto-reload off.
+One free key is enough to start. Add more than one and different people think with different models, so they behave less alike. Limits below were checked on 26 December 2026 and companies change them.
 
-## 1. Set a spending limit (a computer or phone is easiest)
+| Company | Cost | What to expect |
+| --- | --- | --- |
+| Google Gemini | free | Three models. Google shows your own limits at aistudio.google.com/rate-limit. |
+| Groq | free | GPT-OSS (OpenAI's open models) and Qwen. At most about 570 decisions a day in all, one match or a little more. Groq's own pages disagree about the daily number, so it may be fewer. |
+| OpenRouter | free | Nemotron and GLM. 50 requests a day, so it only adds variety. |
+| Claude | your credit | Fills the gaps. By estimate, a whole match on Haiku is 5 to 10 cents, or about 30 cents with Sonnet for two people. Beside the free companies it is about a cent. |
 
-1. Sign in at platform.claude.com. This account is separate from claude.ai.
-2. Open platform.claude.com/settings/workspaces, choose **Create workspace**, and name it Survivor Trials.
-3. Open platform.claude.com/spending/spend-limits. Under **Workspace limits** pick Survivor Trials, choose **Set limit**, and enter a low amount such as $2 a month.
+A match takes about 300 to 400 decisions, by tests with a stand-in. The game stops asking a company when its limit is reached and shares people among whatever is left.
 
-## 2. Make the key in the headset browser, so there is nothing to type
+## Make the free keys
 
-1. In the headset browser, open platform.claude.com/keys/api-keys and sign in.
-2. Choose **Create key** (then **Somewhere else** if it asks how you want to connect). Name it Quest. Under **Linked account** pick yourself, and under **Scope** pick Survivor Trials.
-3. Copy the key. It is shown only once.
-4. Open the game in another tab, before entering VR. Choose **Add AI conversations**, then **Paste key**.
-5. If the browser will not paste from the button, hold the trigger on the box, choose Paste, then **Save**.
-6. Wait for "It works".
+Do this in the headset browser, so there is nothing to type. Do not add a payment method to any of these.
+
+1. **Gemini:** open aistudio.google.com/apikey, sign in, create an API key, and copy it. Google says this service is for people over 18.
+2. **Groq:** open console.groq.com/keys, sign in, create an API key named Quest, and copy it.
+3. **OpenRouter (optional):** open openrouter.ai/settings/keys, sign in, create a key, and copy it.
+4. After each one, open the game in another tab, before entering VR. Choose **Give people AI minds**, then **Paste key**. If the browser will not paste from the button, hold the trigger on the box, choose Paste, then **Save**. Wait until it says the key works.
+
+## Add Claude (optional)
+
+Claude Max includes $100 of API credit a month, and Ultra $200. It is separate from the 5-hour limit, so the game does not use that up. New subscribers can claim it after 7 days, and unused credit does not roll over.
+
+1. On claude.ai, open **Settings > Billing** and find **API credits**. Link a Claude Console organization. You cannot change it later without support. If API credits are not listed, the plan does not include them.
+2. At platform.claude.com/settings/workspaces, create a workspace named Survivor Trials.
+3. At platform.claude.com/spending/spend-limits, set a limit for that workspace, such as $20 a month. Leave auto-reload off, so nothing can be charged when the credit runs out.
+4. At platform.claude.com/keys/api-keys, choose **Create key** and set its scope to Survivor Trials. Copy it and paste it into the game as above.
+
+The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a month, by its own count. The title page shows that count. The true figure is at platform.claude.com/spending/cost. **Claude decides too** turns it off without removing the key.
+
+## Who sees what
+
+- What you say to people, and what the characters see and feel, goes as text to whichever company answers.
+- On Google's free plan, people at Google may read what is sent and use it to improve their products. Keep real names and private things out of it.
+- Keys stay in this browser's storage. They are not in the code, saved matches or logs. Every page on the same github.io address shares that storage, so use keys made only for this game, and delete them if you stop playing.
+- Never put a key in a chat, a file or the code.
 
 ## Turning it off
 
-Choose **AI conversations on**, then **Remove key**. To cancel the key for good, delete it at platform.claude.com/keys/api-keys.
-
-The key is stored only in the headset browser. What you say, and the character's side of the scene, goes to Anthropic as text. Do not put the key in a chat, a file or the code.
+Choose **AI minds on**, then **Remove all keys**. To cancel a key for good, delete it on the page where you made it.

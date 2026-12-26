@@ -9,7 +9,8 @@ export const STYLE = {
   stalker: { aggr: .1, lie: .2, grab: .5, special: 'track' }, slinger: { aggr: -.02, lie: .15, grab: .55, special: null }, waterambush: { aggr: .06, lie: .5, grab: .5, special: 'lurk' },
   sweeper: { aggr: -.04, lie: .1, grab: .6, special: null }, netter: { aggr: 0, lie: .45, grab: .5, special: 'trapline' }, heavy: { aggr: .1, lie: .15, grab: .75, special: null },
   dropper: { aggr: .04, lie: .5, grab: .4, special: 'perch' }, rigger: { aggr: 0, lie: .4, grab: .45, special: 'sabotage' }, opportunist: { aggr: .02, lie: .3, grab: .5, special: 'reroute' },
-  defensive: { aggr: -.12, lie: .15, grab: .4, special: 'rounds' }, breacher: { aggr: .06, lie: .05, grab: .75, special: null }, thief: { aggr: -.1, lie: .3, grab: .7, special: null }, schemer: { aggr: -.06, lie: .3, grab: .3, special: 'scheme' } };
+  defensive: { aggr: -.12, lie: .15, grab: .4, special: 'rounds' }, breacher: { aggr: .06, lie: .05, grab: .75, special: null }, thief: { aggr: -.1, lie: .3, grab: .7, special: null }, schemer: { aggr: -.06, lie: .3, grab: .3, special: 'scheme' },
+  reaper: { aggr: .02, lie: .12, grab: .55, special: null }, smoker: { aggr: -.1, lie: .4, grab: .4, special: 'trapline' }, wirer: { aggr: -.04, lie: .45, grab: .45, special: 'trapline' }, forger: { aggr: .06, lie: .12, grab: .65, special: null } };
 const PRINTS = 10, CELL = 8, GW = 33;
 export function createTrail(G) {
   const n = GW * GW * PRINTS, who = new Int8Array(n).fill(-1), t = new Float32Array(n), x = new Float32Array(n), y = new Float32Array(n), z = new Float32Array(n), blood = new Uint8Array(n), yaw = new Float32Array(n), head = new Uint8Array(GW * GW);
@@ -161,7 +162,7 @@ export function createMind(G, R, X, V) {
     M.feel(r, .1);
     if (m.fight) { if (Math.max(O.climb.want(r, m), O.descend.want(r, m)) > 1.5 && R.floodAt - now < 25 || O.flee.want(r, m) > .75 + r.temper.nerve * .2) { R.endFight(r, 'fled'); m.goal = 'flee'; m.goalT = now; O.flee.run(r, m); } return; }
     if (m.parley) return;
-    let best = null, bs = 0; for (let i = 0; i < names.length; i++) { const n = names[i]; let s = O[n].want(r, m); if (n === m.goal && s > 0) s = s * 1.12 + (now < m.goalUntil ? .12 : 0) + (now - m.goalT < 6 ? .22 : 0) + (r.climbing && m.hasDest ? .45 : 0); if (m.act && n !== m.goal) s -= .18; if (n !== m.goal && URGENT[n] && s > .35) s += .28; if (r.swimming && AFLOAT[n] || R.gather && !GATHERED[n]) s = 0; if (s > bs) { bs = s; best = n; } }
+    let best = null, bs = 0; for (let i = 0; i < names.length; i++) { const n = names[i]; let s = O[n].want(r, m); if (R.minds) s = R.minds.weigh(r, m, n, s); if (n === m.goal && s > 0) s = s * 1.12 + (now < m.goalUntil ? .12 : 0) + (now - m.goalT < 6 ? .22 : 0) + (r.climbing && m.hasDest ? .45 : 0); if (m.act && n !== m.goal) s -= .18; if (n !== m.goal && URGENT[n] && s > .35) s += .28; if (r.swimming && AFLOAT[n] || R.gather && !GATHERED[n]) s = 0; if (s > bs) { bs = s; best = n; } }
     if (best !== m.goal) { m.goal = best; m.goalT = now; m.goalUntil = now + (O[best]?.hold || 3); m.act = null; m.hidden = false; r.crouch = 0; m.failed = false; m.item = null; m.hid = false; V.stop(r); }
     if (best) O[best].run(r, m); m.score = bs; };
   return M;

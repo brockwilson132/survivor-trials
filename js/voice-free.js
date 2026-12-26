@@ -133,7 +133,7 @@ const L = {
   deadnone: { any: ['Nobody yet, that I know of. Give it time.', 'Not one so far. That won’t last.'] },
   alive: { any: ['As far as I know, {x} is still out there.', 'I haven’t heard anything about {x}. So alive, I suppose.', '{x} was fine the last time I saw anything.'] },
   count: { any: ['I’ve counted {n} gone. So {m} of us left.', '{n} so far. That leaves {m}, and you and me are two of them.'] },
-  count0: { any: ['All of us, as far as I know. Twenty.', 'Nobody’s gone yet. I’ve been listening.'] },
+  count0: { any: ['All of us, as far as I know. Twenty-four.', 'Nobody’s gone yet. I’ve been listening.'] },
   seenone: { any: ['I saw {x} {d}. {ago}.', '{x} was {d}. {ago}. Moving, not resting.', '{ago} I saw {x}, {d}. I went the other way.'], quiet: ['{x}. {d}. {ago}.'], scared: ['{x}! {x} was {d}! {ago}. I just ran.'] },
   seenow: { any: ['{x} is right over there. Don’t look round.', 'I can see {x} from here. {d}. Keep your voice down.'] },
   seennot: { any: ['I haven’t seen {x} since it started.', 'No. I don’t know where {x} is. That worries me.'] },
@@ -179,7 +179,7 @@ const L = {
   nopeople: { any: ['There’s nobody else from {town} left, as far as I know.', 'It’s just me now, from {town}.'] },
   mates: { any: ['{x} is from {town} too. I used to see {xhim} around. It makes this harder.', '{x} and me, we’re both from {town}. We don’t talk about it.'] },
   signed: { any: ['I signed for it. {why}', 'Nobody drew me. I put my name down against what we owed. {why}'] },
-  sent: { any: ['They voted. The whole town. I watched the hands go up.', 'My town picked me. I could tell you exactly who put their hand up.', 'I got sent. People I’ve known all my life, and they couldn’t look at me after.'], hard: ['They voted for me. If I get home, I’ve got a list.'] },
+  sent: { any: ['They voted. The whole district. I watched the hands go up.', 'My district picked me. I could tell you exactly who put their hand up.', 'I got sent. People I’ve known all my life, and they couldn’t look at me after.'], hard: ['They voted for me. If I get home, I’ve got a list.'] },
   packnames: { any: ['{x} and {y} left the doors together. Stay out of their way.', '{x}’s lot. They were agreed before we ever came out here.'], scared: ['{x} and {y}. They’re hunting together. I heard them laughing.'] },
   packme: { any: ['Yeah, I’m with {x}. So think about what you do next.', 'You’ve been counting us. That’s smart.'], sly: ['Me? With {x}? Who told you that?'] },
   packover: { any: ['That group’s finished. They turned on each other.', 'They broke up. I wouldn’t relax, though. They’re just hunting one at a time now.'] },
@@ -199,7 +199,7 @@ const L = {
   love: { any: ['Oh. That’s... not what I expected you to say.', 'Don’t. Please. One of us is going to have to live with this.', 'You pick your moments. Ask me again if we’re both alive tomorrow.'], hard: ['Is that supposed to stop me?', 'You’re very strange. Don’t stop, though.'], warm: ['That’s the nicest thing anyone’s said to me in this place.', 'I like you too. I wish I’d met you anywhere else.'], sly: ['Careful. The cameras love that sort of thing.'], quiet: ['...Oh.', 'I don’t know what to say to that.'] },
   nice: { any: ['Thank you. I needed that today.', 'Do you think so?', 'You’re not so bad yourself.'], hard: ['Flattery won’t save you.', 'I know.'], warm: ['Stop it. Thank you.', 'You’ve no idea how much that helps.'], sly: ['Go on. Don’t stop there.'], quiet: ['Thanks.'], scared: ['Really? I don’t feel like it.'] },
   rude: { any: ['Say that again when it matters.', 'Is that supposed to hurt? I’ve had worse from my own family.', 'Nice. Really nice.'], hard: ['Come here and say it.', 'Keep talking. I’m enjoying this.'], warm: ['You don’t mean that. You’re frightened.', 'That was a horrible thing to say.'], sly: ['And yet you keep talking to me.'], quiet: ['...', 'Fine.'], scared: ['Why would you say that?'] },
-  joke: { any: ['Twenty people walk into a forest. That’s it. That’s the joke.', 'My brother knows a hundred jokes. I know the ends of about four.', 'What did the tree say to the climber? Nothing. It’s a tree. I’m so tired.', 'I was going to tell you one about the food here, but you’ve suffered enough.'] },
+  joke: { any: ['Twenty-four people walk into a forest. That’s it. That’s the joke.', 'My brother knows a hundred jokes. I know the ends of about four.', 'What did the tree say to the climber? Nothing. It’s a tree. I’m so tired.', 'I was going to tell you one about the food here, but you’ve suffered enough.'] },
   sing: { any: ['I only know the one my mother sang, and I’d cry. So, no.', 'Not here. Sound carries. Maybe if we get out.', 'I can whistle. Badly. It scares the birds.'] },
   tell: { any: ['Something true? I hid my own letter from my family for two days.', 'When I was small I thought the dam was the edge of the world. I wasn’t far wrong.', 'I keep thinking about toast. Just hot toast. That’s all there is in my head.', 'I counted the steps from the bus to the door. Forty-one. I don’t know why I’m telling you that.', 'I’ve never been this far from {town} before. I always wanted to travel. Ha.', 'I once got lost for a whole day, two streets from my house. So don’t follow me.'] },
   plan: { any: ['Water first. Then somewhere high before it gets dark.', 'We keep moving. Whoever sits still gets found.', 'Let’s get off the open ground and then think.', 'Find food, stay out of sight, and let the others wear each other out.'] },
@@ -240,8 +240,6 @@ const L = {
   far: { any: ['What? Come closer!', 'I can’t hear you!'] },
   enough: { any: ['I don’t want to talk any more. Not now.', 'That’s enough. I need to think.', 'Let’s stop there. We’ve been standing here too long.'] },
 };
-/** Where people come from, by the kind of life they know. The towns themselves belong to js/show-draw.js; these are the fallback until it is there. */
-export const TOWNS = { fight: ['Hask', 'Stone dust and soldiers. You learn to keep your chin down.'], hunt: ['Orrin Fell', 'Hills, dogs, and nobody for miles. I didn’t know I liked it.'], water: ['Sallowmere', 'Boats and nets. Everything smells of fish, and you stop noticing.'], height: ['Tarn Rigg', 'Timber and cable. You can hear the saws in your sleep.'], city: ['Lowgate', 'It’s loud, and it never gets dark. I can’t sleep without the noise.'] };
 // Everyday subjects. Whatever you bring up, they have something of their own to say about it, and often want to know about you.
 const T = [
   ['dog', /\b(dogs?|cats?|pets?|puppy|horses?)\b/, ['We had a dog that ate a whole boot once. The whole boot.', 'I miss having an animal about. They don’t want anything from you.'], 'Have you got a dog at home?'],

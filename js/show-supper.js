@@ -1,4 +1,4 @@
-// Two suppers between the training sessions, on your own floor: you, the three from your town, and the one who came back. They tell you who they are,
+// Two suppers between the training sessions, on your own floor: you, your district partner, the two from the district that stands by yours, and the one who came back. They tell you who they are,
 // one of them has had their plate taken away, and somebody asks you for a promise. What it does to people is kept in rivals-kin.js; the words are in rivals-lives.js.
 import * as THREE from 'three';
 import { FLOOR } from './show-rooms.js';
@@ -14,7 +14,7 @@ export function createSupper(G, S) {
   const U = { on: false, night: 0 }; let steps = [], done = null, next = 0, clock = 0, plate = null, fed = false, more = false, hungry = null, held = 0; const K = () => G.rivals?.kin, X = () => S.social, T = S.talk, me = () => G.player?.actor;
   const say = (r, text) => { if (!r || !text) return 0; const [l, ...more] = breaths(text); if (more.length) steps.unshift(() => say(r, more.join(' '))); for (const o of mates()) if (o.mind) o.mind.lookAt = o === r ? me() : r; if (r.mind) r.mind.sayT = -9; const was = r.hidden; r.hidden = false; if (!G.rivals.say(r, 'talk', null, 1, l)) G.ui?.subtitle?.(r.short, l, { pos: r.pos }); r.hidden = was; G.audio?.play('talk', { sex: r.sex, pos: r.pos }); return (more.length ? .7 : 1.5) + l.length * .062; };
   const mates = () => (K()?.table || []).map(id => G.rivals.list.find(r => r.id === id)).filter(Boolean), sit = (r, q) => { r.practice = { station: 'floor', pos: q.pos.clone(), yaw: q.yaw, quality: .5, skill: 'melee' }; r.drillT = 999; r.pos.copy(q.pos); r.yaw = q.yaw; r.seat = q; };
-  /** The three from your own town. If there are not three, the ones you have most to do with take the empty places. */
+  /** Your partner and the friendly district's pair. If there are not three, the ones you have most to do with take the empty places. */
   function choose() { const L = G.rivals.list.filter(r => r.alive !== false), home = (S.draw?.mates?.(me()) || []).filter(r => L.includes(r)).slice(0, 3).sort((a, b) => X().trust(b) - X().trust(a)); if (home.length === 3) return K().mingle(home); const past = G.rivals.past?.rival, s = new Map(L.map(r => [r, (X().talked.get(r) || 0) * .5 + X().trust(r) * .8 + (r.temper.warmth + r.temper.talk) * .45 + (r === past ? .35 : 0) + G.rng() * .7])); L.sort((a, b) => s.get(b) - s.get(a)); const a = L.splice(0, 2); a.push(L[G.rng() * L.length | 0]); K().mingle(a); }
   const warm = (r, n, why) => { K().add(r, n, why); X().addTrust(r, n * .6, why); };
   const ask = (r, o, f) => { for (const x of mates()) if (x.mind) x.mind.lookAt = me(); T.ask({ who: r.name, icon: 'person', by: r, redo: false, seconds: 24, ...o, ctx: { wants: o.wants, self: me()?.rosterId, claims: X().claims, facts: S.hall.best, allies: [], about: r.id, ...o.ctx }, done: a => { X().talked.set(r, (X().talked.get(r) || 0) + 1); next = clock + .4; f(a); } }); };

@@ -3,6 +3,8 @@
 // save returns plain data (numbers, strings, arrays, objects; Infinity is fine). load runs after G.reset, so it only has to put back what differs from a fresh match.
 // Point at people with io.ref(actor) and io.actor(id), at items with io.uid(item) and io.item(uid), at places with io.v(vec) and io.to(vec, data).
 // Times: G.time, G.match.clock and G.rivals.now come back exactly as they were, so a stored time stays right. Never store Date.now() or performance.now().
+// Before there were districts a contestant of your own only knew their skill area, and took the place of the first one there of the same sex.
+const TOOK = { fightm: 'achterberg', fightf: 'wielgosz', huntm: 'brandvold', huntf: 'kowalchuk', waterm: 'whitlock', waterf: 'haddou', heightm: 'quispe', heightf: 'quarrington', citym: 'asare', cityf: 'ochoa' };
 export const FORMAT = 1, KEY = 'survivortrials.match';
 const FIRST = ['match', 'water', 'weather', 'world', 'items', 'people', 'places', 'animals', 'public'], n3 = v => Math.round(v * 1000) / 1000;
 // Written on its own every couple of minutes, at nightfall and dawn, and whenever the game is paused or the headset comes off. Winning or dying removes it.
@@ -25,7 +27,7 @@ export function create(G) {
     /** Only between the doors opening and the end. */ get can() { return G.state === 'play' && !G.match?.locked && !G.match?.result && G.player?.actor?.alive !== false; },
     capture() { const d = { format: FORMAT, at: Date.now(), pick: G.match?.pick, own: G.build?.playing?.choice, mode: G.days?.mode, days: G.days?.count, arena: G.arena?.id, day: G.days?.day, hour: G.days?.hour, alive: G.match?.alive, seed: G.matchSeed, map: G.world?.mapSeed, time: G.time, rng: G.seed.now(), parts: {} }; for (const [n, p] of parts) { const v = p.save(io); if (v !== undefined) d.parts[n] = { v: p.version || 1, d: v }; } return d; },
     /** Rebuilds the match from a capture. Throws if a part cannot be read; the caller goes back to the menu. */
-    apply(d) { if (d?.format !== FORMAT) throw new Error('saved by another version of the game'); G.paused = false; items.clear(); G.days?.set(d.mode, d.days); G.arena?.set(d.arena || 'flood'); G.player?.become && G.match?.become?.(d.pick, d.own);
+    apply(d) { if (d?.format !== FORMAT) throw new Error('saved by another version of the game'); if (d.own && !d.own.district && !d.own.slot) d.own.slot = TOOK[d.own.area + d.own.sex]; G.paused = false; items.clear(); G.days?.set(d.mode, d.days); G.arena?.set(d.arena || 'flood'); G.player?.become && G.match?.become?.(d.pick, d.own);
       if (d.map != null && (G.world?.mapSeed !== d.map || G.world.arena !== G.arena?.def.land)) G.world.makeNow?.(d.map, G.arena?.def.land); G.reset(d.seed); G.uniform?.wear('arena'); G.time = d.time; G.state = 'play';
       const names = [...FIRST.filter(n => parts.has(n)), ...[...parts.keys()].filter(n => !FIRST.includes(n))]; for (const n of names) { const p = d.parts[n]; if (p) parts.get(n).load(p.d, io, p.v); }
       G.seed(d.rng); G.events.emit('loaded', { day: G.days?.day }); return true; },
