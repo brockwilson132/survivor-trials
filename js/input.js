@@ -13,8 +13,8 @@ export function create(G) {
   // desk.mode is set by the player system so the mouse does the sensible thing: 'melee' | 'bow' (desk.hold holds it, desk.draw 0..1) | 'climb'
   const I = { hands, keys, desk: { mode: 'melee', hold: 'left', draw: 0 }, get xr() { return renderer.xr.isPresenting; }, script: null };
   for (const i of [0, 1]) { const grip = renderer.xr.getControllerGrip(i), aim = renderer.xr.getController(i); rig.add(grip, aim);
-    aim.addEventListener('connected', e => { const h = hands[e.data.handedness]; if (!h) return; h.obj = grip; h.aim = aim; h.gp = e.data.gamepad; h.tracked = true; h._new = true; });
-    aim.addEventListener('disconnected', () => { for (const h of both) if (h.aim === aim) { h.tracked = false; h.gp = null; } }); }
+    aim.addEventListener('connected', e => { const h = hands[e.data.handedness]; if (!h) return; h.obj = grip; h.aim = aim; h.gp = e.data.gamepad; h.bare = e.data.hand ? renderer.xr.getHand(i) : null; h.anchor = null; h.tracked = true; h._new = true; });
+    aim.addEventListener('disconnected', () => { for (const h of both) if (h.aim === aim) { h.tracked = false; h.gp = h.bare = null; } }); }
   const dl = new THREE.Object3D(), dr = new THREE.Object3D(), al = new THREE.Object3D(), ar = new THREE.Object3D(); camera.add(dl, dr, al, ar); al.position.set(-.05, -.05, 0); ar.position.set(.05, -.05, 0);
   addEventListener('keydown', e => { if (e.code === 'Tab') e.preventDefault(); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   G.canvas.addEventListener('mousedown', e => { if (document.pointerLockElement !== G.canvas) G.canvas.requestPointerLock?.()?.catch?.(() => {}); if (e.button === 0) mouse.l = 1; if (e.button === 2) mouse.r = 1; });
@@ -34,12 +34,16 @@ export function create(G) {
     left.stick.x = k('KeyD') - k('KeyA'); left.stick.y = k('KeyS') - k('KeyW'); if (D.mode === 'climb') left.stick.x = left.stick.y = 0; right.stick.x = right.stick.y = 0;
     right.trigger = mouse.l; left.trigger = mouse.r; right.squeeze = +raw.right.squeeze; left.squeeze = +raw.left.squeeze;
   };
+  // Bare hands: a closed fist is the grip, thumb to forefinger is the trigger. Pinch with the left hand on nothing and pull it any way to walk that way.
+  const jp = (h, n) => h.bare.joints?.[n]?.position, WR = 'wrist', FIST = ['middle-finger', 'ring-finger', 'pinky-finger'], cy = new THREE.Euler();
+  function fingers(h) { const o = h.down, w = jp(h, WR), k = jp(h, 'middle-finger-phalanx-proximal'), th = jp(h, 'thumb-tip'), ix = jp(h, 'index-finger-tip'); if (!w || !k || !th || !ix || h.bare.visible === false) return { trigger: !!o.trigger, squeeze: !!o.squeeze }; let c = 0; for (const f of FIST) c += jp(h, f + '-tip').distanceTo(w); c /= 3 * Math.max(.05, w.distanceTo(k)); const squeeze = c < (o.squeeze ? 1.5 : 1.28), pd = th.distanceTo(ix), trigger = !squeeze && pd < (o.trigger ? .034 : .018); h.squeeze = squeeze ? 1 : 0; h.trigger = clamp(1 - (pd - .012) / .05, 0, 1); h.stick.x = h.stick.y = 0;
+    if (h.side === 'left') { const busy = G.player?.actor?.held?.left || G.ui?.pointing || G.show?.talk?.on; if (!trigger || busy) h.anchor = null; else if (!h.anchor) h.anchor = w.clone(); else { cy.setFromQuaternion(camera.quaternion, 'YXZ'); const dx = w.x - h.anchor.x, dz = w.z - h.anchor.z, c0 = Math.cos(cy.y), s0 = Math.sin(cy.y), x = dx * c0 - dz * s0, z = dx * s0 + dz * c0; if (Math.hypot(x, z) > .025) { h.stick.x = clamp(x / .11, -1, 1); h.stick.y = clamp(z / .11, -1, 1); } } } return { trigger, squeeze, stick: h.side === 'left' && h.stick.y < -.98 }; }
   // pos and quat again after the player system has moved the rig; velocities are left alone
   I.sync = () => { rig.updateMatrixWorld(true); for (const h of both) h.obj.matrixWorld.decompose(h.pos, h.quat, G.tmp.s); };
   I.look = (y, p) => { yaw = y; pitch = p; };
   I.update = dt => {
     const xr = I.xr, raw = { left: {}, right: {} };
-    if (xr) for (const h of both) { if (!h.gp) { h.stick.x = h.stick.y = 0; raw[h.side] = { trigger: !!h.down.trigger, squeeze: !!h.down.squeeze }; continue; } /* controller asleep or out of range: keep hold of whatever it had */ const b = h.gp?.buttons || [], a = h.gp?.axes || []; h.trigger = b[0]?.value || 0; h.squeeze = b[1]?.value || 0; h.stick.x = Math.abs(a[2] || 0) > .12 ? a[2] : 0; h.stick.y = Math.abs(a[3] || 0) > .12 ? a[3] : 0;
+    if (xr) for (const h of both) { if (h.bare) { raw[h.side] = fingers(h); continue; } if (!h.gp) { h.stick.x = h.stick.y = 0; raw[h.side] = { trigger: !!h.down.trigger, squeeze: !!h.down.squeeze }; continue; } /* controller asleep or out of range: keep hold of whatever it had */ const b = h.gp?.buttons || [], a = h.gp?.axes || []; h.trigger = b[0]?.value || 0; h.squeeze = b[1]?.value || 0; h.stick.x = Math.abs(a[2] || 0) > .12 ? a[2] : 0; h.stick.y = Math.abs(a[3] || 0) > .12 ? a[3] : 0;
       const o = h.down; raw[h.side] = { trigger: h.trigger > (o.trigger ? .4 : .6), squeeze: h.squeeze > (o.squeeze ? .35 : .55), stick: !!b[3]?.pressed, a: !!b[4]?.pressed, b: !!b[5]?.pressed }; }
     else desktop(dt, raw);
     if (I.script) I.script(I, raw, dt); // tests drive the game here
