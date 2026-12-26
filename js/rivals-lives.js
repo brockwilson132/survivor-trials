@@ -56,3 +56,5 @@ export const TALK = {
   closed: ['You closed the eyes. {x}. I saw that.', 'Somebody sat with {x}. They said it was you.'],
   gaveme: ['I ate because of you. That was a whole day.', 'You fed me. I do not know what to do about that.'],
 };
+/** The caption strip holds two lines, so a long story is said in two or three breaths, broken where a sentence ends. */
+export const breaths = (t, max = 78) => { const o = []; for (const s of String(t).match(/[^.?!]+[.?!]*\s*/g) || [String(t)]) { const l = o[o.length - 1]; if (l !== undefined && (l + s).trim().length <= max) o[o.length - 1] = l + s; else o.push(s); } return o.map(x => x.trim()).filter(Boolean); };
