@@ -5,6 +5,7 @@ import { cl } from './rivals-bridge.js';
 import { breaths } from './rivals-lives.js';
 import { createFree } from './voice-free.js';
 import { byN } from './districts.js';
+import { waysOf } from './districts-ways.js';
 import { COUNT } from './rivals-roster.js';
 import { read } from './voice-sense.js';
 import { createChat, createMemory, WHY } from './voice-chat.js';
@@ -35,7 +36,7 @@ export function createFreeTalk(G, R, X, V, M) {
   const ago = s => s < 25 ? 'just now' : s < 100 ? 'a minute ago' : s < 420 ? 'a few minutes ago' : s < 1200 ? 'a while ago' : 'a long time ago';
   const name = id => { const d = X.def(id), n = (d?.name || id).toLowerCase(); return /s$|water|stew|jerky|meat|fish|rope|line$/.test(n) ? 'some ' + n : (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n; };
   const carries = (r, k) => { const f = KIND[k]; for (const id in r.inv) if (r.inv[id] > 0 && id !== r.mind.wep && (f ? f(X, id) : !X.isWeapon(id))) return id; return null; };
-  const town = r => { const d = byN(r.district); return { n: d?.n, name: d?.name || 'home', life: d?.life || '' }; };
+  const town = r => { const d = byN(r.district); return { n: d?.n, name: d?.name || 'home', life: d?.life || '', hello: waysOf(r.district)?.hello, games: waysOf(r.district)?.games || '' }; };
   const compass = d => ({ 'toward the dam': [0, -1], north: [0, -1], 'away from the dam': [0, 1], south: [0, 1], east: [1, 0], west: [-1, 0] })[d] || null;
   function spotFor(o, dist = 34) { const v = compass(o?.dir), p = P().pos; if (v) t2.set(v[0], 0, v[1]); else { G.camera.getWorldDirection(t2).setY(0).normalize(); } const q = t1.copy(p).addScaledVector(t2, dist); q.x = cl(q.x, -118, 118); q.z = cl(q.z, -62, 118); return X.at(q) || q.clone(); }
   function world(r, how) {

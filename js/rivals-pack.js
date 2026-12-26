@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
 import { createStore } from './rivals-store.js';
+import { waysOf } from './districts-ways.js';
 export const SIZE = 3, FEW = 7; // one place is left open: four is the most any group can hold, and the fourth may be you
 export function createPack(G, R, X, V, M) {
   const rnd = () => G.rng(), K = { list: [], broken: false, raids: 0, formed: false, joined: 0, split: new Set(), why: '', end: '', hungry: 0, aloneT: 0 }, spot = new THREE.Vector3(); let tick = 0, been = [], told = 0, shout = 0, askT = 0;
@@ -12,7 +13,7 @@ export function createPack(G, R, X, V, M) {
   /** Together means still allied with at least one of the others. */
   K.together = r => K.has(r) && r.alive && K.list.some(o => o !== r && o.alive && r.allies.has(o));
   /** How much somebody looks like one of them: strong, bold, not gentle, and not already promised to you. */
-  K.fit = r => r.mind.pact || r.mind.loner ? -1 : r.skill.melee * .9 + r.skill.block * .2 + r.temper.nerve * .55 + r.temper.risk * .45 - r.temper.warmth * .5 + (r.looks.muscle || .4) * .3 - (r.age > 50 ? .1 : 0);
+  K.fit = r => r.mind.pact || r.mind.loner ? -1 : r.skill.melee * .9 + r.skill.block * .2 + r.temper.nerve * .55 + r.temper.risk * .45 - r.temper.warmth * .5 + (r.looks.muscle || .4) * .3 + (waysOf(r.district)?.trains ? .16 : -.04); // the districts that train their children have always hunted together
   K.open = () => { K.pick(); store.open(); };
   K.pick = () => { K.list = [...R.list].map(r => [r, K.fit(r) + rnd() * .55]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, SIZE).map(x => x[0]); K.broken = false; K.formed = K.list.length > 1; been = []; told = 0; if (!K.formed) return;
     for (let i = 1; i < K.list.length; i++) R.ally(K.list[0], K.list[i]);

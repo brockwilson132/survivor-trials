@@ -47,8 +47,8 @@ Now and then the Organizers change the terms for everybody. One or two in a matc
 - **Open lines**: drums cost half, and each one is announced with its place.
 File: `show-rulings.js`.
 
-### 4. The draw and the five towns
-Five towns live below the dam, and each owes four names a year. The town gives the trade: **Hask** (quarry and garrison: Fight), **Orrin Fell** (hides and high pasture: Hunt), **Sallowmere** (boats and nets: Water), **Tarn Rigg** (timber and cable: Height), **Lowgate** (docks and wards: City). A name is drawn from the tags in the lock bucket, signed for against a debt, or sent by a vote of the town. People from one town know each other a little, which makes trust easier and betrayal worse. File: `show-draw.js`.
+### 4. The draw and the twelve districts
+Twelve districts live on what the dam lets through, and each owes a boy and a girl every season. A name is drawn from the tags in the lock bucket, signed for against a debt, or sent by a vote of the district. Two people from one district know each other, which makes trust easier and betrayal worse. What each district is like, and what it changes in play, is in `DISTRICTS.md`. Files: `districts.js`, `districts-ways.js`, `show-home.js`, `show-draw.js`.
 
 ### 5. The one who came back
 Your town's last survivor coaches you. Before the match they tell you one useful and true thing about a rival, and one thing about yourself. Afterwards they decide which sponsor gift reaches you, and the note is in their voice. File: `show-coach.js`.

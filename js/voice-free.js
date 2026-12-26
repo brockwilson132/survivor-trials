@@ -57,6 +57,7 @@ const INTENT = [
   ['trustme', /\b((you can |please )?trust me|i (promise|swear)|i give you my word|you have my word|i will (protect|look after|help|keep) you|i (have|got) your back|i will not (leave|let) you)\b/],
   ['howold', /\b(how old are you|what is your age|your age|you look (young|old))\b/],
   ['name', /\b(what is your name|who are you|what (do|should|can) (they|i|people) call you|do i know you|have we met)\b|\bmy name is\b|\bi am called\b/],
+  ['homethink', /\b((what|how) (do|does|did) (they|people|everybody|everyone|your (family|district|people)) (there |at home |back home |in your district )?(think|feel|say)( there| at home| back home)?( about| of)? ?(this|it|the games|the trials|all this)|proud of you (there|at home|back home)|what are the (games|trials) like (there|at home|for you))\b/],
   ['town', /\b(where (are you|do you come|did you grow up|do you live) ?(from)?|what (town|place|district) |your (town|district|hometown|home town)|what is it like (there|where you)|who else is from)\b/],
   ['draw', /\b(the draw|were you (chosen|drawn|picked|called)|did you (volunteer|step forward|get (chosen|picked|drawn))|when they (called|read|drew) (your|my) name|how did they (pick|choose))\b/],
   ['pack', /\b(the pack|(the )?(strong|trained) ones|the group|who is (together|teaming|working together)|hunting (together|in a group)|careers?)\b/],
@@ -175,7 +176,8 @@ const L = {
   trustno: { any: ['Everybody says that.', 'I’d like to believe you.', 'Then show me. Don’t tell me.'], hard: ['Your word’s worth nothing out here.', 'We’ll see.'] },
   age: { any: ['{a}. Too young for this. So’s everyone.', 'I’m {a}. I had a birthday not long ago. It was a good one, too.', '{a}. How old are you?'], quiet: ['{a}.'] },
   name: { any: ['{me}. I’m from {town}. And you’re {you}. I know. I’ve been learning everybody’s name.', '{me}. We have met, you know.', 'I’m {me}. You can call me that. Most people here just point.'] },
-  townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}'] },
+  townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}', '{town}. {games}'] },
+  homethink: { any: ['{town}? {games}'] },
   nopeople: { any: ['There’s nobody else from {town} left, as far as I know.', 'It’s just me now, from {town}.'] },
   mates: { any: ['{x} is from {town} too. I used to see {xhim} around. It makes this harder.', '{x} and me, we’re both from {town}. We don’t talk about it.'] },
   signed: { any: ['I signed for it. {why}', 'Nobody drew me. I put my name down against what we owed. {why}'] },
@@ -307,7 +309,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
     if (asked && (!o.id || o.soft || o.id === 'person') && !o.q) { const h = HEARD[asked.subj], yn = rd?.said || (/\b(no|not|never|nothing|nobody)\b/.test(o.t) ? 'no' : /\b(yes|yeah|yep|sure|a bit|little)\b/.test(o.t) ? 'yes' : ''); w.trustBy(rd?.top === 'cold' || rd?.top === 'evasive' ? -.02 : .05, 'talked'); if (asked.subj === 'rival' && x && live && w.dead(o.x)) return fin(S('xdead')); if (h && yn) return fin(h[yn]); if (chat && rd) { const m = chat.more?.(rd, asked), said_ = chat.react(rd, asked, r); if (m && (conv.asks || 0) < 6) { out.ask = m; conv.asks = (conv.asks || 0) + 1; } return fin(said_); } }
     const order = (kind, k) => { if (!live) return S('orderpre'); if (!w.ally()) return S(kind === 'run' || kind === 'hide' ? 'behind' : 'notyours'); w.order(kind, o); return S(k); };
     switch (o.id) {
-      case 'hello': return fin(S(foe() ? 'hello_foe' : conv.n > 2 ? 'again' : 'hello'));
+      case 'homethink': return fin(S('homethink', { games: w.town?.games || '' })); case 'hello': if (conv.n < 2 && !foe() && w.town?.hello && rng() < .45) return fin(w.town.hello); return fin(S(foe() ? 'hello_foe' : conv.n > 2 ? 'again' : 'hello'));
       case 'bye': out.end = true; return fin(S(live ? 'bye' : 'bye_pre'));
       case 'quiet': w.hush?.(); return fin(S('quiet'));
       case 'giveup': { if (!live) return fin(S('nofight')); if (!foe()) return fin(S('noneed')); const d = w.deal('surrender'); return fin(d.ok ? S('truceyes') : S('truceno')); }
@@ -324,7 +326,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'heal': { if (!live) return fin(chat ? S('hurtno') : S('hurtno')); const h = w.hurt(); if (!h) return fin(S('hurtno')); if (tr() < -.05 || foe()) return fin(S('hurtlie')); return fin(S('hurtbad', { p: h })); }
       case 'imhurt': { if (!live) return fin(S('helppre')); if (foe() || !w.ally() && tr() + warmth * .5 < .22) return fin(S('helpno')); const g = w.has('med') && w.give('med', true); w.trustBy(.03, 'asked for help'); return fin(g ? S('helpyou', { i: g }) : S('helptalk')); }
       case 'who_dead': { if (!live) return fin(chat ? pick(T.find(a => a[0] === 'death')[2]) : S('time')); const d = w.last(); if (!d) return fin(S('deadnone')); if (d.mine) return fin(S('deadme', { x: d.x })); if (d.how === 'saw') return fin(S('deadsaw', { x: d.x })); if (d.how === 'word') return fin(S('deadword', { x: d.x })); if (d.how === 'told') return fin(S('deadheard', { x: d.x })); if ((r.temper?.honesty ?? .6) < .4 && tr() < .3 && d.guess) return fin(S('deadlie', { x: d.guess })); return fin(S('deaddont', { f: w.friend?.() || 'anyone I know' })); }
-      case 'how_many': { if (!live) return fin(S('count0')); const n = w.tolls(); return fin(n ? S('count', { n: n > 12 ? 'about ' + n : n, m: 20 - n }) : S('count0')); }
+      case 'how_many': { if (!live) return fin(S('count0')); const n = w.tolls(); return fin(n ? S('count', { n: n > 12 ? 'about ' + n : n, m: 24 - n }) : S('count0')); }
       case 'is_dead': case 'person': { if (o.x === r.id) return fin(S('xself')); const gone = live && w.dead(o.x); if (o.id === 'is_dead') { if (gone) return fin(S(gone === 'saw' ? 'deadsaw' : gone === 'word' ? 'deadword' : 'deadheard')); return fin(S(live ? 'alive' : 'seenpre')); } if (gone) return fin(S('xdead')); const l = w.likes(o.x), k = best(x); return fin(l > .2 ? S('xfriend') : l < -.15 ? S('xfoe') : k && rng() < .75 ? S('xskill', { s: SK[k] }) : S('xdunno')); }
       case 'seen': { if (!live) return fin(x ? S('seenpre') : S('seenpre', { x: w.friend?.() || 'Everybody' })); if (tr() < -.25) return fin(S('seenwont')); if (x && w.dead(o.x)) return fin(S('xdead')); const g = w.seen(o.x, o); if (!g) return fin(S(x ? 'seennot' : 'seenno')); const y = w.person(g.id); return fin(say(g.now ? 'seenow' : 'seenone', c, pro(y, { d: g.dir, ago: g.ago }))); }
       case 'news_dead': { if (o.x === r.id) return fin(S('xself')); const k = live && w.dead(o.x); if (!live) return fin(S('toldalive')); if (k) return fin(S('toldknew')); const b = w.believe('dead', o); return fin(S(b === false ? 'toldalive' : b ? 'tolddead' : 'tolddoubt')); }
@@ -342,7 +344,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'thanks': w.trustBy(.02, 'thanked'); return fin(S('thanks'));
       case 'trustme': { const ok = tr() + warmth * .4 > .32; w.trustBy(ok ? .06 : .02, 'promised'); w.vow?.(rd); return fin(S(ok ? 'trustyes' : 'trustno')); }
       case 'howold': return fin(S('age')); case 'name': return fin(S('name'));
-      case 'town': { const m = w.mates?.() || []; if (/\bwho else\b/.test(o.t)) return fin(m.length ? say('mates', c, pro(m[0], { town: w.town.name })) : S('nopeople')); return fin(S('townlive', { life: w.town?.life || '' })); }
+      case 'town': { const m = w.mates?.() || []; if (/\bwho else\b/.test(o.t)) return fin(m.length ? say('mates', c, pro(m[0], { town: w.town.name })) : S('nopeople')); return fin(S('townlive', { life: w.town?.life || '', games: w.town?.games || '' })); }
       case 'draw': return fin(w.how1 === 'sent' ? S('sent') : w.how1 === 'signed' ? S('signed', { why: w.why || '' }) : !w.how1 && w.why && rng() < .5 ? S('stepped', { why: w.why }) : S('drawn'));
       case 'price': { const p = w.price?.(); return fin(!p ? S('priceno') : p.you ? S('priceyou') : p.me ? S('priceme') : S('pricex', { x: p.x, xhim: p.him })); }
       case 'coach': return fin(S('coachq'));

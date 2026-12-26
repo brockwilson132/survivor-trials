@@ -100,3 +100,16 @@ function weld(g) { const A = ['position', 'normal', 'aC', 'aM'].map(k => g.attri
 const mats = {};
 /** Shared material (see look-props.js). blood 0..3 picks how much is on it; lens lights the glass of a torch that is switched on. */
 export function material(blood = 0, lens = 0) { const key = blood * 2 + lens; return mats[key] ||= itemHooks(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, side: THREE.DoubleSide }), { uB: { value: [0, .28, .55, .85][blood] }, uL: { value: lens } }); }
+
+const far = {};
+/** The same thing for when it is metres away, twice: for across a room, and for the far end of a hall. corners in one small cell that face the same way become one. Sides stay apart, so nothing thin goes flat or disappears. */
+export function farGeometry(id) { return far[id] ||= [coarse(geometry(id), [1, 1.5, 2.2, 3.2], 300, .22), coarse(geometry(id), [2.2, 3.2, 4.5, 6], 110, .08)]; }
+function coarse(g, sizes, few, part) {
+  if (!g.index || g.index.count < few * 3) return g; const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.aC, B = g.boundingBox, s = [0, 1, 2].map(i => B.max.getComponent(i) - B.min.getComponent(i)), L = Math.max(...s); let best = g;
+  for (const k of sizes) { const cell = s.map(v => v === L ? Math.max(.03, L / 26) * k : Math.min(.022, Math.max(.007, v / 6)) * k), map = new Map(), to = new Uint32Array(P.count), sum = [], rep = [];
+    for (let i = 0; i < P.count; i++) { let key = ''; for (let c = 0; c < 3; c++) key += Math.floor((P.array[i * 3 + c] - B.min.getComponent(c)) / cell[c]) + ',' + Math.round(N.array[i * 3 + c] * 1.2) + ','; key += (C.array[i * 4] >> 5) + ',' + (C.array[i * 4 + 1] >> 5) + ',' + (C.array[i * 4 + 2] >> 5); let j = map.get(key); if (j === undefined) { j = rep.length; map.set(key, j); rep.push(i); sum.push([0, 0, 0, 0, 0, 0, 0]); } to[i] = j; const S = sum[j]; for (let c = 0; c < 3; c++) { S[c] += P.array[i * 3 + c]; S[3 + c] += N.array[i * 3 + c]; } S[6]++; }
+    const idx = [], seen = new Set(); for (let i = 0; i < g.index.count; i += 3) { const a = to[g.index.array[i]], b = to[g.index.array[i + 1]], c = to[g.index.array[i + 2]]; if (a === b || b === c || a === c) continue; const m = Math.min(a, b, c), t = a === m ? [a, b, c] : b === m ? [b, c, a] : [c, a, b], q = t.join(); if (seen.has(q)) continue; seen.add(q); idx.push(...t); }
+    const o = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'aC', 'aM']) { const a = g.attributes[n], z = a.itemSize, d = new a.array.constructor(rep.length * z); rep.forEach((v, j) => { const S = sum[j]; if (n === 'position') for (let c = 0; c < 3; c++) d[j * 3 + c] = S[c] / S[6]; else if (n === 'normal') { const l = Math.hypot(S[3], S[4], S[5]) || 1; for (let c = 0; c < 3; c++) d[j * 3 + c] = S[3 + c] / l; } else for (let c = 0; c < z; c++) d[j * z + c] = a.array[v * z + c]; }); o.setAttribute(n, new THREE.BufferAttribute(d, z, a.normalized)); }
+    o.setIndex(idx); if (idx.length < best.index.count) best = o; if (idx.length <= Math.max(few * 3, g.index.count * part)) break; }
+  best.computeBoundingBox(); best.computeBoundingSphere(); return best;
+}

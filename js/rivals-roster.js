@@ -1,6 +1,7 @@
 // The twenty-four contestants, one per trade, all aged 18 to 23: one boy and one girl from each of the twelve districts in districts.js. A trade is what someone grew up doing.
 // The words they say are in rivals-lives.js and rivals-speech.js. Data only, safe to load anywhere.
 import { DISTRICTS, homeOf } from './districts.js';
+import { waysOf } from './districts-ways.js';
 // Skills run 0..1, .3 is somebody untrained:
 //   melee block ranged throw | track snare stealth | swim cold | climb | medic craft fire | read lock | stamina steady
 //   ("read" is reading people, "steady" is holding form while hurt, "cold" is resisting it.)
@@ -180,7 +181,9 @@ const PEOPLE = [
       fights: 'Close and heavy, with something she made, and with fire if she has the time.', hides: false }),
 ];
 /** In district order, the boy before the girl. A person's number is their place here. */
-export const ROSTER = DISTRICTS.flatMap(d => [d.boy, d.girl]).map(id => Object.assign(PEOPLE.find(p => p.id === id), { district: homeOf[id] }));
+/** What a district leaves in everybody, on top of what they are: all of it in one of the two, most of it in the other, so that two from one place are still two people. */
+export const raised = (skill, n, k = 1) => { const w = waysOf(n)?.skill || {}, o = { ...skill }; for (const s in w) o[s] = Math.round(Math.max(.05, Math.min(.97, (o[s] ?? .3) + w[s] * k)) * 1000) / 1000; return o; };
+export const ROSTER = DISTRICTS.flatMap(d => [d.boy, d.girl]).map((id, i) => { const p = PEOPLE.find(p => p.id === id), n = homeOf[id]; return Object.assign(p, { district: n, skill: raised(p.skill, n, (i + n) % 2 ? 1 : .6) }); });
 export const COUNT = ROSTER.length, FIRST_PICK = 'quispe'; // who is chosen on the wall before you choose
 export const byTrade = Object.fromEntries(ROSTER.map(r => [r.trade, r]));
 export const byId = Object.fromEntries(ROSTER.map(r => [r.id, r]));

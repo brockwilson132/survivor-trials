@@ -12,7 +12,7 @@ It should feel as close to the Hunger Games as it can, with the game's own names
 
 | Phase | Length | What happens |
 |---|---|---|
-| Choose | open | Wall of twenty contestants, five skill areas of four, or one you build yourself |
+| Choose | open | Wall of twenty-four contestants, a boy and a girl from each of twelve districts, or one you build yourself |
 | Practice | 3 x 75 s | Six stations and six quick attribute tests; rivals train in the same hall and some hide their skill |
 | Showcase | 120 s | See below |
 | Betting board | 40 s | Twenty faces with live odds |
@@ -32,7 +32,7 @@ Two minutes alone at the practice stations, laid out in a fan, in front of four 
 
 ## People
 
-Data for all twenty is in `rivals-roster.js`: looks, voice, temperament, weakness, skills. Areas are occupations, not places or teams.
+Data for all twenty-four is in `rivals-roster.js`: looks, voice, temperament, weakness, skills. Areas are occupations. Where people are from is in `districts.js`, what that does to them in `districts-ways.js`, and why in `DISTRICTS.md`.
 
 | Area | Trades | Advantage |
 |---|---|---|
