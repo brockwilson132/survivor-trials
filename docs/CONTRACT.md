@@ -117,7 +117,7 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - Saved: the choices with the match itself (`own`), attributes, training and results in the part `build`.
 
 ### Quick tests
-`js/show-tests.js`, as `G.show.hall.tests`: six games of about twenty seconds, one for each attribute, open while people train. They need only a clear floor of about 2 x 3.5 m: `place({pos, yaw})`, feet on `pos`, looking along `yaw`. A hall can name the spot with `G.world.hall.tests = {pos, yaw}`. One panel and two instanced meshes. Each of the six stations trains one attribute as well (`TRAINS`), at half the size.
+`js/show-tests.js`, as `G.show.hall.tests`: six games of about twenty seconds, one for each attribute, open while people train. They need only a clear floor of about 2 x 3.5 m: `place({pos, yaw})`, feet on `pos`, looking along `yaw`. A hall can name the spot with `G.world.hall.tests = {pos, yaw}`. One panel and two instanced meshes. Each entry of `TESTS` says what to do three times: `todo` on the card, `how` during the five seconds before it starts, and `now(s)` while it runs, which is redrawn when it changes. For the sacks the panel hangs above the player's eyes, out of their way. Each of the six stations trains one attribute as well (`TRAINS`), at half the size.
 
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.

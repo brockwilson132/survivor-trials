@@ -39,7 +39,7 @@ export function createEars(G, V) {
   const asks = []; let cur = null, run = 0, idle = 0, clock = 0, mended = 0, t0 = -9, taps = 0, was = false, wait = 0;
   const E = { state: 'off', get who() { return cur; }, get free() { return G.settings.talk !== 'hold' && V.mode !== 'cards'; }, get muted() { return G.settings.voice === false; }, add: f => asks.push(f),
     /** Off and on again: the microphone is let go at once. */
-    mute(on = !E.muted) { G.settings.voice = on ? false : true; G.saveSettings?.(); E.stop(); if (!on) V.mic.check?.(); G.ui?.toast?.(on ? 'Microphone off. Press X twice to turn it on' : V.mode === 'cards' ? 'No microphone here. Hold X to pick something to say' : 'Microphone on', { icon: 'mic', seconds: 3 }); },
+    mute(on = !E.muted) { G.settings.voice = on ? false : true; G.saveSettings?.(); E.stop(); if (!on) V.mic.check?.(); G.ui?.toast?.(on ? `Microphone off. Press ${G.input?.xr ? 'X twice' : 'M'} to turn it on` : V.mode === 'cards' ? `No microphone here. ${G.input?.xr ? 'Hold X' : 'Press T'} to pick something to say` : 'Microphone on', { icon: 'mic', seconds: 3 }); },
     stop() { run++; cur = null; E.state = 'off'; if (V.auto) V.cancel(); V.keep(false); } };
   async function open(w) { const id = ++run; cur = w; E.state = 'open'; V.keep(true); const r = await V.listen({ auto: true }); if (id !== run) return; const k = cur || w; cur = null; E.state = 'off'; if (r.source === 'error') wait = .8; if (r.source !== 'speech') return k.drop?.(r);
     const v = judge(r.text, { ...k.judge?.(r), conf: r.sure, guess: r.guess, faint: r.faint, lines: V.lately(EARS.echo) }); E.last = { text: r.text, verdict: v }; if (v === 'take') { V.own(r); k.take(r); } else if (v === 'what') k.what?.(r); else k.drop?.(r); }

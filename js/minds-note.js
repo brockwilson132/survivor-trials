@@ -44,7 +44,7 @@ const kin = (r, a) => !a.district ? '' : a.district === r.district ? 'YOUR DISTR
 /** Everything one mind is told. h: what it remembers {log, notes, feel, bent}. why: what has just happened, newest last. */
 export function note(G, R, X, r, h, why) {
   const m = r.mind, L = [], v = r.vitals, live = G.state === 'play', D = G.days, P = r.health, [reason, home] = WHY[r.id] || [];
-  L.push(`YOU: ${r.name}, ${r.age}, from District ${r.district}, ${byN(r.district)?.name}: ${byN(r.district)?.of}. ${cut(nature(r.temper), 120)}.`, `Here because: ${cut(reason, 130)} At home: ${cut(home, 80)}`, `Secret: ${cut(LIVES[r.id]?.secret, 130)}`, ties(r, R, h), h.bent, `Good at: ${Object.keys(GOOD).filter(k => r.skill[k] > .55).sort((a, b) => r.skill[b] - r.skill[a]).slice(0, 3).map(k => GOOD[k]).join(', ') || 'nothing special'}.`);
+  L.push(`YOU: ${r.name}, ${r.age}, from District ${r.district}, ${byN(r.district)?.name}: ${byN(r.district)?.of}. ${cut(nature(r.temper), 120)}.`, `Growing up: ${cut(r.spec?.grew || r.grew, 150)}`, `Here because: ${cut(reason, 130)} At home: ${cut(home, 80)}`, `Secret: ${cut(LIVES[r.id]?.secret, 130)}`, ties(r, R, h), h.bent, `Good at: ${Object.keys(GOOD).filter(k => r.skill[k] > .55).sort((a, b) => r.skill[b] - r.skill[a]).slice(0, 3).map(k => GOOD[k]).join(', ') || 'nothing special'}.`);
   if (!live) L.push('NOW: the evening before it starts, in the hall where everyone eats. Nobody may fight yet. You can only talk and make promises.');
   else {
     const n = R.alive, water = R.floodAt - R.now, up = X.level() > .5 ? ` The water has risen ${Math.round(X.level())} m.` : '', here = r.swimming ? 'You are in the water.' : r.pos.y > X.level() + 6 ? 'You are high up.' : 'You are on the forest floor.';
