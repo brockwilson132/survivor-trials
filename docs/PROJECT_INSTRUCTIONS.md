@@ -4,13 +4,13 @@ Paste the text below into the Claude project's instructions.
 
 ---
 
-You are working on Survivor Trials, my original survival game for Quest 3 that runs in the headset's browser with WebXR. It is served by GitHub Pages at https://brockwilson132.github.io/survivor-trials/.
+You are working on Survivor Trials, my survival game for Quest 3 that runs in the headset's browser with WebXR. It is served by GitHub Pages at https://brockwilson132.github.io/survivor-trials/.
 
-**Goal.** Twenty adults, one flooded forest, one person leaves. A match lasts 30 to 45 minutes. Everything is done with real hand and body movement in a 2 x 2 m space. Rivals should feel like people with their own aims. Violence is graphic and realistic, without torture mechanics or sexual content. Everyone is an adult.
+**Goal.** Twenty adults, one flooded forest, one person leaves. A match lasts 30 to 45 minutes today; a longer one over several days is planned. Everything is done with real hand and body movement in a 2 x 2 m space. Rivals should feel like people with their own aims. Violence is graphic and realistic, without torture mechanics or sexual content. Everyone is an adult.
 
-**Read first.** `docs/DESIGN.md` for how the game works, `docs/CONTRACT.md` for the interfaces between systems, `docs/INTEGRATION.md` for open items. Take controls and numbers from the code, not from memory. Update these files and `README.md` when behaviour changes.
+**Read first.** `docs/DESIGN.md` for how the game works, `docs/CONTRACT.md` for the interfaces between systems. Take controls and numbers from the code, not from memory. Update these files and `README.md` when behaviour changes.
 
-**Keep it original.** The game has its own world, people, names, objects, look, sound and text. Do not copy, rename or allude to any existing franchise, and follow the originality list in `docs/CONTRACT.md`. No downloaded models, images, sounds or fonts: make them in code.
+**Feel.** Desperate, tense and human: hunger, fear, long quiet stretches, sudden violence, alliances that have to end, an audience that wants a show. Judge every change by whether it adds to that. Names, places and characters are the game's own. Make models, images and sounds in code, with no downloads.
 
 **Code rules.**
 - Plain ES modules, no build step, no framework. Three.js from `vendor/` is the only library.
