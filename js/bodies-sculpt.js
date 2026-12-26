@@ -41,7 +41,7 @@ noseW: .4 + K.nw * .4, nose: .4 + K.np * .5, lips: cl((f ? .66 : .42) + K.lf * .
     top, layer, closed: !!C.closed, topColor: C.topColor ?? 0x55606a, layerColor: C.layerColor ?? 0x3c4238, legs: C.legs ?? 0x35302e, boots: C.boots ?? 0x2c241f, number: L.number ?? spec.number ?? 0 };
 }
 
-const CLOTH = { tee: [.007, .45, .012], rashguard: [.003, 1, .002], henley: [.008, 1, .006], shirt: [.010, 1, .010], flannel: [.012, 1, .012], sweater: [.015, 1, .012], hoodie: [.018, 1, .015] };
+const CLOTH = { tee: [.007, .45, .012], rashguard: [.007, 1, .008], henley: [.008, 1, .006], shirt: [.010, 1, .010], flannel: [.012, 1, .012], sweater: [.015, 1, .012], hoodie: [.018, 1, .015] };
 const LAYER = { vest: [.017, 0, 0, .495], cardigan: [.013, 1, .010, .455], jacket: [.017, 1, .014, .475], shell: [.013, 1, .013, .465], coat: [.018, 1, .016, .35] };
 export function sculpt(spec) {
   const P = person(spec), H = P.H, f = P.f, mu = P.muscle, fa = P.fat, age = P.age, old = cl(ss(36, 66, age) + P.K.ag * .30), hs = (f ? .955 : 1) * 1.055 * (.9 + .1 * H / (f ? 1.67 : 1.79));
@@ -50,11 +50,11 @@ export function sculpt(spec) {
   const m = f ? [[.44, .060, .040, .045], [.47, .083, .048, .056], [.50, .100, .055, .074], [.53, .103, .058, .073], [.565, .096, .057, .055], [.61, .078, .053, .043], [.65, .077, .054, .044], [.70, .084, .058, .051], [.74, .089, .062, .056], [.775, .085, .056, .056], [.805, .070, .043, .050], [.826, .050, .033, .045], [.843, .034, .020, .037], [.87, .022, .012, .029]]
     : [[.44, .060, .040, .045], [.47, .080, .050, .056], [.50, .094, .058, .070], [.53, .095, .059, .068], [.565, .090, .058, .053], [.61, .083, .056, .045], [.65, .085, .058, .046], [.70, .094, .064, .054], [.74, .101, .068, .060], [.775, .096, .062, .060], [.805, .080, .049, .055], [.826, .060, .038, .050], [.843, .039, .024, .040], [.87, .026, .015, .032]];
   // Nobody's frame is quite like the next: shoulders, ribcage and hips each lean their own way, and the young are slighter
-  const hf = hash(P.id + 'frame'), frame = ((hf & 255) / 127.5 - 1), hipv = ((hf >>> 8 & 255) / 127.5 - 1), slight = 1 - ss(23, 30, age), girth = y => { const c = ss(.60, .72, y) * ss(.86, .80, y), h = ss(.60, .54, y) * ss(.44, .49, y); return 1 + c * (.055 * frame - .110 * slight) + h * (.050 * hipv - .055 * slight) - .05 * slight * exp(-(((y - .62) / .05) ** 2)); };
-  const limb = 1 - .085 * slight + .03 * frame, deep = 1 - .05 * slight + .02 * frame;
+  const hf = hash(P.id + 'frame'), frame = ((hf & 255) / 127.5 - 1), hipv = ((hf >>> 8 & 255) / 127.5 - 1), waist = ((hf >>> 16 & 255) / 127.5 - 1), legv = ((hf >>> 21 & 255) / 127.5 - 1), slight = 1 - ss(23, 30, age), girth = y => { const c = ss(.60, .72, y) * ss(.86, .80, y), h = ss(.60, .54, y) * ss(.44, .49, y); return 1 + c * (.075 * frame - .110 * slight) + h * (.065 * hipv - (f ? .100 : .070) * slight) + (.065 * waist - .03 * slight) * exp(-(((y - .62) / .05) ** 2)); };
+  const limb = 1 - .085 * slight + .04 * frame, thigh = 1 - .125 * slight + .055 * legv + .025 * hipv, deep = 1 - .05 * slight + .02 * frame;
   const N = 90, y0 = .3 * H, dy = .6 * H / N, tab = new Float32Array((N + 1) * 6);
   const row = (y, k) => { let i = 0; while (i < m.length - 2 && m[i + 1][0] < y) i++; const a = m[max(0, i - 1)], b = m[i], c = m[i + 1], d = m[min(m.length - 1, i + 2)], t = cl((y - b[0]) / (c[0] - b[0])), p = (c[k] - a[k]) * .5, q = (d[k] - b[k]) * .5; return b[k] + t * (p + t * (3 * (c[k] - b[k]) - 2 * p - q + t * (2 * (b[k] - c[k]) + p + q))); };
-  const hem = (Y ? Y[3] : P.top === 'shirt' ? .505 : .478) * H, tk = T[0] + (Y ? Y[0] : 0), drape = P.top === 'rashguard' && !Y ? 0 : Y ? .75 : .55;
+  const hem = (Y ? Y[3] : P.top === 'shirt' ? .505 : .478) * H, tk = T[0] + (Y ? Y[0] : 0), drape = P.top === 'rashguard' && !Y ? .38 : Y ? .75 : .55;
   for (let i = 0; i <= N; i++) {
     const y = .3 + .6 * i / N, belly = exp(-(((y - .595) / .055) ** 2)), chest = exp(-(((y - .755) / .04) ** 2)), bust = f ? exp(-(((y - .725) / .028) ** 2)) : 0;
     let w = row(y, 1) * girth(y) + belly * (fa - .2) * .020 + (chest * (mu - .35) * .010) + exp(-(((y - .52) / .05) ** 2)) * (fa - .2) * .012, fr = row(y, 2) * deep + belly * max(0, fa - .15) * (f ? .034 : .046) + chest * (mu - .3) * .008, bk = row(y, 3) * deep + chest * (mu - .3) * .006 + belly * (fa - .2) * .010;
@@ -62,7 +62,7 @@ export function sculpt(spec) {
     const dr = drape * ss(.76, .66, y), sk = ss(.50, .38, y), cw = max(w, lerp(w, (f ? .092 : .098) + fa * .012, dr)) + sk * .012, cf = max(fr + bust * .012, lerp(fr, .064 + bust * .010 + (f ? .008 : 0) + fa * .03, dr)), cb = max(bk, lerp(bk, .058, dr));
     tab.set([w * H, fr * H, bk * H, cw * H, cf * H, cb * H], i * 6);
   }
-  const J = {}, sx = (f ? .0865 : .0965) + (mu - .4) * .008 + frame * .0040 - slight * .0065, sh = [sx * H, (f ? .793 : .797) * H, .008], ad = [sin(ARM_ANGLE), -cos(ARM_ANGLE), 0], ul = .172 * H, fl = .150 * H, hl = .106 * H * (f ? .96 : 1);
+  const J = {}, sx = (f ? .0865 : .0965) + (mu - .4) * .008 + frame * .0055 - slight * .0065, sh = [sx * H, (f ? .793 : .797) * H, .008], ad = [sin(ARM_ANGLE), -cos(ARM_ANGLE), 0], ul = .172 * H, fl = .150 * H, hl = .106 * H * (f ? .96 : 1);
   const el = [sh[0] + ad[0] * ul, sh[1] + ad[1] * ul, sh[2]], wr = [el[0] + ad[0] * fl, el[1] + ad[1] * fl, sh[2]], hp = [.053 * H, .520 * H, .002], kn = [.055 * H, .283 * H, -.006], an = [.057 * H, .047 * H, .014], to = [.063 * H, .018, -.105 * H / 1.75];
   const O = [0, H - .1165 * hs, -.016]; // centre of the head at eye level
   J.hips = [0, .545 * H, .004]; J.spine = [0, .605 * H, .010]; J.chest = [0, .700 * H, .012]; J.neck = [0, .842 * H, .014]; J.head = [0, O[1] - .048 * hs, .004];
@@ -71,9 +71,9 @@ export function sculpt(spec) {
     J['fing' + s] = tr(-.002, -.094, 0); J['tip' + s] = tr(-.008, -.134, .001); J['thumb' + s] = tr(-.008, -.030, -.026); J['thigh' + s] = p(hp); J['shin' + s] = p(kn); J['foot' + s] = p(an); J['toe' + s] = p(to); }
   function handToRest(x, y, z) { const c = cos(ARM_ANGLE), n = sin(ARM_ANGLE); return [wr[0] + x * c - y * n, wr[1] + x * n + y * c, wr[2] + z]; }
   const armR = [(f ? .0232 : .0262) + mu * .005 + fa * .004, (f ? .0195 : .0222) + mu * .002 + fa * .002, (f ? .0215 : .0245) + mu * .004 + fa * .002, f ? .0142 : .0163].map(v => v * H * limb);
-  const legR = [(f ? .0520 : .0505) + mu * .004 + fa * .009, (f ? .0455 : .0445) + mu * .005 + fa * .006, (f ? .0325 : .0335) + fa * .003, (f ? .0310 : .0320) + mu * .003 + fa * .002, f ? .0205 : .0212].map(v => v * H * limb);
+  const legR = [(f ? .0520 : .0505) + mu * .004 + fa * .009, (f ? .0455 : .0445) + mu * .005 + fa * .006, (f ? .0325 : .0335) + fa * .003, (f ? .0310 : .0320) + mu * .003 + fa * .002, f ? .0205 : .0212].map(v => v * H * thigh);
   const sl = (Y && Y[1] ? 1 : T[1]), slT = (Y && Y[1] ? T[0] * .35 + Y[0] * .50 : T[0] * .75), slL = (Y && Y[1] ? Y[2] : T[2]) * .42, sleeveEnd = sl >= 1 ? ul + fl - .004 : ul * .62, coat = P.layer === 'coat';
-  const tightLeg = P.top === 'rashguard' ? .35 : 1, pt = .006, pl = (f ? .007 : .011) * tightLeg;
+  const tightLeg = P.top === 'rashguard' ? .8 : 1, pt = .006, pl = (f ? .007 : .011) * tightLeg;
   // One arm of the field, on the right side.
   function arm(x, y, z) {
     const px = x - sh[0], py = y - sh[1], pz = z - sh[2], s = px * ad[0] + py * ad[1], qx = px - ad[0] * s, qy = py - ad[1] * s, sc = cl(s, 0, ul + fl), e = s - sc, u = qx * -ad[1] + qy * ad[0]; let r;
@@ -113,7 +113,7 @@ export function sculpt(spec) {
   const slim = (y, z) => z < 0 ? z * (1 - .30 * ss(.48 * H, .60 * H, y)) : z;
   const trunk = (x, y, z) => { cut = true; const d = body(x, y, z); cut = false; return d; };
   const armS = (x, y) => (abs(x) - sh[0]) * ad[0] + (y - sh[1]) * ad[1];
-  const sd = (hash(P.id) % 97) * 1.7, stiff = P.top === 'rashguard' && !Y ? .25 : coat || P.layer === 'jacket' ? 1.15 : 1;
+  const sd = (hash(P.id) % 97) * 1.7, stiff = P.top === 'rashguard' && !Y ? 1 : coat || P.layer === 'jacket' ? 1.15 : 1;
   // Cloth folds: compression rings at elbows, knees and cuffs, drape across the torso.
   function fold(x, y, z, aw) {
     let v = 0; const s = armS(x, y), sg = x < 0 ? 7 : 0;
@@ -247,7 +247,7 @@ const weigher = S => { const { H, sh, ul, fl, hp, kn, an, ad } = S; return (x, y
     return [r, aw, lw]; }; };
 function boots(o, S, cell) { const { an } = S; for (const k of [1, -1]) {
     const BW = (x, y, z) => { const s = k > 0 ? 'R' : 'L', a = ss(an[1] + .055, an[1] + .11, y), t = ss(S.to[2] + .03, S.to[2] - .02, z); return [[B['shin' + s], a], [B['foot' + s], (1 - a) * (1 - t)], [B['toe' + s], (1 - a) * t]]; }, g = S.fg;
-    const bd = (x, y, z) => S.boot(x * k, y, z); nets(bd, [k * an[0] - .07 * g, -.03, an[2] - .245 * g], [k * an[0] + .07 * g, .215 * g, an[2] + .09 * g], cell, (x, y, z) => { grad(bd, x, y, z, .004); const n = [...nrm]; return vert(o, x, max(0, y), z, ...n, BW(x, y, z), k > 0 ? 1 : 0, 0, occ(bd, x, y, z, n, .02) * lerp(.6, 1, ss(0, .05, y)), 3); }, o); } }
+    const bd = (x, y, z) => S.boot(x * k, y, z); nets(bd, [k * an[0] - .080 * g - cell, -.02 - cell, an[2] - .235 * g - cell], [k * an[0] + .080 * g + cell, .205 * g + cell, an[2] + .085 * g + cell], cell, (x, y, z) => { grad(bd, x, y, z, .004); const n = [...nrm]; return vert(o, x, max(0, y), z, ...n, BW(x, y, z), k > 0 ? 1 : 0, 0, occ(bd, x, y, z, n, .02) * lerp(.6, 1, ss(0, .05, y)), 3); }, o); } }
 /** Torso, legs and boots only, for looking down at yourself. */
 export function meshSelf(S) { const o = mkOut(), { H, sh } = S, W = weigher(S), f = S.trunk, up = { [B.uarmR]: B.clavR, [B.farmR]: B.clavR, [B.handR]: B.clavR, [B.uarmL]: B.clavL, [B.farmL]: B.clavL, [B.handL]: B.clavL }; let aw0 = 0; const folded = (x, y, z) => f(x, y, z) - S.fold(x, y, z, aw0), r = sh[0] + .12;
   nets(f, [-r, .055 * H, -.27], [r, .885 * H, .25], .0240 * H / 1.75, (x, y, z) => { const [w, aw, lw] = W(x, y, z); aw0 = aw; for (const b of w) b[0] = up[b[0]] ?? b[0]; grad(f, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, .007); const n = [...nrm]; return vert(o, x, y, S.slim(y, z), ...n, w, aw, lw, occ(f, x, y, z, n, .035), 0); }, o);
@@ -256,7 +256,10 @@ export function meshBody(S, lod) {
   const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
   const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
-  const put = (x, y, z) => { const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); };
+  const put = (x, y, z) => { const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; let ao = occ(S.body, x, y, z, n, .035);
+    // Inside the collar the cloth lies flat and low, so the neck comes out of it along a clean line
+    const dz = z - O[2] - .036, q = hypot(x, dz), rim = H * (.8255 + .0125 * dz / max(q, .001)) - .004; if (photo() && q < S.nr * hs + .010 && y > rim) { y = rim; n[0] = n[2] = 0; n[1] = 1; ao = .45; }
+    return vert(o, x, y, z, ...n, w, aw, lw, ao, 0); };
   nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, put, o); if (lod > 1) arms(o, S, put);
   // Head: the real one when its file has arrived, else the sculpted one
   if (photo()) { headMesh(o, S, lod, B, vert, q => [scalp(S, ...q), beard(S, ...q)]); if (lod > 1) { const [u, v] = crown(); farHair(S, (q, n) => { const l = hypot(...n) || 1, i = vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], n[0] / l, n[1] / l, n[2] / l, [[B.head, 1]], 1, 0, .85, 5); o.uv.push(u, v); for (const m of o.m) m.push(0, 0, 0, 0); return i; }, (a, b, c, both) => { o.i.push(a, b, c); if (both) o.i.push(a, c, b); }); } collars(o, S, lod); for (const k of [1, -1]) handMesh(o, S, k, lod, B, vert); boots(o, S, L.boot); return pack(o); }

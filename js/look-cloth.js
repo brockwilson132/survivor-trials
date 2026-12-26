@@ -40,7 +40,7 @@ const CLOTH = `
         float pl=step(p.z,0.)*step(ax,.017); if(p.y>uGeo.x&&!arm){ c*=1.-.35*pl*smoothstep(.0020,.0,abs(ax-.016)); thread=max(thread,pl*stitch(ax-.012,p.y)); float bn=length(vec2(ax,mod(p.y,.085)-.04)); if(p.z<0.&&bn<.0052&&vK<.5){ c=(b*.5+.20)*(1.-.5*smoothstep(.0009,.0005,abs(length(vec2(ax-.0012,mod(p.y,.085)-.04))-.0006))); bump+=.0010; gRough=.30; wa=0.; gGloss=.4; } vec2 cp=vec2(ax-.075,p.y-.735*H); float cd=max(abs(cp.x)-.045,abs(cp.y)-.052); if(p.z<0.&&uSt.y<.5){ c*=1.-.32*smoothstep(.0018,.0,abs(cd)); bump+=.0009*smoothstep(.002,-.002,cd); thread=max(thread,stitch(cd+.004,cp.x+cp.y)); } } }
       else if(t<5.5){ wl=${L.rib}; gFuzz=1.; fold=.7; }
       else if(t<6.5){ wl=${L.jersey}; gFuzz=.7; float pq=max(ax-.13+(p.y-.56*H)*.5,abs(p.y-.555*H)-.075); if(p.z<0.&&vK<.5&&!arm){ c*=1.-.45*smoothstep(.003,.0,abs(pq)); bump+=.002*smoothstep(.002,-.002,pq); thread=max(thread,stitch(pq+.005,p.y+ax)); } float cd=abs(ax-.035-.002*sin(p.y*70.))-.0024; if(p.z<0.&&p.y>.72*H&&p.y<.82*H&&cd<=0.){ c=vec3(.42,.40,.36)*(.6+.4*sin(p.y*1500.+ax*900.)); bump+=.002; thread=0.; } }
-      else if(t<7.5){ wl=${L.rubber}; wa=.5; gRough=lay>.5?.80:.50; /* under a jacket it stays out of the sun */ fold=.35; float sm=abs(ax-.10-.05*sin(p.y*6.)); c=mix(c,b*1.9+.03,smoothstep(.0010,.0,sm)*.5*step(vK,.5)); }
+      else if(t<7.5){ wl=${L.jersey}; wa=.8; gRough=.84; fold=.85; float sm=abs(ax-.10-.05*sin(p.y*6.)); c=mix(c,b*1.9+.03,smoothstep(.0010,.0,sm)*.5*step(vK,.5)); }
       else { bool ve=lay<1.5,ca=lay>1.5&&lay<2.5,sh=lay>3.5&&lay<4.5; wl=ca?${L.rib}:ve||sh?${L.plain}:${L.twill}; gRough=(sh?.80:ve?.84:.93)+(nA.r-.5)*.16+(nB.b-.5)*.10; gFuzz=ca?1.:0.; fold=sh?1.35:ve?.5:lay>4.5?1.1:1.;
         if(ve){ float q=abs(fract(p.y/.062)-.5)*2.; if(vK<.5){ bump+=.0050*sqrt(1.-q*q*.98); c*=1.-.40*smoothstep(.86,1.,q); gAO*=1.-.35*smoothstep(.70,1.,q); thread=max(thread,smoothstep(.955,.985,q)*step(.32,fract(cu.x*230.))*.6); gS.x+=sin(cu.x*190.+nA.r*9.)*smoothstep(.45,1.,q)*.30; } } // stitched channels pucker
         else if(!ca&&p.y>uGeo.x&&!arm&&vK<.5){ vec2 cp=vec2(ax-.105,p.y-.735*H),lp=vec2(ax-.115,p.y-.565*H); float cd=min(max(abs(cp.x)-.040,abs(cp.y)-.050),max(abs(lp.x)-.055,abs(lp.y)-.065)); if(p.z<.01&&vRN.z<.3){ c*=1.-.40*smoothstep(.0020,.0,abs(cd)); bump+=.0016*smoothstep(.002,-.002,cd); thread=max(thread,max(stitch(cd+.004,p.x+p.y),stitch(cd+.009,p.x+p.y))); gAO*=1.-.3*smoothstep(.010,.0,cd)*step(0.,cd); } float yk=p.y-.785*H; c*=1.-.35*smoothstep(.0014,.0,abs(yk)); thread=max(thread,stitch(yk+.005,p.x)); } }
@@ -141,7 +141,7 @@ if(gLift>.5){ // two bands of shine across the strands: a pale one, and a colour
   return m;
 }
 // ---------------------------------------------------------------- the player's own hands and sleeves, same skin and weaves as everyone else
-const WEAVE = { tee: L.jersey, henley: L.jersey, hoodie: L.jersey, shirt: L.plain, flannel: L.twill, sweater: L.rib, rashguard: L.rubber, cardigan: L.rib, jacket: L.twill, shell: L.plain, coat: L.twill };
+const WEAVE = { tee: L.jersey, henley: L.jersey, hoodie: L.jersey, shirt: L.plain, flannel: L.twill, sweater: L.rib, rashguard: L.jersey, cardigan: L.rib, jacket: L.twill, shell: L.plain, coat: L.twill };
 export const weaveOf = c => WEAVE[c?.layer && c.layer !== 'vest' ? c.layer : c?.top] || L.twill;
 /** U: uBlood, uMud, uWet, uSkin, uCloth. Adds uWeave (a layer) and uAge (0 fresh .. 1 dried blood). */
 export function handHooks(m, U) {
