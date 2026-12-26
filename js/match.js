@@ -55,10 +55,10 @@ export function create(G) {
   function water(dt) {
     const s = PLAN.surges[surge]; M.rising = Math.max(0, M.rising - dt); if (!s) { ns.in = Infinity; ns.level = undefined; } else {
       // With almost nobody left there is no reason to wait: bring the next rise forward, but never without the full warning.
-      if (!warned && M.clock > 4 * MIN && M.alive <= (surge === 2 ? 4 : surge === 1 ? 5 : 6)) ns.at = Math.min(ns.at, M.clock + (M.alive <= 3 ? 100 : 180)); ns.in = ns.at - M.clock; ns.level = s.level; ns.index = surge;
+      if (!warned && M.clock > 4 * MIN && M.alive <= (surge === 2 ? 4 : surge === 1 ? 5 : 6)) ns.at = Math.min(ns.at, M.clock + (G.days?.long ? M.alive <= 3 ? 8 * MIN : 1e9 : M.alive <= 3 ? 100 : 180)); ns.in = ns.at - M.clock; ns.level = s.level; ns.index = surge;
       if (!warned && ns.in <= PLAN.warn) { warned = true; E.emit('siren', { surge: surge + 1, level: s.level, in: ns.in }); G.ui?.toast('Water rising to ' + s.level + ' m', { icon: 'siren', col: '#5cc0d6', seconds: 5 }); }
       if (ns.in <= 0) { const l = s.level; surge++; warned = false; M.rising = PLAN.rise; if (flags) flags.visible = false; G.water?.raise?.(l, PLAN.rise); E.emit('surge', { surge, level: l }); const n = PLAN.surges[surge], base = ns.at; if (n) { ns.at = Math.max(n.at - (PLAN.surges[surge - 1].at - base), base + 4.5 * MIN); ns.of = ns.at - base; } if (surge === 3) set('finale'); } }
-    if (surge >= 3 && !creeping && M.clock > Math.max(PLAN.creepAt, ns.at + 3.6 * MIN)) { creeping = M.closing = true; closeAt = M.clock; G.water?.raise?.(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast('Last call. Come to the lit bridge', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
+    if (surge >= 3 && !creeping && M.clock > Math.max(G.days?.long && M.alive <= 3 ? 0 : PLAN.creepAt, ns.at + 3.6 * MIN)) { creeping = M.closing = true; closeAt = M.clock; G.water?.raise?.(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast('Last call. Come to the lit bridge', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
   }
   M.target = c => { const m = c / 60, A = PLAN.alive; for (let i = 1; i < A.length; i++) if (m < A[i][0]) return lerp(A[i - 1][1], A[i][1], (m - A[i - 1][0]) / (A[i][0] - A[i - 1][0])); return A[A.length - 1][1]; };
   // How a match is made to close. The towers light people up, then the cold takes anyone who will not come, and at the very end the last gate opens over the bridge itself.
@@ -66,8 +66,9 @@ export function create(G) {
   function coming(a) { const g = M.gather; if (!g || !a.pos) return false; const d = Math.hypot(a.pos.x - g.x, a.pos.z - g.z), w = come.get(a); come.set(a, d); return d < 40 || !!a.mind?.fight || w !== undefined && d < w - 1.5; }
   function judge(dt) {
     if (M.closing && M.clock > closeAt + PLAN.light && (litT -= dt) <= 0) { litT = 12; const a = me(); G.rivals?.light?.(); if (a?.alive && M.gather && Math.hypot(a.pos.x - M.gather.x, a.pos.z - M.gather.z) > 40) G.ui?.toast('The towers have found you', { icon: 'eye', col: '#e2503a', seconds: 4 }); }
-    if (M.clock < PLAN.hardEnd) return; const last = M.clock > PLAN.last;
-    if (!flooded && M.clock > PLAN.flood && M.alive > 1) { flooded = true; const y = Math.max(PLAN.creepTo, M.gather?.y || 0) + 1.4; E.emit('siren', { surge: 5, level: y, in: 0 }); G.water?.raise?.(y, 35); G.ui?.toast('The last gate is open', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
+    const off = G.days?.long && M.closing ? Math.max(0, PLAN.creepAt - closeAt) : 0, now = M.clock + off; // a long match with hardly anyone left closes early, and everything after moves with it
+    if (now < PLAN.hardEnd) return; const last = now > PLAN.last;
+    if (!flooded && now > PLAN.flood && M.alive > 1) { flooded = true; const y = Math.max(PLAN.creepTo, M.gather?.y || 0) + 1.4; E.emit('siren', { surge: 5, level: y, in: 0 }); G.water?.raise?.(y, 35); G.ui?.toast('The last gate is open', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
     attrition -= dt; if (attrition > 0) return; attrition = last ? 4 : 6; let w = null, wv = 1e9; for (const a of M.actors) if (a.alive) { const near = coming(a); if (near && !last || a._judged > 7) continue; const v = (a.health?.blood ?? 5) + (a.vitals?.stamina ?? 1) + (a.isPlayer ? .4 : 0) - (near ? 0 : 9); if (v < wv) { wv = v; w = a; } } if (!w || M.alive < 2) return;
     const kind = last ? 'drown' : 'cold', n = (w._judged = (w._judged || 0) + 1); if (n < (last ? 2 : 5) && G.combat?.damage) G.combat.damage(w, { part: 'chest', kind, amount: .2 + n * .08, by: null }); else if (G.combat?.kill) G.combat.kill(w, kind, null); else { w.alive = false; E.emit('death', { actor: w, by: null, cause: kind }); } }
 

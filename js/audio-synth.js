@@ -89,6 +89,11 @@ export const SOUNDS = {
   leech: [.35, 2, .4, 5, 3, d => N(d, { dur: .3, a: .1, f: 500, f2: 1800, q: 5, g: .9, grain: 14 })],
   bird: [.7, 5, .14, 50, 0, d => { const b = ri(1900, 3600), k = 2 + R() * 4 | 0; for (let i = 0; i < k; i++) T(d, { t: i * .13, dur: .09, a: .02, f: b * ri(.85, 1.1), f2: b * ri(.8, 1.35), g: .6 }); }],
   frog: [.45, 3, .22, 34, 0, d => { for (let i = 0; i < 7; i++) V(d, { t: i * .045, dur: .04, f: 150, f2: 170, form: [600, 1500, 2600], breath: .1, g: 1 }); }],
+  owl: [2.6, 3, .32, 90, 0, d => { const b = ri(330, 420); for (const [t, L] of [[0, .28], [.55, .16], [.8, .16], [1.15, .75]]) V(d, { t, dur: L, a: .05, p: .8, f: b, f2: b * .9, form: [420, 800, 1600], breath: .12, rough: .002, vib: .012, g: .9 }); }],
+  heron: [.8, 2, .3, 80, 0, d => V(d, { dur: .6, a: .02, f: 260, f2: 190, form: [700, 1500, 2700], breath: .5, rough: .12, sub: .5, g: 1.1 })],
+  loon: [3.2, 2, .26, 140, 0, d => { const b = ri(560, 660); T(d, { dur: .8, a: .12, f: b, f2: b * 1.35, g: .5 }); T(d, { t: .8, dur: 1.9, a: .1, f: b * 1.35, f2: b * 1.02, g: .6, p: 1.3 }); }],
+  brush: [1.4, 3, .3, 34, 1, d => { for (const t of [0, .5, .95]) N(d, { t: t + R() * .08, dur: ri(.18, .3), a: .06, f: ri(1700, 2600), q: .8, g: .6, grain: 18 }); }],
+  timber: [2.2, 2, .3, 70, 0, d => { for (let i = 0; i < 5; i++) M(d, { t: i * ri(.2, .35), f: ri(150, 260), g: ri(.3, .7), modes: WOOD }); T(d, { t: .2, dur: 1.5, a: .5, f: 92, f2: 74, w: .5, g: .3 }); }],
   twig: [.2, 3, .55, 34, 3, d => { M(d, { f: ri(1000, 1500), g: .8, modes: WOOD }); N(d, { dur: .015, f: 3200, g: .9 }); M(d, { t: .02, f: ri(800, 1200), g: .4, modes: WOOD }); }],
   pain_m: [.55, 4, .75, 40, 6, d => { const b = ri(125, 165); V(d, { dur: ri(.28, .5), a: .015, f: b * 1.35, f2: b * .8, form: open, form2: uh, breath: .3, rough: .05, g: 1.3 }); }],
   pain_f: [.55, 4, .75, 42, 6, d => { const b = ri(230, 290); V(d, { dur: ri(.28, .5), a: .015, f: b * 1.35, f2: b * .82, form: female, form2: uh, breath: .3, rough: .04, g: 1.3 }); }],
@@ -149,6 +154,7 @@ function talk(d, b, form) { for (let i = 0, t = 0; t < .75; i++) { const L = ri(
 // Beds: [seconds, level, reach, recipe]. The end is blended into the start so they repeat without a seam.
 export const LOOPS = {
   forest: [9, .16, 0, d => { slow(d, 'b', 900, 500, .5, .8, 2); slow(d, 'b', 3400, 900, .6, .28, 3); for (let i = 0; i < 9; i++) { const b = ri(4300, 5600), t = ri(0, 8); for (let k = 0; k < 9; k++) T(d, { t: t + k * .05, dur: .03, f: b, g: .035, a: .008 }); } }],
+  night: [8, .2, 0, d => { slow(d, 'b', 480, 200, .5, .3, 2); for (const [f, r, o, g] of [[4150, 2.5, 0, .16], [4600, 3, .13, .1], [3700, 1.75, .3, .08]]) for (let t = o; t < 7.9; t += 1 / r) for (let k = 0; k < 3; k++) T(d, { t: t + k * .035, dur: .028, a: .006, f: f * ri(.995, 1.005), g }); }],
   rain: [6, .34, 0, d => { slow(d, 'b', 2900, 200, .4, .9, 2); slow(d, 'b', 7000, 300, .6, .25, 3); scatter(d, 420, t => N(d, { t, dur: .012, f: ri(1500, 5200), q: 3, g: ri(.05, .35) })); scatter(d, 40, t => T(d, { t, dur: .04, f: ri(700, 1300), f2: ri(1500, 2300), g: .08 })); }],
   wind: [10, .34, 0, d => { slow(d, 'b', 330, 200, 1.8, 1.4, 2); slow(d, 'b', 760, 330, 5, .5, 3); }],
   stream: [6, .5, 34, d => { slow(d, 'b', 850, 250, .5, .7, 5); slow(d, 'b', 2400, 400, .6, .3, 4); scatter(d, 150, t => T(d, { t, dur: ri(.02, .07), f: ri(330, 950), f2: ri(700, 1900), g: ri(.03, .14), a: .01 })); }],

@@ -79,6 +79,12 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - Long match: 100 s to the hour (`HOUR`), 40 min to the day (`DAY`), doors open at 11:00 on day 1, end at 13:00 on the last day. That is 83, 123 or 163 minutes.
 - Do not write match times as bare seconds. Take them from `PLAN`, `at`, `left` or `progress`.
 
+### How several days are paced
+- `G.rivals.ease` (0 to 1, always 0 in a short match) is how much people would rather not meet anyone. It grows when more have died than `G.match.target(clock)` allows and at night, and goes on the last day. Rivals also sleep for hours at night. `tools/days-sim.mjs` measures it.
+- With three or fewer left, the next rise comes within 8 minutes and the closing starts early; the end moves with it.
+- Sleep in `survival-sleep.js` uses `LONG` instead of `SLEEP`, and tiredness is slept off more slowly (`env.rest`).
+- `G.audio.hush` (1 to about 0) is how much of the forest still sings. Insects and birds fall quiet around moving strangers and wolves; someone lying still does not disturb them.
+
 ## Saving
 `js/save.js`, as `G.save`. Each system keeps its own part and reads only that:
 ```js
