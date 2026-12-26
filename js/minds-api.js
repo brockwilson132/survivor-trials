@@ -84,7 +84,7 @@ const use = { get day() { try { const d = JSON.parse(read(SPEND) || '{}'); const
   put(f) { const d = use.day; f(d); write(SPEND, JSON.stringify(d)); }, get more() { return !!use.day.more; }, set more(v) { use.put(d => { d.more = !!v; }); } };
 const recent = new Map(), minute = m => { const L = (recent.get(pool(m)) || []).filter(x => now() - x.t < 61); recent.set(pool(m), L); return L; };
 const health = new Map(), state = m => { let h = health.get(m.id); if (!h) health.set(m.id, h = { bad: 0, until: 0, plain: 0, junk: 0, sulk: 0 }); return h; };
-const rpd = m => m.pool === 'orfree' && use.more ? 1000 : m.rpd;
+const rpd = m => m.pool === 'orfree' && use.more ? 1000 : m.rpd, SIZE = 1100, /** a whole day of a model, in requests: whichever of its two limits comes first */ whole = m => Math.min(rpd(m), m.tpd ? Math.floor(m.tpd / SIZE) : 1e9);
 export const meter = { match: { n: 0, usd: 0, by: {} }, get day() { return use.day; }, /** dollars this month, by our own count */ get month() { return use.day.spent; }, reset() { meter.match = { n: 0, usd: 0, by: {} }; },
   count(m, tokens, usd) { const p = pool(m), a = meter.match; a.n++; a.usd += usd; a.by[m.id] = (a.by[m.id] || 0) + 1; const x = { t: now(), n: tokens }; minute(m).push(x); use.put(d => { const u = d.by[p] ||= [0, 0]; u[0]++; u[1] += tokens; d.usd += usd; d.spent += usd; }); return x; },
   fix(m, x, was, tokens, usd) { x.n = tokens; meter.match.usd += usd - was[1]; use.put(d => { const u = d.by[pool(m)] ||= [0, 0]; u[1] += tokens - was[0]; d.usd += usd - was[1]; d.spent += usd - was[1]; }); } };
@@ -95,11 +95,13 @@ export const line = {
   /** Models that could be asked with the keys there are. `talk`: a Claude key alone has always been enough for conversation. */
   models: talk => MODELS.filter(m => keys()[m.on] && !broken[m.on] && (m.on !== 'claude' || (aiKey.paid || talk) && (!m.few || aiKey.fine))),
   /** How many more requests this model can take today. */
-  left(m) { const u = use.day.by[pool(m)] || [0, 0], h = state(m); if (h.day && now() < h.until) return 0; if (m.price && (meter.match.usd >= CAPS.matchUsd || use.day.usd >= CAPS.dayUsd || use.day.spent >= CAPS.monthUsd)) return 0; return Math.max(0, Math.min(rpd(m) - u[0], m.tpd ? Math.floor((m.tpd - u[1]) / 1100) : 1e9)); },
+  left(m) { const u = use.day.by[pool(m)] || [0, 0], h = state(m); if (h.day && now() < h.until) return 0; if (m.price && (meter.match.usd >= CAPS.matchUsd || use.day.usd >= CAPS.dayUsd || use.day.spent >= CAPS.monthUsd)) return 0; return Math.max(0, Math.min(rpd(m) - u[0], m.tpd ? Math.floor((m.tpd - u[1]) / SIZE) : 1e9)); },
   /** Is there room this minute? `keep` leaves a part of the day's allowance for things that matter more. */
-  room(m, tokens = 1100, keep = 0) { if (now() < state(m).until || globalThis.navigator?.onLine === false || line.left(m) <= rpd(m) * keep) return false; const L = minute(m); return L.length < m.rpm && (!m.tpm || L.reduce((n, x) => n + x.n, 0) + tokens <= m.tpm); },
+  room(m, tokens = SIZE, keep = 0) { if (now() < state(m).until || globalThis.navigator?.onLine === false || line.left(m) <= whole(m) * keep) return false; const L = minute(m); return L.length < m.rpm && (!m.tpm || L.reduce((n, x) => n + x.n, 0) + tokens <= m.tpm); },
   /** Who should answer: the person's own model if it can, otherwise the one with most to spare. Free before paid. */
-  choose(own, talk, keep = 0) { const L = line.models(talk).filter(m => line.room(m, 1100, keep)); if (own && L.includes(own)) return own; return L.filter(m => !m.few).sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / rpd(b) - line.left(a) / rpd(a))[0] || null; },
+  choose(own, talk, keep = 0) { const L = line.models(talk).filter(m => line.room(m, SIZE, keep)); if (own && L.includes(own)) return own; return L.filter(m => !m.few).sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / whole(b) - line.left(a) / whole(a))[0] || null; },
+  /** Requests left today over everything there is a key for, without the part that is kept back. */
+  spare: keep => { const seen = new Set(); let n = 0; for (const m of line.models(false)) { if (seen.has(pool(m))) continue; seen.add(pool(m)); n += Math.max(0, line.left(m) - whole(m) * keep); } return n; },
   ready: talk => line.models(talk).some(m => line.left(m) > 0),
 
   /** One request. Never throws. {ok, text, value, why, ms, usd, tokens: [in, out, cached]}. `why` is 'slow', 'dropped', 'unusable' or a sentence.

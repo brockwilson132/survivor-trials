@@ -35,7 +35,7 @@ export function createMove(G, R, X) {
     // up a trunk, down a ladder
     if (ty !== null && (rung && Math.abs(dy) > .35 || Math.abs(dy) > .9 && Math.abs(dy) > h * 1.15) && !(dep > 1.1 && dy < 0)) {
       r.climbing = true; m.hang = R.now; r.swimming = false; if (m.trunk?.[0] !== q) m.trunk = [q, m.path[m.pi - 1] || q]; let cs = (dy > 0 ? .55 + 1.15 * r.skill.climb : 1.1 + 1.1 * r.skill.climb) * (r.fx?.speed ?? 1) * (.6 + .4 * Math.min(r.fx?.grip?.left ?? 1, r.fx?.grip?.right ?? 1)) * ((r.vitals.stamina ?? 1) < .08 ? .4 : 1) * (m.gait === 'run' ? 1.15 : 1); cs = Math.max(cs, dy > 0 ? .35 : .6); // hurt and spent, still a hand at a time
-      const L = Math.hypot(h, dy), k = Math.min(1, cs * dt / L); p.x += d.x * k; p.z += d.z * k; p.y += dy * k; r.vel.set(0, Math.sign(dy) * cs, 0); r.exertion = .75 - r.skill.climb * .5; cost(r, dt * .03 * (1.05 - r.skill.climb)); if (h > .15) V.face(r, d.x, d.z, dt); progress(r, L); return; }
+      const L = Math.hypot(h, dy), k = Math.min(1, Math.max(cs, .24) /* the weakest still get there, hand over hand */ * dt / L); p.x += d.x * k; p.z += d.z * k; p.y += dy * k; r.vel.set(0, Math.sign(dy) * cs, 0); r.exertion = .75 - r.skill.climb * .5; cost(r, dt * .03 * (1.05 - r.skill.climb)); if (h > .15) V.face(r, d.x, d.z, dt); progress(r, L); return; }
     r.climbing = false;
     if (h > .001) d.multiplyScalar(1 / h);
     let y = p.y;
