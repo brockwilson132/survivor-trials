@@ -33,6 +33,7 @@ export const recipes = {
   filter: { kind: 'hand', name: 'Water filter', a: 'cloth', b: 'charcoal', move: 'wrap', work: 2, out: ['filter', 'waterfilter'], time: 8, skill: 'craft' },
   net: { kind: 'hand', name: 'Weighted net', a: 'rope', b: 'cord', extra: { rock: 3 }, move: 'wrap', work: 4, out: ['net', 'weightednet'], time: 24, skill: 'craft', not: 'rope' },
   snare: { kind: 'hand', name: 'Wire snare', a: 'wire', b: 'stick', move: 'twist', work: 1.5, out: ['snare'], time: 7, skill: 'trap' },
+  noose: { kind: 'hand', name: 'Cord snare', a: 'stick', b: 'cord', not: 'wire', move: 'wrap', work: 2, out: ['snare'], time: 9, skill: 'trap' },
   fishline: { kind: 'hand', name: 'Fishing line', a: 'cord', b: 'hook', not: 'rope', move: 'wrap', work: 1.6, out: ['fishline'], time: 8, skill: 'craft' },
   skin: { kind: 'hand', name: 'Skinned hare', a: 'hare', b: 'blade', keep: ['b'], move: 'scrape', work: 5, out: ['rawmeat'], n: 2, time: 8, skill: 'trap' },
   padding: { kind: 'body', name: 'Padding', a: 'hide', alt: ['cloth', 'tape'], work: 2, time: 8, skill: 'craft' },
