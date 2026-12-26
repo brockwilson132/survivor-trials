@@ -41,7 +41,7 @@ export function repeats(text, before) { const a = new Set(words(text)); if (a.si
 export function hearModel(text, { before = [], cards = false, bye = false } = {}) {
   const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) return null; let o; try { o = JSON.parse(s.slice(a, b + 1)); } catch { return null; } if (!o || typeof o !== 'object') return null;
   const say = speech(String(o.say || '').replace(/^\s*(lucius( fane)?|host)\s*:\s*/i, '')); if (!say || say.split(' ').length < 2 && !bye || repeats(say, before)) return null; if (/\b(FACTS|contestant's words|language model|as Lucius)\b/.test(say)) return null;
-  const L = cards && Array.isArray(o.answers) ? [...new Set(o.answers.map(x => speech(x)).filter(x => x && x.length < 110))].slice(0, 4) : []; if (cards && !bye && L.length < 3) return null;
+  const L = cards && Array.isArray(o.answers) ? [...new Set(o.answers.map(x => speech(x)).filter(x => x && x.length < 110))].slice(0, 4) : [];
   return { say, mood: MOODS.includes(o.mood) ? o.mood : 'curious', crowd: CROWD.includes(o.crowd) ? o.crowd : 'none', topic: String(o.topic || '').slice(0, 40), close: o.close === true, answers: L };
 }
 /** The facts as he would have them on his cards. f: from show-live.js. */
@@ -60,7 +60,7 @@ export function createHostMind({ facts = {}, on = () => true, api = LINE, pace =
   M.turn = o => new Promise(done => {
     M.drop(); const L = on() ? list() : []; if (!L.length) { M.why = 'nobody to ask'; return done(null); } const ctl = cut = new AbortController(), t0 = Date.now(), before = (o.log || []).map(e => e.host).filter(Boolean), user = note(o); let open = 0, over = false, next = 0, timer = 0, end = 0;
     const finish = r => { if (over) return; over = true; clearTimeout(timer); clearTimeout(end); if (cut === ctl) cut = null; if (r) { M.good++; M.by = r.by; M.ms.push(r.ms = Date.now() - t0); } done(r); ctl.abort(); };
-    async function ask() { if (over || next >= Math.min(3, L.length)) { if (!open) finish(null); return; } const m = L[next++], left = pace.all - (Date.now() - t0); if (left < 900) { if (!open) finish(null); return; } open++; M.asked++; clearTimeout(timer); timer = setTimeout(ask, pace.hedge); // somebody slow is not waited for alone: the next one is asked as well
+    async function ask() { if (over || next >= Math.min(3, L.length)) { if (!open) finish(null); return; } const m = L[next++], left = pace.all - (Date.now() - t0); if (left < pace.all * .1) { if (!open) finish(null); return; } open++; M.asked++; clearTimeout(timer); timer = setTimeout(ask, pace.hedge); // somebody slow is not waited for alone: the next one is asked as well
       const r = await api.ask({ model: m, system, user, schema: o.quick ? WITHCARDS : SCHEMA, tokens: o.quick ? pace.cards : pace.tokens, wait: Math.min(left, next === 1 ? pace.first : pace.second), signal: ctl.signal }); open--; M.usd += r.usd || 0; if (over) return;
       const x = r.ok ? hearModel(r.text, { before, cards: o.quick, bye: o.phase === 'bye' }) : null; if (x) return finish({ ...x, by: m.by || m.id }); M.why = r.ok ? 'no use' : r.why; if (r.ok) bad.set(m.id, (bad.get(m.id) || 0) + 1); clearTimeout(timer); ask(); }
     ctl.signal.addEventListener('abort', () => { if (!over) { over = true; clearTimeout(timer); clearTimeout(end); done(null); } }); end = setTimeout(() => finish(null), pace.all); ask(); });

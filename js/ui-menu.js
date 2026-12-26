@@ -4,7 +4,7 @@ import { ROSTER, byId, COUNT, FIRST_PICK } from './rivals-roster.js';
 import { DISTRICTS, label } from './districts.js';
 import { ATTRS, person, derive } from './build.js';
 import { createMaker, bars, tenths } from './ui-make.js';
-import { C, districtCol, districtIcon, Panel, icon, text, box, ring, portrait, mmss, wrap, oddsText, FONT, NARROW } from './ui-draw.js';
+import { C, districtCol, districtIcon, Panel, icon, text, box, ring, portrait, faceIn, mmss, wrap, oddsText, FONT, NARROW } from './ui-draw.js';
 // What the skill bars show: six things a player can picture, each an average of the finer skills underneath.
 export const GROUPS = [['blade', 'Fight', ['melee', 'block']], ['bow', 'Range', ['ranged', 'throw']], ['snare', 'Hunt', ['track', 'snare', 'stealth']], ['climb', 'Climb', ['climb', 'stamina']], ['wave', 'Swim', ['swim', 'cold']], ['aid', 'Mend', ['medic', 'craft', 'fire']], ['key', 'Wits', ['read', 'lock']]];
 export const groupSkill = (s, g) => g[2].reduce((a, k) => a + (s?.[k] ?? .3), 0) / g[2].length;
