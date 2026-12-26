@@ -46,7 +46,9 @@ Rivals use the same health, vitals, items and damage as the player. They act on 
 
 ## Sponsors and drums
 
-Four sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting), Halvexa (medicine), Glasshour (streaming). They reward different behaviour during the match. Enough support pays for a sealed drum on a loud cable line, which anyone can hear, cut down, redirect or open first.
+Four sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting), Halvexa (medicine), Glasshour (streaming). They reward different behaviour during the match. Enough support pays for a sealed drum on a loud cable line, which anyone can hear, cut down, redirect or open first. Rivals get drums as soon as they can afford them. For the player the sponsors hold back until it matters:
+
+**Help when dying** (`show-backers.js`). Each sponsor settles on a feeling about you from training (what you were good at, how you treated people), the trial (its private reading and the thing people still mention) and the interview. Conduct in the match and the crowd's favour move it. When you are close to dying (`crisis`: bleeding, weak, infection, venom, cold, thirst, hunger), the best placed sponsor answers. Fond ones come early with the best they have, lukewarm ones wait until it is nearly over and send little, and below `LEAST` nobody comes and you are told so. Each gift makes the next harder to get. It is a small tin under a silver parachute with a chime and a note naming something they really saw. A rival can reach it first.
 
 ## World
 
