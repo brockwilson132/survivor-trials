@@ -2,7 +2,7 @@
 // the launch room. One mesh each in the world's own surfaces, plus what moves: the city, the audience and its cameras, the curtain, the tube.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/merge';
-import { STAGE, FLOOR, WINGS, LAUNCH, ROOMS, AIR, X, buildRoom } from './show-facility.js';
+import { STAGE, FLOOR, WINGS, LAUNCH, ROOMS, AIR, X, buildRoom, boardsOf } from './show-facility.js';
 import { LOOK } from './look-mat.js';
 export { STAGE, FLOOR, HOLDING, WINGS, LAUNCH, GLASS } from './show-facility.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -18,12 +18,14 @@ const CITY = /* glsl */`varying vec2 u; varying vec3 w; uniform float t;
     float edge = fract(u.x * 8.); col = mix(col, vec3(.10, .085, .07), .10 + .10 * (1. - u.y)); gl_FragColor = vec4(col, 1.);
   }`;
 export function createRooms(G) {
-  const M = {}, solids = {}, time = { value: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = V(1, 1, 1); let room = null, built = false, making = null, glass = null, crowd = null, beams = null, cloth = null, shut = 0, drawn = 0; const cheer = { value: 0 }, flash = { value: .25 }, gap = { value: 0 };
+  const M = {}, solids = {}, time = { value: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = V(1, 1, 1); let room = null, built = false, making = null, glass = null, crowd = null, beams = null, cloth = null, shut = 0, drawn = 0, picture = null; const cheer = { value: 0 }, flash = { value: .25 }, gap = { value: 0 };
   const R = { get room() { return room; }, get air() { return AIR[room || 'hall']; }, STAGE, /** The curtain you wait behind. */ open: false, level: 0, closed: false };
   const flat = (w, h, frag, uni = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: { t: time, ...uni }, toneMapped: false, vertexShader: FLAT, fragmentShader: frag }));
   // One room a frame, so nothing stops while they are made. Whoever walks in early sees the room as soon as it stands.
   const build = () => making ||= (async () => { for (const k in ROOMS) if (!M[k]) { one(k); await new Promise(r => setTimeout(r)); } built = true; })();
-  function one(k) { if (M[k]) return; const mats = G.world?.mats?.surface, K = buildRoom(k), m = new THREE.Mesh(K.g.build(), mats || new THREE.MeshLambertMaterial({ vertexColors: true })); m.visible = room === k; m.name = k; G.scene.add(m); M[k] = m; solids[k] = K; ({ stage, floor, launch })[k]?.(m); }
+  function one(k) { if (M[k]) return; const mats = G.world?.mats?.surface, K = buildRoom(k), m = new THREE.Mesh(K.g.build(), mats || new THREE.MeshLambertMaterial({ vertexColors: true })); m.visible = room === k; m.name = k; G.scene.add(m); M[k] = m; solids[k] = K; ({ stage, floor, launch })[k]?.(m); odds(k, m); }
+  /** The betting board of this room: the same live picture as on the dam. */
+  function odds(k, m) { const d = boardsOf(k), tex = G.show?.board; if (!tex || !d.I.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.Uv, 2)); g.setIndex(d.I); const b = new THREE.Mesh(g, picture ||= new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); b.name = 'odds'; m.add(b); }
   function stage(m) { // the house, the lights that move, the curtain
     const part = (g, k) => { const n = g.attributes.position.count, a = new Float32Array(n).fill(k); g.setAttribute('k', new THREE.BufferAttribute(a, 1)); return g.toNonIndexed(); }, arm = x => new THREE.CylinderGeometry(.03, .045, .5, 3, 1, true).translate(x, .25, 0);
     const geo = mergeGeometries([part(new THREE.SphereGeometry(.12, 6, 4).scale(.9, 1.15, 1).translate(0, .62, 0), 1), part(new THREE.SphereGeometry(.27, 7, 4).scale(1, 1.15, .6).translate(0, .22, 0), 0), part(arm(-.24), 2), part(arm(.24), 3)]), rows = 14, per = 38, n = rows * per;
