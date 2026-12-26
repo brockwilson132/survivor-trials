@@ -14,7 +14,7 @@ export function createFood(G, S, props) {
 
   // ---- wild plants: ordinary loose items, standing where they grow ----
   function plant(id, x, z, g = H(x, z)) { if (!Number.isFinite(g)) return null; const sit = id === 'mushroom' ? .012 : id === 'cattail' ? .02 : .05; q.setFromAxisAngle(UP, G.rng() * 6.283); q2.setFromAxisAngle(X, Math.PI / 2 + (G.rng() - .5) * (id === 'mushroom' ? .1 : .5)); return G.items?.spawn?.(id, v.set(x, g + sit, z), q.multiply(q2)) || null; }
-  const FOREST = [['berries', 5, 3], ['mushroom', 2.4, 2], ['nightberries', 1.7, 2]], WINTER = [['berries', 5, 3], ['nightberries', 2, 2]]; let KINDS = FOREST;
+  const FOREST = [['berries', 5, 3], ['mushroom', 2.4, 2], ['nightberries', 1.7, 2]], WINTER = [['berries', 5, 3], ['nightberries', 1.3, 2]]; let KINDS = FOREST;
   const raised = p => p.y - H(p.x, p.z) > 1, dry = p => level(p.x, p.z) < p.y;
   /** On a branch: a small cluster of mushrooms, close together so none hangs in the air. */
   function perch(p) { for (let i = 0; i < 2; i++) { const x = p.x + (G.rng() - .5) * .2, z = p.z + (G.rng() - .5) * .2, g = G.world.ground?.(x, p.y + .3, z); if (Math.abs(g - p.y) < .3) plant('mushroom', x, z, g); } }

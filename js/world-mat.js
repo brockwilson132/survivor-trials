@@ -10,7 +10,7 @@ vec3 mistFog(vec3 c, vec3 off, float dist, float dens, vec3 base){
   float k = fogLayer.y * d.y, h = cameraPosition.y - fogLayer.x, w = .72 + .28 * sin((cameraPosition.x + off.x) * .07 + fogLayer.w * .11) * sin((cameraPosition.z + off.z) * .06 - fogLayer.w * .08);
   float m = fogLayer.z * w * exp(-fogLayer.y * max(h, 0.)) * (abs(k) > .0004 ? (1. - exp(-clamp(k * dist, -12., 40.))) / k : dist);
   f = 1. - (1. - f) * exp(-min(m, 9.));
-  if (fogGlow.w < 9e3) { float L = fogGlow.w + sin((cameraPosition.x + off.x) * .06 + fogLayer.w * .05) * .7, a = cameraPosition.y, b = a + off.y, lo = min(a, b), hi = max(a, b), k2 = clamp((hi - max(lo, L)) / max(hi - lo, .02), 0., 1.), w2 = 1. - exp(-dist * k2 * (a > L ? .16 : .075)); base = mix(base, base * .55 + vec3(.40, .43, .47) * max(base.b, .25) * 1.2, w2); f = max(f, w2); }
+  if (fogGlow.w < 9e3) { float L = fogGlow.w + sin((cameraPosition.x + off.x) * .06 + fogLayer.w * .05) * .7, a = cameraPosition.y, b = a + off.y, lo = min(a, b), hi = max(a, b), k2 = lo >= L ? 1. : clamp((hi - L) / max(hi - lo, .0001), 0., 1.), w2 = 1. - exp(-dist * k2 * (a > L ? .16 : .075)); base = mix(base, base * .55 + vec3(.40, .43, .47) * max(base.b, .25) * 1.2, w2); f = max(f, w2); }
   float s = max(dot(d, fogSun.xyz), 0.);
   return mix(c, base + fogGlow.rgb * (pow(s, 6.) * .45 + pow(s, 40.) * .55) * fogSun.w, f);
 }`;
