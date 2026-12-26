@@ -27,7 +27,7 @@ Brock's words: "i also feel like the game mechanics of movement especially when 
 - The coach keeps `civil: true` in `js/show-coach.js`. It came from main and would have been lost in the districts merge.
 
 ## Pitfalls
-- The original recordings were deleted. `motion-build.mjs` needs them again to rebuild: 24 files from 100STYLE (Zenodo record 8127870) and CMU 13_01, 14_31, 18_08, 19_08, 75_19 and others. Its header describes the folder. Both credits must stay in the README.
+- The original recordings were deleted. `motion-build.mjs` needs them again to rebuild: the 100STYLE files named near its end (Zenodo record 8127870), and CMU 14_31, 18_08, 19_08 and 75_19. Its header describes the folder. Both credits must stay in the README.
 - `rivals-sim` without a player never counts anybody as near, so it does not exercise the new match movement. To test it, change `V.step(r, dt, d2 < 1600)` to `true` in a temporary copy of `js/rivals.js`. Done before the merges with 12 matches each way: stuck 59.4 old, 27.6 new; no warps; deaths by falling 0 old, 3 new in total, probably chance but not proven.
 - Stuck counts vary from 6 to 188 between matches. Compare many, on the same seeds.
 - `P.place` ends sitting. To place somebody seated, call `place` first and then `P.sit(seat, true)`.
