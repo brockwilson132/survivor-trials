@@ -80,6 +80,7 @@ export const SOUNDS = {
   door: [2.6, 1, 1, 90, 9, d => { M(d, { f: 74, g: .5, modes: HULL }); N(d, { t: .1, dur: 1.7, a: .15, f: 300, f2: 620, q: 3, g: .8, trem: 23, p: .8 }); T(d, { t: .1, dur: 1.7, a: .2, f: 52, f2: 66, w: .6, g: .25, p: .8 }); M(d, { t: 1.8, f: 62, g: .8, modes: HULL }); N(d, { t: 1.8, dur: .2, f: 700, g: .9 }); }],
   drum_land: [1, 2, .85, 65, 7, d => { M(d, { f: 128, g: .6, modes: HULL }); T(d, { dur: .16, f: 70, f2: 40, g: .8 }); N(d, { dur: .1, f: 800, g: .6 }); }],
   drum_open: [1.1, 1, .7, 30, 6, d => { N(d, { dur: .5, a: .02, f: 5200, f2: 1700, q: .7, g: .5 }); M(d, { t: .35, f: 310, g: .4, modes: HULL.map(m => [m[0], m[1], m[2] * .4]) }); M(d, { t: .5, f: 240, g: .35, modes: HULL.map(m => [m[0], m[1], m[2] * .4]) }); }],
+  lens: [.3, 3, .3, 10, 3, d => V(d, { t: 0, dur: .24, a: .03, p: .5, f: 410, f2: 455, form: [1300, 2600, 4200], breath: .3, rough: .02, g: .16 })],
   winch: [1, 2, .5, 40, 4, d => scatter(d, 22, (t, i) => M(d, { t: i * .043, f: 880, g: .16, modes: STEEL.map(m => [m[0], m[1], .03]) }))],
   boar_grunt: [.5, 3, .7, 45, 5, d => { V(d, { dur: .22, f: 82, f2: 62, form: [330, 780, 1700], breath: .4, rough: .09, sub: .7, g: 1.4 }); V(d, { t: .25, dur: .18, f: 90, f2: 70, form: [360, 820, 1800], breath: .4, rough: .09, sub: .7, g: 1 }); }],
   boar_squeal: [.9, 2, .8, 70, 6, d => V(d, { dur: .85, f: 480, f2: 760, form: [900, 2100, 3600], form2: [1300, 2600, 4000], breath: .25, rough: .05, sub: .4, g: 1.1 })],
