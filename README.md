@@ -36,7 +36,12 @@ Hands do the work. Buttons are few.
 | Turn | Right stick left or right |
 | Jump | A |
 | Crouch, dodge, lean | Move your body |
-| Pick up, hold | Hold the grip button. For things on the floor, point your knuckles down at them and grip |
+| Pick up, hold | Hold the grip button, or the trigger when your hand is on the thing. For things on the floor, point your knuckles down at them and grip |
+| Pass something to your other hand | Close the other hand on it |
+| Give something to someone | Hold it out to their chest for a moment |
+| Pick up a stick, stone or tinder in the forest | Close a hand on the ground |
+| Drink from a mug or jug | Bring it to your mouth and tip it |
+| Leave a room before the match | Push the door |
 | Let go, throw | Release grip. Swing the arm as you release to throw |
 | Hold a long weapon with both hands | Grip the shaft with the empty hand |
 | Turn a knife, shard or stake over in the hand | Trigger |
@@ -65,6 +70,7 @@ Hands do the work. Buttons are few.
 | Turn a drum on the lines toward you | Hold grip at a cable control box while a drum is passing |
 | Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch |
 | Call the drum you earned | Look at the wrist display and hold X, or touch the drum symbol with the right hand |
+| Talk to anyone about anything | Look at them, hold X and speak. With nobody in front of you in the forest it calls out. Without a microphone it offers things to say |
 | Menus and offers | Point and pull the trigger |
 | Pause and settings | Y |
 
@@ -76,6 +82,7 @@ People respond to gestures:
 | Hold an item out to someone close | Offer it |
 | Empty hand held out and gripped | Point an ally toward a place. The direction is the line out of the thumb side of your fist |
 | Both empty hands above your eyes for a second | Give up |
+| One empty hand held over your head, the other low, alone and still | Ask your coach for water or food. No answer means it is close |
 
 ## Controls with keyboard and mouse
 
@@ -101,10 +108,11 @@ People respond to gestures:
 | Open a landed drum, use a cable box | Stand at it and hold E |
 | Wrist display | Hold Tab |
 | Call the drum you earned | Hold Tab and G |
+| Talk to anyone about anything | Hold T and speak, or choose from the card |
 | Menus and offers | Aim the centre of the view, left click |
 | Pause and settings | P, or Esc |
 
-The game is made for hands. On a screen you can answer people who approach you, but the lowered-hands gesture that starts a talk needs the headset.
+The game is made for hands. On a screen some gestures, such as asking your coach, are not available.
 
 ## First things to try
 
@@ -136,7 +144,8 @@ You can answer in your own words in the hall, the canteen and the interview, or 
 - **Permission** is asked for only when you press the microphone button on the title page.
 - **To speak**, hold the button on the desk, or point at the bar on the card and hold the trigger. On a keyboard, hold T. The microphone is used only while you hold.
 - **Turning speech into words** is done by the browser. Depending on the browser, it may send your voice to its maker's speech service. The game cannot control that. Choose the written answers if you do not want it.
-- **Reading the words** is done on your device with simple rules. The game itself sends your words nowhere, records no sound, and keeps no text after the match.
+- **Reading the words** is done on your device with simple rules. Unless you add AI conversations, the game itself sends your words nowhere. It records no sound, and keeps no text after the match.
+- **AI conversations are optional.** With your own Claude API key, people answer in their own words. What you say to them, and their side of the scene, is then sent to Anthropic as text. The key stays in that browser. How to set it up with a spending limit: [docs/AI-KEY.md](docs/AI-KEY.md).
 - **Rambling answers are fine.** It reads the whole answer and looks for what you keep coming back to. It can still miss the point, and you can say an answer again once. It is a game rule, not a judgement of your real feelings or honesty.
 
 ## Settings
@@ -165,7 +174,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - **It has not been tested on a real headset.** It has been run in a desktop browser and an emulated Quest 3. Speed, comfort, hand angles and reach distances still need checking on the device.
 - Frame rate at 72 Hz with all twenty people on the map has not been measured on the device.
 - Speaking has only been tested with typed text and a stand-in for the browser's speech service, not with a real voice or headset. If it does not work, the written answers do.
-- Controllers only. Hand tracking without controllers does not work.
+- Bare hands work without controllers, but this has only been tried in the emulator: a fist is the grip, thumb to forefinger is the trigger, and pinching with the left hand and pulling it walks that way. There is no turning, jumping or wrist button without controllers.
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
 - There is no online play. One match is kept at a time. A fight, a climb or a talk that was under way when it was saved is not picked up: people start from where they stood.
 - To sleep when tired, crouch low, let both hands hang and stay still until the ring fills. Shelter, a fire or an ally nearby makes it safer. Noise, danger or moving wakes you.
@@ -178,6 +187,14 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **Talk freely.** Hold X and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
+- **Better questions.** The interview and the suppers ask open questions that fit what happened, and do not repeat within a match.
+- **Everyone is 18 to 23**, with twenty different faces.
+- **Loose things.** Pick up, throw, break, eat from and hand over nearly everything on the tables and in the rooms.
+- **How you got there.** Some were sent by a vote and some signed for a debt. A coach who once won speaks to you, the others hunt in a pack, a note sounds for each death, and rules can change in the middle.
+- **Sponsors remember** what you were like, not only what you scored.
+- **Wasps** nest in the ground. Walk softly, or find water or smoke.
+- **The winner answers** for the dead before the results.
 - **Several days.** A match can last 3, 4 or 5 days and nights, saved as you go. The half-hour match is still there.
 - **Hunger.** Food is scarce. Going without makes you weak, shaky and slow. Hunt, fish, snare, forage, or steal. Not every berry is safe.
 - **The Organizers** pick on you by name. They push people together when it gets dull, lay a table with what you need on it, and ask you to sell a friend for a meal.

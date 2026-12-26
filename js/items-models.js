@@ -90,7 +90,7 @@ const sprig = (leaf, fruit, r, bunch, stem) => { const g = [tube([[0, 0, .05], [
 const plant = (leaf, fl, L) => { const g = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, e = [cos(a) * .035, sin(a) * .03, -L * .75]; g.push(tube([[0, 0, .05], [e[0] * .3, e[1] * .3, -L * .3], e], .0014, leaf, { n: 5, sides: 4 }), ball(.013, fl, { d: 0, sc: [1.3, 1.3, .4], x: e[0], y: e[1], z: e[2] })); for (let k = 0; k < 3; k++) g.push(plate([[0, -.003], [.018, -.008], [.034, 0], [.018, .006]], .0008, leaf, { rx: a, ry: k * 2 + i, z: -.01 - k * .035, x: e[0] * .3 * k, y: e[1] * .3 * k })); } return g; };
 
 const cache = {}; export const TRIS = {};
-export { mat, box, rod, tube, S as SURFACES };
+export { mat, box, rod, tube, ball, S as SURFACES };
 export function geometry(id) { return cache[id] ||= bake((M[id] || M.rock)(), id); }
 /** Joins parts made with the shapes above, then bakes worn edges and shade. */
 export function bake(parts, id) { const g = mergeGeometries(parts.flat().filter(Boolean), false); g.computeBoundingBox(); g.computeBoundingSphere(); const n = g.attributes.position.count, ix = new Uint16Array(n); for (let i = 0; i < n; i++) ix[i] = i; if (n < 65536) weld(g); { const a = shade(g), c = g.attributes.aC.array; for (let i = 0; i < a.length; i++) c[i * 4 + 3] = a[i] * 255; } if (id) TRIS[id] = (g.index ? g.index.count : n) / 3; return g; }
