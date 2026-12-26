@@ -24,8 +24,8 @@ export function createMove(G, R, X) {
   V.speed = (r, gait) => { const f = r.fx, st = r.vitals.stamina ?? 1; let s = GAIT[gait] * (.9 + .22 * r.skill.stamina) * (f?.speed ?? 1); if (s > 2 && st < .22) s = 1.4 + s * .25; if (r.tangled > 0) s *= .12; if (r.age > 50) s *= .93; return s; };
   /** One frame of motion. near: collide and stand on real ground. */
   V.step = (r, dt, near) => {
-    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger' || r.flinch > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; V.stand(r, dt, near); return; }
-    let tx, tz, ty = null, sp, rung = false, q;
+    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger' || r.flinch > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; if (r.shoved) reel(r, dt, near); V.stand(r, dt, near); return; }
+    r.shoved = null; let tx, tz, ty = null, sp, rung = false, q;
     if (m.direct) { tx = m.sx; tz = m.sz; sp = m.sv * (r.fx?.speed ?? 1) * (r.tangled > 0 ? .15 : 1); if ((r.vitals.stamina ?? 1) < .15) sp *= .7; }
     else { if (!m.path || !m.hasDest) { r.vel.set(0, 0, 0); r.exertion = m.act ? .3 : .05; V.stand(r, dt, near); return; }
       q = m.path[m.pi]; const last = m.pi >= m.path.length - 1, dh = Math.hypot(q.x - p.x, q.z - p.z), dv = Math.abs(q.y - p.y);
@@ -56,6 +56,12 @@ export function createMove(G, R, X) {
     if (dt > 0) r.vel.set(d.x / dt, 0, d.z / dt); if (go > .001 && !m.lookAt) V.face(r, d.x, d.z, dt, near ? 6.5 : 0);
     if (!m.direct) progress(r, h + Math.abs(dy)); else m.progT = R.now;
     if (sp > .2) steps(r, sp, dt, near); };
+  /** A blow drives whoever takes it back a step or two, but never over an edge. */
+  const reel = (r, dt, near) => { const s = r.shoved, v = Math.hypot(s.x, s.z); if (!near || v < .08 || r.mind.held || r.swimming || r.climbing || r.falling || r.fx?.crawl) { r.shoved = null; return; } if (footing(r.pos, s.x / v, s.z / v)) { r.pos.x += s.x * dt; r.pos.z += s.z * dt; X.collide(r.pos); r.vel.set(s.x, 0, s.z); } const k = Math.exp(-5 * dt); s.x *= k; s.z *= k; };
+  /** People near the player take up room: two of them never stand in one another, and nobody stands in the player. Whoever is wrestling is left alone. */
+  const close = []; V.apart = P => { close.length = 0; const loose = r => !(r.down > 0 || r.sleeping || r.swimming || r.climbing || r.falling || r.hidden || r.fx?.crawl || r.mind.held || r.mind.fight && (r.mind.fight.phase === 'grip' || r.mind.fight.phase === 'held')); for (const r of R.list) if (r.alive && P && r.pos.distanceToSquared(P.pos) < 1600 && loose(r)) close.push(r);
+    const shift = (r, x, z, by) => { if (by > 0 && footing(r.pos, x, z)) { r.pos.x += x * by; r.pos.z += z * by; X.collide(r.pos); } };
+    for (let i = 0; i < close.length; i++) { const r = close[i]; for (let j = i + 1; j <= close.length; j++) { const o = j < close.length ? close[j] : P; if (o === P && !(P.alive && !(P.down > 0))) continue; const x = r.pos.x - o.pos.x, z = r.pos.z - o.pos.z, q = x * x + z * z, room = o === P ? .52 : .60; if (q > room * room || q < 1e-6 || Math.abs(r.pos.y - o.pos.y) > 1.2) continue; const l = Math.sqrt(q), by = Math.min(.03, room - l); if (o === P) shift(r, x / l, z / l, by); else { shift(r, x / l, z / l, by / 2); shift(o, -x / l, -z / l, by / 2); } } } };
   const footing = (p, x, z) => { const g = X.ground(p.x + x * .45, p.y + .3, p.z + z * .45); return g !== null && g > p.y - 1.7; };
   // the surface under someone, preferring the one their path runs along
   const foot = (p, ty) => { if (ty !== null && ty > p.y + .3 && ty < p.y + 1.6) { const g = X.ground(p.x, ty + .1, p.z); if (g !== null && Math.abs(g - ty) < .8) return g; } return X.ground(p.x, p.y + .4, p.z); };
