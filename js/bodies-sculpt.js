@@ -119,7 +119,7 @@ export function sculpt(spec) {
     return v * stiff;
   }
   // --- Head, in its own units: origin between the eyes and ears, y up, f forward, a skull 23 cm tall.
-  const K = P.K, jw = K.j * .0076 + (f ? -.0062 : -.0016) + fa * .0012, ck = K.cb * .85 + (f ? .15 : 0), nw = K.nw * 1.1 - (f ? .22 : 0), br = (f ? -.05 : .70) + K.br * .85, ex = P.eyeX, ey = 0, ez = .0668, my = -.0712 - K.l * .0062, cy = (f ? -.0980 : -.1010) - K.l * .0115, full = cl(max(0, fa - .22) * .7 + max(0, K.cf) * .24, 0, .8), thin = cl(max(0, -K.cf) * .8 + (1 - fa) * .42 + old * .30 - full, 0, 1.2), wd = K.w * .0088 - (f ? .0046 : .0024), cw = K.c * .0080 - (f ? .0004 : 0), nr = (f ? .0425 : .0540) + mu * .004 + fa * .008, lf = P.lips + (f ? .14 : 0), sag = old * (.6 + fa * .6);
+  const K = P.K, jw = K.j * .0076 + (f ? -.0062 : -.0016) + fa * .0012, ck = K.cb * .85 + (f ? .15 : 0), nw = K.nw * 1.1 - (f ? .22 : 0), br = (f ? -.05 : .70) + K.br * .85, ex = P.eyeX, ey = 0, ez = .0668, my = -.0712 - K.l * .0062, cy = (f ? -.0980 : -.1010) - K.l * .0115, full = cl(max(0, fa - .22) * .7 + max(0, K.cf) * .24, 0, .8), thin = cl(max(0, -K.cf) * .8 + (1 - fa) * .20 + old * .30 - full, 0, 1.2), wd = K.w * .0088 - (f ? .0046 : .0024), cw = K.c * .0080 - (f ? .0004 : 0), nr = (f ? .0425 : .0540) + mu * .004 + fa * .008, lf = P.lips + (f ? .14 : 0), sag = old * (.6 + fa * .6);
   const F = { ex, ey, ez, my, eo: P.eyeOpen, tilt: P.tilt, lips: lf, mw: (f ? .0248 : .0258) + K.mw * .0054, cy, hs }, mw = F.mw;
   const tipY = -.0398 - K.nl * .0082 + K.nt * .0036, tipF = (f ? .1026 : .1046) + K.np * .0085, root = .0822 + K.np * .0014 + K.nh * .0008 + br * .0012, by0 = tipY * .5 + .008, bm = (root - .0055 + tipF - .0095) * .5 + K.nh * .0060 + .0010, bk = .0054 + nw * .0020, wing = .0112 + nw * .0064, gx = .0500 + jw, gy = -.0665 - K.js * .0072 - K.l * .0025;
   // Two halves of a face are never the same: the jaw drifts, one eye sits lower, the nose leans.
@@ -136,7 +136,7 @@ export function sculpt(spec) {
     if (y < .01) { d = smin(d, cap(x, y, q, .0560 + jw * .4, -.0240, -.0060, gx, gy, .0040 - K.js * .003, .0120, .0135 + K.js * .0012), .028); d = smin(d, cap(x, y, q, gx, gy, .0040 - K.js * .003, .0140 + cw * .8 + jw * .4, cy + .0016, .0600, .0148 + K.js * .0014, .0142), .030);
       d = smin(d, ell(x, y, q, 0, -.0600, .0560, .0315, .0290, .0285), .024);
       d = smin(d, ell(x, y, q, .0490 + jw * .5 + full * .004, -.0440, .0210, .0140, .0300, .0250), .030); d = smin(d, ell(x, y, q, .0465 + full * .003, -.0335, .0370, .0140, .0165, .0180), .026);
-      if (thin > 0) d = smax(d, -ell(x, y, q, .0760, -.0500, .0480, .0175 + thin * .0024, .0240, .0230), .036);
+      if (thin > 0) d = smax(d, -ell(x, y, q, .0760, -.0500, .0480, .0140 + thin * .0046, .0240, .0230), .040);
       d = smin(d, ell(x, y, q, .0335, -.0490, .0480, .0205 + full * .012, .0275 + full * .006, .0225 + full * .009), .028);
       if (sag > .05) d = smin(d, ell(x, y, q, .0380 + jw * .5, -.0850, .0380, .0085 + sag * .006, .0110 + sag * .004, .0150), .014);
       d = smin(d, ell(x, y, q, (f ? .0052 : .0074) + cw * .8, cy + (f ? .0050 : .0034), (f ? .0690 : .0702) + K.cp * .0046 - (f ? .0018 : 0), .0110 + cw * .4, f ? .0100 : .0112, .0118), .024); d = smin(d, ell(x, y, q, 0, cy + (f ? .0066 : .0052), (f ? .0700 : .0712) + K.cp * .0046 - (f ? .0018 : 0), .0125, f ? .0098 : .0112, .0112), .024); }
