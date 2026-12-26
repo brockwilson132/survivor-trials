@@ -17,7 +17,7 @@ If the browser offers to save a key as a password, say no. Do step 2 straight af
 ## 2. Paste them into the game (on your computer)
 
 1. Open the game in your computer's browser.
-2. Choose **Give people AI minds**, then **Paste key**. Wait until it says the key works.
+2. Choose **Give people AI minds**, then **Paste key**. It asks each model one small question, so wait until it says the key works. **Test my keys** does the same later.
 3. Do the same for the next key.
 
 ## 3. Send them to the headset
@@ -44,7 +44,8 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 ## Good to know
 
 - **Who gets a mind:** the other 23 people, your coach, and the host of the interview. You can talk freely with the coach at supper, when the scores are read, backstage and in the last room.
-- **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 12 cents by estimate, the coach included. Beside the free companies it is about a cent.
+- **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 12 cents by estimate, the coach included. Beside the free companies it is about 1 to 5 cents, because Claude answers when you talk to people.
+- **How far the free use goes:** a match makes about 300 to 350 decisions. Gemini and Groq together should cover the ordinary ones in about four matches a day, and more if Google’s Gemma models answer well. After that Claude does all of it, for about 5 to 12 cents a match.
 - **When the free use runs out,** people go back to playing the way the game plays them without AI. The host of the interview, who otherwise hears what you said and answers that, goes back to written questions chosen to fit your answers. The game never waits. It spreads what is left over the whole match and keeps the last part for talking with you, and your wrist tells you once when it is low or gone.
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.

@@ -48,8 +48,8 @@ export function createWrist(G) {
     if (W.awake && G.show?.earned) { const r = G.input.hands.right; wp.set(576 / 768 * .156 - .078, .052 - 220 / 512 * .104, 0).applyQuaternion(group.quaternion).add(group.position); const on_ = xr && r.pos.distanceTo(wp) < .085, press = xr ? h.down.a : G.input.keys.has('KeyG'); if (on_ || press) { W.hold += dt / 1.1; if (W.hold >= 1) { W.hold = 0; G.show.callDrum(); h.pulse(.9, 160); } else h.pulse(.12, 20); } else W.hold = Math.max(0, W.hold - dt * 3); } else W.hold = 0;
     // a short touch turns to the odds and back (a tap of G on a keyboard); a long one is the drum
     { const r = G.input.hands.right; wp.set(.03, 0, 0).applyQuaternion(group.quaternion).add(group.position); const near = W.awake && (xr ? !G.player?.actor?.held?.right && r.pos.distanceTo(wp) < .095 : !!G.input.keys?.has('KeyG')); if (near) touch += dt; else { if (W.awake && touch > .03 && touch < .6) { W.page = W.page ? 0 : 1; key = ''; poll = 0; h.pulse?.(.3, 40); G.audio?.play?.('tick', { gain: .5 }); } touch = 0; } asleep = W.awake ? 0 : asleep + dt; if (asleep > 1.5 && W.page) { W.page = 0; key = ''; panel.redraw(); } }
-    if (W.awake && S.word && !W.page) W.told += dt; if (W.awake && (poll -= dt) <= 0) { poll = W.hold ? .05 : .25; const k = read(); if (k !== key) { key = k; panel.redraw(); } } panel.update();
+    if (W.awake && S.word && !W.page) W.told += dt; if (W.awake && (poll -= dt) <= 0) { poll = W.hold ? .05 : .25; const w = G.rivals?.minds?.word; if (w && w !== W.word) { W.word = w; W.told = 0; } const k = read(); if (k !== key) { key = k; panel.redraw(); } } panel.update();
   };
-  W.reset = () => { key = ''; W.page = touch = 0; W.told = 0; W.hold = 0; W.glow = 0; }; W.refresh = () => { read(); panel.redraw(); };
+  W.reset = () => { key = ''; W.page = touch = 0; W.told = 0; W.word = ''; W.hold = 0; W.glow = 0; }; W.refresh = () => { read(); panel.redraw(); };
   return W;
 }

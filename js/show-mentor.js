@@ -27,7 +27,7 @@ export function createMentor(G, S) {
 
   // --- the AI, if there is one
   M.can = () => G.settings?.ai !== false && calls < CALLS && line.ready(true);
-  async function think(o) { if (!M.can()) return null; own_ = line.choose(own_, true); if (!own_) return null; calls++; const s = M.stats; s.asked++; const r = await line.ask({ model: own_, system: RULES, user: note(G, S, st, o), schema: SCHEMA, tokens: 230, wait: S.pre.stage === 'launch' ? WAIT.launch : WAIT.say, read: parse }); s.usd += r.usd; s.by[own_.id] = (s.by[own_.id] || 0) + 1; if (!r.ok) { s.why[r.why] = (s.why[r.why] || 0) + 1; return null; } s.ok++; return r.value; }
+  async function think(o) { if (!M.can()) return null; own_ = line.speaker(own_); if (!own_) return null; calls++; const s = M.stats; s.asked++; const r = await line.ask({ model: own_, system: RULES, user: note(G, S, st, o), schema: SCHEMA, tokens: 230, wait: S.pre.stage === 'launch' ? WAIT.launch : WAIT.say, read: parse }); s.usd += r.usd; s.by[own_.id] = (s.by[own_.id] || 0) + 1; if (!r.ok) { s.why[r.why] = (s.why[r.why] || 0) + 1; return null; } s.ok++; return r.value; }
   const own1 = () => ({ st, S, G });
 
   /** The player said this to the coach. Speech, the button and the written phrases all come in here. */

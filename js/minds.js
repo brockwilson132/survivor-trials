@@ -4,7 +4,7 @@
 // Nobody ever waits. Without a key, a connection, an answer or any allowance left, a person's last decision runs out and they go on as they would without one.
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
-import { MODELS, aiKey, line, meter } from './minds-api.js';
+import { MODELS, NAMES, aiKey, line, meter } from './minds-api.js';
 import { createBefore } from './minds-before.js';
 import { RULES, SCHEMA, note, parse, bent, nameOf } from './minds-note.js';
 export const PACE = { near: 30, mid: 60, far: 95, urgent: 5, normal: 16, atOnce: 4, short: 350, long: 750, keep: .15, last: .06, wait: 9000, talk: 4000, hall: 7000 };
@@ -23,8 +23,8 @@ export function createMinds(G, R, X, V, M) {
   Q.head = head;
 
   // --- who thinks with what. Spread over every service there is a key for, a different way round each match.
-  function deal() { const L = line.models(false); if (!L.length) return; const seed = String(G.matchSeed ?? G.match?.seed ?? 0), order = [...L].sort((a, b) => hash(a.id + seed) - hash(b.id + seed)), room = m => m.pool === 'orfree' && line.left(m) < 200 ? 1 : m.few || (m.price ? 3 : 99), n = new Map(); let i = 0;
-    for (const r of [...R.list].sort((a, b) => hash(a.id + seed) - hash(b.id + seed))) { const h = head(r); if (h.model && L.includes(h.model)) { n.set(h.model, (n.get(h.model) || 0) + 1); continue; } let m = null; for (let k = 0; k < order.length && !m; k++) { const o = order[i++ % order.length]; if ((n.get(o) || 0) < room(o)) m = o; } h.model = m || order.find(o => !o.few && !o.pool) || order.find(o => !o.few) || order[0]; n.set(h.model, (n.get(h.model) || 0) + 1); } }
+  function deal() { const L = line.models(false); if (!L.length) return; const seed = String(G.matchSeed ?? G.match?.seed ?? 0), order = [...L].sort((a, b) => hash(a.id + seed) - hash(b.id + seed)), room = m => m.few || (m.price ? 3 : m.pool && line.left(m) < 200 ? 1 : /* somebody asks 15 to 30 times a match */ Math.max(1, Math.floor(line.left(m) / 33))), n = new Map(); let i = 0;
+    for (const r of [...R.list].sort((a, b) => hash(a.id + seed) - hash(b.id + seed))) { const h = head(r); if (h.model && L.includes(h.model)) { n.set(h.model, (n.get(h.model) || 0) + 1); continue; } let m = null; for (let k = 0; k < order.length && !m; k++) { const o = order[i++ % order.length]; if ((n.get(o) || 0) < room(o)) m = o; } h.model = m || order.filter(o => !o.few && !o.pool).sort((a, b) => (n.get(a) || 0) / (line.left(a) + 1) - (n.get(b) || 0) / (line.left(b) + 1))[0] || order.find(o => !o.few) || order[0]; n.set(h.model, (n.get(h.model) || 0) + 1); } }
   Q.model = r => { const h = head(r); if (!h.model) deal(); return h.model; };
 
   // --- memory
@@ -123,12 +123,12 @@ export function createMinds(G, R, X, V, M) {
   /** How far ahead of the clock the match is with its share, 0 to 1. The share is what a match should use, or what is left today above the part kept for talking, if that is less. */
   const ahead = () => (used - before.used) / Math.max(1, Math.min(G.days?.long ? PACE.long : PACE.short, used - before.used + spare)) - (G.days?.progress || 0);
   /** Every few seconds: what is left, and the one quiet line on the wrist when there is none. */
-  function count() { spare = line.spare(PACE.keep); if (Q.word || spare > 0 || !line.models(false).length) return; const free = line.models(false).some(m => !m.price); Q.word = !free ? 'The AI has reached its limit' : line.ready(false) ? 'Free AI is low: kept for talking' : 'Free AI is used up for today'; }
+  function count() { spare = line.spare(PACE.keep); const bad = line.trouble(), T = 'The AI is not answering'; if (bad && Q.word !== T) { Q.word = T; if (!Q.told) { Q.told = true; G.ui?.toast?.(bad + '. People go on without AI for now', { icon: 'person', seconds: 8 }); } } else if (!bad && Q.word === T) Q.word = ''; if (Q.word || spare > 0 || !line.models(false).length) return; const free = line.models(false).some(m => !m.price); Q.word = !free ? 'The AI has reached its limit' : line.ready(false) ? 'Free AI is low: kept for talking' : 'Free AI is used up for today'; }
   /** Seconds until somebody thinks again of their own accord. It stretches when the match is using its share too fast, so that it lasts to the end. */
   const gap = r => { const p = P(), d = p?.alive ? p.pos.distanceTo(r.pos) : 60, long = G.days?.long, over = ahead(); return (d < 45 ? PACE.near : d < 100 ? PACE.mid : PACE.far) * (long ? 2 : 1) * (1 + cl(over, 0, .5) * 6) * (.8 + rnd() * .4); };
 
   /** The player said something. Resolves to {line, asks}, or null when the older way of answering should be used. */
-  Q.hear = async (r, text, c, threat) => { if (threat) scare(r, P(), `they said to you "${String(text).slice(0, 70)}"`); if (!Q.can(r) || r.mind.fight) return null; const h = head(r), p = P(), me = nameOf(p), model = line.choose(Q.model(r), false); if (!model) return null; const before = !live(), said = String(text).slice(0, 300), ask_ = h.asked && R.now - h.asked.t < 60 ? h.asked : null; h.why = [`${me} says to you: "${said}"${ask_ ? ` (You had asked them: ${ask_.kind}.)` : ''} Answer them in say.`];
+  Q.hear = async (r, text, c, threat) => { if (threat) scare(r, P(), `they said to you "${String(text).slice(0, 70)}"`); if (!Q.can(r) || r.mind.fight) return null; const h = head(r), p = P(), me = nameOf(p), model = line.speaker(Q.model(r)); if (!model) return null; const before = !live(), said = String(text).slice(0, 300), ask_ = h.asked && R.now - h.asked.t < 60 ? h.asked : null; h.why = [`${me} says to you: "${said}"${ask_ ? ` (You had asked them: ${ask_.kind}.)` : ''} Answer them in say.`];
     const d = await ask(r, model, { wait: before ? PACE.hall : PACE.talk, spoken: true }); if (!d?.say) return null; h.asked = null; tell(r, `${me} said to you: "${said}"`); tell(r, `You said: "${d.say}"`);
     for (const o of R.list) if (o !== r && awake(o) && live() && near(o, r, 9)) tell(o, `You overheard ${me} say to ${r.short}: "${said.slice(0, 120)}" and ${r.short} answer: "${d.say}"`);
     if (d.answer === 'yes' && d.deal !== 'none' || ask_ && d.answer === 'yes') { const k = d.deal !== 'none' ? d.deal : ask_.kind; if (before) { const so = G.show?.social; if (k === 'ally' && so && so.plans.length < 2 && !so.plans.some(x => x.rival === r)) { so.pact(r, {}); tell(r, `You promised ${me} to join up once the doors open.`); } } else if (k === 'give') give(r, p); else if (k === 'ally' || k === 'truce') seal(r, p, k); else if (k === 'demand') { for (const id of Object.keys(r.inv).slice(0, 3)) X.drop(r, id); R.arm(r, true); } }
@@ -161,9 +161,9 @@ export function createMinds(G, R, X, V, M) {
     if (!b) return; const h = head(b), hot = h.hot === 2, model = line.choose(Q.model(b), false, b.mind.verdict ? 0 : hot ? PACE.last : PACE.keep); if (!model) return; ask(b, model); };
   /** The doors are open: everyone thinks for the first time over the next minute, not all at once. */
   Q.open = () => { deal(); before.open(); R.list.forEach((r, i) => { const h = head(r); h.next = R.now + 55 + (hash(r.id) % 60); h.last = R.now; }); for (const r of R.pack?.list || []) for (const o of R.pack.list) if (o !== r) tell(r, `Before the doors you agreed with ${o.short} to hunt together.`); };
-  Q.reset = () => { epoch++; for (const h of heads.values()) h.busy?.abort(); heads = Q.heads = new Map(); flying = 0; used = 0; before.reset(); Q.word = ''; spare = 1e9; tick = look = sums = 0; Q.stats = stats(); meter.reset(); line.reset(); };
+  Q.reset = () => { epoch++; for (const h of heads.values()) h.busy?.abort(); heads = Q.heads = new Map(); flying = 0; used = 0; before.reset(); Q.word = ''; Q.told = false; spare = 1e9; tick = look = sums = 0; Q.stats = stats(); meter.reset(); line.reset(); };
   /** One line for the title page: what the last match used. */
-  E.on('match-end', () => { if (!Q.stats.decided) return; try { localStorage.setItem('survivortrials.ailast', `${Q.stats.decided} decisions in the last match, ${meter.match.usd > 0 ? 'about $' + meter.match.usd.toFixed(2) + ' of Claude' : 'all free'}`); } catch {} });
+  E.on('match-end', () => { if (!Q.stats.asked) return; const bad = aiKey.on.filter(s => aiKey.whyOf(s)).map(s => `${NAMES[s]}: ${aiKey.whyOf(s)}`).join('. '); try { localStorage.setItem('survivortrials.ailast', `${Q.stats.decided} decisions in the last match, ${meter.match.usd > 0 ? 'about $' + meter.match.usd.toFixed(2) + ' of Claude' : 'all free'}${bad && '. ' + bad}`); } catch {} });
   G.save?.register?.('minds', { version: 1, // never a key: only what people remember, and what has been used
     save: () => ({ used, m: { n: meter.match.n, usd: meter.match.usd }, h: [...heads].map(([id, h]) => [id, { log: h.log, notes: h.notes, feel: h.feel, scare: h.scare, gone: [...h.gone], bent: h.bent, model: h.model?.id || null, doing: h.doing, n: h.n }]) }),
     load: d => { used = d?.used | 0; Object.assign(meter.match, d?.m || {}); for (const [id, o] of d?.h || []) { const r = R.list.find(x => x.id === id); if (r) Object.assign(head(r), { ...o, gone: new Set(o.gone), model: MODELS.find(m => m.id === o.model) || null, next: R.now + 5 + rnd() * 50 }); } } });
