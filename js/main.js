@@ -1,6 +1,8 @@
 // Starts the game, loads each system and runs the frame. See docs/CONTRACT.md.
 import * as THREE from 'three';
 import { create as createInput } from './input.js';
+import { create as createDays } from './days.js';
+import { create as createSave } from './save.js';
 const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -10,10 +12,11 @@ let seed = 1; const rng = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imu
 export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, rng, time: 0, dt: 0, paused: false, state: 'menu', settings: { snapTurn: true, vignette: true, seated: false, gore: 1, volume: .9, difficulty: 1, height: 0, quality: 'low' }, tmp: { v: new THREE.Vector3(), s: new THREE.Vector3() }, seed: v => { seed = v | 0; } };
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
-G.input = createInput(G);
+G.seed.now = () => seed;
+G.input = createInput(G); G.save = createSave(G); G.days = createDays(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
 export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
-const only = params.get('only')?.split(','), live = [];
+const only = params.get('only')?.split(','), live = [['days', G.days]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 for (const [, s] of live) await s.init?.();
 G.reset = (sd = Date.now()) => { G.matchSeed = sd | 0; G.seed(sd); G.time = 0; for (const [, s] of live) s.reset?.(sd); };
