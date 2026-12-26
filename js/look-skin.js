@@ -45,7 +45,7 @@ const FACE = `    if(face){ float ex=uEye.x,my=uMouth.x,mw=uMouth.y; vec2 xu=su;
       else if(lp>.01){ xu=h.yx*vec2(.6,1.6); xk=1.; }
       X=surf(xu,xl,px*xk);
       if(eye<.01&&!brow&&sm+bd<=.02&&lp<=.01){ float neck=smoothstep(-.105,-.125,h.y+f*.15); gS+=(X.xy*2.-1.)*(neck*(.45+.6*old)+(old*.24+.03)*(.22+fore)); col*=1.-neck*(1.-X.z)*.12*(1.+old); }
-      col=mix(col,mix(col*.55,uHairC*.70,uFeat.x),sm*(.35+.75*X.w)*mix(.62,1.,uFeat.x)); gRough=mix(gRough,.75,sm); pores*=1.-sm;
+      col=mix(col,mix(col*.55,uHairC*.70,uFeat.x),sm*(.35+.75*X.w)*mix(.62,1.,uFeat.x)); if(vK>1.05&&vK<1.2){ float full=smoothstep(.15,.6,sm); col=mix(col,uHairC*(.46+.44*X.w),full*.96); gRough=mix(gRough,.8,full); } gRough=mix(gRough,.75,sm); pores*=1.-sm;
       float dn=smoothstep(.42,.62,X.w*.7+nB.g*.3+bd*.18-.06); col=mix(col,mix(uHairC*.8,col*.45,.35),bd*mix(.25,1.,dn)*(uMouth.w>1.5?.92:.66)); gS+=(X.xy*2.-1.)*bd*.5; gRough=mix(gRough,.72,bd*.6);
       float bm=smoothstep(bw+.0010,bw*.45,abs(be.y)+(X.w-.5)*.0026)*smoothstep(.25,.60,X.w+.30*smoothstep(bw,0.,abs(be.y)))*step(.04,f)*step(-.004,be.x)*step(be.x,.041)*(1.-eye); col=mix(col,uHairC*.55*(.5+.9*X.w),bm*min(1.,uMark.w*1.12)); gRough=mix(gRough,.6,bm); gH+=bm*.0003;
       vec3 lc=uSkin*mix(vec3(.80,.50,.46),vec3(.86,.66,.62),dk)*mix(vec3(1.),vec3(.98,.84,.84),fem); lc=mix(lc,vec3(dot(lc,vec3(.33)))*vec3(.95,.92,1.),pale*.7); lc*=h.y>cen?.80:1.04; col=mix(col,lc*(.72+.40*X.z),lp*.85); gRough=mix(gRough,.52+.14*(1.-X.z),lp); gS+=(X.yx*2.-1.)*lp*.5; pores*=1.-lp;
