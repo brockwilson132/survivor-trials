@@ -46,6 +46,9 @@ export function createBackers(G, S) {
   /** show.js passes on every point a sponsor gives, so a feeling can follow it. */
   B.note = (a, id, points, why) => { if (!a?.isPlayer) return; if (S.pre?.stage === 'interview') { F.said[id] += points; F.ready = false; } else if (live()) F.live[id] = cl(F.live[id] + points / pick(55, 110), -.8, 1); };
 
+  /** The truce was broken: all of them step back at once. */
+  B.forsake = () => { for (const id of ids) F.live[id] = -.8; F.ready = false; };
+
   /** The three days, as each sponsor took them: -1..1 for training, trial and talk. Worked out once, when it is first needed. */
   function settle() {
     if (F.ready && F.felt) return F.felt; const a = me() || {}, best = S.hall?.best || {}, held = S.holding ? .45 : 1, m = S.trial?.read?.(a), spoke = Object.values(F.said).some(v => v), trained = Object.values(best).some(v => v > 0);

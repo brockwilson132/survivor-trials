@@ -34,7 +34,7 @@ Now and then the Organizers change the terms for everybody. One or two in a matc
 File: `show-rulings.js`.
 
 ### 4. The draw and the five towns
-Five towns live below the dam, and each owes four names a year. The town gives the trade: **Hask** (quarry and garrison: Fight), **Orrin Fell** (hunting country: Hunt), **Sallowmere** (boats and nets: Water), **Tarn Rigg** (timber and cable: Height), **Lowgate** (the city: City). Names are drawn in the square; someone may step forward instead. People from one town know each other a little, which makes trust easier and betrayal worse. File: `show-draw.js`.
+Five towns live below the dam, and each owes four names a year. The town gives the trade: **Hask** (quarry and garrison: Fight), **Orrin Fell** (hides and high pasture: Hunt), **Sallowmere** (boats and nets: Water), **Tarn Rigg** (timber and cable: Height), **Lowgate** (docks, wards and back rooms: City). A name is drawn from the tags in the lock bucket, signed for against a debt, or sent by a vote of the town. People from one town know each other a little, which makes trust easier and betrayal worse. File: `show-draw.js`.
 
 ### 5. The one who came back
 Your town's last survivor coaches you. Before the match they tell you one useful and true thing about a rival, and one thing about yourself. Afterwards they decide which sponsor gift reaches you, and the note is in their voice. File: `show-coach.js`.
