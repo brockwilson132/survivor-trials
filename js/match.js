@@ -5,7 +5,7 @@ import { merge } from './ui-geo.js';
 import { MIN, SHORT } from './days.js';
 export { MIN };
 export const PLAN = {
-  sessions: 3, session: 75, gap: 7, showcase: 120, board: 40, count: 15,
+  sessions: 3, session: 75, gap: 7, showcase: 120, count: 15,
   ...SHORT, // the water, the pace and the end come from days.js and are swapped in at every reset
 };
 const CAUSE = { cut: 'Bled out', pierce: 'Bled out', blunt: 'Beaten down', bleed: 'Bled out', blood: 'Bled out', bite: 'Taken by animals', burn: 'Burned', cold: 'Froze', drown: 'Drowned', fall: 'Fell', thirst: 'Died of thirst', water: 'Died of thirst', hunger: 'Starved', food: 'Starved', venom: 'Snakebite', poison: 'Poisoned', infection: 'Infection', sick: 'Infection', garrote: 'Strangled', strangle: 'Strangled', strangled: 'Strangled', 'blood loss': 'Bled out', exposure: 'Froze' };
@@ -33,13 +33,13 @@ export function create(G) {
   function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.slot || r.id; a.short = r.short; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
   M.become = (id, saved) => { choose(id, saved); };
   M.toMenu = () => { G.paused = false; opts = {}; G.reset(Date.now()); G.ui?.menu?.show('choose'); };
-  M.skip = () => { if (G.show?.pre?.active) return G.show.pre.skip(); if (phase === 'practice' || phase === 'showcase' || phase === 'board') t = 0; };
+  M.skip = () => { if (G.show?.pre?.active) return G.show.pre.skip(); if (phase === 'practice' || phase === 'showcase') t = 0; };
 
   /** The show runs the days before the match: enter(phase, state, seconds) moves between its parts, toBoard() hands back. */
   M.enter = (p, state, secs = 0) => { t = secs; resting = false; set(p, state); }; M.toBoard = toBoard;
   function nextSession() { session++; resting = false; if (session > PLAN.sessions) { G.show?.practice?.end?.(); return toShowcase(); } t = PLAN.session; set('practice', 'practice'); G.show?.practice?.begin?.(session); G.audio?.play('bell'); }
   function toShowcase() { t = PLAN.showcase; put(G.world?.hall?.stage || M.home()); set('showcase', 'showcase'); G.show?.showcase?.begin?.(); G.audio?.play('chime'); }
-  function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); t = PLAN.board; const b = anchor(G.world?.hall?.viewing) || M.home(); put(b); set('board', 'board'); G.show?.reveal?.(); }
+  function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); G.show?.reveal?.(); if (!G.show?.pre?.last?.(toDoors)) toDoors(); }
   function toDoors() {
     G.uniform?.wear('arena'); // the last moment: the launch room may already have done it
     if (G.player && me()) { G.player.hands?.reset?.(); G.player.gear?.reset?.(); me().inv = {}; } // everyone enters empty-handed, whatever went into a pocket at practice
@@ -98,7 +98,7 @@ export function create(G) {
   M.update = dt => {
     if (G.show?.pre?.active) { if (t > 0) t -= dt; return; }
     if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
-    if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; } if (phase === 'board') { t -= dt; if (t <= 0 && !G.show?.pre?.last?.(toDoors)) toDoors(); return; }
+    if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; }
     if (G.state === 'dead' || G.state === 'won') { if (endT > 0 && (endT -= dt) <= 0) G.ui?.menu?.show('results'); return; } if (G.state !== 'play') return;
     const c0 = M.clock; M.clock += dt; const a = me();
     if (M.locked) { const n = Math.ceil(-M.clock); if (n < Math.ceil(-c0) && n <= 10 && n > 0) { G.audio?.play('tick', { gain: 2, rate: n <= 3 ? 1.5 : 1 }); G.input.hands.left.pulse(.2, 20); G.input.hands.right.pulse(.2, 20); } if (held && a?.pos && Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z) > .9) { const k = .85 / Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z); G.rig.position.x += (held.pos.x + (a.pos.x - held.pos.x) * k) - a.pos.x; G.rig.position.z += (held.pos.z + (a.pos.z - held.pos.z) * k) - a.pos.z; } if (M.clock >= 0) open(); return; }

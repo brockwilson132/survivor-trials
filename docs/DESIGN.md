@@ -15,16 +15,25 @@ It should feel as close to the Hunger Games as it can, with the game's own names
 | Choose | open | Wall of twenty-four contestants, a boy and a girl from each of twelve districts, or one you build yourself |
 | Practice | 3 x 75 s | Six stations and six quick attribute tests; rivals train in the same hall and some hide their skill |
 | Showcase | 120 s | See below |
-| Betting board | 40 s | Twenty faces with live odds |
 | Release | 15 s countdown | Twenty steel doors at the foot of the dam open onto a concrete spillway with gear |
 | Hunt | from 0:00 | Water, food, wounds, cold, deals, traps, fights |
 | Rises | 9, 19 and 29 min | Water goes to 4, 9 and 15 m. Siren 75 s before, 110 s to rise. Crates wash in. They come sooner when few are left |
 | Finale | after the third rise | From 37 min water creeps to 16.8 m. One canopy bridge is lit and other bridges are cut |
 | Hard end | 44 min | Cold takes the weakest until one is left |
 
-"Straight to release" skips practice, showcase and board.
+"Straight to release" skips everything before the doors.
+
+The betting is open the whole time, from the arrival to the last death. The odds hang in every room, on the dam and on the towers, and on the second page of the wrist display. See The odds below.
 
 `PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, walls of fire, cut bridges or real animals, always after a warning, and draw the people on both sides toward each other. Their other tool is need: see Producers in CONTRACT.md. Pushes and offers are spaced out by `G.days.pick`, about twice as far apart in a long match and more at night.
+
+### The odds
+
+Prices move about once a second, a few faces at a time, and the strip along the top says who moved and why ("Clive 14 to 9, Wounds treated"). The reason is always the part of the price that really changed. Before the match they follow training, how people look when they come out of the private session, the score, the interview, and small bets. In the arena they follow what the cameras saw.
+
+**The board never knows more than the public.** Somebody's wounds, food, weapon and height are only renewed while a lens, a tower or the dam films them. A kill counts when the dead are known to be dead, or when it was filmed and no note is still owed. When a note sounds without a name, everybody not seen since then gets a little longer, the living and the dead alike. A private alliance is never on the board. Code: `show-odds.js` (the sum), `show-market.js` (what is known, bets, news), `show-board.js` (the picture).
+
+It matters in play: whoever stands under a screen learns who the favourite is, and people who backed an outsider early send help when the price halves.
 
 ### Showcase
 
