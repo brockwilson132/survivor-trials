@@ -10,13 +10,15 @@ const FLOW = { head: 1.1, neck: 2.6, chest: 1.3, belly: 1.15, armL: .8, armR: .8
 export const BLOOD = { full: 5, weak: 3.6, out: 2.6, dead: 2.0 };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, near = (v, to, k) => v + (to - v) * (1 - Math.exp(-k));
 let uid = 0;
+/** How fast this match makes people hungry. food 1 empties a full stomach in about half an hour of ordinary effort; starve is how long, in seconds, a body lasts on nothing. */
+export const PACE = { food: 1, starve: 1080 };
 
 /** Fills in anything another system left out. Safe to call every frame. */
 export function ensure(a) {
   const v = a.vitals ||= {}, h = a.health ||= {};
-  v.water ??= .92; v.food ??= .9; v.warmth ??= .85; v.stamina ??= 1; v.wet ??= 0; v.sleep ??= 1; v.sick ??= 0; v.venom ??= 0; v.daze ??= 0; v.painkiller ??= 0; v.antibiotic ??= 0;
+  v.water ??= .92; v.food ??= .9; v.warmth ??= .85; v.stamina ??= 1; v.wet ??= 0; v.sleep ??= 1; v.sick ??= 0; v.venom ??= 0; v.daze ??= 0; v.painkiller ??= 0; v.antibiotic ??= 0; v.toxin ??= 0;
   h.blood ??= 5; h.parts ||= {}; h.wounds ||= []; a.skill ||= {}; a.inv ||= {}; a.held ||= { left: null, right: null }; a.padding ||= {};
-  a.fx ||= { speed: 1, grip: { left: 1, right: 1 }, steady: 1, vision: 1, staminaMax: 1, pain: 0, limp: 0, crawl: false, shiver: 0, awake: true, fever: 0 };
+  a.fx ||= { speed: 1, grip: { left: 1, right: 1 }, steady: 1, vision: 1, staminaMax: 1, pain: 0, limp: 0, crawl: false, shiver: 0, awake: true, fever: 0, hunger: 0 };
   return a;
 }
 /** A wound may arrive from any system with just part, kind and severity; this completes it once. */
@@ -62,28 +64,34 @@ export function stepVitals(a, dt, env) {
   // needs
   const hot = clamp((v.warmth - .92) * 5), chill = clamp((.45 - v.warmth) * 2.4);
   v.water = clamp(v.water - dt * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
-  v.food = clamp(v.food - dt * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) / 3700);
+  v.food = clamp(v.food - dt * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
   v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.rest ?? 1) * (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
   if (loss < .0006 && h.blood < BLOOD.full) h.blood = Math.min(BLOOD.full, h.blood + dt * .0007 * clamp(v.water * 1.6) * (.5 + v.food * .5) * (env.sleeping ? 2 : 1));
+  // poisoned: a taste makes you ill, a handful kills within two minutes of the first cramp
+  if (v.toxin > 0) { a._tox = (a._tox || 0) + dt; if (a._tox > 18) { v.sick = Math.max(v.sick, Math.min(1, v.toxin * .9)); v.daze = Math.max(v.daze, Math.min(.9, v.toxin * .8)); if (v.toxin < .6) v.toxin = Math.max(0, v.toxin - dt / 260); } } else a._tox = 0;
   // running out of something for too long is what kills
+  a._starve = v.food <= 0 ? (a._starve || 0) + dt : Math.max(0, (a._starve || 0) - dt * 3);
   a._dry = v.water <= 0 ? (a._dry || 0) + dt : Math.max(0, (a._dry || 0) - dt * 4); a._cold = v.warmth < .05 ? (a._cold || 0) + dt : Math.max(0, (a._cold || 0) - dt * 3); a._fever = fever > .97 ? (a._fever || 0) + dt : Math.max(0, (a._fever || 0) - dt);
   // effects other systems read
+  // Hunger is felt from under half: first the hands, then the legs, then spells of greying out that come faster with effort.
+  const hg = clamp((.46 - v.food) / .46), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
+  if (v.food < .14) { a._faint = (a._faint || 0) + dt * (1 + ex * 1.6) / 46; const f = a._faint % 1; if (f > .88) faint = Math.sin((f - .88) / .12 * Math.PI) * (.35 + .4 * gone); }
   const e = a.fx, bl = clamp((h.blood - BLOOD.out) / (BLOOD.weak + .5 - BLOOD.out)), numb = v.painkiller > 0 ? .35 : 1; pain = clamp(pain * numb * (tough ? .7 : 1));
-  e.pain = pain; e.fever = fever; e.shiver = clamp((.42 - v.warmth) * 3); e.steady = clamp(1 - pain * .45 - e.shiver * .45 - clamp(.3 - v.sleep) * 1.2 - v.sick * .3 - (1 - bl) * .3 - v.daze * .5, .08, 1);
-  e.grip.left = clamp(1 - armL * numb * 1.05 - e.shiver * .3, .05, 1); e.grip.right = clamp(1 - armR * numb * 1.05 - e.shiver * .3, .05, 1);
+  e.pain = pain; e.fever = fever; e.shiver = clamp((.42 - v.warmth) * 3); e.steady = clamp(1 - pain * .45 - e.shiver * .45 - weak * .42 - clamp(.3 - v.sleep) * 1.2 - v.sick * .3 - (1 - bl) * .3 - v.daze * .5, .08, 1);
+  e.hunger = weak; e.grip.left = clamp(1 - armL * numb * 1.05 - weak * .3 - e.shiver * .3, .05, 1); e.grip.right = clamp(1 - armR * numb * 1.05 - weak * .3 - e.shiver * .3, .05, 1);
   legs *= numb; e.limp = clamp(legs); e.crawl = legs > 1.05 || h.blood < BLOOD.out + .25;
-  e.staminaMax = clamp((.35 + .65 * bl) * (.55 + .45 * clamp(v.water * 2.6)) * (.62 + .38 * clamp(v.food * 3)) * (.6 + .4 * clamp(v.sleep * 2.4)) * (1 - fever * .45) * (1 - v.sick * .4) * (1 - e.shiver * .3), .06, 1);
-  e.speed = clamp((1 - legs * .75) * (.55 + .45 * bl) * (.75 + .25 * clamp(v.water * 4)) * (1 - e.shiver * .18) * (1 - v.daze * .4), e.crawl ? .14 : .22, 1); if (e.crawl) e.speed = Math.min(e.speed, .2);
-  e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && a._dry < 330;
+  e.staminaMax = clamp((.35 + .65 * bl) * (.55 + .45 * clamp(v.water * 2.6)) * (1 - weak * .55) * (.6 + .4 * clamp(v.sleep * 2.4)) * (1 - fever * .45) * (1 - v.sick * .4) * (1 - e.shiver * .3), .06, 1);
+  e.speed = clamp((1 - legs * .75) * (.55 + .45 * bl) * (.75 + .25 * clamp(v.water * 4)) * (1 - weak * .3) * (1 - e.shiver * .18) * (1 - v.daze * .4), e.crawl ? .14 : .22, 1); if (e.crawl) e.speed = Math.min(e.speed, .2);
+  e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - faint - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && a._dry < 330;
   v.stamina = clamp(Math.min(v.stamina, e.staminaMax));
-  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._dry > 420 ? 'thirst' : a._fever > 420 ? 'infection' : null;
+  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._dry > 420 ? 'thirst' : a._fever > 420 ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
 }
 /** Rest recovery. Whoever moves an actor spends stamina; this gives it back. */
-export function recover(a, dt, exertion) { const v = a.vitals, m = a.fx.staminaMax; if (exertion < .55) v.stamina = Math.min(m, v.stamina + dt * .075 * (1 - exertion) * (.4 + .6 * m)); }
+export function recover(a, dt, exertion) { const v = a.vitals, m = a.fx.staminaMax; if (exertion < .55) v.stamina = Math.min(m, v.stamina + dt * .075 * (1 - exertion) * (.4 + .6 * m) * (1 - (a.fx.hunger || 0) * .5)); }
 export function drink(a, amount, quality) { ensure(a); const v = a.vitals; v.water = clamp(v.water + amount); if (quality !== 'clean') { v.bug = Math.min(quality === 'filtered' ? .12 : .34, Math.max(v.bug || 0, 0) + amount * (quality === 'filtered' ? .08 : .9)); v.bugIn = v.bugIn > 0 ? v.bugIn : 200; } }
-export function eat(a, food, water = 0, risk = 0) { ensure(a); const v = a.vitals; v.food = clamp(v.food + food); v.water = clamp(v.water + water); if (risk) { v.bug = Math.min(.8, (v.bug || 0) + risk); v.bugIn = v.bugIn > 0 ? v.bugIn : 150; } }
+export function eat(a, food, water = 0, risk = 0, toxin = 0) { ensure(a); const v = a.vitals; v.food = clamp(v.food + food); v.water = clamp(v.water + water); v.toxin = Math.min(1, v.toxin + toxin); if (risk) { v.bug = Math.min(.8, (v.bug || 0) + risk); v.bugIn = v.bugIn > 0 ? v.bugIn : 150; } }
 /** What this body needs most right now. Rivals use it to choose what to do. */
 export function advise(a) { ensure(a); const v = a.vitals; let need = 'none', urgency = 0; const t = (n, u) => { if (u > urgency) { need = n; urgency = u; } };
   let worst = null, inf = null; for (const w of a.health.wounds) { if (w.bleeding > .0006 && (!worst || w.bleeding > worst.bleeding)) worst = w; if (w.infection > .2 && (!inf || w.infection > inf.infection)) inf = w; }
-  if (worst) t('bleeding', clamp(.45 + worst.bleeding * 90)); if (inf) t('infection', inf.infection * .9); t('water', clamp((.55 - v.water) * 2)); t('food', clamp((.4 - v.food) * 1.7)); t('warmth', clamp((.5 - v.warmth) * 2.3)); t('sleep', clamp((.4 - v.sleep) * 1.8));
+  if (worst) t('bleeding', clamp(.45 + worst.bleeding * 90)); if (inf) t('infection', inf.infection * .9); t('water', clamp((.55 - v.water) * 2)); t('food', clamp((.5 - v.food) * 1.8)); t('warmth', clamp((.5 - v.warmth) * 2.3)); t('sleep', clamp((.4 - v.sleep) * 1.8));
   return { need, urgency, wound: worst || inf }; }
