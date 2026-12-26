@@ -168,7 +168,7 @@ Settings and records are saved in the browser on your device. Every match starts
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
 - There is no online play and no saving in the middle of a match.
 - To sleep when tired, crouch low, let both hands hang and stay still until the ring fills. Shelter, a fire or an ally nearby makes it safer. Noise, danger or moving wakes you.
-- The map is the same every match. Gear, people and events change.
+- The forest changes each match, but the dam, doors, spillway and practice hall stay the same. If you restart very quickly you can get the last forest again.
 
 ## Credits and licence
 
