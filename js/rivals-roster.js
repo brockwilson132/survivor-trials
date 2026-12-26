@@ -3,7 +3,7 @@
 //   melee block ranged throw | track snare stealth | swim cold | climb | medic craft fire | read lock | stamina steady
 //   ("read" is reading people, "steady" is holding form while hurt, "cold" is resisting it.)
 // Temperament runs 0..1: nerve (acts under threat), risk, temper (anger, grudges), warmth (helps, spares), honesty, talk, patience.
-// looks goes straight into bodies.create(): height m, muscle/fat 0..1, colours as hex.
+// looks goes straight into bodies.create(): height m, muscle/fat 0..1, colours as hex. looks.clothes is what they wore at home: in the game everyone wears the uniform from uniform.js.
 export const AREAS = {
   fight: { id: 'fight', name: 'Fight', icon: 'fist', color: 0xb5452f, trades: ['wrestler', 'fencer', 'soldier', 'butcher'], perk: 'Steady when hurt' },
   hunt: { id: 'hunt', name: 'Hunt', icon: 'track', color: 0x8a7a3a, trades: ['bowhunter', 'trapper', 'tracker', 'shepherd'], perk: 'Reads tracks and blood' },

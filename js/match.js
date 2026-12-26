@@ -41,18 +41,21 @@ export function create(G) {
   function toShowcase() { t = PLAN.showcase; put(G.world?.hall?.stage || M.home()); set('showcase', 'showcase'); G.show?.showcase?.begin?.(); G.audio?.play('chime'); }
   function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); t = PLAN.board; const b = anchor(G.world?.hall?.viewing) || M.home(); put(b); set('board', 'board'); G.show?.reveal?.(); }
   function toDoors() {
+    G.uniform?.wear('arena'); // the last moment: the launch room may already have done it
     if (G.player && me()) { G.player.hands?.reset?.(); G.player.gear?.reset?.(); me().inv = {}; } // everyone enters empty-handed, whatever went into a pocket at practice
     const D = G.world?.spots?.doors || [], A = M.actors, order = A.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = G.rng() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
     A.forEach((a, i) => { a.door = order[i]; const d = anchor(D[order[i]]); if (d && !a.isPlayer) { a.pos?.copy?.(d.pos); a.yaw = d.yaw; } }); held = anchor(D[me()?.door ?? 0]); if (held) { held = { pos: new THREE.Vector3().copy(held.pos), yaw: held.yaw }; put(held); } G.items?.scatter?.(); display(); M.clock = -PLAN.count; M.locked = true; last.copy(me()?.pos || G.rig.position); set('release', 'play'); M.stats = fresh(); G.audio?.play('chime');
   }
   // Gear lying flat on forty metres of concrete cannot be seen from the doors. The good pieces are stood up against the baffle blocks instead, where the outline shows.
   let flags = null; const GOOD = /^(sword|spear|trident|recurve|compound|fellingaxe|mace|machete|hatchet|combatknife|paddle|sickle)$/;
+  // Made at the start, so its shader is ready long before the doors.
+  function makeFlags() { if (flags) return; const g = merge([new THREE.CylinderGeometry(.012, .012, 2.3, 5).translate(0, 1.15, 0), new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 2.28, 0, .62, 2.08, .05, 0, 1.86, 0], 3))].map(x => { x.deleteAttribute('normal'); x.deleteAttribute('uv'); return x; })); flags = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xf06a1c, emissive: 0x5a1c00, side: THREE.DoubleSide }), 40); flags.count = 0; flags.visible = false; flags.frustumCulled = false; G.scene.add(flags); }
   function display() {
     const I = G.items, W = G.world; if (!I?.all || !I.geometry || !W?.ground || !W.doors) return; const edge = [], used = []; for (let x = -48; x <= 48; x += .5) for (let z = -111; z < -68; z += .5) { const h = W.ground(x, 2, z), f = W.ground(x, 2, z - .5); if (h - f > .4 && h < 3) edge.push([x, f, z - .5]); }
     for (const it of [...I.all]) { const p = it.pos; if (it.holder || !GOOD.test(it.id) || p.z > -66 || p.z < -116 || Math.abs(p.x) > 50) continue; let b = null, bd = 160; for (const e of edge) { if (e[2] < p.z - 1.5) continue; const d = (e[0] - p.x) ** 2 + (e[2] - p.z) ** 2; if (d < bd && used.every(u => (u[0] - e[0]) ** 2 + (u[2] - e[2]) ** 2 > 2)) { bd = d; b = e; } } if (!b) continue; used.push(b);
       const g = I.geometry(it.id); g.boundingBox || g.computeBoundingBox(); let face = b[2]; while (face < b[2] + .6 && W.ground(b[0], 2, face) - b[1] < .4) face += .03; const len = g.boundingBox.max.z, tilt = .12, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 + tilt, (G.rng() - .5) * .8, 0, 'YXZ')); I.remove(it); I.spawn(it.id, new THREE.Vector3(b[0], b[1] + len * .99 + .01, face - .06 - Math.max(0, .85 - len) * tilt), q); } M.displayed = used.length; if (!used.length) return;
     // One orange marker flag per piece: a single instanced draw, gone at the first surge.
-    if (!flags) { const g = merge([new THREE.CylinderGeometry(.012, .012, 2.3, 5).translate(0, 1.15, 0), new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 2.28, 0, .62, 2.08, .05, 0, 1.86, 0], 3))].map(x => { x.deleteAttribute('normal'); x.deleteAttribute('uv'); return x; })); flags = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xf06a1c, emissive: 0x5a1c00, side: THREE.DoubleSide }), 40); flags.frustumCulled = false; G.scene.add(flags); }
+    makeFlags();
     const m = new THREE.Matrix4(); flags.count = Math.min(40, used.length); used.slice(0, 40).forEach((b, i) => flags.setMatrixAt(i, m.makeRotationY(i * 1.7 % .9 - .45).setPosition(b[0] + .22, b[1], b[2] + .2))); flags.instanceMatrix.needsUpdate = true; flags.visible = true; }
   function open() { M.locked = false; M.clock = 0; openAt = G.time; G.world?.openDoors?.(); G.audio?.play('door', { pos: held?.pos }); G.audio?.play('horn'); E.emit('match-start', {}); set('hunt'); ns.at = PLAN.surges[0].at; ns.of = ns.at; }
 
@@ -102,5 +105,5 @@ export function create(G) {
     water(dt); judge(dt); if (a?.pos) { const d = Math.hypot(a.pos.x - last.x, a.pos.z - last.z); if (d > .4) { if (d < 6) M.stats.walked += d; last.copy(a.pos); } if (a.pos.y > M.stats.highest) M.stats.highest = a.pos.y; if (a.odds < M.stats.bestOdds) M.stats.bestOdds = a.odds; }
     if ((poll -= dt) <= 0) { poll = .5; M.pressure = Math.max(-1, Math.min(1, (M.alive - M.target(M.clock)) / 4)); for (const x of M.actors) if (x.alive === false && !dead.has(x)) fallen({ actor: x, by: x.killer, cause: x.cause }); }
   };
-  return M;
+  makeFlags(); return M;
 }

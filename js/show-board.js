@@ -1,5 +1,5 @@
 // The betting board: twenty faces with the odds on the picture. One texture, shared by the hall, the dam and the towers.
-// During a match a single tile is repainted at a time and only that patch is sent to the GPU.
+// A single tile is repainted at a time and only that patch is sent to the GPU; the whole picture at once would hold up a frame for 30 ms.
 import * as THREE from 'three';
 import { ROSTER, AREAS } from './rivals-roster.js';
 import { C, AREA_COL, icon, text, box, portrait, oddsText, mmss, NARROW, FONT } from './ui-draw.js';
@@ -10,7 +10,7 @@ export function createBoard(G) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const tc = document.createElement('canvas'); tc.width = TW; tc.height = TH; const t = tc.getContext('2d'), patch = new THREE.CanvasTexture(tc); patch.colorSpace = THREE.SRGBColorSpace; patch.generateMipmaps = false; const dst = new THREE.Vector2(), hc = document.createElement('canvas'); hc.width = W; hc.height = HEAD; const hx = hc.getContext('2d'), hPatch = new THREE.CanvasTexture(hc); hPatch.colorSpace = THREE.SRGBColorSpace; hPatch.generateMipmaps = false;
   const known = a => G.show?.toll ? G.show.toll.known(a) : a.alive !== false, count = m => (m.alive ?? 20) + (G.show?.toll?.owed || 0); // the screens never run ahead of the toll
-  const keys = Array(20).fill(''), B = { texture: tex, full: 0, patches: 0 }; let order = [], next = 0, headKey = '', all = true;
+  const keys = Array(20).fill(''), pics = Array(20).fill(null), B = { texture: tex, full: 0, patches: 0, busy: false }; let order = [], next = 0, headKey = '', all = true;
   const cell = ROSTER.map(r => { const col = Object.keys(AREAS).indexOf(r.area); return AREAS[r.area].trades.indexOf(r.trade) * 5 + col; }), slot = a => { const i = ROSTER.findIndex(r => r.id === (a.rosterId || a.id) || r.trade === a.trade); return i < 0 ? -1 : cell[i]; }; // one column per skill area
   B.top = a => { const f = { ...a, skill: null }, s = {}; for (const g of GROUPS) for (const k of g[2]) s[k] = shown(a, k); return GROUPS.map(g => [g, groupSkill(s, g)]).sort((x, y) => y[1] - x[1]).slice(0, 3); };
   function tile(x, a, w, h) {
@@ -24,12 +24,13 @@ export function createBoard(G) {
   function head() { const m = G.match || {}; headKey = keyOf(m); c.fillStyle = C.ink; c.fillRect(0, 0, W, HEAD); text(c, 'Survivor Trials', 22, 34, 40, C.bone, 'left', 800); icon(c, 'person', W - 130, 32, 42, C.bone); text(c, String(count(m)), W - 98, 34, 48, C.bone, 'left', 800, NARROW); if (G.state === 'play' && m.clock > 0) { icon(c, 'clock', W / 2 - 74, 32, 38, C.dim); text(c, mmss(m.clock - m.clock % 60), W / 2 - 42, 34, 42, C.bone, 'left', 800, NARROW); } const b = laid(); if (b) { const col = b.opens ? C.amber : C.blood; icon(c, 'food', W / 2 + 130, 32, 40, col); text(c, `${b.place}: ${b.opens ? 'opens in' : 'burns in'} ${mmss(Math.ceil((b.opens || b.left) / 10) * 10)}`, W / 2 + 162, 34, 38, col, 'left', 700, FONT, 600); } }
   const sig = a => [oddsText(a.odds || 20), a.trend, known(a), a.kills | 0, a.spotted || a.exposed > G.time ? 1 : 0, a.isPlayer | 0, a.finish | 0].join();
   B.sort = () => { order = Array(20).fill(null); const L = [...G.match?.actors || []]; for (const a of L) { const s = slot(a); if (s >= 0 && !order[s]) order[s] = a; } for (let i = 0; i < 20; i++) order[cell[i]] ||= { ...ROSTER[i], odds: 20 }; };
-  B.redraw = () => { B.sort(); c.fillStyle = C.ink; c.fillRect(0, 0, W, H); head(); order.forEach((a, i) => { c.save(); c.translate(i % 5 * TW, HEAD + (i / 5 | 0) * TH); tile(c, a, TW, TH); c.restore(); keys[i] = sig(a); }); tex.needsUpdate = true; all = false; B.full++; };
+  B.redraw = () => { B.sort(); c.fillStyle = C.ink; c.fillRect(0, 0, W, H); head(); order.forEach((a, i) => { c.save(); c.translate(i % 5 * TW, HEAD + (i / 5 | 0) * TH); tile(c, a, TW, TH); c.restore(); keys[i] = sig(a); pics[i] = portrait(G, a); }); tex.mipmapsAutoUpdate = true; tex.needsUpdate = true; all = B.busy = false; B.full++; };
+  /** Repaint everything, tile by tile. */
   B.invalidate = () => { all = true; };
-  /** Call often; it does at most one tile of work. */
-  B.update = live => {
-    if (all) return B.redraw(); // the count of people left and the clock, sent as a strip
-    const m = G.match || {}, hk = keyOf(m); if (live && hk !== headKey) { head(); hx.drawImage(cv, 0, 0, W, HEAD, 0, 0, W, HEAD); hPatch.needsUpdate = true; try { G.renderer.copyTextureToTexture(hPatch, tex, null, dst.set(0, H - HEAD)); } catch { tex.needsUpdate = true; } return; }
-    for (let n = 0; n < 20; n++) { const i = next = (next + 1) % 20, a = order[i]; if (!a) continue; const k = sig(a); if (k === keys[i]) continue; keys[i] = k; t.clearRect(0, 0, TW, TH); tile(t, a, TW, TH); const x = i % 5 * TW, y = HEAD + (i / 5 | 0) * TH; c.drawImage(tc, x, y); if (!live) { tex.needsUpdate = true; continue; } patch.needsUpdate = true; try { G.renderer.copyTextureToTexture(patch, tex, null, dst.set(x, H - y - TH)); } catch { tex.needsUpdate = true; } B.patches++; return; } };
+  /** Call often, and every frame while `busy`; it does at most one tile of work. */
+  B.update = () => {
+    if (all) { all = false; B.sort(); keys.fill(null); headKey = null; } B.busy = true; // the count of people left and the clock go as a strip
+    const m = G.match || {}, hk = keyOf(m); if (hk !== headKey) { head(); tex.mipmapsAutoUpdate = true; hx.drawImage(cv, 0, 0, W, HEAD, 0, 0, W, HEAD); hPatch.needsUpdate = true; try { G.renderer.copyTextureToTexture(hPatch, tex, null, dst.set(0, H - HEAD)); } catch { tex.needsUpdate = true; } return; }
+    for (let n = 0; n < 20; n++) { const i = next = (next + 1) % 20, a = order[i]; if (!a) continue; const k = sig(a); if (k === keys[i] && pics[i] === portrait(G, a)) continue; keys[i] = k; pics[i] = portrait(G, a); t.clearRect(0, 0, TW, TH); tile(t, a, TW, TH); const x = i % 5 * TW, y = HEAD + (i / 5 | 0) * TH; c.drawImage(tc, x, y); tex.mipmapsAutoUpdate = B.patches % 4 === 3 || !order.some((o, j) => o && sig(o) !== keys[j]); /* the small copies are remade with every fourth tile and the last */ patch.needsUpdate = true; try { G.renderer.copyTextureToTexture(patch, tex, null, dst.set(x, H - y - TH)); } catch { tex.needsUpdate = true; } B.patches++; return; } B.busy = false; };
   return B;
 }

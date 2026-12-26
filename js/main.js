@@ -1,8 +1,10 @@
 // Starts the game, loads each system and runs the frame. See docs/CONTRACT.md.
+import { create as createWarm } from './warm.js';
 import * as THREE from 'three';
 import { create as createInput } from './input.js';
 import { create as createDays } from './days.js';
 import { create as createArena } from './arena.js';
+import { create as createUniform } from './uniform.js';
 import { create as createSave } from './save.js';
 import { createBuild } from './build.js';
 import { registerParts } from './save-parts.js';
@@ -16,19 +18,19 @@ export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, 
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
 G.seed.now = () => seed;
-G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.build = createBuild(G);
+G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.uniform = createUniform(G); G.build = createBuild(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
 export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
-const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena]];
+const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
-registerParts(G); live.push(['save', G.save]);
+registerParts(G); live.push(['save', G.save], ['warm', createWarm(G)]);
 for (const [, s] of live) await s.init?.();
 G.reset = (sd = Date.now()) => { G.matchSeed = sd | 0; G.seed(sd); G.time = 0; for (const [, s] of live) s.reset?.(sd); };
 G.reset(+(params.get('seed') || 7));
 // Draw everything once behind the title, map and hall, with and without shadows, so nothing compiles or uploads in the middle of a match.
 const warm = () => {
   const sun = G.weather?.sun, cast = sun?.castShadow, was = [], extra = []; try {
-    const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name, trade: r.trade, area: r.area }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
+    const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name, trade: r.trade, area: r.area }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const own = G.bodies?.shades?.(); if (own) { scene.add(own); extra.push(own); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
     scene.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); for (const on of sun ? [true, false] : [false]) { if (sun) { sun.castShadow = on; renderer.shadowMap.needsUpdate = on; } renderer.render(scene, camera); }
   } catch (e) { console.warn('warm', e.message); } finally { for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const o of extra) o.removeFromParent(); if (sun) sun.castShadow = cast; renderer.shadowMap.needsUpdate = true; } };
 if (!params.has('still')) { warm(); G.look?.warm?.(); }

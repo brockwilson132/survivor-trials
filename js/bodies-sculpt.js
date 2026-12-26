@@ -37,7 +37,7 @@ export function person(spec = {}) {
   return { id, f, age, K, H: L.height ?? (f ? 1.60 + r() * .15 : 1.70 + r() * .18), muscle: L.muscle ?? r() * .7, fat: L.fat ?? r() * .5, skin, dark, eyes: L.eyes ?? [0x3a2618, 0x5b7a8c, 0x5a6a44, 0x4a3222][floor(r() * 4)],
     hair: { style: L.hair?.style ?? (f ? ['ponytail', 'bob', 'bun', 'shoulder'] : ['short', 'fade', 'side-part', 'curly'])[floor(r() * 4)], color: L.hair?.color ?? hairs[floor(r() * 6)] }, beard: L.beard ?? null, hat: L.hat ?? null, marks: L.marks || [],
 noseW: .4 + K.nw * .4, nose: .4 + K.np * .5, lips: cl((f ? .66 : .42) + K.lf * .40), eyeX: .0312 + K.ex * .0024, eyeOpen: (f ? 1.02 : .97) + K.es * .13 - K.hd * .06 - ss(40, 65, age) * .06, tilt: K.et * .22 - ss(40, 65, age) * .04, brow: .5 + K.by, asym: (r() - .5) * .028, crook: (r() - .5) * .004,
-    top, layer, topColor: C.topColor ?? 0x55606a, layerColor: C.layerColor ?? 0x3c4238, legs: C.legs ?? 0x35302e, boots: C.boots ?? 0x2c241f, number: L.number ?? spec.number ?? 0 };
+    top, layer, closed: !!C.closed, topColor: C.topColor ?? 0x55606a, layerColor: C.layerColor ?? 0x3c4238, legs: C.legs ?? 0x35302e, boots: C.boots ?? 0x2c241f, number: L.number ?? spec.number ?? 0 };
 }
 
 const CLOTH = { tee: [.007, .45, .012], rashguard: [.003, 1, .002], henley: [.008, 1, .006], shirt: [.010, 1, .010], flannel: [.012, 1, .012], sweater: [.015, 1, .012], hoodie: [.018, 1, .015] };
@@ -85,7 +85,7 @@ export function sculpt(spec) {
     const lo = ss(hp[1] + .02, k, y); r += pt + pl * lerp(.4, 1, lo) * (y < k ? 1.15 + .5 * ss(a + .16, a + .05, y) : 1);
     x -= cx; z -= cz; const e = y < a ? a - y : y > hp[1] ? (y - hp[1]) * .9 : 0; d = sqrt(x * x * 1.06 + z * z * .96 + e * e) - r; return d;
   }
-  const open = Y ? { vest: .045, cardigan: .055, jacket: .05, shell: .035, coat: .07 }[P.layer] || .04 : 0;
+  const open = Y && !P.closed ? { vest: .045, cardigan: .055, jacket: .05, shell: .035, coat: .07 }[P.layer] || .04 : 0;
   const G = { v: 0 };
   function torso(x, y, z, naked) {
     const i = cl((y - y0) / dy, 0, N - .001), j = i | 0, t = i - j, a = j * 6, g = k => tab[a + k] + (tab[a + 6 + k] - tab[a + k]) * t;
@@ -100,7 +100,7 @@ export function sculpt(spec) {
   function body(x, y, z) {
     x = abs(x); let t = torso(x, y, z), lo = coat ? hem : yBot; t = smax(t, y - (cut ? .838 * H : yTop), .01); if (y < lo + .05) t = smax(t, lo - y, .012);
     if (chestSoft && y > .66 * H) t = smin(t, ell(x, y, z, .046 * H, .722 * H, -.036 * H - tk * .6, .040 * H, .034 * H, .022 * H + chestSoft + tk * .4), .065);
-    if (y < hp[1] + .14) { const l = leg(x, y, z); t = coat && y > hem ? min(t, l) : smin(t, l, .035); }
+    if (y < hp[1] + .14) { let l = leg(x, y, z); const part = .012 - x - 1.2 * max(0, y - .420 * H); /* thighs that touch would be meshed as one web; the cut ends in an arch well below any hem */ if (coat && y > hem) t = min(t, smax(l, part, .006)); else t = smax(smin(t, l, .035), part, .006); }
     if (y > .76 * H) t = smin(t, cap(x, y, z, .020 * H, .858 * H, .020 * H, .088 * H, (f ? .8145 : .8175) * H, .008 * H, (f ? .0135 : .0165) * H + mu * .004 + tk * .6, .0125 * H + tk * .6), .045);
     let a = arm(x, y, z); if (cut) { const s = (x - sh[0]) * ad[0] + (y - sh[1]) * ad[1]; a = smax(a, s - .060, .025); } return smin(t, a, lerp(.012, .050, ss(sh[1] - .13, sh[1] - .02, y)));
   }
@@ -250,7 +250,8 @@ export function meshSelf(S) { const o = mkOut(), { H, sh } = S, W = weigher(S), 
 export function meshBody(S, lod) {
   const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
-  nets(S.body, [-(S.wr[0] + .09), .055 * H, -.27], [S.wr[0] + .09, .885 * H, .25], L.body, (x, y, z) => {
+  const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
+  nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, (x, y, z) => {
     const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
   // Head
   const R = L.rows, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
