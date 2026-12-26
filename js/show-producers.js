@@ -5,7 +5,7 @@ import { createVoice, number, ordinal } from './show-producers-voice.js';
 import { createOffers, way } from './show-producers-offer.js';
 const V = () => new THREE.Vector3(), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function createProducers(G) {
-  const live = [], P = V(), v = V(), anchorAt = V(), lures = new Map(); let dull = 0, cool = 0, still = 0, cuts = 0, turn = 0, stage = null, lastKind = '', tick = 0, warned = 0, told = 0, hush = 0, gap = 100, spoke = new Set(), queue = [], kills = 0, day = 0;
+  const live = [], P = V(), v = V(), anchorAt = V(), lures = new Map(); let dull = 0, cool = 0, still = 0, cuts = 0, turn = 0, stage = null, lastKind = '', tick = 0, warned = 0, told = 0, hush = 0, gap = 100, spoke = new Set(), queue = [], kills = 0, day = 0, lonely = 0;
   const me = () => G.player?.actor, rivals = () => (G.rivals?.list || []).filter(r => r.alive && r.pos), near = (p, r) => rivals().filter(a => a.pos.distanceTo(p) < r), wet = q => G.water?.depth?.(q.x, q.y, q.z) ?? 0, rain = () => +G.weather?.rain || 0;
   const voice = createVoice(G), D = { lure: (r, o) => { lures.set(r, o); if (r.mind) r.mind.think = Math.min(r.mind.think ?? 0, 0); }, excite: n => X.excite(n) }, offers = createOffers(G, voice, D);
   /** Longer matches leave longer silences between one push and the next, and longer still at night. */
@@ -20,17 +20,17 @@ export function createProducers(G) {
       if (kind === 'wall') { if (!o.toward || live.some(e => e.kind === 'wall')) return null; ev.dx = o.toward.x - pos.x; ev.dz = o.toward.z - pos.z; const L = Math.hypot(ev.dx, ev.dz) || 1; ev.dx /= L; ev.dz /= L; ev.far = Math.min(45, Math.max(24, L - 14)); ev.go = 0; ev.span = 0; }
       if (kind === 'bridge') { let b = null, bd = 1e9; for (const x of G.world?.bridges || []) { if (!(x.hp > 0) || !x.a || !x.b) continue; v.addVectors(x.a.pos || x.a, x.b.pos || x.b).multiplyScalar(.5); const d = v.distanceTo(pos); if (d < bd) { bd = d; b = x; ev.pos.copy(v); } } if (!b) return null; ev.bridge = b; } if (live.length > 3) return null; live.push(ev); G.audio?.play('chime', { pos: ev.pos, gain: 1.4 }); lastKind = kind; if (kind === 'bridge') cuts++; if (kind === 'fire' || kind === 'wall') G.fx?.smoke?.(ev.pos); if (kind === 'animals') G.audio?.play(G.rng() < .5 ? 'wolf_howl' : 'boar_squeal', { pos: ev.pos }); if (!o.quiet && me()?.pos?.distanceTo(ev.pos) < 60) G.ui?.toast(kind === 'fire' ? 'Smoke' : kind === 'wall' ? 'Fire behind you' : kind === 'bridge' ? 'Bridge charge armed' : 'Something is being driven this way', { icon: kind === 'fire' || kind === 'wall' ? 'warm' : kind === 'bridge' ? 'no' : 'track', col: '#ff8c4a', seconds: 4 }); return ev;
     },
-    clear() { for (const e of live) stop(e); live.length = 0; lures.clear(); for (const r of G.rivals?.list || []) r._mine = false; voice.reset(); offers.clear(); dull = still = cuts = 0; lastKind = ''; cool = 80; turn = 0; stage = null; warned = told = hush = kills = day = 0; gap = 100; spoke = new Set(); queue = []; X.stage = X.gather = null; if (G.match) G.match.gather = null; },
+    clear() { for (const e of live) stop(e); live.length = 0; lures.clear(); for (const r of G.rivals?.list || []) r._mine = false; voice.reset(); offers.clear(); dull = still = cuts = lonely = 0; lastKind = ''; cool = 80; turn = 0; stage = null; warned = told = hush = kills = day = 0; gap = 100; spoke = new Set(); queue = []; X.stage = X.gather = null; if (G.match) G.match.gather = null; },
     /** Plain data for a saved match. What is burning at that moment is not kept. */
-    save: io => ({ dull, cool, still, cuts, lastKind, gap, hush, kills, day, warned, spoke: [...spoke], mine: rivals().filter(r => r._mine).map(io.ref), voice: voice.save(), offers: offers.save(io) }),
-    load(d, io) { if (!d) return; for (const e of live) stop(e); live.length = 0; lures.clear(); queue = []; told = 0; still = d.still || 0; hush = d.hush || 0; warned = d.warned || 0; if (me()?.pos) anchorAt.copy(me().pos); for (const r of d.mine || []) { const x = io.actor(r); if (x) x._mine = true; } dull = d.dull || 0; cool = Math.max(20, d.cool || 0); cuts = d.cuts || 0; lastKind = d.lastKind || ''; gap = d.gap || 100; kills = d.kills || 0; day = d.day || 0; spoke = new Set(d.spoke || []); voice.load(d.voice); offers.load(d.offers, io); },
+    save: io => ({ dull, lonely, cool, still, cuts, lastKind, gap, hush, kills, day, warned, spoke: [...spoke], mine: rivals().filter(r => r._mine).map(io.ref), voice: voice.save(), offers: offers.save(io) }),
+    load(d, io) { if (!d) return; for (const e of live) stop(e); live.length = 0; lures.clear(); queue = []; told = 0; still = d.still || 0; lonely = d.lonely || 0; hush = d.hush || 0; warned = d.warned || 0; if (me()?.pos) anchorAt.copy(me().pos); for (const r of d.mine || []) { const x = io.actor(r); if (x) x._mine = true; } dull = d.dull || 0; cool = Math.max(20, d.cool || 0); cuts = d.cuts || 0; lastKind = d.lastKind || ''; gap = d.gap || 100; kills = d.kills || 0; day = d.day || 0; spoke = new Set(d.spoke || []); voice.load(d.voice); offers.load(d.offers, io); },
     update(dt) {
-      if (G.state !== 'play' || G.match?.locked) { return; } const a = me(); cool -= dt; dull += dt; tick -= dt; hush += dt;
+      if (G.state !== 'play' || G.match?.locked) { return; } const a = me(); cool -= dt; dull += dt; tick -= dt; hush += dt; lonely += dt;
       if (a?.pos) { if (a.pos.distanceTo(anchorAt) > 14) { anchorAt.copy(a.pos); if (told > 0) { told = 0; voice.say('moved'); hush = 0; warned = G.time; } still = 0; } else if (!a.sleeping) still += dt; }
       for (let i = live.length - 1; i >= 0; i--) { const e = live[i]; e.t += dt; if (step(e, dt)) { stop(e); live.splice(i, 1); } }
       if (told > 0 && (told -= dt) <= 0) { told = 0; if (a?.alive && fair(a)) punish(a); }
       offers.update(dt, calm(a), pace()); for (let i = queue.length - 1; i >= 0; i--) if ((queue[i].t -= dt) <= 0) { const q = queue.splice(i, 1)[0]; if (a?.alive) { voice.say(q.key, q.vars); hush = 0; } }
-      if (tick <= 0) { tick = 2; if (a?.alive) talk(a); plan(a); }
+      if (tick <= 0) { tick = 2; if (a?.alive) { if (near(a.pos, 25).some(r => !a.allies?.has(r))) lonely = 0; talk(a); } plan(a); }
     } };
   const stop = e => { for (const f of e.fires) f?.stop?.(); e.fires.length = 0; };
   const siren = () => G.match?.nextSurge?.in < 90 || G.match?.rising > 40, fair = a => !!a?.alive && (a.health?.blood ?? 5) > 3.4 && (a.vitals?.warmth ?? 1) > .22 && !a.sleeping;
@@ -66,7 +66,7 @@ export function createProducers(G) {
   const kindFor = pos => { const K = []; if (wet(pos) < .05 && rain() < .7) K.push('wall', 'fire'); K.push('animals'); if (cuts < 4 && G.match.surge >= 1 && (G.world?.bridges || []).filter(b => b.hp > 0).length > 3) K.push('bridge'); const k = K.filter(k => k !== lastKind); return (k.length ? k : K)[G.rng() * (k.length || K.length) | 0]; };
   /** Drives you toward the nearest person who is not yours, and draws that person toward you. */
   function pushMe(a, kind) {
-    const far = rivals().filter(r => !a.allies?.has(r)).sort((x, y) => flat(x.pos, a.pos) - flat(y.pos, a.pos)); const r = far.find(r => flat(r.pos, a.pos) > 18) || far[0]; if (!r) return false; const pos = behind(a.pos, r.pos, 17 + G.rng() * 5, (G.rng() - .5) * .5); if (flat(pos, a.pos) < 13) return false; kind ||= kindFor(pos); if (kind === 'bridge') return false; if (kind !== 'animals' && (wet(pos) > .05 || Math.abs(pos.y - a.pos.y) > 5)) kind = 'animals';
+    const far = rivals().filter(r => !a.allies?.has(r)).sort((x, y) => flat(x.pos, a.pos) - flat(y.pos, a.pos)); const r = far.find(r => flat(r.pos, a.pos) > 18) || far[0]; if (!r) return false; const pos = behind(a.pos, r.pos, 17 + G.rng() * 5, (G.rng() - .5) * .5); if (flat(pos, a.pos) < 13) return false; kind ||= wet(pos) < .05 && rain() < .7 && lastKind !== 'wall' && G.rng() < .6 ? 'wall' : kindFor(pos); if (kind === 'bridge') return false; if (kind !== 'animals' && (wet(pos) > .05 || Math.abs(pos.y - a.pos.y) > 5)) kind = 'animals';
     if (!X.provoke(kind, pos, { toward: r.pos })) return false; if (flat(r.pos, a.pos) < 95) D.lure(r, { pos: V().lerpVectors(a.pos, r.pos, .3), until: G.time + 70, w: .6, near: 4 }); voice.say(kind === 'animals' ? 'animals' : 'push', { x: r, way: way(a.pos, r.pos) }); hush = 0; return true; }
   /** Two people who have been keeping apart are walked into each other. */
   function pushPair(a) {
@@ -77,6 +77,8 @@ export function createProducers(G) {
     if (G.match?.closing) return close(a); if (!G.match || G.match.clock < 150 || siren()) return; const k = pace(), press = G.match.pressure || 0;
     // Sitting in one place: told once, given twenty-five seconds, then moved.
     if (a && told <= 0 && fair(a) && still > 125 && G.time - warned > 230 * k && !offers.now && !live.length && !near(a.pos, 18).length) { told = 25; warned = G.time; voice.say('still'); hush = 0; G.ui?.toast?.('Move. 25 seconds', { icon: 'clock', col: '#e2503a', seconds: 8 }); G.audio?.play('buzzer', { pos: a.pos, gain: .5 }); return; }
+    // Nobody has come within twenty-five metres of you for a good while: that is dull whatever the others are doing.
+    if (a && told <= 0 && lonely > 170 * k && cool < 45 * k && fair(a) && !offers.now && !G.ui?.choosing && pushMe(a)) { cool = Math.max(cool, 80 * k); lonely = 30; dull *= .5; return; }
     if (cool > 0 || told > 0 || dull < (150 - press * 70 - (G.settings.difficulty ?? 1) * 12) * k) return;
     // Leave people alone who are hurt, already fighting, choosing, or trying to rest after a wound.
     const onMe = fair(a) && !offers.now && !G.ui?.choosing && G.rng() < .55 && !near(a.pos, 18).length; if (onMe ? pushMe(a) : pushPair(a)) { cool = (105 - press * 35) * k; dull *= .35; } }
@@ -89,7 +91,7 @@ export function createProducers(G) {
     const d = G.days?.long && !G.days.night ? G.days.day | 0 : 0; if (d > day) { day = d; if (d > 1) { voice.say('day', { n: number(d), left: cap(number(G.match.alive ?? 20)) }); hush = 0; return; } }
     if (hush < gap * k || voice.since < 45 || offers.now?.kind === 'table' || G.ui?.choosing) return; const so = G.show?.social, fr = [...a.allies || []].filter(r => r.alive), W = [], w = (key, n, vars) => W.push([key, n, vars]);
     if (a.place && c < 420 && once('sheet')) w(a.place <= 6 ? 'high' : 'low', 9, { rank: cap(ordinal(a.place)) }); else if ((G.match.alive ?? 20) <= 5 && once('few')) w('few', 9, { left: cap(number(G.match.alive)) });
-    if ((a.vitals?.food ?? 1) < .38) w('hungry', 3); if ((a.health?.blood ?? 5) < 4 || G.survival?.advise?.(a)?.need === 'bleeding') w('hurt', 3); if (fr.length) w('ally', 2, { x: fr[0] }); else if (!near(a.pos, 30).length) w('alone', 1.6);
+    if ((a.vitals?.food ?? 1) < .38) w('hungry', 3); const ad = G.survival?.advise?.(a); if ((a.health?.blood ?? 5) < 4 || ad?.need === 'bleeding' && ad.urgency > .6) w('hurt', 3); if (fr.length) w('ally', 2, { x: fr[0] }); else if (!near(a.pos, 30).length) w('alone', 1.6);
     if (so?.said?.some(s => s.family) && !spoke.has('family2')) w('family', 2.4); if (so?.vows?.some(q => !q.broken && /kill|mercy/.test(q.kind)) && !spoke.has('vow')) w('vow', 2); if (so?.lies?.length && !spoke.has('lied')) w('lied', 2); if (!W.length) return;
     let n = 0; for (const x of W) n += x[1]; n *= G.rng(); const pick = W.find(x => (n -= x[1]) <= 0) || W[0]; if (pick[0] === 'family') spoke.add(spoke.has('family') ? 'family2' : 'family'); else if (pick[0] === 'vow' || pick[0] === 'lied') spoke.add(pick[0]); voice.say(pick[0], pick[2]); hush = 0; gap = 90 + G.rng() * 80; }
   const cap = s => s[0].toUpperCase() + s.slice(1);

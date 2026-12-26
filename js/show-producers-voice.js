@@ -33,7 +33,7 @@ const L = {
   bait: { any: ['{need}, {me}. {n} metres {way}. It is yours. When you pick it up I tell everybody where you are. That is the whole arrangement.', 'I left you {need}. {n} metres {way}. Nobody is near it. The moment you touch it, everybody will be.'], wren: ['There is {need} for you {way}, love. If you take it I have to say your name out loud. I am sorry. I will still do it.'] },
   baittook: { any: ['{me} is {place}. Go and say hello.', 'Here is {me}, everybody. {place}. Hands full.'] },
   baitleft: { any: ['You left it. I will have it taken away. You can think about it tonight.', 'Too frightened to eat, {me}. That is a new one for the reel.'] },
-  sell: { any: ['Tell me where {x} is sleeping, {me}, and there is {need} at your feet in a minute. {He} will never know who said it.'], orla: ['I will buy {x} from you, {me}. {need}, and all you do is say yes.'], wren: ['They want {x}, love. If you tell me where, I can get you {need}. You would be surprised how many say yes.'] },
+  sell: { any: ['Tell me where {x} is hiding, {me}, and there is {need} at your feet in a minute. {He} will never know who said it.'], orla: ['I will buy {x} from you, {me}. {need}, and all you do is say yes.'], wren: ['They want {x}, love. If you tell me where, I can get you {need}. You would be surprised how many say yes.'] },
   sold: { any: ['Thank you, {me}. That was quicker than I expected.', 'There. It weighs nothing at all, does it?'] },
   soldtold: { any: ['{x}. It was {me} who told us where you are. I thought you would want to know.'] },
   unsold: { any: ['Loyal. I will tell {x} you said so, right at the end.', 'No? Then go hungry for {him}, {me}. We will see if {he} would.'] },
