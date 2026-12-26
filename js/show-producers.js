@@ -43,9 +43,9 @@ export function createProducers(G) {
     if (e.kind === 'bridge') { const b = e.bridge; if (b.hp > 0) { b.cut?.(); if (b.hp > 0) b.hp = 0; G.audio?.play('rope_snap', { pos: e.pos }); G.audio?.play('bridge_fall', { pos: e.pos }); } return true; }
     if (e.kind === 'animals') { G.creatures?.drive?.(G.rng() < .55 ? 'wolf' : 'boar', e.pos); G.events.emit('noise', { pos: e.pos, loudness: .7, by: null }); return true; }
     e.burn = (e.burn || 0) - dt;
-    // A wall: seven fires in a line, walking slower than you do. Go where it points, or round either end; it stops at water, on steep ground and in heavy rain.
+    // A wall: nine fires in a line, walking slower than you do. Go where it points, or round either end; it stops at water, on steep ground and in heavy rain.
     if (e.kind === 'wall') {
-      if (!e.lit) { e.lit = true; G.audio?.play('ignite', { pos: e.pos, gain: 1.4 }); for (let i = 0; i < 7; i++) { const s = (i - 3) * 3.4, f = burns(e, e.pos.x - e.dz * s, e.pos.z + e.dx * s, e.pos.y, 1.7); e.fires.push(f || {}); if (f) { e.span++; G.world?.decal?.(f.pos.clone(), P.set(0, 1, 0), 'scorch', 1.6); } } if (!e.span) return true; }
+      if (!e.lit) { e.lit = true; G.audio?.play('ignite', { pos: e.pos, gain: 1.4 }); for (let i = 0; i < 9; i++) { const s = (i - 4) * 2.6, f = burns(e, e.pos.x - e.dz * s, e.pos.z + e.dx * s, e.pos.y, 2); e.fires.push(f || {}); if (f) { e.span++; G.world?.decal?.(f.pos.clone(), P.set(0, 1, 0), 'scorch', 1.6); } } if (!e.span) return true; }
       if (e.go < e.far) { const d = Math.min(.7 * dt, e.far - e.go), was = e.go; e.go += d; e.pos.x += e.dx * d; e.pos.z += e.dz * d; const mark = Math.floor(e.go / 2.5) !== Math.floor(was / 2.5); for (const f of e.fires) if (f.pos) { f.pos.x += e.dx * d; f.pos.z += e.dz * d; if (mark) { const y = G.world?.ground?.(f.pos.x, f.pos.y + 1.6, f.pos.z); if (!Number.isFinite(y) || Math.abs(y - f.pos.y) > 1.8 || (G.water?.depth?.(f.pos.x, y, f.pos.z) ?? 0) > 0) { f.stop?.(); f.pos = null; continue; } f.pos.y = y; G.world?.decal?.(f.pos.clone(), P.set(0, 1, 0), 'scorch', 1.4); } } } else e.end ??= e.t + 8;
       scorch(e, p => e.fires.some(f => f.pos && Math.hypot(p.x - f.pos.x, p.z - f.pos.z) < 1.35 && Math.abs(p.y - f.pos.y) < 2.2)); return e.t > (e.end ?? e.life) || rain() > .75 || !e.fires.some(f => f.pos);
     }

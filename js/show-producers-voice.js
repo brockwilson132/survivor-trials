@@ -56,13 +56,15 @@ export function fill(line, v = {}) {
   return line.replace(/\{(\w+)\}/g, (_, k) => w[k] ?? '').replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\s+/g, ' ').trim();
 }
 
+/** Two short rows fit under your eyes, so a longer line is shown a sentence or two at a time. */
+export function parts(line, max = 76) { const out = []; for (const s of line.split(/(?<=[.!?]) /)) { const k = out.length - 1; if (k >= 0 && (out[k].length + s.length < max || k > 2)) out[k] += ' ' + s; else out.push(s); } return out; }
 export function createVoice(G) {
   let who = null, used = new Set(), last = -1e9, count = 0; const COL = '#d98a7a';
   const V = { LINES: L, get who() { return who ||= PRODUCERS[Math.abs((G.matchSeed | 0) >> 2) % PRODUCERS.length]; }, get since() { return G.time - last; }, get count() { return count; }, last: '',
     /** The words for a situation: something this person has not said yet if there is one, their own lines before the shared ones. */
     pick(key, vars) { const s = L[key]; if (!s) return null; const id = V.who.id, fresh = l => (l || []).filter(x => !used.has(x)), own = fresh(s[id]), any = fresh(s.any); let l = own.length && (!any.length || Math.random() < .6) ? own : any.length ? any : own; if (!l.length) { const all = [...s[id] || [], ...s.any || []]; if (!all.length) return null; for (const x of all) used.delete(x); l = all; } const raw = l[Math.random() * l.length | 0]; used.add(raw); return fill(raw, { me: G.player?.actor?.short || 'You', ...vars }); },
     /** Says it, on the speakers and as text. Returns the line. */
-    say(key, vars, o = {}) { const line = V.pick(key, vars); if (!line) return null; const p = V.who; G.ui?.subtitle?.(p.name, line, { col: COL, urgent: o.urgent !== false, seconds: Math.max(3.4, line.length * .068) }); if (!G.show?.voice?.say?.(line, { sex: p.sex, seed: p.age, rate: .92 })) G.audio?.play?.('announcer', { gain: .75 }); last = G.time; count++; V.last = line; G.events.emit('organizer', { who: p, key, line }); return line; },
+    say(key, vars, o = {}) { const line = V.pick(key, vars); if (!line) return null; const p = V.who; parts(line).forEach((s, i) => G.ui?.subtitle?.(p.name, s, { col: COL, urgent: !i && o.urgent !== false, seconds: Math.max(2.2, s.length * .068) })); if (!G.show?.voice?.say?.(line, { sex: p.sex, seed: p.age, rate: .92 })) G.audio?.play?.('announcer', { gain: .75 }); last = G.time; count++; V.last = line; G.events.emit('organizer', { who: p, key, line }); return line; },
     save: () => ({ who: V.who.id, used: [...used] }), load(d) { who = PRODUCERS.find(p => p.id === d?.who) || null; used = new Set(d?.used || []); last = G.time; },
     reset() { who = null; used = new Set(); last = -1e9; count = 0; V.last = ''; } };
   return V;
