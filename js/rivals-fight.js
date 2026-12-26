@@ -71,7 +71,7 @@ export function createFight(G, R, X, V, M) {
     const dx = a.pos.x - r.pos.x, dz = a.pos.z - r.pos.z, d = Math.hypot(dx, dz) + .001, dy = a.pos.y - r.pos.y; if (k.see || d < 3) f.seen = R.now; const wp = X.weapon(m.wep), reach = wp.reach + .4; m.lookAt = a; V.face(r, dx, dz, dt * 1.4); f.t = f.phase === 'close' || f.phase === 'circle' || f.phase === 'grip' || f.phase === 'held' ? f.t : f.t; f.cool -= dt; r.exertion = .85;
     if (r.down > 0 || m.held) { V.steer(r, r.pos.x, r.pos.z, 0); return; }
     if (R.gather && R.alive > 2 && dy < -2.2 && !wp.ranged) { k.unreach = R.now + 6; R.endFight(r, 'lost'); return; } // they went over the side: stay up here
-    if (R.now - f.seen > 3.5 || d > 52) { k.t = Math.min(k.t, f.seen); R.endFight(r, 'lost'); if (rnd() < .4) R.say(r, 'lost'); return; }
+    if (R.now - f.seen > (a.isPlayer ? 2 : 3.5) || d > 52) { k.t = Math.min(k.t, f.seen); R.endFight(r, 'lost'); if (!R.search.begin(r, a, k.pos) && rnd() < .4) R.say(r, 'lost'); return; }
     const st = r.vitals.stamina ?? 1, away = a.vel ? (a.vel.x * dx + a.vel.z * dz) / d : 0; // how fast they are getting away
     const P = R.now - f.start; if (R.now > (f.judge || 0)) { f.judge = R.now + 1; if (doubts(r, a, f, d, P)) return; }
     switch (f.phase) {
