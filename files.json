@@ -1,5 +1,5 @@
 {
- "version": "7a2d68cac10a2316",
+ "version": "9919589c0013a318",
  "files": {
   "index.html": "50e41daccbbe93e5c94e8923fd69960567afbb2aed302133ad676d1b2fec1ae2",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -80,11 +80,11 @@
   "js/rivals-fight.js": "b6c883d16f235f989f9169a15353adc4b75fbb0bb8b955e66742dc113fcde1ec",
   "js/rivals-kin.js": "4410a1ed532848e7a6f795c4d61e2673846beeccaf7291c928cdabf2cc4605ec",
   "js/rivals-lives.js": "fe1ff13ed133b4e6acc04b8a2e28a80fba4303146e666bdc3a88495a87b4fd60",
-  "js/rivals-mind.js": "7e0535ee9a36ff3766bbb45a2e86a9a4b5cb34bc14791d8993ee5a66790ce7a7",
+  "js/rivals-mind.js": "45596147c18a8e49b84d4421f62bb2c233f30175e330bad8de367fee8dc7ab71",
   "js/rivals-move.js": "4ae8395094b8582c1512aaf95bc68c501fe110f82a00fd58e11afe1f394c117b",
   "js/rivals-pack.js": "199a27d93f84d1aeb2915fb3c0e0daec432335e35a597a188592cc7ed1726eb8",
   "js/rivals-pact.js": "8d6ebc28077c6ed866680c58d561bb86574dda55331ad288e673d6eafa2297c7",
-  "js/rivals-roster.js": "5e5c60b7811130fe7b31ff0d767e3f48bd4b75876dd6b8fe9010618638f5222d",
+  "js/rivals-roster.js": "273f79ce0fee18d67cebf031fa242ed247a5b6ada963e13d86327b7b552c64de",
   "js/rivals-search.js": "19ed4d03ecba155c47afbf08a47b7f6b0e290dc6f516315aac0d9c494641b843",
   "js/rivals-speech.js": "0ee82fb6a0229f83d6b099690803cf1295463d37ea03cbed320a43b3bbd0d7ed",
   "js/rivals-store.js": "5247f755985a5e77d028a558c9bacb6fc104f16307f4635b4448366cfe9f1d38",
