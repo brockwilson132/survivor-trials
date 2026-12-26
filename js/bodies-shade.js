@@ -66,10 +66,12 @@ ${PARS}` + BODY_FP;
 const FC = bodyColor(MAXW), FCP = bodyColor(MAXW, true);
 // ---- Pictures for the real heads: loaded once, before anybody is made
 const ART = new URL('../art/', import.meta.url), pics = new Map(), pic = (n, color) => { if (!pics.has(n)) { const t = new THREE.Texture(); t.flipY = false; t.anisotropy = 4; if (color) t.colorSpace = THREE.SRGBColorSpace; pics.set(n, t); } return pics.get(n); };
-const fetchPic = async (n, file, color) => { const r = await fetch(new URL(file, ART)); if (!r.ok) throw new Error(file + ' ' + r.status); const t = pic(n, color); t.image = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }); t.needsUpdate = true; };
+/** One file, tried twice. Everything together may take 30 seconds; after that the game opens with the sculpted faces. */
+const file = async (name, stop, as) => { for (let i = 0; ; i++) try { const r = await fetch(new URL(name, ART), { signal: stop }); if (!r.ok) throw new Error(name + ' ' + r.status); return await r[as](); } catch (e) { if (i || stop.aborted) throw e; } };
+const fetchPic = async (n, name, color, stop) => { const b = await file(name, stop, 'blob'), t = pic(n, color); t.image = await createImageBitmap(b, { colorSpaceConversion: 'none' }); t.needsUpdate = true; };
 /** Loads the heads and their pictures. False when anything is missing: then everybody keeps the sculpted face. */
-export async function loadPeople() { if (photo()) return true; try { const r = await fetch(new URL('people.bin', ART)); if (!r.ok) throw new Error('people.bin ' + r.status); const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
-  await Promise.all([...Object.keys(h.skins).map(k => k.replace('young_', '')).map(k => fetchPic('skin-' + k, 'skin-' + k + '.jpg', true)), ...['brows', 'lash'].map(k => fetchPic(k, k + '.png'))]); use(buf); return true; } catch (e) { console.warn('real heads not loaded: ' + e.message); return false; } }
+export async function loadPeople(ms = 30000) { if (photo()) return true; const stop = AbortSignal.timeout(ms); try { const buf = await file('people.bin', stop, 'arrayBuffer'), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  await Promise.all([...Object.keys(h.skins).map(k => k.replace('young_', '')).map(k => fetchPic('skin-' + k, 'skin-' + k + '.jpg', true, stop)), ...['brows', 'lash'].map(k => fetchPic(k, k + '.png', false, stop))]); use(buf); return true; } catch (e) { console.warn('real heads not loaded: ' + e.message); return false; } }
 /** Hands the pictures to the graphics card ahead of time, so that nobody's first sight costs a frame. */
 export const sendPictures = renderer => { if (photo()) for (const t of pics.values()) renderer.initTexture(t); renderer.initTexture(lockTexture()); };
 const col = h => new THREE.Color(h);

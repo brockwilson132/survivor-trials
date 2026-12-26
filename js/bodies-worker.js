@@ -21,7 +21,7 @@ const buffers = o => o ? Object.values(o).map(a => a.buffer) : [];
 self.onmessage = async e => {
   const { key, spec, lods, keep, real } = e.data; if (real && !ready()) { try { await load(); } catch (err) { setTimeout(() => { throw err; }); return; } } store ||= keep && typeof indexedDB !== 'undefined' ? within(open(), 4000).catch(() => null) : Promise.resolve(null);
   try { let S; for (const lod of lods) {
-    const id = lod + '|' + key; let m = await get(id); const kept = !!m;
+    const id = lod + (real ? '|real|' : '|') + key; /* sculpted and real heads are never mixed up */ let m = await get(id); const kept = !!m;
     if (!m) { S ||= sculpt(spec); m = lod === 'self' ? { g: meshSelf(S), h: null } : { g: meshBody(S, lod), h: meshHair(S, lod) }; await put(id, m); }
     self.postMessage({ key, lod, g: m.g, h: m.h, kept, last: lod === lods[lods.length - 1] }, [...buffers(m.g), ...buffers(m.h)]);
   } } catch (err) { setTimeout(() => { throw err; }); } // reaches onerror on the page, which then builds shapes itself
