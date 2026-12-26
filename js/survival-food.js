@@ -14,7 +14,7 @@ export function createFood(G, S, props) {
 
   // ---- wild plants: ordinary loose items, standing where they grow ----
   function plant(id, x, z, g = H(x, z)) { if (!Number.isFinite(g)) return null; const sit = id === 'mushroom' ? .012 : id === 'cattail' ? .02 : .05; q.setFromAxisAngle(UP, G.rng() * 6.283); q2.setFromAxisAngle(X, Math.PI / 2 + (G.rng() - .5) * (id === 'mushroom' ? .1 : .5)); return G.items?.spawn?.(id, v.set(x, g + sit, z), q.multiply(q2)) || null; }
-  const KINDS = [['berries', 5, 3], ['mushroom', 2.4, 2], ['nightberries', 1.7, 2]];
+  const FOREST = [['berries', 5, 3], ['mushroom', 2.4, 2], ['nightberries', 1.7, 2]], WINTER = [['berries', 5, 3], ['nightberries', 2, 2]]; let KINDS = FOREST;
   const raised = p => p.y - H(p.x, p.z) > 1, dry = p => level(p.x, p.z) < p.y;
   /** On a branch: a small cluster of mushrooms, close together so none hangs in the air. */
   function perch(p) { for (let i = 0; i < 2; i++) { const x = p.x + (G.rng() - .5) * .2, z = p.z + (G.rng() - .5) * .2, g = G.world.ground?.(x, p.y + .3, z); if (Math.abs(g - p.y) < .3) plant('mushroom', x, z, g); } }
@@ -23,7 +23,7 @@ export function createFood(G, S, props) {
   /** Dry ground between two heights, spread out: what is left to search once the low forest is under water. */
   function high([lo, hi, n]) { for (let i = 0, made = 0; i < 900 && made < n; i++) { const x = (G.rng() - .5) * 226, z = -56 + G.rng() * 170, y = H(x, z); if (y < lo || y > hi || F.sites.some(s => hyp(s.x - x, s.z - z) < 13)) continue; made++; F.sites.push(new THREE.Vector3(x, y, z)); } }
   function limbs(n) { const L = [...(G.world?.spots?.limbs || [])]; while (n-- > 0 && L.length) { const p = L.splice(G.rng() * L.length | 0, 1)[0]; F.sites.push(new THREE.Vector3(p.x, p.y, p.z)); } }
-  F.seed = () => { F.sites = (G.world?.spots?.herb || []).map(s => s.pos || s); for (const h of SUPPLY.high) high(h); limbs(SUPPLY.limbs); F.hares = by(SUPPLY.hares); if (!G.items?.defs?.berries) return; for (const p of F.sites) if (G.rng() < SUPPLY.patches && dry(p)) patch(p); scan(); reeds(SUPPLY.reeds); scan(); };
+  F.seed = () => { F.sites = (G.world?.spots?.herb || []).map(s => s.pos || s); for (const h of SUPPLY.high) high(h); limbs(SUPPLY.limbs); KINDS = G.arena?.cold ? WINTER : FOREST; F.hares = Math.round(by(SUPPLY.hares) * (G.arena?.cold ? 1.6 : 1)); /* little grows in the snow, but there are more tracks in it */ if (!G.items?.defs?.berries) return; for (const p of F.sites) if (G.rng() < SUPPLY.patches * (G.arena?.cold ? .7 : 1) && dry(p)) patch(p); scan(); reeds(SUPPLY.reeds); scan(); };
   F.regrow = (share = SUPPLY.regrow) => { scan(); for (const p of F.sites) if (F.left(p) === 0 && G.rng() < SUPPLY.patches * share && dry(p) && !watched(p, 25)) patch(p); if (plants.length < 60) reeds(Math.round(SUPPLY.reeds * share)); const most = by(SUPPLY.hares); F.hares = Math.min(most, F.hares + Math.ceil(most * share)); G.creatures?.restock?.(); scan(); };
   /** Read from the items themselves, so a restored match needs nothing extra. Plants the water has covered are gone. */
   function scan(wash = true) { plants.length = 0; for (const it of G.items?.all || []) if (it.def?.wild && it.placed && !it.holder && !it.gone) plants.push(it); if (wash) for (let i = plants.length - 1; i >= 0; i--) { const it = plants[i]; if (level(it.pos.x, it.pos.z) - it.pos.y > (it.id === 'cattail' ? 1 : .3)) { plants.splice(i, 1); G.items.remove(it); } } F.standing = plants.length; }

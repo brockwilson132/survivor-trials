@@ -20,6 +20,9 @@ export function createBridge(G, R) {
   // --- water
   X.level = () => G.water?.level ?? 0;
   X.depth = (x, y, z) => { const at = G.water?.at ? G.water.at(x, z) : X.level(); return Number.isFinite(at) ? at - y : -99; };
+  // --- the killing cold: the height nobody should stay above, Infinity where there is none
+  X.cold = () => !!G.arena?.cold; X.top = () => Math.min(G.frost?.level ?? Infinity, G.frost?.next ?? Infinity); X.under = y => y < X.top() - .8;
+  /** The safe part of the map has shrunk to its last third. */ X.late = () => X.cold() ? X.top() < 5 : X.level() > 11;
   X.flow = (x, z) => G.water?.flow?.(x, z);
   // --- light
   X.dark = () => { const w = G.weather; if (!w) return 0; const d = typeof w.dark === 'function' ? w.dark() : w.dark; return cl(d ?? 0); };
@@ -63,6 +66,7 @@ export function createBridge(G, R) {
     if (healer !== pat) G.events.emit('treat', { actor: pat, by: healer }); };
   X.eat = r => { const id = X.first(r, X.isFood); if (!id) return false; const f = r.vitals.food; let ok; if (G.survival?.use) try { ok = G.survival.use(r, id); } catch {} if (!ok && r.vitals.food <= f) { if (r.inv[id]) X.spend(r, id); r.vitals.food = cl(r.vitals.food + .3); } return true; };
   X.forage = r => { if (G.survival?.forage) { r.mind.eatT = G.survival.forage.provide(r) ? 0 : R.now + 35; return; } r.vitals.food = cl(r.vitals.food + .16 + (r.area === 'hunt' || r.trade === 'fisher' ? .12 : 0)); };
+  X.snow = r => { const V = r.vitals; V.water = Math.max(V.water, Math.min(.85, V.water + .5)); V.warmth = Math.max(.1, V.warmth - .05); };
   X.drink = r => { const f = r.inv.filter || r.inv.waterfilter || r.skill.fire > .7, V = r.vitals; if (G.survival?.drink) try { G.survival.drink(r, .6, f ? 'filtered' : 'raw'); } catch {} V.water = Math.max(V.water, .92); if (!f && !G.survival?.drink && rnd() < .12) { V.bug = .25; V.bugIn = 160; } };
   X.place = (r, kind, pos) => { let t = null; if (G.survival?.place) try { t = G.survival.place(kind, pos, r); } catch { t = null; } return t; };
   X.advise = r => G.survival?.advise?.(r) || null;

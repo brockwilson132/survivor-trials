@@ -4,11 +4,16 @@ import { hash } from './world-util.js';
 export const TRAITS = ['strength', 'endurance', 'agility', 'stealth', 'survival', 'charm'];
 // uniform   everyone in the match wears this. cut and colors use the same words as looks.clothes in rivals-roster.js; clothes(uniform) turns it into exactly that.
 //           material: how the cloth should look. badge: shape, colour and where. number: true if each person's number is worn, and where.
+// land      which ground is grown (world-make.js). water: where the water stands when the doors open. sky: which table of light and weather.
+// pressure  what drives people together. water rises to the levels in days.js; cold comes down to the levels here, then to last, then to end.
 // favours   which attributes this arena rewards, 0 to 1. 1 is the most any arena may give, and even that is small: see EDGE.
 export const ARENAS = [
-  { id: 'flood', name: 'The Drowned Forest',
+  { id: 'flood', name: 'The Drowned Forest', land: 'flood', sky: 'flood', water: 0, pressure: { kind: 'water' },
     uniform: { cut: { top: 'rashguard', layer: 'shell', legs: 'trousers', boots: 'laced' }, colors: { top: 0x23282a, layer: 0x34403a, legs: 0x2a2d2b, boots: 0x1d1b19, trim: 0xc8642a }, material: 'waxed', badge: { shape: 'wave', color: 0xc8642a, at: 'chest' }, number: { at: ['back', 'sleeve'], color: 0xd8d2c0 } },
     favours: { agility: 1, endurance: .5 } },
+  { id: 'frost', name: 'The Frozen Valley', land: 'frost', sky: 'frost', water: -.35, pressure: { kind: 'cold', levels: [15, 9, 4], last: 1.6, end: -3 },
+    uniform: { cut: { top: 'sweater', layer: 'coat', legs: 'trousers', boots: 'laced', closed: true }, colors: { top: 0x59636b, layer: 0x8f989d, legs: 0x3f454b, boots: 0x24262a, trim: 0x2c5f86 }, material: 'wool', badge: { shape: 'peak', color: 0x1b2226, at: 'chest' }, number: { at: ['back', 'sleeve'], color: 0x1b2226 } },
+    favours: { endurance: 1, survival: .5 } },
 ];
 /** The most a favoured attribute can take off a cost, or add to one, between the worst and the best person. Small on purpose: it should be felt, never decide a match. */
 export const EDGE = .16;
@@ -23,11 +28,12 @@ const FROM = { strength: ['melee', 'block'], endurance: ['stamina', 'steady', 'c
 export function create(G) {
   const P = G.params, pin = P?.get?.('arena') || (P?.has?.('seed') ? 'flood' : null); let now = byId[pin] || ARENAS[0], next = null; // a page opened with a fixed seed keeps the first arena unless ?arena= says otherwise
   const A = { always: false, TRAITS, list: ARENAS,
-    get id() { return now.id; }, get name() { return now.name; }, get uniform() { return now.uniform; }, get favours() { return now.favours; }, /** the whole entry */ get def() { return now; },
+    get id() { return now.id; }, get name() { return now.name; }, get uniform() { return now.uniform; }, get favours() { return now.favours; }, /** the whole entry */ get def() { return now; }, /** true where a killing cold comes down instead of water coming up */ get cold() { return now.pressure.kind === 'cold'; },
     /** The arena for a seed, unless one is fixed by the address or the settings. */ of: seed => byId[pin] ? pin : byId[G.settings?.arena] ? G.settings.arena : arenaOf(seed),
     /** Before G.reset: the arena of the match about to begin. */ set(id) { next = byId[id] ? id : null; if (next) now = byId[next]; return now.id; },
     /** An attribute of a person, 0 to 1, .5 is ordinary. */ trait(a, k) { const v = a?.attributes?.[k]; if (typeof v === 'number') return Math.max(0, Math.min(1, v)); const s = a?.skill; if (!s) return .5; let n = 0; for (const q of FROM[k]) n += s[q] ?? .3; return Math.max(0, Math.min(1, n / FROM[k].length)); },
     /** Multiply a cost by this. 1 for an ordinary person or an attribute this arena does not favour; about .92 for the best and 1.08 for the worst where it is favoured most. */ ease: (a, k) => 1 - (A.trait(a, k) - .5) * EDGE * (now.favours[k] || 0),
-    reset(seed) { now = byId[next || A.of(seed)]; next = null; } };
+    /** A match without an arena of its own takes place on the ground that is standing. */ reset(seed) { now = byId[next || G.world?.arenaAt?.(seed) || A.of(seed)]; next = null; },
+    /** The ground that was meant to be grown never came: go by what is there. */ follow(id) { if (byId[id] && id !== now.id) { now = byId[id]; G.events.emit('arena', { id }); } } };
   return A;
 }

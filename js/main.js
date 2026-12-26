@@ -17,7 +17,7 @@ G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', J
 G.seed.now = () => seed;
 G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
-export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
+export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 registerParts(G); live.push(['save', G.save]);
@@ -40,6 +40,6 @@ const fov = { v: .5, n: 0, late: 0, wait: 6 }, sharp = s => { if (!renderer.xr.i
 let last = 0; if (!params.has('still')) renderer.setAnimationLoop(t => { const raw = (t - last) / 1000 || 0, dt = Math.min(.05, raw); last = t; sharp(raw); G.step(dt); G.draw(); });
 const begin = () => { $('intro').hidden = true; G.audio?.unlock?.(); events.emit('start', { xr: G.input.xr }); };
 $('play').onclick = begin;
-$('vr').onclick = async () => { try { G.audio?.unlock?.(); const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'layers'] }); await renderer.xr.setSession(s); renderer.xr.setFoveation(fov.v); try { await s.updateTargetFrameRate?.(72); } catch {} begin(); s.addEventListener('end', () => { size(); $('intro').hidden = false; events.emit('leave'); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState === 'visible') G.audio?.unlock?.(); else events.emit('leave'); }); /* headset off or system menu up: pause */ } catch (e) { $('err').textContent = 'VR did not start: ' + e.message; } };
+$('vr').onclick = async () => { try { G.audio?.unlock?.(); const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'layers', 'hand-tracking'] }); await renderer.xr.setSession(s); renderer.xr.setFoveation(fov.v); try { await s.updateTargetFrameRate?.(72); } catch {} begin(); s.addEventListener('end', () => { size(); $('intro').hidden = false; events.emit('leave'); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState === 'visible') G.audio?.unlock?.(); else events.emit('leave'); }); /* headset off or system menu up: pause */ } catch (e) { $('err').textContent = 'VR did not start: ' + e.message; } };
 navigator.xr?.isSessionSupported?.('immersive-vr').then(y => { $('vr').hidden = !y; }).catch(() => {});
 window.G = G; window.ready = true;
