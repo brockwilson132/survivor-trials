@@ -101,6 +101,7 @@ export const SOUNDS = {
   talk_m: [.9, 4, .4, 18, 4, d => talk(d, ri(105, 135), male)],
   talk_f: [.9, 4, .4, 18, 4, d => talk(d, ri(185, 225), female)],
   cough: [.6, 2, .5, 26, 4, d => { for (const t of [0, .26]) { N(d, { t, dur: .16, f: 1100, f2: 600, q: 1, g: 1 }); V(d, { t, dur: .14, a: .005, f: 130, f2: 95, form: uh, breath: .7, g: .8 }); } }],
+  stomach: [1.5, 4, .4, 13, 3, d => { let f = ri(70, 95); for (let t = 0; t < 1.2; t += ri(.07, .16)) { f = Math.max(48, Math.min(150, f * ri(.8, 1.28))); V(d, { t, dur: ri(.12, .24), a: .03, f, f2: f * ri(.75, 1.3), form: [210, 420, 900], breath: .3, rough: .12, sub: .5, g: .9 * Math.sin(Math.PI * (t + .1) / 1.4) }); } }],
   gasp: [.6, 2, .5, 14, 6, d => N(d, { dur: .5, a: .3, f: 900, f2: 2300, q: 2.5, g: 1, p: 2 })],
   breath_in: [.9, 3, .22, 4, 3, d => N(d, { dur: .8, a: .4, f: 900, f2: 1700, q: 2, g: 1, p: 1.8 })],
   breath_out: [.9, 3, .22, 4, 3, d => { N(d, { dur: .85, a: .2, f: 1300, f2: 600, q: 1.8, g: 1, p: 1.6 }); }],
