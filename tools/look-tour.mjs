@@ -24,6 +24,7 @@ const W = [-22, 18], jobs = [
   ['river', `people([],[]);const s=G.rivals.shore?.[4]||V(0,0,0);let b=null;for(let x=-60;x<=60;x+=2)for(let z=-50;z<=90;z+=2){const h=G.world.height(x,z),d=G.water.level-h;if(d<-.15&&d>-.5){let w=0;for(let k=1;k<9;k++)if(G.world.height(x+k*2,z)<G.water.level-.3)w++;if(!b||w>b[2])b=[x,z,w]}}at(b[0],b[1],-Math.PI/2,-.08);return b`],
   ['weapon', `at(${W},.6);people([],[]);G.player.equip('machete','right');run(1)`], ['bow', `G.player.hands.drop?.('right');G.player.equip('recurve','left');run(1);`],
   ['tower', `G.player.hands.drop?.('left');const t=G.world.spots.towers[0];G.player.place(t.decks?.[2]||t,1);G.input.look(0,-.12);run(.4)`],
+  ['sky', `sky(.1);const t=G.world.spots.towers[0];G.player.place(t.decks?.[2]||t,Math.atan2(-G.weather.dir.x,-G.weather.dir.z)+.5);G.input.look(0,.35);run(1.2)`],
   ['dusk', `sky(.42);at(${W},.6)`], ['storm', `sky(.52);G.weather.rain=1;at(${W},.6)`], ['night', `sky(.66);at(${W},.6)`],
   ['fire', `at(${W},.6);const p=G.rig.position;window.F=G.fx.fire(V(p.x-Math.sin(.6)*2.6,G.world.height(p.x-Math.sin(.6)*2.6,p.z-Math.cos(.6)*2.6),p.z-Math.cos(.6)*2.6),.6);people(['petkova','solvang'],[[3.6,-1],[3.4,.9]]);run(3)`],
   ['dawn', `window.F?.stop();people([],[]);sky(.93);at(${W},.6)`], ['flood', `sky(.1);G.water.raise(9,.1);run(1);const t=G.world.spots.towers[0];G.player.place(t.decks?.[2]||t,1);G.input.look(0,-.25);run(.4)`]];

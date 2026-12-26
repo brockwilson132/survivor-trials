@@ -13,3 +13,12 @@ export async function loadLand(renderer, base = new URL('../art/land/', import.m
   } catch (e) { console.warn('Drawn surfaces are used: ' + e.message); got = null; } return got;
 }
 export const land = () => got;
+// Photographed skies, each a picture of the whole sky from straight below: 0 clear day, 1 winter day, 2 red evening, 3 cloud alone. Made by tools/look-sky.py. weather.js draws them.
+export const SUNS = [.654, .776, .95]; let skies = null; // where the sun stands in each, clockwise from the top
+export async function loadSky(renderer, base = new URL('../art/', import.meta.url)) {
+  if (!renderer.extensions.has('WEBGL_compressed_texture_astc') || new URLSearchParams(globalThis.location?.search || '').has('drawn')) return null;
+  try { const r = await fetch(new URL('sky.bin', base)); if (!r.ok) throw Error(r.status); const d = new Uint8Array(await r.arrayBuffer()), mips = [], N = 4; let one = 0; for (let w = S; w >= 1; w >>= 1) one += Math.ceil(w / B) ** 2 * 16; if (d.length !== one * N) throw Error('wrong size'); for (let w = S, o = 0; w >= 1; w >>= 1) { const b = Math.ceil(w / B) ** 2 * 16, m = new Uint8Array(b * N); for (let k = 0; k < N; k++) m.set(d.subarray(k * one + o, k * one + o + b), k * b); mips.push({ data: m, width: w, height: w }); o += b; }
+    const t = new THREE.CompressedArrayTexture(mips, S, S, N, THREE.RGBA_ASTC_6x6_Format, THREE.UnsignedByteType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; skies = t;
+  } catch (e) { console.warn('Drawn sky is used: ' + e.message); } return skies;
+}
+export const sky = () => skies;
