@@ -1,0 +1,120 @@
+// The line to the AI models: keys, one request at a time to whoever has room, and the limits. Knows nothing about the game.
+// Free services come first: Google Gemini, Groq and OpenRouter's free models. Claude costs money, so it only decides for people when the player turns that on.
+// Keys are kept in this browser's storage only. They are never logged, never put in a saved match, and each is only ever sent to its own company.
+const TRY = { gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/', groq: 'https://api.groq.com/openai/v1/', openrouter: 'https://openrouter.ai/api/v1/', claude: 'https://api.anthropic.com/v1/' };
+const STORE = { gemini: 'survivortrials.geminikey', groq: 'survivortrials.groqkey', openrouter: 'survivortrials.orkey', claude: 'survivortrials.aikey' }, SPEND = 'survivortrials.aiused', PAID = 'survivortrials.aipaid';
+const FIND = { gemini: /AIza[\w-]{30,}|AQ\.[\w.-]{20,}/, groq: /gsk_[A-Za-z0-9]{20,}/, openrouter: /sk-or-[\w-]{20,}/, claude: /sk-ant-[\w-]{20,}/ };
+export const NAMES = { gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', claude: 'Claude' };
+/** rpm, tpm: requests and tokens a minute. rpd, tpd: a day. These are our own ceilings, at or under what each company says; where it says nothing (Gemini's day) we go on until it tells us to stop.
+ *  pool: models that share one allowance. effort: the least thinking the model allows, because a slow answer is no use here. think: room for it. Checked on 26 December 2026. */
+export const MODELS = [
+  { on: 'gemini', id: 'gemini-3.5-flash-lite', by: 'Gemini Flash-Lite', effort: 'minimal', think: 200, rpm: 10, tpm: 100000, rpd: 1000 },
+  { on: 'gemini', id: 'gemini-3.6-flash', by: 'Gemini Flash', effort: 'minimal', think: 300, rpm: 5, tpm: 100000, rpd: 250 },
+  { on: 'gemini', id: 'gemini-3.8-flash', by: 'Gemini 3.8 Flash', effort: 'low', think: 600, rpm: 5, tpm: 100000, rpd: 250 },
+  { on: 'groq', id: 'openai/gpt-oss-120b', by: 'GPT-OSS 120B', effort: 'low', think: 350, rpm: 10, tpm: 8000, rpd: 1000, tpd: 200000 },
+  { on: 'groq', id: 'openai/gpt-oss-20b', by: 'GPT-OSS 20B', effort: 'low', think: 350, rpm: 10, tpm: 8000, rpd: 1000, tpd: 200000 },
+  { on: 'groq', id: 'qwen/qwen3.8-27b', by: 'Qwen', effort: 'none', think: 0, rpm: 10, tpm: 8000, rpd: 1000, tpd: 200000 },
+  { on: 'openrouter', id: 'nvidia/nemotron-3-ultra-550b-a55b:free', by: 'Nemotron', effort: 'none', think: 0, rpm: 18, rpd: 50, pool: 'orfree', loose: true },
+  { on: 'openrouter', id: 'z-ai/glm-5.3:free', by: 'GLM', effort: 'low', think: 500, rpm: 18, rpd: 50, pool: 'orfree' },
+  { on: 'claude', id: 'claude-haiku-5-5', by: 'Claude Haiku', price: [.1, .5], think: 0, rpm: 40, tpm: 40000, rpd: 3000 },
+];
+export const HAIKU = MODELS[MODELS.length - 1];
+/** Claude is the only one that costs anything. These are dollars; the limit set on Anthropic's own page stands behind them. */
+export const CAPS = { matchUsd: .5, dayUsd: 1 };
+
+const box = () => { try { return globalThis.localStorage || null; } catch { return null; } }, read = k => { try { return box()?.getItem(k) || ''; } catch { return ''; } }, write = (k, v) => { try { v ? box()?.setItem(k, v) : box()?.removeItem(k); return !!box(); } catch { return false; } };
+const now = () => performance.now() / 1000, today = () => new Date().toISOString().slice(0, 10);
+let memo = null; const broken = {}; // broken: why a service is not being used, until its key is changed or the page is opened again
+const keys = () => memo ||= Object.fromEntries(Object.entries(STORE).map(([s, k]) => [s, read(k)])), SERVICES = Object.keys(STORE);
+const headers = (s, key) => s === 'claude' ? { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' } : { 'content-type': 'application/json', authorization: 'Bearer ' + key };
+
+/** What went wrong. stop: this key is no use until something is changed. day: the free allowance is used up. shape: the model did not like how it was asked. rest: seconds to leave it alone. */
+function trouble(s, status, body, after) {
+  const e = Array.isArray(body) ? body[0]?.error : body?.error, m = String(e?.message || ''), all = JSON.stringify(e || ''), code = e?.details?.error_code || '', name = NAMES[s];
+  if (s === 'claude') {
+    if (/^CORS requests are not allowed/.test(m)) return { stop: true, why: 'This Claude account does not allow use from a browser' };
+    if (status === 402 || /credit balance|billing/i.test(m)) return { stop: true, why: 'The Claude account has no credit left' };
+    if (code === 'enforced_spend_limit_reached' || status === 400 && /usage limit|spend/i.test(m)) return { stop: true, why: 'The spending limit has been reached' };
+    if (status === 400 && /workspace/i.test(m)) return { stop: true, why: 'Make the key for one workspace, not the whole organization' };
+    if (status === 403 || status === 404) return { stop: true, why: 'This key is not allowed to use the model' };
+    if (status === 400 || status === 413) return { stop: true, why: 'The request was turned down' };
+  }
+  if (status === 401 || /API[_ ]key (not valid|invalid|expired)|API_KEY_INVALID/i.test(all)) return { stop: true, why: `The ${name} key was not accepted. It may be deleted, expired or cut short` };
+  if (status === 402) return { day: true, why: `${name} wants payment, so it is left alone` };
+  if (status === 429) { const wait = after || +(m.match(/in (?:(\d+)m)?([\d.]+)s/)?.slice(1).reduce((n, x, i) => n + (+x || 0) * (i ? 1 : 60), 0)) || 0; return /per ?day|daily|\b[RT]PD\b/i.test(all) || wait > 900 ? { day: true, why: `Today’s free use of ${name} is finished`, rest: wait } : { why: 'Too many requests at the moment', rest: wait || 30 }; }
+  if (status === 400 || status === 422) return { shape: true, why: 'The request was turned down' };
+  if (status === 403 || status === 404 || status === 413) return { why: 'This model cannot be used with this key', rest: 3600 };
+  return { why: `${name} is not answering at the moment`, rest: 0 };
+}
+
+export const aiKey = {
+  get has() { return SERVICES.some(s => keys()[s]); }, get on() { return SERVICES.filter(s => keys()[s]); }, changed: null,
+  /** Set only when nothing works: one bad key among several is no reason to alarm anybody. */
+  get why() { const L = aiKey.on; return L.length && L.every(s => broken[s]) ? broken[L[0]] : ''; }, whyOf: s => broken[s] || '',
+  /** Claude may decide for people as well as talk, which costs money. Off until the player says so. */
+  get paid() { return read(PAID) === '1'; }, set paid(v) { write(PAID, v ? '1' : ''); aiKey.changed?.(); },
+  /** Takes whatever was pasted and finds every key in it. */
+  set(raw) {
+    const s = String(raw || '').replace(/\s+/g, ''), got = SERVICES.filter(n => FIND[n].test(s)); if (!got.length) return { ok: false, why: s ? 'That is not a key this game knows. It takes Gemini, Groq, OpenRouter and Claude keys' : 'Nothing was copied yet' };
+    if (/sk-ant-admin/.test(s)) return { ok: false, why: 'That is an admin key. Make an ordinary API key instead' };
+    for (const n of got) { const k = s.match(FIND[n])[0]; if (!write(STORE[n], k)) return { ok: false, why: 'This browser would not store the key' }; keys()[n] = k; delete broken[n]; for (const m of MODELS) if (m.on === n) health.delete(m.id); }
+    aiKey.changed?.(); return { ok: true, why: '', got };
+  },
+  /** Without a name, every key goes: whoever presses Remove wants nothing left behind. */
+  remove(s) { for (const n of s ? [s] : SERVICES) { write(STORE[n], ''); keys()[n] = ''; delete broken[n]; } if (!s) aiKey.paid = false; aiKey.changed?.(); },
+  /** Asks each service something small, so a problem shows on the title page and not in a match. Only Claude's costs anything (far less than a cent). */
+  async check(which = aiKey.on) {
+    const L = await Promise.all(which.map(async s => { const o = { headers: headers(s, keys()[s]), signal: AbortSignal.timeout(12000) };
+      try { const r = s === 'claude' ? await fetch(TRY.claude + 'messages', { ...o, method: 'POST', body: JSON.stringify({ model: HAIKU.id, max_tokens: 8, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: 'Say yes.' }] }) }) : await fetch(TRY[s] + (s === 'openrouter' ? 'key' : 'models'), o), b = await r.json().catch(() => null);
+        if (!r.ok) { const t = trouble(s, r.status, b, 0); if (t.stop) broken[s] = t.why; return { s, ok: false, why: t.why }; }
+        delete broken[s]; if (s === 'openrouter' && b?.data) use.more = b.data.is_free_tier === false; return { s, ok: true }; } catch { return { s, ok: false, why: 'No connection. The key is kept and will be tried again' }; } }));
+    aiKey.changed?.(); const bad = L.find(x => !x.ok); return { ok: !!L.length && !bad, why: bad?.why || (L.length ? '' : 'No key'), list: L };
+  },
+};
+
+// --- what has been used. The day is kept in this browser and counts every match; a minute is only remembered while the page is open.
+const pool = m => m.pool || m.id;
+const use = { get day() { try { const d = JSON.parse(read(SPEND) || '{}'); return d.day === today() ? d : { day: today(), usd: 0, by: {}, more: d.more }; } catch { return { day: today(), usd: 0, by: {} }; } },
+  put(f) { const d = use.day; f(d); write(SPEND, JSON.stringify(d)); }, get more() { return !!use.day.more; }, set more(v) { use.put(d => { d.more = !!v; }); } };
+const recent = new Map(), minute = m => { const L = (recent.get(pool(m)) || []).filter(x => now() - x.t < 61); recent.set(pool(m), L); return L; };
+const health = new Map(), state = m => { let h = health.get(m.id); if (!h) health.set(m.id, h = { bad: 0, until: 0, plain: 0 }); return h; };
+const rpd = m => m.pool === 'orfree' && use.more ? 1000 : m.rpd;
+export const meter = { match: { n: 0, usd: 0, by: {} }, get day() { return use.day; }, reset() { meter.match = { n: 0, usd: 0, by: {} }; },
+  count(m, tokens, usd) { const p = pool(m), a = meter.match; a.n++; a.usd += usd; a.by[m.id] = (a.by[m.id] || 0) + 1; const x = { t: now(), n: tokens }; minute(m).push(x); use.put(d => { const u = d.by[p] ||= [0, 0]; u[0]++; u[1] += tokens; d.usd += usd; }); return x; },
+  fix(m, x, was, tokens, usd) { x.n = tokens; meter.match.usd += usd - was[1]; use.put(d => { const u = d.by[pool(m)] ||= [0, 0]; u[1] += tokens - was[0]; d.usd += usd - was[1]; }); } };
+
+export const line = {
+  services: SERVICES, reset() { for (const h of health.values()) { h.bad = 0; if (!h.day) h.until = 0; } },
+  /** Models that could be asked with the keys there are. `talk`: a Claude key alone has always been enough for conversation. */
+  models: talk => MODELS.filter(m => keys()[m.on] && !broken[m.on] && (m.on !== 'claude' || aiKey.paid || talk)),
+  /** How many more requests this model can take today. */
+  left(m) { const u = use.day.by[pool(m)] || [0, 0], h = state(m); if (h.day && now() < h.until) return 0; if (m.price && (meter.match.usd >= CAPS.matchUsd || use.day.usd >= CAPS.dayUsd)) return 0; return Math.max(0, Math.min(rpd(m) - u[0], m.tpd ? Math.floor((m.tpd - u[1]) / 1100) : 1e9)); },
+  /** Is there room this minute? `keep` leaves a part of the day's allowance for things that matter more. */
+  room(m, tokens = 1100, keep = 0) { if (now() < state(m).until || globalThis.navigator?.onLine === false || line.left(m) <= rpd(m) * keep) return false; const L = minute(m); return L.length < m.rpm && (!m.tpm || L.reduce((n, x) => n + x.n, 0) + tokens <= m.tpm); },
+  /** Who should answer: the person's own model if it can, otherwise the one with most to spare. Free before paid. */
+  choose(own, talk, keep = 0) { const L = line.models(talk).filter(m => line.room(m, 1100, keep)); if (own && L.includes(own)) return own; return L.sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / rpd(b) - line.left(a) / rpd(a))[0] || null; },
+  ready: talk => line.models(talk).some(m => line.left(m) > 0),
+
+  /** One request. Never throws. {ok, text, why, ms, usd, tokens: [in, out, cached]}. `why` is 'slow', 'dropped' or a sentence. */
+  async ask({ model: m, system, user, schema, tokens = 220, wait = 8000, signal }) {
+    const h = state(m), t0 = now(), out = { ok: false, text: '', why: '', ms: 0, usd: 0, tokens: [0, 0, 0] }, a = new AbortController(), drop = () => a.abort(); let late = false; const timer = setTimeout(() => { late = true; a.abort(); }, wait); signal?.addEventListener('abort', drop);
+    // until the answer says what it used, count it as if it had used the most it can
+    const size = Math.ceil((system.length + user.length) / 4), most = [size + tokens + m.think, m.price ? (size * m.price[0] + tokens * m.price[1]) / 1e6 : 0], entry = meter.count(m, ...most); let real = most;
+    const rest = (why, s) => { out.why = why; if (s) h.until = now() + s; else if (++h.bad >= 3) { h.bad = 0; h.until = now() + 60; } };
+    try {
+      const strict = schema && h.plain < 1 && !m.loose, body = m.on === 'claude' ? { model: m.id, max_tokens: tokens, thinking: { type: 'disabled' }, output_config: { effort: 'low', ...(schema && { format: { type: 'json_schema', schema } }) }, system: schema ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system, messages: [{ role: 'user', content: user }] }
+        : { model: m.id, [m.on === 'groq' ? 'max_completion_tokens' : 'max_tokens']: tokens + m.think, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], ...(h.plain < 2 && (m.on === 'openrouter' ? { reasoning: { effort: m.effort, exclude: true } } : { reasoning_effort: m.effort })), ...(strict && { response_format: { type: 'json_schema', json_schema: { name: 'decision', strict: true, schema } } }) };
+      const r = await fetch(TRY[m.on] + (m.on === 'claude' ? 'messages' : 'chat/completions'), { method: 'POST', headers: headers(m.on, keys()[m.on]), signal: a.signal, body: JSON.stringify(body) }), b = await r.json().catch(() => null), e = !r.ok ? r.status : b?.error ? +b.error.code || 502 : 0;
+      if (e) { real = [0, 0]; const t = trouble(m.on, e, b, +r.headers.get('retry-after') || 0);
+        if (t.stop) { broken[m.on] = out.why = t.why; aiKey.changed?.(); } else if (t.shape && h.plain < 2) { h.plain++; out.why = t.why; } // ask more simply next time
+        else if (t.day) { rest(t.why, Math.max(3600, t.rest || 0)); h.day = true; for (const o of MODELS) if (o !== m && m.pool && o.pool === m.pool) Object.assign(state(o), { until: h.until, day: true }); } else rest(t.why, t.shape ? 3600 : t.rest); return out; }
+      const u = b?.usage || {}, c = b?.choices?.[0], cl = m.on === 'claude', hit = (cl ? u.cache_read_input_tokens : u.prompt_tokens_details?.cached_tokens) || 0; h.bad = 0; h.day = false;
+      out.tokens = cl ? [(u.input_tokens || 0) + hit + (u.cache_creation_input_tokens || 0), u.output_tokens || 0, hit] : [u.prompt_tokens || 0, Math.max(u.completion_tokens || 0, (u.total_tokens || 0) - (u.prompt_tokens || 0)), hit];
+      if (out.tokens[0]) real = [out.tokens[0] + out.tokens[1], m.price ? ((out.tokens[0] - hit * .9 + (u.cache_creation_input_tokens || 0) * .25) * m.price[0] + out.tokens[1] * m.price[1]) / 1e6 : 0];
+      const end = cl ? b?.stop_reason : c?.finish_reason; out.text = cl ? (b?.content || []).filter(x => x.type === 'text').map(x => x.text).join(' ') : typeof c?.message?.content === 'string' ? c.message.content.replace(/<think>[\s\S]*?<\/think>/g, '') : '';
+      if (cl ? end !== 'end_turn' && end !== 'max_tokens' : end === 'content_filter' || c?.message?.refusal) { out.text = ''; out.why = end || 'refused'; return out; }
+      out.ok = !!out.text.trim(); if (!out.ok) out.why = 'empty'; return out;
+    } catch { if (signal?.aborted) out.why = 'dropped'; else rest(late ? 'slow' : 'no connection'); return out; }
+    finally { clearTimeout(timer); signal?.removeEventListener('abort', drop); meter.fix(m, entry, most, ...real); out.usd = real[1]; out.ms = Math.round((now() - t0) * 1000); }
+  },
+};
