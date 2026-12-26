@@ -9,7 +9,7 @@ export const ATTRS = [
   { id: 'agility', name: 'Agility', icon: 'run', does: 'Climbs, dodges, shoots better' },
   { id: 'stealth', name: 'Stealth', icon: 'hidden', does: 'Quieter, better with locks' },
   { id: 'survival', name: 'Survival', icon: 'snare', does: 'Fire, food, tracks, wounds' },
-  { id: 'charm', name: 'Charm', icon: 'ally', does: 'Trusted sooner, cheaper gifts' },
+  { id: 'charm', name: 'Charm', icon: 'ally', does: 'Mercy, trades, cheaper gifts' },
 ];
 export const IDS = ATTRS.map(a => a.id), attrOf = id => ATTRS.find(a => a.id === id);
 /** What each skill is made of. Every row adds up to 1. */
@@ -66,7 +66,9 @@ export function person(c) {
 }
 
 /** Costs that no skill touches: need (thirst and hunger), chill (losing warmth in cold and water), load (what carrying slows), price (what a drum costs). 1 for an ordinary person. */
-export function costs(t, ease = () => 1) { const e = t.endurance ?? .5, s = t.strength ?? .5, c = t.charm ?? .5, v = t.survival ?? .5; return { need: (1.12 - .12 * e - .12 * v) * ease('endurance') * ease('survival'), chill: (1.2 - .4 * e) * ease('endurance'), load: (1.25 - .5 * s) * ease('strength'), price: (1.12 - .24 * c) * ease('charm') }; }
+export function costs(t, ease = () => 1) { const e = t.endurance ?? .5, s = t.strength ?? .5, c = t.charm ?? .5, v = t.survival ?? .5; return { need: (1.12 - .12 * e - .12 * v) * ease('endurance') * ease('survival'), chill: (1.2 - .4 * e) * ease('endurance'), load: (1.25 - .5 * s) * ease('strength'), price: (1.25 - .5 * c) * ease('charm') }; }
+/** What charm adds when somebody has to be talked round: into mercy, a truce or a trade. Between -.12 and .12, so a very charming person is not twice as safe as a charming one. */
+export const word = a => cl((a?.attributes?.charm ?? .5) - .5, -.3, .3) * .4;
 
 const KEY = 'survivortrials.own';
 export function createBuild(G) {
@@ -92,8 +94,8 @@ export function createBuild(G) {
     /** The doors open: what this arena favours counts for more, in everybody. */
     lift() { if (lifted) return; lifted = true; const F = G.arena?.favours; for (const a of all()) fit(a); if (!F) return; for (const a of all()) for (const id of IDS) { const f = F[id] || 0; if (!f || !a.attributes) continue; const n = GAIN * LIFT * f * (a.attributes[id] - .5); for (const k of SKILLS) if (MADE[k][id]) a.skill[k] = r3(cl((a.skill[k] ?? .3) + n * MADE[k][id])); } },
     /** For the results and the records. */ summary: () => ({ pick: G.match?.pick, name: me()?.name, start: { ...B.start }, end: { ...me()?.attributes }, tests: B.log.map(l => ({ ...l })) }) };
-  // Charm is the first impression: how far people trust each other before anybody has done anything.
-  function first() { for (const r of G.rivals?.list || []) for (const o of all()) if (o !== r && r.mind?.trust) r.mind.trust[o.ix] = cl(r.mind.trust[o.ix] + (o.attributes.charm - .5) * .3, -1, 1); }
+  // Charm is a little of the first impression. Most of it shows later, in what people can be talked into: word().
+  function first() { for (const r of G.rivals?.list || []) for (const o of all()) if (o !== r && r.mind?.trust) r.mind.trust[o.ix] = cl(r.mind.trust[o.ix] + word(o) * .5, -1, 1); }
   G.events.on('phase', ({ phase }) => { if (phase === 'release') B.lift(); });
   G.save?.register?.('build', { version: 1, save: io => ({ who: all().map(a => [io.ref(a), { ...a.attributes }]), start: { ...B.start }, log: B.log.map(l => ({ ...l })), lifted }),
     load(d, io) { for (const [i, v] of d.who) { const a = io.actor(i); if (a) a.attributes = { ...v }; } B.start = { ...d.start }; B.log = d.log.map(l => ({ ...l })); lifted = d.lifted; for (const a of all()) fit(a); } }); // the skills themselves are saved with the people

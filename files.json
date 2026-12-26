@@ -1,5 +1,5 @@
 {
- "version": "92ab5befe6b5b099",
+ "version": "15b0ab1730854742",
  "files": {
   "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -15,7 +15,7 @@
   "js/bodies-shade.js": "dd15dc47c108577eed11a58ae584ec7b261c8b4b7f71f0c6096ec3be0f128c1b",
   "js/bodies-worker.js": "82686d419e838a115332b1c4ce522ceaa9fb3d3a7355848be2774a22097dd410",
   "js/bodies.js": "a6835a439ead82d7f8eaefa3accdec10bc0fd0522214172ed7ef16ad68e4267e",
-  "js/build.js": "e69ad0dbfce89515740fe98c9e55c620000f4b91a5c5b1bbd1f06859393a160b",
+  "js/build.js": "77242ee549a2d3f0dfa6cfe8d79e2c91194a570763d765180a8952e8c29ed814",
   "js/combat-blade.js": "7d2212ceae4f47d28847f40984a1d51a3555d4b720ece7817835731334e41b8f",
   "js/combat-bow.js": "9ff6ce6f9af66046a9be42296d87ee46aa8872db24db09ff761a71211b08c34b",
   "js/combat-grapple.js": "37dc3bddc2c2930c3ad7be05093643d13bcfc656a02bb4ff410b6a8c2b99ea21",
@@ -68,7 +68,7 @@
   "js/player-view.js": "042afbba2cda3f0f94979bf165bc9eb2b109ceea95c3f55c48bfa79d691a5f0d",
   "js/player.js": "258a414304f0733100fdd7874a256bee95704f2844af4cc827e5c8ba88fa1329",
   "js/rivals-bridge.js": "e2f9adf5f470a4d80ab8ec6ae0725aeac1bf27ab15e802710d2bacb70ec0bda7",
-  "js/rivals-deals.js": "2ea33e6fe15a6717d1b8cecaad0848446dab38f5bcbef9ebab7cb9da13be79df",
+  "js/rivals-deals.js": "0a4340e2b356a040a9a60ce0fdaaea46201fc70bb0fe17d1f01367e94f9900c5",
   "js/rivals-fight.js": "e02452ad5bbc9223a19c0e0c3d0b402fd6d358f88caf7bde664fda5f1d183094",
   "js/rivals-kin.js": "cd3bff0102f90ed131f26558e6aaf6d2141885eb6a6c4d9ed798170f0bd3b6bc",
   "js/rivals-lives.js": "c51a7271dd82c18456b87d7736ea8e17215ec8e71f26eb5396ac413fa3cc230c",
@@ -99,7 +99,7 @@
   "js/show-holo.js": "67e200ff57957398f9b46dcb7bb6384d27acc6ea2e69582f7f7fa093a4e66e29",
   "js/show-judge.js": "de10dcc260dc0472915a1e99c1ea430fa69f0478886f63fe4280df7267d8a216",
   "js/show-odds.js": "f43b1ccd6d4d0a75e4ecd5307271122935379452b1e9527e8533de8708141699",
-  "js/show-practice.js": "6c322d585ef01291a388ae3162080c8eb79d4e3bef935151d16cac6f579a87f4",
+  "js/show-practice.js": "dac63adbacd8e0f49c26416d0163dede9ba4d561300086b096c90a092f97831f",
   "js/show-pre.js": "b63513f9a4a40f899327a7acb6f48a34675e586c0d4b76e8f51b3dacd938c2cb",
   "js/show-producers-offer.js": "14d51b8ab8c64ee5ca1428994c57b3829d03323f410ff5b502f30b59dc53ffad",
   "js/show-producers-props.js": "dee60c28472af535ec2f6d4f25c77c116c6899e2e65a5d434a49ad32a91f0d5f",
