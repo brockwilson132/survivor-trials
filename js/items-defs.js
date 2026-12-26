@@ -50,7 +50,14 @@ T('light', 'flashlight', 'Flashlight', .19, .17, .60, { dens: 1.6, reach: .10 })
 T('material', 'stick', 'Stick', .32, .72, .08, { dmg: d(0, .22, .04), dens: .6, reach: .45 }); T('material', 'log', 'Log', 6.5, 1.1, .08, { dmg: d(0, .4, 0), dens: .65, reach: .4 }); T('material', 'cordage', 'Cord', .08, .12, .28, { dens: .8 }); T('material', 'vine', 'Vine', .15, .30, .08, { dens: .8 }); T('material', 'feather', 'Feather', .002, .17, .08, { dens: .1 });
 T('material', 'resin', 'Pine resin', .06, .06, .16, { dens: 1.05 }); T('material', 'charcoal', 'Charcoal', .10, .08, .08, { dens: .4 }); T('material', 'herb', 'Yarrow', .02, .20, .18, { dens: .4 }); T('material', 'bitterroot', 'Bitter root', .05, .13, .16, { dens: .9 }); T('material', 'bitterpaste', 'Bitter paste', .05, .06, .30); T('material', 'hide', 'Hide', 1.1, .48, .30, { dens: .9 }); T('material', 'bough', 'Fir bough', .45, .62, .06, { dens: .4 }); T('material', 'tarp', 'Tarp', .85, .30, .62, { dens: .8 });
 // Worn
-T('wear', 'jacket', 'Warm jacket', .85, .36, .66, { dens: .5, warmth: .30 }); T('wear', 'blanket', 'Wool blanket', 1.1, .42, .54, { dens: .7, warmth: .24 }); T('wear', 'thermals', 'Thermal layer', .30, .28, .56, { dens: .6, warmth: .18 }); T('wear', 'padding', 'Forearm padding', .30, .28, .44, { dens: .6 }); T('wear', 'pack', 'Pack', .95, .50, .66, { dens: .5 });
+// Armor. guard is the share of a blow a fresh piece stops, up to 1. What it leaves open (face, neck, thighs' backs) stays open.
+const WEAR = 'Put it on from the board, under Wearing';
+T('wear', 'helmet', 'Steel helmet', 1.3, .30, .84, { dens: 3, wears: 'head', guard: d(.74, .52, .64), tip: WEAR });
+T('wear', 'vest', 'Plated vest', 4.2, .48, .92, { dens: 2.2, wears: 'chest', guard: d(.70, .44, .60), tip: WEAR });
+T('wear', 'jerkin', 'Leather jerkin', 1.6, .44, .62, { dens: .9, wears: 'chest', guard: d(.44, .28, .30), warmth: .08, tip: WEAR });
+T('wear', 'bracers', 'Steel bracers', .9, .24, .68, { dens: 3, wears: 'arms', guard: d(.66, .44, .52), tip: WEAR });
+T('wear', 'greaves', 'Steel greaves', 1.7, .37, .64, { dens: 3, wears: 'legs', guard: d(.62, .44, .50), tip: WEAR });
+T('wear', 'jacket', 'Warm jacket', .85, .36, .66, { dens: .5, warmth: .30, wears: 'coat', guard: d(.14, .10, .06) }); T('wear', 'blanket', 'Wool blanket', 1.1, .42, .54, { dens: .7, warmth: .24 }); T('wear', 'thermals', 'Thermal layer', .30, .28, .56, { dens: .6, warmth: .18 }); T('wear', 'padding', 'Forearm padding', .30, .28, .44, { dens: .6, wears: 'arms', guard: d(.34, .32, .18), tip: WEAR }); T('wear', 'pack', 'Pack', .95, .50, .66, { dens: .5 });
 // Fixed things, here for their looks
 T('fixed', 'crate', 'Locked crate', 24, .74, .8, { fixed: true, dens: .8 }); T('fixed', 'drum', 'Sponsor drum', 11, .62, .9, { fixed: true, dens: .6 });
 // One short line on how a thing is used, for the label over your hand and for the pack.

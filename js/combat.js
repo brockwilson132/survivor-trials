@@ -6,6 +6,7 @@ import { shapeOf, dmg } from './combat-shape.js';
 import { createBlades } from './combat-blade.js';
 import { createShots } from './combat-shot.js';
 import { createBows } from './combat-bow.js';
+import { createArmor } from './combat-armor.js';
 import { createGrapple } from './combat-grapple.js';
 const V = () => new THREE.Vector3(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, UP = new THREE.Vector3(0, 1, 0);
 const TOUGH = { head: 1.25, neck: 1.5, chest: .85, belly: .85, armL: 1, armR: 1, handL: 1.25, handR: 1.25, legL: .9, legR: .9, footL: 1.1, footR: 1.1 };
@@ -43,7 +44,7 @@ export function create(G) {
   C.damage = (a, o) => {
     if (a && a.alive !== false && !a.isCreature && !lethal()) { G.events.emit('struck', { ...o, target: a }); feel(a, o, o.amount || 0); } if (!a || a.alive === false || !a.isCreature && !lethal()) return null; const { part = 'chest', kind = 'cut', by = null } = o; let amount = o.amount || 0; if (!(amount > 0)) return null;
     if (a.isCreature) { a.damage?.(o); G.events.emit('hit', { target: a, by, part, kind, amount, point: o.point }); return amount; } // animals keep their own health
-    const h = a.health, point = o.point?.isVector3 ? o.point : C.partPos(a, part, V()), dir = o.dir?.isVector3 ? o.dir : UP; h.parts ||= {}; h.wounds ||= []; const pad = a.padding?.[part]; if (typeof pad === 'number' && kind !== 'drown' && kind !== 'cold') amount *= 1 - cl(pad, 0, .6);
+    const h = a.health, point = o.point?.isVector3 ? o.point : C.partPos(a, part, V()), dir = o.dir?.isVector3 ? o.dir : UP; h.parts ||= {}; h.wounds ||= []; const pad = a.padding?.[part]; if (typeof pad === 'number' && kind !== 'drown' && kind !== 'cold') amount *= 1 - cl(pad, 0, .6); if (a.worn) amount *= armor.through(a, { ...o, part, kind, by, point });
     if (a.isPlayer && G.settings.difficulty !== undefined && by) amount *= .6 + .4 * cl(G.settings.difficulty, 0, 2); const sev = cl(amount), v = a.vitals || {}; const steady = sk(a, 'steady');
     h.parts[part] = cl((h.parts[part] ?? 1) - amount * (TOUGH[part] || 1) * (kind === 'blunt' ? .55 : kind === 'cold' || kind === 'drown' ? .25 : .85), 0, 1);
     let wound = null; if (kind !== 'drown' && kind !== 'cold' && sev > .03) { wound = { part, kind, severity: sev, amount: sev, by, stuck: o.stuck || null, t: G.time }; h.wounds.push(wound); if (h.wounds.length > 14) { let m = 0; for (let i = 1; i < h.wounds.length; i++) if (h.wounds[i].severity < h.wounds[m].severity) m = i; h.wounds.splice(m, 1); } }
@@ -90,7 +91,7 @@ export function create(G) {
     if (!who) return null; let kind = o.kind, base = o.amount; if (base === undefined) { if (!D || !D.dmg) { kind ||= 'blunt'; base = .14; } else { const c = dmg(D, 'cut'), b = dmg(D, 'blunt'), p = dmg(D, 'pierce'); if (!kind) kind = p > c && p >= b ? 'pierce' : c >= b ? 'cut' : 'blunt'; base = kind === 'cut' ? c : kind === 'pierce' ? p : b; } base *= (kind === 'pierce' ? cl(speed / 5, .15, 1.2) : cl((speed - 1.5) / 6.5, .05, 1.25)); base *= .8 + .3 * sk(attacker, 'melee'); } kind ||= 'blunt';
     const amount = base * (o.k ?? 1); C.damage(who, { part: best.part, kind, amount, point: best.point, dir: dd, by: attacker }); return { hit: true, actor: who, part: best.part, kind, amount, point: best.point, blocked: !!best.blocked, parried: false }; };
 
-  const blades = C.blades = createBlades(G, C), shots = C.shots = createShots(G, C), bows = C.bows = createBows(G, C), grip = C.grip = createGrapple(G, C);
+  const blades = C.blades = createBlades(G, C), shots = C.shots = createShots(G, C), bows = C.bows = createBows(G, C), armor = C.armor = createArmor(G, C), grip = C.grip = createGrapple(G, C);
   C.arrow = o => shots.arrow(o); C.throwItem = (it, vel, ang, by, thrown) => shots.throwItem(it, vel, ang, by, thrown); C.release = it => shots.forget(it); C.shape = shapeOf; C.draw = () => bows.draw;
   C.grapple = (a, b, opt) => grip.start(a, b, opt); C.seize = (side, p) => grip.seize(side, p); C.unseize = side => grip.unseize(side); C.ungrab = a => grip.drop(a); C.offset = (s, o) => grip.offset(s, o);
   /** What someone can still do, for anyone deciding how to act. */
@@ -103,8 +104,8 @@ export function create(G) {
       if (a.push && a.push.lengthSq() > .002) { if (!a.mind || !G.rivals?.pushes) { p13.copy(a.pos); a.pos.addScaledVector(a.push, dt); a.pos.y = p13.y; G.world?.collide?.(a.pos, .28, 1.6); } a.push.multiplyScalar(Math.exp(-dt * 6)); }
       if (!G.survival && a.health) { let L = 0; for (const x of a.health.wounds) { x.bleeding = (x.bleeding ?? (x.kind === 'blunt' ? .0015 : .019) * x.severity * x.severity * (x.part === 'neck' ? 2.6 : 1)) * Math.exp(-dt / (90 + 300 * x.severity)); L += x.bleeding; } a.health.bleeding = L; a.health.blood -= L * dt; if (a.health.blood <= 2) { C.kill(a, 'blood loss', a.health.lastBy || null); continue; } }
       const b = a.health?.bleeding || 0; if (b > .0012 && a.pos) { let T = trail.get(a); if (!T) trail.set(a, T = { p: a.pos.clone(), n: 0 }); const gap = b > .008 ? .7 : 1.6; if ((T.p.x - a.pos.x) ** 2 + (T.p.z - a.pos.z) ** 2 > gap * gap) { T.p.copy(a.pos); if ((G.settings.gore ?? 1) > 0) G.world?.decal?.(t.copy(a.pos).setY(a.pos.y + .01), UP, 'blood', .06 + b * 9); } if ((T.n -= dt) < 0) { T.n = 1; const wl = G.water?.at?.(a.pos.x, a.pos.z); if (wl > a.pos.y + .3) G.water?.stain?.(t.copy(a.pos).setY(wl), cl(b * 20)); } } } }
-  C.init = async () => { shots.init(); bows.init(); };
-  C.reset = () => { trail.clear(); C.dirty(); beastT = -1; beasts.length = 0; shots.reset(); bows.reset(); grip.reset(); blades.reset(); };
-  C.update = dt => { if (dt <= 0) return; bodies(dt); if (G.player) { bows.update(dt); grip.update(dt); blades.update(dt); } shots.update(dt); };
+  C.init = async () => { shots.init(); bows.init(); armor.init(); };
+  C.reset = () => { trail.clear(); C.dirty(); beastT = -1; beasts.length = 0; shots.reset(); bows.reset(); armor.reset(); grip.reset(); blades.reset(); };
+  C.update = dt => { if (dt <= 0) return; bodies(dt); if (G.player) { bows.update(dt); grip.update(dt); blades.update(dt); } shots.update(dt); armor.update(); };
   return C;
 }
