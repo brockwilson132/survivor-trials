@@ -46,6 +46,7 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - Plain ES modules, no build step. Three.js from `./vendor`: `import * as THREE from 'three'`, `three/merge`. No other libraries, network or external assets. Textures from canvas or shaders, sound from WebAudio.
 - Quest 3 browser at 72 Hz. Whole scene: 160 draw calls, 400k triangles, 4 ms JS per frame. No post-processing, no per-frame allocation in hot paths, instancing and merging everywhere. One directional light with one rarely refreshed 1024 shadow map, one hemisphere light, at most 3 point lights.
 - Room-scale, full physical movement: real steps, crouch and dodge, hand-over-hand climbing, arm-stroke swimming, stick walking for distance. Nothing essential needs more than 2 x 2 m. Keep posture and comfort behind `G.settings` so standing, seated and stick modes can follow.
+- The landscape's surfaces (bark, ground, rock, boards, walls) are photographs in `art/land`, read by `js/look-land.js` and made by `tools/look-photo.py`. Without ASTC, or with `?drawn` in the address, the drawn ones in `js/look-tex.js` are used. Only CC0 pictures; note each in `art/land/SOURCES.md`.
 - Metres, y up, -z forward. Map 260 m square centred on 0,0. Dam along the north edge (z = -120), spillway z -115 to -70. Base water y = 0.
 - Models, textures and sounds are made in code.
 - `js/<name>.js` exports `create(G)` returning optional `init()` (async), `reset(seed)`, `update(dt)`, `always`. `reset` restores a fresh match without leaks.

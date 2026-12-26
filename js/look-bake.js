@@ -57,7 +57,7 @@ export function blur(a, n, r) { let s = a; for (const step of [1, n, 1, n]) { co
 let total = 0;
 /** Mipmaps, filtering and the memory tally. Every baked texture passes through here. */
 export function finish(t, renderer, an = 4) { t.type ??= THREE.UnsignedByteType; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(an, renderer?.capabilities.getMaxAnisotropy() ?? 1); t.needsUpdate = true; total += bytes(t); return t; }
-export const bytes = t => { const { width: w, height: h, depth: d = 1 } = t.image; return Math.round(w * h * d * (t.format === THREE.RGFormat ? 2 : t.format === THREE.RedFormat ? 1 : 4) * (t.type === THREE.HalfFloatType ? 2 : 1) * (t.generateMipmaps ? 4 / 3 : 1)); };
+export const bytes = t => { if (t.userData?.bytes) return t.userData.bytes; const { width: w, height: h, depth: d = 1 } = t.image; return Math.round(w * h * d * (t.format === THREE.RGFormat ? 2 : t.format === THREE.RedFormat ? 1 : 4) * (t.type === THREE.HalfFloatType ? 2 : 1) * (t.generateMipmaps ? 4 / 3 : 1)); };
 export const tally = () => total;
 /** Cut-out images lose coverage as they shrink. Returns, for each mip level, the factor that keeps the share of pixels above the cutoff the same. */
 export function coverage(rgba, n, cut = .5, levels = 9) { let a = new Float32Array(n * n), m = n; for (let i = 0; i < a.length; i++) a[i] = rgba[i * 4 + 3] / 255; const share = (a, k) => { let c = 0; for (const v of a) if (v * k >= cut) c++; return c / a.length; }, want = share(a, 1), out = [1];
