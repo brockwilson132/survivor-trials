@@ -65,11 +65,11 @@ The test plays the same match in different ways and then lets each player bleed 
 
 | Way of playing | Crowd | First help comes with | From |
 |---|---|---|---|
-| Ordinary | no change | about 3.0 to 3.2 litres of blood left | Punterra |
+| Ordinary | no change | about 3.0 to 3.3 litres of blood left | Punterra |
 | Brave | up 11 to 15 | about 4.1 | Usually Halvexa. Punterra when misread as reckless |
 | Kind | up 11 | about 4.2 | Halvexa |
-| Cruel | down 16 | about 3.5 to 3.6 | Punterra |
-| Cowardly | down 12 | 2.7, or never | Halvexa, with a cold note |
+| Cruel | down 19 to 23 | about 3.5 to 3.7 | Punterra |
+| Cowardly | down 12 | never | Nobody |
 | Reckless | up 2 | about 3.7 to 3.8 | Punterra |
 
 Cruelty still gets help sooner than ordinary play, because the bookmaker likes a show. Only the bookmaker will pay. It costs under 0.01 ms per frame on average on the test computer. It has not been tried on a headset.

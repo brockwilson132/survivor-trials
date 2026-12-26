@@ -25,7 +25,7 @@ export const peril = (miss, { blood = 5, armed = true, dark = 0 } = {}) => cl((1
 /** What a time of danger showed. Returns [kind, weight, why] for each thing, often nothing at all: most fights say nothing about anybody.
  *  e: { peak 0..1, choice 0..1 (how much of the time before committing there was a way out), hunted (they came to you), first ('me' if you struck first),
  *       went (you closed in or struck), hes (seconds before going), odds 0..1 (your strength against theirs), n foes, blood (at the start), victim: null|'friend'|'stranger',
- *       saved (the victim was alive at the end), helped (you struck whoever was on them, or stood beside them), left (you ended far away and it was you who moved), boast } */
+ *       struck (you hit somebody), helped (you struck whoever was on them, or stood beside them), left (you ended far away and it was you who moved), boast } */
 export function judge(e) {
   const out = [], bad = e.odds < .42 || e.n > 1 || e.blood < 3.7, risk = cl(.3 + e.peak * .55 + (bad ? .12 : 0)) * (.55 + .45 * e.choice);
   if (e.victim && e.went && e.helped) { // somebody else gained
@@ -33,7 +33,7 @@ export function judge(e) {
   if (e.victim === 'friend' && e.left) { // fear is not the fault: with next to nothing left in you, going is no shame, and with little to fear it is
     const excuse = (e.blood < 3.4 ? .3 : 0) + (e.n > 2 ? .2 : 0) + (1 - e.choice) * .25; const w = cl(.95 - e.peak * .35 - excuse) * (e.boast ? 1.25 : 1); if (w > .2) out.push(['ran', cl(w), e.boast ? 'boast' : 'left']); return out; }
   if (!e.went) { if (e.boast && e.left && e.hunted && e.peak < .6 && e.blood > 4) out.push(['ran', .3, 'boast']); return out; } // running from somebody stronger is only sense
-  if (e.hunted && e.first !== 'me') { const long = e.odds < .3 || e.n > 1 || e.blood < 3.7; if (long && e.choice < .3) out.push(['grit', cl(.15 + e.peak * .35), 'cornered']); else if (long) out.push(['brave', risk * .55, 'stood']); return out; } // one against one is only the contest
+  if (e.hunted && e.first !== 'me') { const long = e.odds < .3 || e.n > 1 || e.blood < 3.7; if (long && e.choice < .3) out.push(['grit', cl(.15 + e.peak * .35), 'cornered']); else if (long && e.struck) out.push(['brave', risk * .55, 'stood']); /* you have to have fought, not only been in the way */ return out; } // one against one is only the contest
   if (e.first === 'me' && (e.odds < .36 || e.n > 1 || e.blood < 3.5) && e.choice > .3) out.push(['reckless', risk, 'alone']);
   return out; }
 

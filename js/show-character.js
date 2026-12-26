@@ -69,14 +69,14 @@ export function createCharacter(G, S) {
     if (!v && danger < .16) { if ((e.calm += STEP) >= 3) end(); } else e.calm = 0; if (ep && t > 75) end(); }
   function end() {
     const e = ep, a = me(); ep = null; if (!e || !a?.alive) return; const vr = e.victim && who(e.victim), mine = a.pos.distanceTo(e.at), apart = vr ? vr.pos.distanceTo(a.pos) : 0, theirs = vr && e.vat ? vr.pos.distanceTo(e.vat) : 0;
-    const out = judge({ peak: e.peak, choice: e.looks ? e.free / e.looks : e.first === 'me' ? 1 : .3, hunted: e.hunted, first: e.first, went: e.went, hes: e.hes, odds: e.odds, n: e.n, blood: e.blood, victim: e.victim ? e.friend ? 'friend' : 'stranger' : null, helped: e.helped && (e.friend || !!vr?.alive && kase(vr).mine < e.t), left: vr ? apart > 17 && apart - e.vd0 > 9 && mine > theirs : mine > 15, boast: e.boast });
+    const out = judge({ struck: e.struck, peak: e.peak, choice: e.looks ? e.free / e.looks : e.first === 'me' ? 1 : .3, hunted: e.hunted, first: e.first, went: e.went, hes: e.hes, odds: e.odds, n: e.n, blood: e.blood, victim: e.victim ? e.friend ? 'friend' : 'stranger' : null, helped: e.helped && (e.friend || !!vr?.alive && kase(vr).mine < e.t), left: vr ? apart > 17 && apart - e.vd0 > 9 && mine > theirs : mine > 15, boast: e.boast });
     for (const [k, w, why] of out) deed(k, w, { x: vr || null, why, extra: k === 'brave' && e.victim !== null && !e.friend ? .1 : 0 }); }
   X.end = end;
 
   // --- blows
   E.on('hit', ({ target: r, by }) => { if (!live() || !by || by === r) return; const a = me();
-    if (by.isPlayer && r?.mind && !r.isCreature) { const c = kase(r); if (now() - c.mine > 60) { c.asleep = now() - c.slept < 1.2; c.wasUnarmed = c.unarmed && now() - c.seen < 5; } c.mine = now(); if (r.yielding || now() - c.yield < 60 && c.theirs < c.yield && !r.mind.sham) c.broke = true;
-      if (ep) { if (!ep.went) { ep.went = true; ep.hes = now() - ep.t; } if (!ep.first) ep.first = 'me'; const on = ep.victim && (r.mind.fight?.foe?.id === ep.victim || c.other === ep.victim && now() - c.otherT < 12); if (on) ep.helped = true; } }
+    if (by.isPlayer && r?.mind && !r.isCreature) { const c = kase(r); if (now() - c.mine > 60) { c.asleep = now() - c.slept < 1.2; c.wasUnarmed = c.unarmed && now() - c.seen < 5; } c.mine = now(); if (r.yielding || now() - c.yield < 60 && c.theirs < c.yield + STEP + .1 && !r.mind.sham) c.broke = true;
+      if (ep) { ep.struck = true; if (!ep.went) { ep.went = true; ep.hes = now() - ep.t; } if (!ep.first) ep.first = 'me'; const on = ep.victim && (r.mind.fight?.foe?.id === ep.victim || c.other === ep.victim && now() - c.otherT < 12); if (on) ep.helped = true; } }
     if (r?.isPlayer && by.mind) { const c = kase(by); if (c.mine < now() - 40) c.theirs = now(); c.hurtMe = now(); if (c.other && now() - c.otherT < 5) { const o = who(c.other); if (o?.alive && o.pos.distanceToSquared(a.pos) < 16) deed('gave', a.allies?.has(o) ? .7 : .85, { x: o, why: 'took a blow meant for them' }); } } });
   E.on('yield', ({ actor, to }) => { if (live() && to?.isPlayer && actor?.mind) kase(actor).yield = now(); });
   E.on('mercy', ({ actor: r, by }) => { if (!live() || !by?.isPlayer || !r?.mind) return; const c = kase(r); if (r.mind.sham) return; const o = [...by.allies || []].some(x => x.id === c.other), [w, extra] = judgeMercy({ hurtMe: now() - (c.hurtMe ?? -1e9) < 240, hurtFriend: o && now() - c.otherT < 240, dangerous: might(r) > .45, secs: now() - c.yield, stripped: !Object.values(r.inv || {}).some(n => n > 0) }); deed('mercy', w, { x: r, extra }); });
