@@ -102,9 +102,11 @@ const sheet = (name, dir, n, targets) => { const c = cloPart(dir, n), s = simpli
 sheet('lash', 'eyelashes', 'eyelashes02', [368, 120]);
 
 // ---- Pictures
-const jpg = (name, w, h, d, q) => { const f = OUT + name + '.png'; writePng(f, w, h, d, 3); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', String(q), f, '--out', OUT + name + '.jpg'], { stdio: 'ignore' }); fs.unlinkSync(f); console.log(name + '.jpg', fs.statSync(OUT + name + '.jpg').size); };
-/** Reads through a TIFF when the file is interlaced. */
-const png = f => { try { return readPng(f); } catch (e) { if (!/interlaced/.test(e.message)) throw e; const t = OUT + 'tmp'; execFileSync('sips', ['-s', 'format', 'tiff', f, '--out', t + '.tif'], { stdio: 'ignore' }); execFileSync('sips', ['-s', 'format', 'png', t + '.tif', '--out', t + '.png'], { stdio: 'ignore' }); const r = readPng(t + '.png'); fs.unlinkSync(t + '.tif'); fs.unlinkSync(t + '.png'); return r; } };
+/** Pictures are converted with Python's Pillow, which runs on a Mac and on Linux. */
+const PIL = (code, ...args) => execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image\nim = Image.open(sys.argv[1])\n' + code, ...args]);
+const jpg = (name, w, h, d, q) => { const f = OUT + name + '.png'; writePng(f, w, h, d, 3); PIL('im.convert("RGB").save(sys.argv[2], quality=int(sys.argv[3]), optimize=True)', f, OUT + name + '.jpg', String(q)); fs.unlinkSync(f); console.log(name + '.jpg', fs.statSync(OUT + name + '.jpg').size); };
+/** Pillow writes PNG files without interlacing. */
+const png = f => { try { return readPng(f); } catch (e) { if (!/interlaced/.test(e.message)) throw e; const t = OUT + 'tmp.png'; PIL('im.save(sys.argv[2])', f, t); const r = readPng(t); fs.unlinkSync(t); return r; } };
 const tooth = png(`${PK}teeth/teeth_base/teeth.png`), box = (t, u, v, r) => { const o = [0, 0, 0, 0]; for (const a of [-.25, .25]) for (const b of [-.25, .25]) sample(t, u + a * r, v + b * r).forEach((x, i) => o[i] += x / 4); return o; };
 // Where every pixel of the face picture lies on the head, and which pixels of the hand picture a hand really uses
 const FW = SIZE, FH = 640, onFace = new Float32Array(FW * FH * 3).fill(9), handPx = new Uint8Array(SIZE * SIZE);

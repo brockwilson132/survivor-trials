@@ -227,7 +227,7 @@ function nets(d, lo, hi, h, emit, o, flip) {
     if (v !== f[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], v); }
 }
 
-const LODS = [{ body: .0205, rows: 64, cols: 60, ring: 7, fseg: 6, boot: .0145, mitt: 0 }, { body: .036, rows: 27, cols: 28, ring: 5, fseg: 3, boot: .024, mitt: 0 }, { body: .054, rows: 11, cols: 12, ring: 5, fseg: 0, boot: .046, mitt: 1 }];
+const LODS = [{ body: .0230, rows: 64, cols: 60, ring: 7, fseg: 6, boot: .0145, mitt: 0 }, { body: .037, rows: 27, cols: 28, ring: 5, fseg: 3, boot: .024, mitt: 0 }, { body: .054, rows: 11, cols: 12, ring: 5, fseg: 0, boot: .046, mitt: 1 }];
 // Head rows: where along the profile, height of the ray origin, its tilt, and its forward shift.
 const HR = [[0, .02, 1.5708, 0], [.10, .02, .95, 0], [.18, .015, .52, 0], [.25, .012, .22, 0], [.32, .008, .09, 0], [.42, .002, -.06, 0], [.52, -.016, -.16, 0], [.60, -.030, -.23, 0], [.68, -.045, -.29, 0], [.76, -.060, -.38, -.002], [.82, -.076, -.46, -.010], [.88, -.100, -.50, -.022], [.94, -.135, -.28, -.030], [1, -.183, 0, -.034]];
 const hr = (t, k) => { let i = 0; while (i < HR.length - 2 && HR[i + 1][0] < t) i++; const a = HR[i], b = HR[i + 1]; return lerp(a[k], b[k], (t - a[0]) / (b[0] - a[0])); };
