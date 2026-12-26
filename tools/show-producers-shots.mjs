@@ -8,6 +8,7 @@ await g.js(`G.show.voice.say=()=>true; window.speechSynthesis&&(speechSynthesis.
 const S = async (n, code) => { if (only.length && !only.includes(n)) return; try { const r = await g.js(code + `;G.draw();`); console.log(n, JSON.stringify(await g.shot(`shots/org-${n}.jpg`, false)), JSON.stringify(r) ?? ''); } catch (e) { console.log(n, 'failed', e.message); } };
 const table = `fresh(4); const ok=O.offer('table','food'); if(!ok) throw new Error('no table'); const q=O.now.pos;`;
 await S('table-far', table + `run(3); window.info=stand(q,55,0,.12); run(.3); await 0; `);
+for (const [n, c] of [['table-day80', .2], ['table-night80', .66]]) await S(n, table + `run(3); G.weather.auto=false; G.weather.clock=${c}; const d=stand(q,80,0,.12); run(.3); G.look?.shadow?.now(); console.error('${n} at '+d+' m, dark '+G.weather.dark); G.weather.auto=true;`);
 await S('table-near', table + `run(12); stand(q,5.5,1.2,-.08); run(.4)`);
 await S('table-open', table + `run(O.now.open+1.5,1/20); away(q,7); const y=O.now.yaw; const p=new G.THREE.Vector3(q.x+Math.sin(y)*1.5+Math.cos(y)*.5,q.y,q.z+Math.cos(y)*1.5-Math.sin(y)*.5); G.player.place(p,y+.2); G.input.look(0,-.62); run(2); window.info=O.now.items.map(i=>[i.id,i.state,i.holder?.short||0,i.mesh.visible,...i.pos.clone().sub(q).toArray().map(v=>+v.toFixed(2))].join(' ')); console.error('items '+info.join(' | '))`);
 await S('guests', table + `run(O.now.open+22,1/20); stand(q,14,.6,-.02); run(.3)`);
