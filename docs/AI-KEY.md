@@ -1,6 +1,6 @@
 # Giving people AI minds
 
-You do this on your computer. In the headset you press one button and type nothing. One free key is enough to start, and more keys make people think less alike.
+You do this on your computer. In the headset you press one button and type nothing, unless you need the backup link in step 3. One free key is enough to start, and more keys make people think less alike.
 
 **Never put a key in a chat, an email or a file. Paste it only into the game.**
 
@@ -12,7 +12,7 @@ Do not add a card or any payment to these.
 2. **Groq:** open [console.groq.com/keys](https://console.groq.com/keys), sign in, create an API key and copy it.
 3. **OpenRouter** (optional, only 50 answers a day): open [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys), sign in, create a key and copy it. You do not need to buy credits.
 
-Do step 2 straight after copying each key, because some are shown only once.
+If the browser offers to save a key as a password, say no. Do step 2 straight after copying each key, because some are shown only once.
 
 ## 2. Paste them into the game (on your computer)
 
@@ -23,12 +23,12 @@ Do step 2 straight after copying each key, because some are shown only once.
 ## 3. Send them to the headset
 
 1. **On the headset,** open the game in the browser and choose **Get keys from my computer**. It shows a code of 12 letters and numbers. Leave it showing.
-2. **On the computer,** in the game, choose **Send to my headset**. Type the code and choose **Send keys**. You can take the headset off to type. The code works for ten minutes, once.
+2. **On the computer,** in the game, choose **Send to my headset**, on the first page. Type the code and choose **Send keys**. You can take the headset off to type. The code works for ten minutes, once.
 3. **Put the headset back on.** It names the companies whose keys arrived, and the computer says so too. The keys stay in the headset, so you only do this once.
 
 **If the computer gets no answer,** put the headset on so that its page wakes up, and check that the code there is still the same.
 
-**If it says the service cannot be reached,** choose **Use a link instead** on the computer. It gives you a short code to write down and a link to open in the headset. Email yourself the link, never the code.
+**If it says the service cannot be reached,** choose **Use a link instead** on the computer. It gives you a code of 10 letters and numbers to write on paper, and a link to email yourself and open in the headset. This way you do have to enter the code there, by pointing at the letters. Never keep the code with the link. Once the keys have arrived, delete the email and remove the link from the headset's browser history. If somebody could have got both the link and the code, delete the keys on the companies' pages and make new ones.
 
 ## 4. Claude (optional)
 
