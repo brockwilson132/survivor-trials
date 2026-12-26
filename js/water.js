@@ -63,5 +63,6 @@ export function create(G) {
       eye.setFromMatrixPosition(G.camera.matrixWorld); W.under = !hall && eye.y < W.at(eye.x, eye.z) - .02 ? 1 : 0;
       // White water along the leading edge, close enough to see
       if (stir > .2 && !hall && (frontT -= dt) < 0) { frontT = .07; const z = Z0 + (prog / LAG) * SPAN * .9, near = Math.abs(z - eye.z) < 50 ? z : eye.z + (Math.random() - .5) * 26, x = eye.x + (Math.random() - .5) * 30, y = W.at(x, near); if (near < 125 && y > landY(x, near) + .1) for (let i = 0; i < 3; i++) drop(x + Math.random(), y, near + Math.random(), (Math.random() - .5) * 2, 1 + Math.random() * 2.4, 1 + Math.random() * 2, .5 * stir, .8, .05 + Math.random() * .1); } } };
+  G.save?.register('water', { version: 1, save: () => ({ from, to, prog, secs }), load(d) { from = d.from; to = d.to; prog = d.prog; secs = d.secs; W.rising = prog < 1; W.level = lvl(0); } });
   return W;
 }

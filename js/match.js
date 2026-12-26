@@ -2,13 +2,11 @@
 import * as THREE from 'three';
 import { ROSTER } from './rivals-roster.js';
 import { merge } from './ui-geo.js';
-export const MIN = 60;
+import { MIN, SHORT } from './days.js';
+export { MIN };
 export const PLAN = {
   sessions: 3, session: 75, gap: 7, showcase: 120, board: 40, count: 15,
-  surges: [{ at: 9 * MIN, level: 4 }, { at: 19 * MIN, level: 9 }, { at: 29 * MIN, level: 15 }], warn: 75, rise: 110,
-  // How many people should still be alive, by minute. The producers lean on the match when it drifts away from this.
-  // The last rise stops half a metre under the lowest canopy bridge; from there the producers do the forcing.
-  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 3.5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN,
+  ...SHORT, // the water, the pace and the end come from days.js and are swapped in at every reset
 };
 const CAUSE = { cut: 'Bled out', pierce: 'Bled out', blunt: 'Beaten down', bleed: 'Bled out', blood: 'Bled out', bite: 'Taken by animals', burn: 'Burned', cold: 'Froze', drown: 'Drowned', fall: 'Fell', thirst: 'Died of thirst', water: 'Died of thirst', hunger: 'Starved', food: 'Starved', venom: 'Snakebite', infection: 'Infection', sick: 'Infection', garrote: 'Strangled', strangle: 'Strangled', strangled: 'Strangled', 'blood loss': 'Bled out', exposure: 'Froze' };
 const KEY = 'survivortrials.records', lerp = (a, b, t) => a + (b - a) * t;
@@ -17,7 +15,7 @@ export function anchor(s) { if (!s) return null; const p = s.isVector3 ? s : s.p
 export function create(G) {
   const _all = []; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   let phase = 'menu', t = 0, session = 0, resting = false, opts = {}, surge = 0, warned = false, dead = new Set(), endT = -1, poll = 0, attrition = 0, creeping = false, closeAt = 0, last = new THREE.Vector3(), held = null, openAt = 0; const ns = { index: 0, level: 4, at: PLAN.surges[0].at, in: Infinity, of: PLAN.surges[0].at, valueOf() { return this.in; } };
-  const M = { always: false, pick: ROSTER[13].id, PLAN, clock: 0, length: 40 * MIN, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
+  const M = { always: false, pick: ROSTER[13].id, PLAN, clock: 0, get length() { return PLAN.length; }, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
     get phase() { return phase; }, get session() { return session; }, get left() { return Math.max(0, t); }, get resting() { return resting; }, get nextSurge() { return ns; }, get surge() { return surge; },
     get actors() { const l = _all, R = G.rivals?.list, p = G.player?.actor, n = (p ? 1 : 0) + (R?.length || 0); if (l.length !== n || l[0] !== (p || R?.[0]) || l[n - 1] !== (R?.length ? R[R.length - 1] : p)) { l.length = 0; if (p) l.push(p); if (R) for (const r of R) l.push(r); } return l; }, get alive() { let n = 0; for (const a of M.actors) if (a.alive !== false) n++; return n; } };
   const E = G.events, me = () => G.player?.actor;
@@ -27,8 +25,9 @@ export function create(G) {
   M.put = put; M.home = () => anchor(G.world?.hall?.spawn || G.world?.hall?.start) || anchor(G.show?.hallSpawn) || { pos: new THREE.Vector3(), yaw: 0 };
 
   /** {pick: roster id, quick: true to skip straight to the doors, seed} */
-  M.start = (o = {}) => { G.paused = false; const r = ROSTER.find(x => x.id === (o.pick || M.pick)) || ROSTER[13]; M.pick = r.id; opts = { quick: !!o.quick }; G.player?.become?.(r); G.reset(o.seed ?? (o.quick && G.world?.readySeed) ?? (Date.now() ^ Math.random() * 1e9)); wear(r); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); toDoors(); } else { put(M.home()); session = 0; if (!G.show?.pre?.start?.()) nextSession(); } };
+  M.start = (o = {}) => { G.paused = false; const r = ROSTER.find(x => x.id === (o.pick || M.pick)) || ROSTER[13]; M.pick = r.id; opts = { quick: !!o.quick }; G.days?.set(o.mode ?? G.settings.mode ?? 'short', o.days ?? G.settings.days ?? 4); G.player?.become?.(r); G.reset(o.seed ?? (o.quick && G.world?.readySeed) ?? (Date.now() ^ Math.random() * 1e9)); wear(r); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); toDoors(); } else { put(M.home()); session = 0; if (!G.show?.pre?.start?.()) nextSession(); } };
   function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.id; a.short = r.short; a.tradeName = r.tradeName; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
+  M.become = id => { const r = ROSTER.find(x => x.id === id) || ROSTER[13]; M.pick = r.id; G.player?.become?.(r); };
   M.toMenu = () => { G.paused = false; opts = {}; G.reset(Date.now()); G.ui?.menu?.show('choose'); };
   M.skip = () => { if (G.show?.pre?.active) return G.show.pre.skip(); if (phase === 'practice' || phase === 'showcase' || phase === 'board') t = 0; };
 
@@ -81,7 +80,10 @@ export function create(G) {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {} };
 
   E.on('death', fallen); E.on('treat', ({ actor, by }) => { if (by?.isPlayer && actor && !actor.isPlayer && M.stats) M.stats.treated++; }); E.on('ally', ({ a, b }) => { if (M.stats && (a?.isPlayer || b?.isPlayer)) M.stats.allies++; }); E.on('hit', ({ by, target }) => { if (!M.stats) return; if (by?.isPlayer) M.stats.hits++; if (target?.isPlayer) M.stats.wounds++; });
-  M.reset = () => { if (flags) flags.visible = false; phase = 'menu'; G.state = 'menu'; t = 0; session = 0; surge = 0; warned = false; creeping = M.closing = false; endT = -1; attrition = 0; dead = new Set(); held = null; M.clock = 0; M.rising = 0; M.pressure = 0; M.locked = false; M.result = null; M.stats = fresh(); ns.index = 0; ns.level = 4; ns.at = ns.of = PLAN.surges[0].at; ns.in = Infinity; const h = M.home(); M.menuYaw = h.yaw; put(h); };
+  M.reset = () => { if (G.days) Object.assign(PLAN, G.days.plan); if (flags) flags.visible = false; phase = 'menu'; G.state = 'menu'; t = 0; session = 0; surge = 0; warned = false; creeping = M.closing = false; flooded = false; litT = 0; come.clear(); endT = -1; attrition = 0; dead = new Set(); held = null; M.clock = 0; M.rising = 0; M.pressure = 0; M.locked = false; M.result = null; M.stats = fresh(); ns.index = 0; ns.level = 4; ns.at = ns.of = PLAN.surges[0].at; ns.in = Infinity; const h = M.home(); M.menuYaw = h.yaw; put(h); };
+  G.save?.register('match', { version: 1,
+    save: io => ({ clock: M.clock, phase, surge, warned, at: ns.at, of: ns.of, rising: M.rising, creeping, closeAt, attrition, flooded, litT, quick: !!opts.quick, stats: { ...M.stats }, last: io.v(last), out: M.actors.filter(a => a.alive === false).map(a => [io.ref(a), a.finish ?? null, a.cause ?? null, io.ref(a.killer?.name ? a.killer : null)]) }),
+    load(d, io) { const r = ROSTER.find(x => x.id === M.pick); if (r) wear(r); M.clock = d.clock; phase = d.phase; surge = d.surge; warned = d.warned; ns.at = d.at; ns.of = d.of; const s = PLAN.surges[surge]; ns.index = surge; ns.level = s?.level; ns.in = s ? ns.at - M.clock : Infinity; M.rising = d.rising; creeping = M.closing = d.creeping; closeAt = d.closeAt; attrition = d.attrition; flooded = d.flooded; litT = d.litT; opts = { quick: d.quick }; M.stats = { ...fresh(), ...d.stats }; io.to(last, d.last); M.locked = false; for (const [id, finish, cause, by] of d.out) { const a = io.actor(id); if (a) { a.alive = false; a.finish = finish; a.cause = cause; a.killer = io.actor(by); dead.add(a); } } } });
   M.update = dt => {
     if (G.show?.pre?.active) { if (t > 0) t -= dt; return; }
     if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
