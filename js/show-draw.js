@@ -3,6 +3,7 @@
 // Your town also sends the last person who came back. They talk to you before the doors, and once or twice after.
 import { Panel, C, text, box, hex, icon, FONT, NARROW } from './ui-draw.js';
 import { ROSTER, AREAS } from './rivals-roster.js';
+import { RULE } from './show-ask.js';
 export const TOWNS = {
   fight: { name: 'Hask', of: 'quarry and garrison', line: 'They cut the stone the dam is made of.', coach: { name: 'Bettany Roke', sex: 'f', age: 49, how: 'She won by standing in a doorway for two days.' } },
   hunt: { name: 'Orrin Fell', of: 'hides and high pasture', line: 'They walk for a living and say little about it.', coach: { name: 'Colm Aldous', sex: 'm', age: 61, how: 'Nobody saw him until there was nobody else.' } },
@@ -30,10 +31,10 @@ export function createDraw(G, S) {
   /** What to do when the doors open, from what you can do. */
   D.plan = () => { const s = me()?.skill || {}, run = (s.melee || 0) * .6 + (s.stamina || 0) * .4, away = Math.max(s.climb || 0, s.stealth || 0, s.swim || 0); return run > .6 ? 'You can fight, so take one thing from the far end and go. One. The second one is what kills people.' : away > .6 ? 'Do not go for the gear. Take what is by your feet and get out of sight. Let them thin each other out.' : 'Something small, close by, and then the trees. Water before anything else. You can be hungry for longer than you think.'; };
   E.on('pre', ({ stage }) => { if (stage === 'arrival') { wait(9, show); wait(9.4, () => { const t = townOf(me()); if (t) G.ui?.subtitle?.('Loudspeaker', `Five towns. Four names each. ${t.name}, stand where we can see you.`, { col: '#a9b3a4', urgent: true }); }); wait(24, () => panel?.show(false)); return; } panel?.show(false);
-    const c = D.coach; if (!c) return; if (stage === 'wait') { wait(2, () => D.say(`${c.name}. ${me().how === 'drawn' ? 'I saw them pull your tag.' : me().how === 'signed' ? 'I know what you signed for. It was not enough.' : 'I voted against it, if that helps.'} I came back from this, so listen.`)); wait(11, () => D.say(D.tip()?.line)); }
+    const c = D.coach; if (!c) return; if (stage === 'wait') { wait(2, () => D.say(`${c.name}. ${me().how === 'drawn' ? 'I saw them pull your tag.' : me().how === 'signed' ? 'I know what you signed for. It was not enough.' : 'I voted against it, if that helps.'} I came back from this, so listen.`)); wait(11, () => D.say(D.tip()?.line)); wait(20, () => { if (S.pre?.stage === 'wait') D.say(RULE); }); }
     if (stage === 'done') wait(5, () => D.say(D.plan())); });
   function match() { const c = G.match.clock, a = me(); if (!a?.alive) return; const once = k => !spoke.has(k) && spoke.add(k), quiet = !S.toll?.reading && !G.ui?.choosing;
-    if (quiet && c > 150 && (a.vitals?.water ?? 1) < .55 && once('water')) return D.say('Water. Now, while you can still walk to it. Boil it if you have fire.');
+    if (quiet && c > 150 && (a.vitals?.water ?? 1) < .55 && once('water')) return D.say('Water. Now, while you can still walk to it. Hold one empty hand up if you cannot find it. If I say nothing, you are close.');
     if (quiet && G.days?.phase === 'dusk' && once('dusk')) return D.say('It is getting dark. No fire where it can be seen, and do not sleep on the ground.'); }
   E.on('roll', ({ actor: a }) => { if (a.area === me()?.area && !spoke.has('home')) { spoke.add('home'); wait(9, () => D.say(`${a.short} was one of ours. I will tell the family. You keep your head down.`)); } });
   G.save?.register?.('draw', { version: 1, save: io => ({ how: all().map(a => [io.ref(a), a.how]), spoke: [...spoke] }), load(d, io) { for (const [i, h] of d.how || []) { const a = io.actor(i); if (a) a.how = h; } spoke = new Set(d.spoke || []); } });

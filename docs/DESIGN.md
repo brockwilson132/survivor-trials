@@ -50,6 +50,8 @@ Four sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting)
 
 **Help when dying** (`show-backers.js`). Each sponsor settles on a feeling about you from training (what you were good at, how you treated people), the trial (its private reading and the thing people still mention) and the interview. Conduct in the match and the crowd's favour move it. When you are close to dying (`crisis`: bleeding, weak, infection, venom, cold, thirst, hunger), the best placed sponsor answers. Fond ones come early with the best they have, lukewarm ones wait until it is nearly over and send little, and below `LEAST` nobody comes and you are told so. Each gift makes the next harder to get. It is a small tin under a silver parachute with a chime and a note naming something they really saw. A rival can reach it first.
 
+**Courage and character** (`show-character.js`, reasons in `docs/CHARACTER.md`). What you do in the match is read as bravery, recklessness, mercy, cruelty, loyalty, grief and so on, from how much danger you were in, whether you could have left and who gained. Each sponsor values these differently, the crowd can get you wrong, and you only find out through gifts, notes, commentary and people.
+
 ## World
 
 A 260 m square, the same every match, defined as data in `world-layout.js`: dam on the north edge, spillway, river, hills, sixteen platform trees, four towers, seven ruins, rope bridges at about 6, 11 and 18 m, cable lines. Lowest canopy decks are at 18 m, so the final water must stay under about 17 m.

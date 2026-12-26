@@ -83,6 +83,12 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - `show.rulings` (`show-rulings.js`): `call('price'|'truce'|'lines', who?)`, `now`, `truce()`, `priced(actor)`. Events `ruling`, `ruling-end`, `truce-broken`.
 - `show.draw` (`show-draw.js`): `town(actor)`, `from(actor)`, `coach`, `actor.how` ('drawn'|'signed'|'sent').
 
+- **The doors** (`show-release.js`, `G.show.release`): over the last 8 s of the count the doors rise to .8 (still blocking the way). After the horn `G.audio.quiet` goes to 1 for up to 15 s, which holds back sounds further than 4 m, the forest and the music. It ends early on a blow, 36 m from your door, or when somebody within 17 m is coming for you.
+- **Keeping watch** (`rivals-watch.js`, `R.watch`): a tired ally asks you. `card()` is the shared way to put a rival's short question to the player. Event `watch` {rival, how: begin | sound | done | hand | warned | left | stolen | hurt}. What they lay down are ordinary loose items; taking one is theft.
+- **An agreed end** (`rivals-until.js`, `R.until`): `n` is the number agreed, `early` how much sooner each ally secretly means to stop, `holds(r, player)` keeps `R.waver` still until then. Counts on `toll`. Events `until`, `until-early`, `parted`.
+- **Asking the coach** (`show-ask.js`, `G.show.ask`): one empty hand held overhead for 1.5 s, alone. Far off: told the direction. Within 45 m: nothing is said, then three quiet sounds from that way.
+- **After** (`show-after.js`): `S.talk.ask` needs `pos` and `look`, or its card stays at the middle of the map.
+
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
 - `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.
@@ -120,3 +126,4 @@ G.save?.register('hunger', { version: 1, save(io) { return { ate: 3, from: io.re
 
 ## Testing
 From the repo root: `node tools/shot.mjs "seed=3&only=world,water" shots/x.jpg "<js with G in scope>"`. No GPU: step logic with `G.step(1/30)` and draw once. Read your screenshots at eye height and fix what looks wrong. `node tools/days-test.mjs` checks the clock and saving without a browser. One browser at a time, no idle loops. Test scripts go in `tools/`, prefixed with your system name. Do not run git; the lead commits.
+- `show.character` (`show-character.js`, words and arithmetic in `show-character-read.js`, reasons in `docs/CHARACTER.md`): judges what you do in the match. `deed(kind, weight, {x, extra, crowd, why})`, `deeds[]` (`kind` what it was, `pub` how it looked, `saw` who watched), `lean(sponsorId)` (added to `backers.regard`), `note`, `alone`, `shares`, `recap()`, `forsake()`. Events `character {kind, pub, weight, about}`, `character-said {rival, kind, text}`. Saved as `character`. Never show any of it as a number. `backers.forsake()` also calls `character.forsake()`.
