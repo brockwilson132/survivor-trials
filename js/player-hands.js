@@ -8,7 +8,7 @@ const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (v, 
 
 export function createHands(G, P) {
   const A = P.actor, rig = G.rig, H = { left: null, right: null }, inv = new THREE.Matrix4(), rq = Q(), riq = Q(), t = V(), u = V(), d = V(), a = V(), b = V(), q = Q(), q2 = Q(), e = V(), sc = V();
-  const mk = side => ({ side, item: null, shape: null, gripT: 0, flip: false, support: null, p: V(), q: Q(), v: V(), w: V(), tp: V(), tq: Q(), vis: null, over: null, pose: POSES.relax, hist: Array.from({ length: 6 }, () => V()), hi: 0, load: 0, stuck: null, grab: null, latch: false, pinch: false, relP: V(), relQ: Q(), wp: V(), wq: Q(), fresh: true, act: 0 });
+  const mk = side => ({ side, item: null, shape: null, gripT: 0, flip: false, support: null, p: V(), q: Q(), v: V(), w: V(), tp: V(), tq: Q(), vis: null, over: null, pose: POSES.relax, hist: Array.from({ length: 6 }, () => V()), hi: 0, load: 0, stuck: null, grab: null, latch: false, pinch: false, kept: false, gripAt: -9, trigAt: -9, relP: V(), relQ: Q(), wp: V(), wq: Q(), fresh: true, act: 0 });
   for (const s of SIDES) H[s] = mk(s);
   const S = { H, near: { left: null, right: null } }; let near = 0; const slip = { left: 0, right: 0 };
   S.init = () => { for (const s of SIDES) { const h = H[s].vis = makeHand(s === 'left'); rig.add(h.root); } S.look(A.looks); };
@@ -20,7 +20,13 @@ export function createHands(G, P) {
   S.stain = (blood = 0, mud = 0) => { P.body?.stain(blood); for (const s of SIDES) { const U = H[s].vis?.U; if (!U) continue; U.uBlood.value = cl(U.uBlood.value + blood, 0, .8); U.uMud.value = cl(U.uMud.value + mud, 0, .5); } };
 
   // ---- taking and letting go ----
-  const latchMode = () => G.settings.toggleGrip ?? !G.input.xr;
+  // toggleGrip: true press and press again, false hold, null the default: a weapon stays in the hand when the fingers open, until a quick press lets it go.
+  const latchMode = () => G.settings.toggleGrip ?? !G.input.xr, stays = it => (G.settings.toggleGrip ?? null) === null && (it.def?.keep ?? (!it.def?.free && ['melee', 'bow', 'throw', 'light'].includes(it.def?.type) && it.def?.id !== 'rock'));
+  const FLUNG = it => it.def?.type === 'throw' || /^(rock|stone|shard)$/.test(it.def?.id || it.id), fast = h => { let v = 0; for (const x of h.hist) v = Math.max(v, x.lengthSq()); return Math.sqrt(v); };
+  /** Fingers open round something that stays. True if it is still in the hand. */
+  function holdOn(side) { const h = H[side], it = h.item, c = G.input.hands[side], v = fast(h), first = !h.kept, tap = !first && G.time - h.gripAt < .4; if (h.pinch || !stays(it)) return false;
+    if (v > 2.4) { const along = a.copy(FX).applyQuaternion(h.wq).dot(b.copy(c.vel).normalize()), lance = h.shape.use.slide && along > .75 && S.palm(side).y > A.eye.y - .28; if (FLUNG(it) || lance || c.down.trigger || G.time - h.trigAt < .2) return false; h.kept = true; return true; }
+    if (tap) return false; const z = P.gear.zone(S.palm(side)); if (v < 1.2 && (z !== null && z !== 'buckle' || P.gear.bag.under(S.palm(side))) && P.gear.stash(side, z)) return true; if (first) c.pulse(.15, 20); h.kept = true; return true; }
   /** Puts an item (or an item id) in a hand. */
   S.equip = (it, side = 'right') => { const h = H[side]; if (typeof it === 'string') it = G.items?.spawn?.(it, G.input.hands[side].pos.clone()); if (!it) return null; if (h.item) S.drop(side); take(h, it, 0); return it; };
   // Everyday things stay the way they were found: the palm closes on the nearest side and nothing jumps into place.
@@ -28,15 +34,16 @@ export function createHands(G, P) {
   function take(h, it, gripT) {
     G.items?.lifted?.(it);
     if (it.holder && it.holder !== A && it.holder.held) { for (const s of SIDES) if (it.holder.held[s] === it) it.holder.held[s] = null; } const mesh = it.mesh; if (mesh) { rig.updateMatrixWorld(true); if (it.sprung) it.sprung = null; rig.attach(mesh); mesh.visible = true; }
-    h.item = it; h.shape = shapeOf(it); h.gripT = gripT; h.flip = false; h.latch = true; h.stuck = null; h.support = null; h.act = 0; it.holder = A; it.state = 'held'; A.held[h.side] = it; G.combat?.release?.(it); const s = h.shape;
+    h.item = it; h.shape = shapeOf(it); h.gripT = gripT; h.flip = false; h.latch = true; h.stuck = null; h.support = null; h.act = 0; h.kept = false; it.holder = A; it.state = 'held'; A.held[h.side] = it; G.combat?.release?.(it); const s = h.shape;
     if (mesh) { // start the spring from where the thing lies so it comes up into the hand
       h.q.copy(mesh.quaternion).multiply(q.copy(s.q).invert()); h.p.copy(mesh.position).add(t.copy(FX).applyQuaternion(h.q).multiplyScalar(gripT)); if (h.p.distanceTo(h.tp) > .7) { h.p.copy(h.tp); h.q.copy(h.tq); } if (it.def?.free) hug(h, it); } h.v.set(0, 0, 0); h.w.set(0, 0, 0); h.fresh = true;
     G.input.hands[h.side].pulse(.3 + cl(s.mass * .2, 0, .4), 35);
   }
+  /** Takes a hand off the shaft it is steadying. */ S.free = side => { H[side].support = null; H[side].latch = false; };
   S.take = (side, it, gripT = 0) => take(H[side], it, gripT);
   /** Removes the item from the hand without giving it any physics; the caller owns it now. */
   S.pop = side => { const h = H[side], it = h.item; if (!it) return null; const o = H[other(side)]; if (o.support === side) { o.support = null; o.latch = false; } h.item = null; h.shape = null; h.stuck = null; h.over = null; A.held[side] = null; if (it.mesh) G.scene.attach(it.mesh); return it; };
-  S.drop = (side, vel, ang, thrown = false) => { const h = H[side]; const o = H[other(side)]; if (h.item && o.support === side) { const it = h.item, sh = h.shape, gt = o.gripT, p = o.p.clone(), qq = h.q.clone(); S.pop(side); rig.attach(it.mesh); take(o, it, gt); o.q.copy(qq); return it; } const it = S.pop(side); if (!it) return null; it.holder = null; it.state = 'loose'; it.lastHolder = A; if (it.def?.free && !thrown && G.items?.drop) { G.items.drop(it, vel); return it; } if (G.combat?.throwItem) G.combat.throwItem(it, vel || t.set(0, -.2, 0), ang, A, thrown); else if (it.mesh) { const g = G.world?.ground?.(it.mesh.position.x, it.mesh.position.y, it.mesh.position.z); it.mesh.position.y = Number.isFinite(g) ? g + .02 : 0; it.state = 'ground'; } return it; };
+  S.drop = (side, vel, ang, thrown = false) => { const h = H[side]; const o = H[other(side)]; if (h.item && o.support === side) { const it = h.item, sh = h.shape, gt = o.gripT, p = o.p.clone(), qq = h.q.clone(); S.pop(side); rig.attach(it.mesh); take(o, it, gt); o.q.copy(qq); return it; } const it = S.pop(side); if (!it) return null; it.holder = null; it.state = 'loose'; it.lastHolder = A; if (G.state === 'play' && A.alive && it.mesh && !(it.def?.type === 'food' || it.def?.type === 'material')) { const L = P.gear.bag.lost; L.push({ it, t: G.time }); if (L.length > 6) L.shift(); } if (it.def?.free && !thrown && G.items?.drop) { G.items.drop(it, vel); return it; } if (G.combat?.throwItem) G.combat.throwItem(it, vel || t.set(0, -.2, 0), ang, A, thrown); else if (it.mesh) { const g = G.world?.ground?.(it.mesh.position.x, it.mesh.position.y, it.mesh.position.z); it.mesh.position.y = Number.isFinite(g) ? g + .02 : 0; it.state = 'ground'; } return it; };
 
   function gripAt(it, hp, sh) { if (!sh.use.slide || !it.mesh) return 0; it.mesh.getWorldPosition(t); it.mesh.getWorldQuaternion(q); a.copy(sh.axis).applyQuaternion(q); return cl(u.subVectors(hp, t).dot(a), sh.back + .06, sh.from - .08); }
   const boxDist = (it, p) => { const B = G.items.geometry(it.id).boundingBox; u.copy(p).sub(t).applyQuaternion(q.invert()); e.copy(u).clamp(B.min, B.max); const d = e.distanceTo(u); return d > 1e-4 ? d : -.02 + Math.min(.0199, it.def.length * .02); }; // inside a small thing beats inside a big one
@@ -56,21 +63,23 @@ export function createHands(G, P) {
     const climbing = G.player?.move?.holds?.[other(side)] || P.mode === 'air' || P.climbing;
     const touch = climbing ? null : pickNear(side, .2); if (touch && S.nearD < .07 && !(touch.n > 1)) { onTouch(side, touch); return; } // what the palm is on comes before the person behind it
     if (!climbing && G.input.hands[side].vel.length() < 2.2 /* faster than this is a punch */ && G.combat?.seize?.(side, hp)) { h.grab = true; return; }
-    if (!climbing && P.gear.reach(side, hp)) return;
+    const shaft = o.item && o.support === null && !o.shape.bow && o.shape.len > .55 && o.wp.distanceTo(hp) < o.shape.len + .2 && t.copy(o.wp).addScaledVector(a.copy(FX).applyQuaternion(o.wq), cl(u.subVectors(hp, o.wp).dot(a), o.shape.back - o.gripT, o.shape.tip - o.gripT)).distanceTo(hp) < .15;
+    if (!climbing) { const got = P.gear.reach(side, hp, shaft || touch && S.nearD < .2); if (got) { if (got === 'bag') h.latch = false; return; } }
     if (o.item && o.support === null && !o.shape.bow && !o.item.def?.free && o.shape.len > .55) { const s = o.shape; a.copy(FX).applyQuaternion(o.wq); t.copy(o.wp).addScaledVector(a, -o.gripT); const lo = s.use.slide ? s.back + .05 : -.16, hi = s.use.slide ? s.from - .06 : .05, k = cl(u.subVectors(hp, t).dot(a), lo, hi); if (t.addScaledVector(a, k).distanceTo(hp) < .15) { let g = k; if (Math.abs(g - o.gripT) < .09) g = o.gripT + (g >= o.gripT && o.gripT + .1 < hi ? .1 : -.1); h.support = other(side); h.gripT = g; I.pulse(.35, 30); return; } }
     if (o.item && o.support === null && fromOther(side, hp)) return;
     const R = G.input.xr ? .17 : climbing ? .5 : .8, c = P.mode !== 'mantle' && (G.input.xr || !climbing ? climbable(hp, G.input.xr ? R : .28) : climbable(hp, R)), it = climbing ? null : pickNear(side, .34); if (c && !(it && S.nearD < c.point.distanceTo(hp))) { G.player.move.grab(side, c); return; }
-    const w = it && S.nearD < .3 ? it : climbing ? null : reach(side); if (w) { const sh = shapeOf(w), g = gripAt(w, hp, sh); if (w.n > 1 && /^(arrow|dart|stone)$/.test(sh.id)) { P.gear.gain(sh.id, w.n); G.events.emit('pickup', { item: w, actor: A }); G.items?.remove?.(w); h.latch = false; I.pulse(.4, 40); return; } take(h, w, g); G.events.emit('pickup', { item: w, actor: A }); return; }
+    const w = it && S.nearD < .3 ? it : climbing ? null : reach(side); if (w) { const sh = shapeOf(w), g = gripAt(w, hp, sh); if (w.n > 1 && P.gear.isAmmo(sh.id)) { P.gear.gain(sh.id, w.n); G.events.emit('pickup', { item: w, actor: A }); G.items?.remove?.(w); h.latch = false; I.pulse(.4, 40); return; } take(h, w, g); G.events.emit('pickup', { item: w, actor: A }); return; }
     if (!G.input.xr) { const c2 = climbable(hp, .7); if (c2) { G.player.move.grab(side, c2); return; } }
     const id = G.combat?.shots?.pull?.(hp, G.input.xr ? .15 : .9); if (id) { const w2 = G.items?.spawn?.(id, hp.clone()); if (w2) take(h, w2, 0); else P.gear.gain(id); G.events.emit('pickup', { item: w2, actor: A }); return; } if (!climbing) dig(side, hp);
   }
   function climbable(p, r) { return G.world?.climb?.(p, r) || null; }
   function open(side) {
     const h = H[side], I = G.input.hands[side]; h.latch = h.pinch = false; if (h.grab) { h.grab = false; G.combat?.unseize?.(side); }
-    if (P.move.holds[side]) { P.move.release(side); return; } if (h.support) { h.support = null; return; } if (P.gear.open === side) { P.gear.close(); return; } if (!h.item) return; if (h.over) h.over = null;
+    if (P.move.holds[side]) { P.move.release(side); return; } if (h.support) { h.support = null; return; } if (!h.item) return; if (h.over) h.over = null;
     // release speed is the best of the last few frames, because fingers open late
     let v = 0; for (const x of h.hist) if (x.lengthSq() > v) { v = x.lengthSq(); t.copy(x); } v = Math.sqrt(v); if (I.vel.dot(t) < 0) { t.multiplyScalar(.3); v *= .3; }
-    const z = P.gear.zone(S.palm(side)), slow = z === 'pack' || z === 'back' ? I.vel.dot(P.lookDir) < 1.6 : v < 2.4; if ((slow || P.gear.open === other(side) && v < 2.4) && !(h.item.def?.free && (h.item.def.mass > .7 || h.item.def.length > .3)) && P.gear.stow(side, h.item, S.palm(side))) return;
+    const p = S.palm(side), z = P.gear.zone(p), D = h.item.def, slow = z === 'pack' || z === 0 ? I.vel.dot(P.lookDir) < 1.6 : v < 1.8, play = G.state === 'play', bulky = D?.free && (play ? h.shape.mass > 4 || D.length > .5 : D.mass > .7 || D.length > .3);
+    if (slow && P.gear.bag.under(p)) { if (P.gear.stash(side)) return; } else if (slow && !bulky && (z !== null && (play || z !== 'buckle') || (play || !D?.free) && P.gear.beside(p, D))) { if (P.gear.stash(side, z)) return; if (stays(h.item)) { P.gear.full(side); h.latch = h.kept = true; return; } }
     const sk = P.skill('throw'), vel = t.clone().addScaledVector(P.move.vel, 1), m = h.shape.mass; if (v > 1.8) { const k = (1.55 + .35 * sk) * P.arm(side) / (1 + Math.max(0, m - .5) * .32); vel.multiplyScalar(k); vel.clampLength(0, 24); P.spend(.015 + m * .012); } S.drop(side, vel, I.angVel.clone(), v > 1.8);
   }
   S.open = open; S.close = close;
@@ -88,7 +97,9 @@ export function createHands(G, P) {
       // target in play-space coordinates, so walking and turning carry the weapon along
       h.tp.copy(c.pos).applyMatrix4(inv); h.tq.copy(riq).multiply(c.quat); if (xr && G.settings.gripTilt) h.tq.multiply(q.setFromAxisAngle(AX, G.settings.gripTilt));
       const arm = P.arm(s), sh = (1 - steady) * .010 + (1 - arm) * .016 + (h.item && !h.support && H[other(s)].support !== s ? cl(h.shape.mass - 1, 0, 2) * .003 * (1.4 - (A.vitals.stamina ?? 1)) : 0); if (sh > .0008) { const f = tm * (9 + (1 - arm) * 6); t.set(Math.sin(f * 1.7 + (s === 'left' ? 2 : 0)), Math.sin(f * 2.3 + 1), Math.sin(f * 1.3 + 4)).multiplyScalar(sh); h.tp.add(t); q.set(t.y * 2.2, t.z * 1.6, t.x * 1.8, 1).normalize(); h.tq.premultiply(q); }
-      if (alive) { if (latch && !(P.climbing || P.move.holds[s] || h.grab || P.mode === 'air')) { if (c.pressed.squeeze) { if (h.item || h.support || P.gear.open === s) open(s); else { close(s); h.latch = !!(h.item || h.support || h.grab || P.move.holds[s] || P.gear.open === s); } } } else { if (c.pressed.squeeze) h.pinch = false; if (c.pressed.squeeze && !h.item && !h.support && !h.grab) close(s); else if (xr && c.pressed.trigger && !c.down.squeeze && !h.item && !h.support && !h.grab && P.arm(s) > .1 && !P.climbing) { const w = pickNear(s, .2); if (w && S.nearD < (G.ui?.pointing ? .04 : .1) && !(w.n > 1)) { onTouch(s, w); h.pinch = true; } } else if (h.pinch && c.released.trigger && h.item) open(s); if (c.released.squeeze && (!latch || !h.item) && (h.latch || h.grab)) open(s); else if (!c.down.squeeze && P.move.holds[s]) P.move.release(s); }
+      if (alive) { if (c.down.trigger) h.trigAt = tm; if (c.pressed.squeeze) { h.gripAt = tm; if (h.item && h.kept && (P.climbing || P.mode === 'air' || P.move.holds[other(s)]) && climbable(S.palm(s), .17)) P.gear.stash(s); /* a hand needed for climbing puts its weapon away */ }
+        if (latch && !(P.climbing || P.move.holds[s] || h.grab || P.mode === 'air')) { if (c.pressed.squeeze) { if (h.item || h.support) open(s); else { close(s); h.latch = !!(h.item || h.support || h.grab || P.move.holds[s]); } } } else { if (c.pressed.squeeze) h.pinch = false; if (c.pressed.squeeze && !h.item && !h.support && !h.grab) close(s); else if (xr && c.pressed.trigger && !c.down.squeeze && !h.item && !h.support && !h.grab && P.arm(s) > .1 && !P.climbing) { const w = G.ui?.pointing && P.gear.bag.on ? null : pickNear(s, .2); if (w && S.nearD < (G.ui?.pointing ? .04 : .1) && !(w.n > 1)) { onTouch(s, w); h.pinch = true; } } else if (h.pinch && c.released.trigger && h.item) open(s); if (c.released.squeeze && (!latch || !h.item) && (h.latch || h.grab)) { if (!h.item || h.support || !holdOn(s)) open(s); } else if (!c.down.squeeze && P.move.holds[s]) P.move.release(s); }
+        if (G.ui?.pointing && P.gear.bag.on) continue; // the trigger belongs to the board
         if (h.item && !h.pinch && c.pressed.trigger && h.shape.id === 'flashlight') G.items?.toggle?.(h.item); if (h.item && !h.pinch && c.pressed.trigger && h.shape.use.flip && xr) { h.flip = !h.flip; c.pulse(.2, 25); }
         // a ruined arm cannot keep hold
         if (h.item && arm < .14 && (slip[s] += dt) > .5) { slip[s] = 0; G.events.emit('toast', { text: 'Your ' + s + ' hand will not hold.' }); S.drop(s); } else if (arm >= .14) slip[s] = 0; }
@@ -107,7 +118,7 @@ export function createHands(G, P) {
       if (h.item) { p = h.p; qq = h.q; if (h.flip) { q.copy(h.q).multiply(FLIP); qq = q; } pose = h.item.def?.id === 'rock' || h.shape.r > .032 ? POSES.palm : /arrow|dart/.test(h.shape.id) ? POSES.pinch : gripPose(h.shape.r); }
       else if (h.support && H[h.support].item) { const m = H[h.support]; a.copy(FX).applyQuaternion(m.q); t.copy(m.p).addScaledVector(a, h.gripT - m.gripT); p = t; b.copy(FX).applyQuaternion(h.tq); if (a.dot(b) < 0) a.negate(); q.setFromUnitVectors(b, a).multiply(h.tq); qq = q; pose = gripPose(m.shape.r); }
       else if (hold) { t.copy(hold.point).addScaledVector(hold.normal, hold.bridge ? 0 : .018).applyMatrix4(inv); p = t; if (hold.bridge || hold.radius) pose = gripPose(hold.radius || .014); else { a.set(s === 'left' ? 1 : -1, 0, 0).applyQuaternion(h.tq); b.copy(hold.normal).negate().applyQuaternion(riq); q2.setFromUnitVectors(a, b); q.identity().slerp(q2, .75).multiply(h.tq); qq = q; pose = POSES.hold; } }
-      else if (P.gear.open === s) pose = gripPose(.012); else if (h.grab) pose = gripPose(.028);
+      else if (h.grab) pose = gripPose(.028);
       else pose = c.down.squeeze ? c.down.trigger ? POSES.fist : POSES.hook : P.mode === 'swim' ? POSES.paddle : c.trigger > .5 ? POSES.pinch : S.near[s] ? POSES.open : POSES.relax;
       if (h.over) { p = t.copy(h.over.pos).applyMatrix4(inv); if (h.over.quat) qq = q.copy(riq).multiply(h.over.quat); pose = h.over.pose || POSES.hook; }
       vis.root.position.copy(p); vis.root.quaternion.copy(qq); if (!h.over && !h.item && !hold && G.combat?.offset) G.combat.offset(s, vis.root); vis.pose(pose, k); vis.root.updateMatrixWorld(true); vis.points(); if (P.shoulder) vis.forearm(P.elbow(s), P.body?.shoulder[s] || P.shoulder[s]); vis.root.updateMatrixWorld(true);
