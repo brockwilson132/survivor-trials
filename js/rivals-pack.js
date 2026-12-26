@@ -12,7 +12,7 @@ export function createPack(G, R, X, V, M) {
   K.together = r => K.has(r) && r.alive && K.list.some(o => o !== r && o.alive && r.allies.has(o));
   /** How much somebody looks like one of them: strong, bold, not gentle, and not already promised to you. */
   K.fit = r => r.mind.pact || r.mind.loner ? -1 : r.skill.melee * .9 + r.skill.block * .2 + r.temper.nerve * .55 + r.temper.risk * .45 - r.temper.warmth * .5 + (r.looks.muscle || .4) * .3 - (r.age > 50 ? .1 : 0);
-  K.open = () => { K.list = [...R.list].map(r => [r, K.fit(r) + rnd() * .3]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, SIZE).map(x => x[0]); K.broken = false; K.formed = K.list.length > 1; been = []; told = 0; if (!K.formed) return;
+  K.open = () => { K.list = [...R.list].map(r => [r, K.fit(r) + rnd() * .55]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, SIZE).map(x => x[0]); K.broken = false; K.formed = K.list.length > 1; been = []; told = 0; if (!K.formed) return;
     for (let i = 1; i < K.list.length; i++) R.ally(K.list[0], K.list[i]);
     for (const r of K.list) { r.mind.opening = 'grab'; r.mind.grabber = true; for (const o of K.list) if (o !== r) { r.mind.trust[o.ix] = Math.max(r.mind.trust[o.ix], .35); r.mind.turn[o.ix] = 0; } } };
   /** Where people have to go: water, the towers, wild food, crates, high ground. Least recently searched first, and near before far. */

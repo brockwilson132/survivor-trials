@@ -6,7 +6,7 @@ export const KINDS = {
   price: { short: 240, long: 520 }, truce: { short: 150, long: 420 }, lines: { short: 210, long: 480 },
 };
 export function createRulings(G, S) {
-  const E = G.events; let now = null, used = new Set(), next = 0, count = 0, struck = new Map();
+  const E = G.events; let now = null, used = new Set(), next = 0, count = 0, struck = new Map(), owed = [];
   const me = () => G.player?.actor, all = () => (G.match?.actors || []).filter(a => a.alive !== false), nm = a => a.isPlayer ? me()?.short || 'You' : a.name, long = () => !!G.days?.long, len = k => KINDS[k][long() ? 'long' : 'short'];
   const X = { get now() { return now; }, get count() { return count; }, get left() { return now ? Math.max(0, now.until - G.time) : 0; },
     /** What a drum costs while this lasts. */ fee: () => now?.kind === 'lines' ? .5 : 1,
@@ -20,8 +20,9 @@ export function createRulings(G, S) {
       if (kind === 'lines') { S.say(`New terms. Drums cost half for ${m} minutes, and we will tell everyone where each one lands.`, true); G.ui?.toast?.('Drums at half price, places called out', { icon: 'drum', col: '#5cc0d6', seconds: 7 }); }
       E.emit('ruling', { kind, who: now.who, seconds: len(kind) }); return now; },
     end(said) { if (!now) return; const k = now; now = null; next = G.time + (long() ? 900 : 420); if (!said) S.say(k.kind === 'price' ? `${nm(k.who)} lived through it. The price is off.` : k.kind === 'truce' ? 'The truce is over.' : 'Drums are back to full price.', true); E.emit('ruling-end', { kind: k.kind, who: k.who }); },
-    reset() { now = null; used = new Set(); count = 0; struck.clear(); next = long() ? 1500 : 330 + G.rng() * 120; },
+    reset() { now = null; used = new Set(); count = 0; struck.clear(); owed.length = 0; next = long() ? 1500 : 330 + G.rng() * 120; },
     update() {
+      while (owed.length) S.forsake(owed.pop());
       if (G.state !== 'play' || G.match?.locked) return; if (now) { if (now.who && now.who.alive === false) now = null; else if (G.time > now.until || G.match?.closing) X.end(); return; }
       const c = G.match?.clock || 0, n = all().length; if (c < next || n < 5 || G.match?.closing || count >= (long() ? G.days.count : 2)) return; if (G.match?.nextSurge?.in < 110 || G.match?.rising > 0 || G.days?.night && long() || G.show?.producers?.offers?.now || S.toll?.reading) return;
       let K = Object.keys(KINDS).filter(k => !used.has(k)); if (!K.length) { used.clear(); K = Object.keys(KINDS); } const p = G.match?.pressure || 0; // too many alive: no truce. Too few: no price.
@@ -32,7 +33,7 @@ export function createRulings(G, S) {
   function spread(who) { for (const r of G.rivals?.list || []) { if (!r.alive || r === who || r.allies?.has(who) || !r.mind) continue; const k = r.mind.know[who.ix]; if (k) { k.t = G.rivals.now; k.pos.copy(who.pos); } r.mind.grudge[who.ix] = Math.min(1, (r.mind.grudge[who.ix] || 0) + .2 * r.temper.risk); } }
   E.on('death', ({ actor, by }) => { if (now?.kind !== 'price' || now.who !== actor || G.state !== 'play') return; now = null; next = G.time + (long() ? 900 : 420); if (by && by !== actor && by.vitals && by.alive !== false) { S.say(`The price on ${nm(actor)} is paid.`, true); S.send(by, null, { tier: 2 }); } else S.say(`Nobody is owed for ${nm(actor)}.`, true); actor.counted = true; E.emit('ruling-end', { kind: 'price', who: actor, by }); });
   E.on('hit', ({ target, by }) => { if (now?.kind !== 'truce' || G.state !== 'play' || !by?.vitals || !target?.vitals || by === target || struck.has(by) || struck.has(target)) return; // answering somebody who struck first is allowed
-    struck.set(by, 1); S.forsake(by); S.say(`${nm(by)} drew blood in the truce. Every sponsor is gone.`, true); if (by.isPlayer) G.ui?.toast?.('You broke the truce. Your sponsors are gone', { icon: 'no', col: '#e2503a', seconds: 7 }); E.emit('truce-broken', { by, target }); });
+    struck.set(by, 1); S.forsake(by); owed.push(by); /* the blow itself still earns a little after this, so it is taken again on the next step */ S.say(`${nm(by)} drew blood in the truce. Every sponsor is gone.`, true); if (by.isPlayer) G.ui?.toast?.('You broke the truce. Your sponsors are gone', { icon: 'no', col: '#e2503a', seconds: 7 }); E.emit('truce-broken', { by, target }); });
   /** show.js passes on every drum that is sent. */
   X.sent = d => { if (now?.kind !== 'lines' || !d || d.gift) return; const p = d.goal || d.end || d.pos, W = p && (Math.abs(p.x) < 30 && Math.abs(p.z) < 30 ? 'the middle of the forest' : `the ${p.z < -30 ? 'north' : p.z > 30 ? 'south' : ''}${p.x < -30 ? 'west' : p.x > 30 ? 'east' : ''}`); S.say(`A drum for ${nm(d.actor)}${W ? ', ' + W : ''}.`, true); };
   G.save?.register?.('rulings', { version: 1, save: io => ({ now: now && { kind: now.kind, who: io.ref(now.who), until: now.until }, used: [...used], next, count, struck: io.refs([...struck.keys()]) }),
