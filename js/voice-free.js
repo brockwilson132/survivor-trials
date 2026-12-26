@@ -309,7 +309,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
     const fin = s => { out.say = s; if (s) conv.last = s; return out; }, warmth = r.temper?.warmth ?? .5, tr = () => w.trust(), foe = () => w.foe?.() || false;
     if (o.id === 'silent') return fin(S('still')); if (rd && !rd.clear && o.words < 7 && !o.id) { conv.asked = asked; return fin(S('huh')); }
     // somebody fighting you hears only a few things
-    if (w.fighting?.()) { if (/^(giveup|truce|sorry|ally|trustme)$/.test(o.id)) { const d = w.deal(o.id === 'giveup' ? 'surrender' : 'truce'); return fin(d.ok ? S('truceyes') : S('truceno')); } if (o.id === 'here') { const d = w.gift?.(); if (d?.ok) return fin(S('gotit')); } if (o.id === 'rob' || rd?.threats?.length) { const d = w.deal('threat'); return fin(d.line || ''); } return fin(rng() < .5 ? S('busy') : S('truceno')); }
+    if (w.fighting?.()) { if (/^(giveup|truce|sorry|ally|trustme)$/.test(o.id)) { const d = w.deal(o.id === 'giveup' ? 'surrender' : 'truce'); return fin(d.ok ? S('truceyes') : S('truceno')); } if (o.id === 'here') { const d = w.gift?.(); if (d?.ok) return fin(S('gotit')); } if (o.id === 'rob' || rd?.threats?.length) { const d = w.deal('threat'); return fin(d.line || S('truceno')); } return fin(rng() < .5 ? S('busy') : S('truceno')); }
     // where they grew up and why they are alone: nobody gives anybody else's answer
     const own = !/^(split|warn|wait|here|imhurt)$/.test(o.id) && OWN[r.id] && ownAsked(o.t), n = own ? told.get(r.id + own) || 0 : 0; if (own) { told.set(r.id + own, n + 1); w.trustBy(n ? 0 : .04, 'asked about them'); out.id = own; }
     if (own === 'grew') return fin(OWN[r.id].grew[n] || n === 2 && tr() > .1 && w.chat?.story?.('home') || S('grewdone'));
@@ -323,7 +323,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'quiet': w.hush?.(); return fin(S('quiet'));
       case 'giveup': { if (!live) return fin(S('nofight')); if (!foe()) return fin(S('noneed')); const d = w.deal('surrender'); return fin(d.ok ? S('truceyes') : S('truceno')); }
       case 'truce': { if (!live) return fin(S('nofight')); if (w.ally()) return fin(S('noneed')); const d = w.deal('truce'); return fin(d.ok ? S('truceyes') : S('truceno')); }
-      case 'rob': { if (!live) { w.trustBy(-.2, 'threat'); return fin(S('nofight')); } const d = w.deal('threat'); out.end = true; return fin(d.line || ''); }
+      case 'rob': { if (!live) { w.trustBy(-.2, 'threat'); return fin(S('nofight')); } const d = w.deal('threat'); out.end = true; return fin(d.line || S('truceno')); }
       case 'warn': { w.trustBy(-.05, 'warned'); out.end = true; if (live) w.deal('warn'); return fin(S('warnok')); }
       case 'split': { if (!w.ally()) return fin(S('splitnone')); w.deal('split'); out.end = true; return fin(S('splitally')); }
       case 'hunt': { if (!x) return fin(S('huntwho')); if (o.x === r.id) return fin(S('xself')); if (live && w.dead(o.x)) return fin(S('huntdead')); if (w.likes(o.x) > .25) { w.trustBy(-.15, 'spoke against a friend'); return fin(S('huntfriend')); } if (!live) return fin(S('huntpre')); if (w.ally() && (w.likes(o.x) < -.1 || (r.temper?.risk ?? .4) + (r.temper?.nerve ?? .5) > 1)) { w.order('hunt', o); return fin(S('huntyes')); } return fin(S('huntno')); }

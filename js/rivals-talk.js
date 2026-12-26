@@ -10,11 +10,11 @@ import { COUNT } from './rivals-roster.js';
 import { read } from './voice-sense.js';
 import { createChat, createMemory, WHY } from './voice-chat.js';
 import { createBrain } from './voice-brain.js';
-import { called } from './voice-ears.js';
+import { called, echoes } from './voice-ears.js';
 import { Panel, C, icon, text as put, box, FONT } from './ui-draw.js';
 const PART = { head: 'head', neck: 'neck', chest: 'ribs', belly: 'side', armL: 'left arm', armR: 'right arm', handL: 'left hand', handR: 'right hand', legL: 'left leg', legR: 'right leg', footL: 'left foot', footR: 'right foot' };
 const KIND = { food: (X, id) => X.isFood(id) && id !== 'nightberries', med: (X, id) => X.isMed(id), weapon: (X, id) => X.isWeapon(id), water: (X, id) => /bottle|filter/.test(id), rope: (X, id) => /rope|line/.test(id), fire: (X, id) => /lighter|torch/.test(id) };
-const FAR = { play: 11, hall: 4.5 }, ACTIVE = 25, CLOSE = { play: 4.5, hall: 3 }, STILL = { play: 8, hall: 4.5 }; // metres: to start talking without a button, and to go on once you are
+const FAR = { play: 11, hall: 4.5 }, ACTIVE = 25, CLOSE = { play: 8, hall: 4.5 }, STILL = { play: 11, hall: 6 }, HALT = 4.5; // metres: to start talking without a button, and to go on once you are
 export function createFreeTalk(G, R, X, V, M) {
   const E = G.events, rnd = () => G.rng(), P = () => R.player, S = () => G.show, t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), eye = new THREE.Vector3(), fwd = new THREE.Vector3();
   let convs = new Map(), gone = new Map(), tolls = 0, was = false, st = 'off', who = null, talkId = 0, tick = 0, page = 0, clock = 0, queue = [], hinted = 0, card = null, sent = null, chat = null, F = null, lift = 0, thinking = 0, facing = null, faced = 0, sign = 'off', to = null, met = new Map(), whatT = -99;
@@ -120,17 +120,22 @@ export function createFreeTalk(G, R, X, V, M) {
   T.begin = begin;
 
   // --- without the button
-  const talking = r => clock - conv(r).at < 22 && conv(r).n > 0 || !!conv(r).asked && clock - conv(r).at < 30, aware = r => !live() || r.allies.has(P()) || r.mind.know[P().ix].see;
+  const talking = r => clock - conv(r).at < 22 && conv(r).n > 0 || !!conv(r).asked && clock - conv(r).at < 30, aware = r => !r.sleeping && (!live() || r.allies.has(P()) || r.mind.know[P().ix].see);
   /** Who you are close to and facing. Somebody you are already talking to may stand further off, or a little to the side. */
-  function before() { const p = P(); if (!p?.pos) return null; G.camera.getWorldDirection(fwd).setY(0).normalize(); let b = null, bs = 0; for (const r of R.list) { if (!r.alive || r.sleeping || r.hidden && !live() || !live() && !r.practice || r.lastWords) continue; const dx = r.pos.x - p.pos.x, dz = r.pos.z - p.pos.z, d = Math.hypot(dx, dz), on = talking(r), far = (on ? STILL : CLOSE)[live() ? 'play' : 'hall']; if (d > far || Math.abs(r.pos.y - p.pos.y) > 2.6) continue; const f = d < .35 ? 1 : (dx * fwd.x + dz * fwd.z) / d; if (f < (on ? .55 : .82)) continue; const s = (f - .3) / (1 + d) * (on ? 1.6 : 1); if (s > bs) { bs = s; b = r; } } return b; }
+  function before() { const p = P(); if (!p?.pos) return null; G.camera.getWorldDirection(fwd).setY(0).normalize(); let b = null, bs = 0; for (const r of R.list) { if (!r.alive || r.hidden && !live() || !live() && !r.practice || r.lastWords) continue; const dx = r.pos.x - p.pos.x, dz = r.pos.z - p.pos.z, d = Math.hypot(dx, dz); if (r.sleeping && d > 3.8) continue; const on = talking(r), far = (on ? STILL : CLOSE)[live() ? 'play' : 'hall']; if (d > far || Math.abs(r.pos.y - p.pos.y) > 2.6) continue; const f = d < .35 ? 1 : (dx * fwd.x + dz * fwd.z) / d; if (f < (on ? .5 : .7)) continue; const s = (f - .3) / (1 + d) * (on ? 1.6 : 1); if (s > bs) { bs = s; b = r; } } return b; }
   /** They notice you: they turn, look at you and give you a moment to speak. Someone who has not seen you does not, and nobody waits for ever. */
-  function notice(r) { if (!aware(r)) return; r.mind.lookAt = P(); if (live() && clock - (met.get(r.id) ?? -99) > 25 && !G.ui?.choosing) { met.set(r.id, clock); if (listens(r)) { if (!(r.mind.wait > R.now)) V.stop(r); r.mind.wait = Math.max(r.mind.wait || 0, R.now + 4); } } }
+  function notice(r) { if (!aware(r)) return; r.mind.lookAt = P(); if (live() && r.pos.distanceTo(P().pos) < HALT && clock - (met.get(r.id) ?? -99) > 25 && !G.ui?.choosing) { met.set(r.id, clock); if (listens(r)) { if (!(r.mind.wait > R.now)) V.stop(r); r.mind.wait = Math.max(r.mind.wait || 0, R.now + 4); } } }
   const inEar = r => { const p = P(); return r && r.alive && !r.sleeping && r.pos.distanceTo(p.pos) <= (live() ? HEARD : FAR.hall); };
+  const front = r => { const p = P(), dx = r.pos.x - p.pos.x, dz = r.pos.z - p.pos.z, d = Math.hypot(dx, dz); G.camera.getWorldDirection(fwd).setY(0).normalize(); return d < 3.2 && (d < .4 || (dx * fwd.x + dz * fwd.z) / d > .9); };
+  /** They heard a voice right in front of them: whoever was asleep wakes, and everybody looks round. */
+  const glance = r => { if (!r.alive) return; if (live()) { M.wake(r, P());  const k = r.mind.know[P().ix]; k.t = R.now; k.pos.copy(P().pos); } hold(r, 2.5); };
   /** For voice-ears.js: who would be spoken to right now, and what to do with the words. */
   T.hands = () => { if (!facing || faced < .3 || st !== 'off' || !free() || G.ui?.choosing && R.dealing?.rival !== facing) return null; const r = facing, c = conv(r), p = P(); return { key: r, pause: 1.15,
-    judge: () => ({ engaged: talking(r), asked: R.dealing?.rival === r || r.yielding?.to === p ? 'yesno' : c.asked?.wants, about: r.id, self: p.rosterId || p.id, intent: t => words().intent(t, { self: p.rosterId || p.id, about: r.id, conv: c, asked: c.asked }) }),
+    judge: () => ({ front: front(r), engaged: talking(r), asked: R.dealing?.rival === r || r.yielding?.to === p ? 'yesno' : c.asked?.wants, about: r.id, self: p.rosterId || p.id, intent: t => words().intent(t, { self: p.rosterId || p.id, about: r.id, conv: c, asked: c.asked }) }),
     start() { if (aware(r)) hold(r, 3); }, // they turn and wait; what they were saying is only cut off once it is clear that you spoke
-    what() { if (clock - whatT < 18 || !aware(r)) return; whatT = clock; say(r, [words().line('huh', tone(r))]); },
+    what() { glance(r); if (clock - whatT < 6) return; whatT = clock; say(r, [words().line('huh', tone(r))]); },
+    /** Not meant for them, or not made out: they still look round at whoever is talking in front of them. */
+    drop(a) { if (a?.source === 'speech' && !a.faint && a.text.trim().split(/\s+/).length > 1 && !echoes(a.text, S().voice.lately(9))) glance(r); },
     take(a) { const id = c.asked?.wants === 'person' ? null : called(a.text, p.rosterId || p.id), x = id && id !== r.id && R.list.find(o => o.id === id); T.hear(inEar(x) ? x : r, a.text, { ...a.how, by: 'voice' }, a.conf); } }; };
   /** Somebody is in the middle of saying something, or listening to you. Scripted lines wait for it. */
   Object.defineProperty(T, 'busy', { get: () => queue.length > 0 || thinking > 0 || st !== 'off' || S()?.ears?.state === 'hear' && S().ears.who?.key?.mind != null });

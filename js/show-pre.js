@@ -4,7 +4,7 @@
 import { createSupper } from './show-supper.js';
 export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 56], ['wings', 120], ['interview', 0]], LAST = 34;
 export function createPre(G, S) {
-  let i = -1, t = 0, n = 0, go = null; const P = { DAYS, active: false, get stage() { return go ? 'launch' : i >= 0 ? DAYS[i]?.[0] : null; }, get session() { return n; }, get left() { return Math.max(0, t); }, hurry(s) { t = Math.min(t, s); } }, Z = () => S.scenes, U = S.supper = createSupper(G, S);
+  let i = -1, t = 0, n = 0, go = null, shut = 0; const P = { DAYS, active: false, get stage() { return go ? 'launch' : i >= 0 ? DAYS[i]?.[0] : null; }, get session() { return n; }, get left() { return Math.max(0, t); }, hurry(s) { t = Math.min(t, s); } }, Z = () => S.scenes, U = S.supper = createSupper(G, S);
   const enter = (state, s) => { if (G.match?.enter) G.match.enter(state, state, s); else G.state = state; };
   /** Returns true if it has taken charge. */
   P.start = () => { if (!G.match?.enter || !G.match?.toBoard) return false; P.active = true; i = -1; n = 0; go = null; S.rooms.build(); S.trial.build(); S.trial.draw(); next(); return true; };
@@ -24,6 +24,6 @@ export function createPre(G, S) {
   function doors() { const f = go; go = null; P.active = false; n = 0; Z().clear(); S.rooms.leave(); G.events.emit('pre', { stage: 'doors', session: 0 }); f?.(); }
   /** Leave the current part. Skipping the trial imagines an ordinary turn; walking out of it is something else. */
   P.skip = () => { if (!P.active) return; const k = P.stage; if (k === 'launch') return doors(); if (k === 'trial') { S.trial.skip(); return; } if (k === 'interview') { Z().closeInterview(); next(); return; } if (S.talk.on) S.talk.close(); t = 0; };
-  P.update = dt => { if (!P.active) return; const k = P.stage; t -= dt; if (k === 'train') Z().training(dt, t); if (k === 'scores') Z().scoresStep(dt); if (k === 'wings') Z().wingsStep(dt, t); if (k === 'launch') Z().launchStep(dt, t); if (k === 'supper') U.update(dt); if (k === 'launch' && t <= 0 && t > -8 && G.uniform?.ready === false) return; /* the clothes for out there are still being fetched */ if (t <= 0 && !((S.talk.on || S.mentor?.busy && k !== 'launch') && t > -45 && k !== 'train') && k !== 'trial' && k !== 'interview') next(); };
+  P.update = dt => { if (!P.active) return; const k = P.stage; t -= dt; if (k === 'train') Z().training(dt, t); if (k === 'scores') Z().scoresStep(dt); if (k === 'wings') Z().wingsStep(dt, t); if (k === 'launch') Z().launchStep(dt, t); if (k === 'supper') U.update(dt); if (k === 'launch' && t <= 0 && t > -8 && G.uniform?.ready === false) return; /* the clothes for out there are still being fetched */ if (t <= 0 && !((S.talk.on || S.mentor?.busy && k !== 'launch') && t > -45 && k !== 'train') && k !== 'trial' && k !== 'interview') { /* the eyes close before the next place */ if (!shut) { shut = .34; G.player?.view?.close?.(); } else if ((shut -= dt) <= 0) { shut = 0; next(); } } else shut = 0; };
   P.reset = () => { U.end(); P.active = false; go = null; i = -1; t = 0; n = 0; }; return P;
 }
