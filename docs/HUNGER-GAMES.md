@@ -40,10 +40,10 @@ Five towns live below the dam, and each owes four names a year. The town gives t
 Your town's last survivor coaches you. Before the match they tell you one useful and true thing about a rival, and one thing about yourself. Afterwards they decide which sponsor gift reaches you, and the note is in their voice. File: `show-coach.js`.
 
 ### 6. Dangers that belong to the forest
-Real things only. Wasps in a hanging nest: noise or smoke wakes them, a cut branch drops them on whoever is below. Nightberries beside bilberries (built). Water that makes you ill (built). Cold after rain (built).
+Real things only. Ground wasps in banks and rotten wood: heavy steps or noise wake them, walking softly past is always possible, smoke and water stop them. They sting whoever is closest, so they can be left behind you. File: `creatures-wasps.js`. Nightberries beside bilberries (built). Water that makes you ill (built). Cold after rain (built).
 
 ### 7. Coming out
-The winner is asked about the people they killed and the people they left. Answers use what really happened (`rivals.kin.deeds`).
+Before the results, somebody from a dead contestant's town asks the winner what to tell them at home. Who they ask about comes from what really happened (`rivals.kin.deeds`). File: `show-after.js`.
 
 ## Notes for other threads
 - **Conversation**: people should talk about their town, who was drawn beside them, who they think the pack is, and who they heard die. They should not know who died until the roll or a witness tells them.
