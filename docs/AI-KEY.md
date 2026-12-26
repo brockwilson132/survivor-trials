@@ -1,26 +1,53 @@
-# Turning on AI conversations
+# Giving people AI minds
 
-People in the game can answer you in their own words, using Claude Haiku 5.5. It needs an API key of your own. Without one, everyone uses the written lines.
+You do this on your computer. In the headset you press one button and type nothing. One free key is enough to start, and more keys make people think less alike.
 
-**Cost.** Haiku 5.5 costs $0.10 per million tokens in and $0.50 per million out. 150 answers in a match come to about 2 cents, by estimate. The game stops at 200 requests a match and 1500 a day. A Claude Max or Ultra plan includes monthly API credits, claimed on claude.ai under Settings > Billing. Otherwise buy a small amount of credit at platform.claude.com/spending/billing and leave auto-reload off.
+**Never put a key in a chat, an email or a file. Paste it only into the game.**
 
-## 1. Set a spending limit (a computer or phone is easiest)
+## 1. Make the free keys (on your computer)
 
-1. Sign in at platform.claude.com. This account is separate from claude.ai.
-2. Open platform.claude.com/settings/workspaces, choose **Create workspace**, and name it Survivor Trials.
-3. Open platform.claude.com/spending/spend-limits. Under **Workspace limits** pick Survivor Trials, choose **Set limit**, and enter a low amount such as $2 a month.
+Do not add a card or any payment to these.
 
-## 2. Make the key in the headset browser, so there is nothing to type
+1. **Gemini:** open [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in and accept the terms. Choose **Create API key** and copy it. If Google has already made one for you, copy that.
+2. **Groq:** open [console.groq.com/keys](https://console.groq.com/keys), sign in, create an API key and copy it.
+3. **OpenRouter** (optional, only 50 answers a day): open [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys), sign in, create a key and copy it. You do not need to buy credits.
 
-1. In the headset browser, open platform.claude.com/keys/api-keys and sign in.
-2. Choose **Create key** (then **Somewhere else** if it asks how you want to connect). Name it Quest. Under **Linked account** pick yourself, and under **Scope** pick Survivor Trials.
-3. Copy the key. It is shown only once.
-4. Open the game in another tab, before entering VR. Choose **Add AI conversations**, then **Paste key**.
-5. If the browser will not paste from the button, hold the trigger on the box, choose Paste, then **Save**.
-6. Wait for "It works".
+Do step 2 straight after copying each key, because some are shown only once.
 
-## Turning it off
+## 2. Paste them into the game (on your computer)
 
-Choose **AI conversations on**, then **Remove key**. To cancel the key for good, delete it at platform.claude.com/keys/api-keys.
+1. Open the game in your computer's browser.
+2. Choose **Give people AI minds**, then **Paste key**. Wait until it says the key works.
+3. Do the same for the next key.
 
-The key is stored only in the headset browser. What you say, and the character's side of the scene, goes to Anthropic as text. Do not put the key in a chat, a file or the code.
+## 3. Send them to the headset
+
+1. **On the headset,** open the game in the browser and choose **Get keys from my computer**. It shows a code of 12 letters and numbers. Leave it showing.
+2. **On the computer,** in the game, choose **Send to my headset**. Type the code and choose **Send keys**. You can take the headset off to type. The code works for ten minutes, once.
+3. **Put the headset back on.** It names the companies whose keys arrived, and the computer says so too. The keys stay in the headset, so you only do this once.
+
+**If the computer gets no answer,** put the headset on so that its page wakes up, and check that the code there is still the same.
+
+**If it says the service cannot be reached,** choose **Use a link instead** on the computer. It gives you a short code to write down and a link to open in the headset. Email yourself the link, never the code.
+
+## 4. Claude (optional)
+
+The free companies are enough. Claude fills the gaps when they run out. A Claude Max plan includes $100 of API credit a month, separate from your normal Claude limits, once you have had the plan for 7 days.
+
+1. On claude.ai, open **Settings > Billing**. Under **API credits**, choose **Link organization** and create or pick one. You cannot change it later without support.
+2. At [platform.claude.com/settings/workspaces](https://platform.claude.com/settings/workspaces), create a workspace named Survivor Trials.
+3. At [platform.claude.com/spending/spend-limits](https://platform.claude.com/spending/spend-limits), give that workspace a limit, such as $20 a month. Leave auto-reload off.
+4. At [platform.claude.com/keys/api-keys](https://platform.claude.com/keys/api-keys), choose **Create key** for the Survivor Trials workspace. Copy it, and paste it into the game like the others.
+
+The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a month, by its own count.
+
+## Good to know
+
+- **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 10 cents by estimate. Beside the free companies it is about a cent.
+- **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits.
+- **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
+- **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
+- **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ntfy.sh, a free message service that is told not to keep them and never gets the code.
+- **To turn it off:** choose **AI minds on**, then **Remove all keys**. Do it on the computer as well if you do not play there.
+
+Companies change their pages. Checked on 26 December 2026 in the help pages of Google, OpenRouter, Claude and ntfy.sh. Groq's help only links to its keys page. Sending was tested between two browsers on one machine with made-up keys, not yet through the real ntfy.sh or on a real headset.

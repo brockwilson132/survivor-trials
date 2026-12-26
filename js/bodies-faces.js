@@ -22,6 +22,10 @@ const T = {
   quispe: { w: .8, l: -.1, j: .4, js: .1, c: .2, cp: -.1, cb: .8, cf: .3, nl: .4, nw: .5, nh: .9, nt: -.7, np: .4, br: .2, bt: .2, ba: .2, by: 0, es: -.3, ex: 0, et: .3, hd: .6, lf: .3, mw: .4, ag: .3 },
   asare: { w: .1, l: -.2, j: -.1, js: -.3, c: .1, cp: -.1, cb: .3, cf: .5, nl: -.3, nw: .8, nh: -.6, nt: .2, np: -.2, br: -.1, bt: 0, ba: .5, by: .4, es: .5, ex: .3, et: -.1, hd: .1, lf: .8, mw: .3 },
   rademaker: { w: .1, l: .4, j: 0, js: -.2, c: -.1, cp: -.5, cb: -.3, cf: .5, nl: .1, nw: .1, nh: 0, nt: .3, np: .5, br: 0, bt: -.2, ba: .8, by: .5, es: .1, ex: -.1, et: -.7, hd: .6, lf: -.2, mw: .7, ag: .2 },
+  gilchrist: { w: -.2, l: .6, j: .4, js: .7, c: .1, cp: .3, cb: .7, cf: -.8, nl: .1, nw: -.1, nh: -.1, nt: .3, np: .2, br: .4, bt: -.3, ba: -.3, by: 0, es: -.1, ex: .2, et: -.3, hd: .3, lf: -.4, mw: .6, ag: .2 },
+  arroyo: { w: .2, l: -.5, j: -.3, js: -.3, c: -.3, cp: -.1, cb: .4, cf: .5, nl: -.3, nw: .2, nh: -.2, nt: .4, np: 0, br: -.4, bt: .4, ba: .2, by: .3, es: .8, ex: .3, et: -.1, hd: -.1, lf: .5, mw: .2 },
+  murata: { w: -.3, l: .2, j: -.3, js: 0, c: -.2, cp: -.1, cb: .6, cf: -.4, nl: .2, nw: .1, nh: -.5, nt: 0, np: -.4, br: -.2, bt: .1, ba: -.4, by: .3, es: -.2, ex: .3, et: .6, hd: .7, lf: .3, mw: -.3 },
+  tesfaye: { w: -.3, l: .6, j: .1, js: .3, c: -.1, cp: .2, cb: .9, cf: -.6, nl: .7, nw: .1, nh: .3, nt: -.2, np: .5, br: .1, bt: .5, ba: .6, by: .3, es: .6, ex: .2, et: .3, hd: .1, lf: .6, mw: .5 },
 };
 /** The face choices of the character builder. */
 const OWN = {
@@ -31,7 +35,7 @@ const OWN = {
   broad: { w: 1, l: -.4, j: .9, js: .7, c: .8, cp: 0, cb: .2, cf: .8, nl: -.1, nw: .9, nh: -.4, nt: .1, np: -.2, br: .3, bt: .6, ba: -.4, by: -.1, es: -.3, ex: .6, et: -.2, hd: .4, lf: .6, mw: .8 }
 };
 const KEYS = ['w', 'l', 'j', 'js', 'c', 'cp', 'cb', 'cf', 'nl', 'nw', 'nh', 'nt', 'np', 'br', 'bt', 'ba', 'by', 'es', 'ex', 'et', 'hd', 'lf', 'mw'];
-/** The twenty are 18 to 23: grown faces, but with slimmer jaws, lighter lids and softer bone than the numbers above were first drawn for. */
+/** The twenty-four are 18 to 23: grown faces, but with slimmer jaws, lighter lids and softer bone than the numbers above were first drawn for. */
 const young = o => { o.ag = 0; o.hd *= .5; o.cf = Math.min(.15, o.cf * .5 - .05); o.js *= .9; o.br *= .85; o.lf = Math.min(1, o.lf + .1); o.by += .1; };
 /** Face numbers for a person: written ones for the roster, otherwise spread evenly from the random source r and any jaw, nose, cheek given. */
 export function faceOf(id, r, given = {}, dark = 0) { const o = {}; for (const k of KEYS) { const v = (r() + r()) - 1; o[k] = Math.sign(v) * Math.abs(v) ** .7; } o.ag = 0; o.nw = Math.max(-1, Math.min(1, o.nw * .7 + dark * .4)); o.lf = Math.max(-1, Math.min(1, o.lf * .7 + dark * .4)); if (given.jaw !== undefined) o.j = (given.jaw - .5) * 2; if (given.nose !== undefined) o.nl = (given.nose - .5) * 2; if (given.cheek !== undefined) o.cb = (given.cheek - .5) * 2; const t = T[id] || OWN[given.kind]; if (t) { for (const k in o) o[k] = t[k] || 0; young(o); } return o; }

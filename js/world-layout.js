@@ -1,9 +1,9 @@
 // Where everything stands, from a seed: ground, streams, trees, platforms, bridges, ruins, towers and cable lines.
-// The dam, the twenty doors and the spillway never move. The same seed always gives the same forest.
+// The dam, the twenty-four doors and the spillway never move. The same seed always gives the same forest.
 import * as THREE from '../vendor/three.core.js'; // the relative path also works inside a worker; it is the same module the page uses
 import { mulberry, cl, sm, hash, noise, fbm } from './world-util.js';
 export { noise, fbm };
-export const HALF = 130, STEP = 2.5, GN = 105, DAM_Z = -116, SPILL = { x0: -52, x1: 52, z0: -116, z1: -70, y: .6 }, DOORS = Array.from({ length: 20 }, (_, i) => -47.5 + i * 5);
+export const HALF = 130, STEP = 2.5, GN = 105, DAM_Z = -116, SPILL = { x0: -52, x1: 52, z0: -116, z1: -70, y: .6 }, DOOR_GAP = 4.2, DOORS = Array.from({ length: 24 }, (_, i) => -48.3 + i * DOOR_GAP);
 // Rings of a big trunk: height above the root, share of its radius. The mesh, the solid and the pegs all use these.
 export const RINGS = [[-1.6, 1.95], [.15, 1.5], [.9, 1.26], [2.4, 1.08], [6, 1], [13, .86], [22, .62]];
 export const trunkR = (h, y) => { const q = y - h.y; let a = RINGS[0]; for (let i = 1; i <= RINGS.length; i++) { const b = RINGS[i] || [h.h, .05]; if (q <= b[0] || i === RINGS.length) return h.r * (a[1] + (b[1] - a[1]) * cl((q - a[0]) / (b[0] - a[0]))); a = b; } };

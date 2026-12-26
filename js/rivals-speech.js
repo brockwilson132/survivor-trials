@@ -36,7 +36,7 @@ const LINES = {
   pactShare: { any: ['Here. Yours, like we said.', 'One for you. I keep my side.', 'Take it before I think about it.'] },
   pactGreed: { any: ['We agreed what happens to that. You nodded.', 'You have got more than your half in there.', 'I am bleeding and you are carrying bandages. Say something.'] },
   pactLiar: { any: ['The whole country heard you promise.', 'That is not what you told me.', 'So your word is good until it costs you.'] },
-  betray: { any: ['It was always going to be one of us.', 'I\'m sorry. Don\'t turn round.'], hard: ['This is as far as we go.', 'Thank you for the help. I mean that.'], warm: ['Forgive me, forgive me, forgive me.', 'I waited as long as I could.'], sly: ['You really should have asked what I did for a living.', 'Lesson\'s free.'], quiet: ['Sorry.', 'Now, then.'], scared: ['You were going to do it first! You were!', 'I can\'t wait any more! I can\'t!'] },
+  betray: { any: ['It was always going to be one of us.', 'I\'m sorry. Don\'t turn round.'], hard: ['This is as far as we go.', 'Thank you for the help. I mean that.'], warm: ['Forgive me, forgive me, forgive me.', 'I waited as long as I could.'], sly: ['You really should have asked where I learned this.', 'Lesson\'s free.'], quiet: ['Sorry.', 'Now, then.'], scared: ['You were going to do it first! You were!', 'I can\'t wait any more! I can\'t!'] },
   watch: { any: ['Sleep. I\'ve got this one.', 'Two hours. Then you.'], warm: ['Shut your eyes. Nobody\'s getting past me.'], sly: ['Sweet dreams.'], quiet: ['My watch.'], scared: ['What if I fall asleep? What if they come?'] },
   wake: { any: ['Up. Get up. Somebody\'s close.', 'Your turn.'], scared: ['Wake up! Wake up, I heard something!'] },
   thirst: { any: ['I\'d kill for a cup of water. Funny thing to say.', 'My tongue feels like wood.'], scared: ['I\'m so thirsty I can\'t think.'], quiet: ['Water first.'] },
@@ -59,7 +59,7 @@ const LINES = {
 // Lines only one person would say.
 const OWN = {
   wielgosz: { attack: ['Down you go.'], held: ['Wrong person to hold on to!'], alone: ['Nine people\'s money. Nine people.'], yield: ['I tapped. That means stop. That has always meant stop.'] },
-  achterberg: { attack: ['Your guard is low.', 'Again.'], hurt: ['Touch. Well done.'], spot: ['That\'s my distance. Don\'t cross it.'], alone: ['No judge. No judge. Only the point.'] },
+  achterberg: { attack: ['Your guard is low.', 'Again.'], hurt: ['Touch. Well done.'], spot: ['That\'s my distance. Don\'t cross it.'], alone: ['No officer. No officer. Only the point.'] },
   mabuza: { warn: ['You\'re in my line. Move out of it.'], fire: ['Not here. I\'m not there. I\'m here.'], allyask: ['I\'ll take first watch. I don\'t sleep anyway.'], killed: ['Name, face, place. I keep them all.'] },
   monteiro: { attack: ['It\'s quick if you let me.'], hurt: ['I\'ve held a knife since I was six and it\'s you who cuts me.'], tradeask: ['I\'ll show you where to cut. You give me the bread.'], killed: ['I always thanked the animal. Thank you.'] },
   brandvold: { spot: ['Stay broadside. Just like that.'], alone: ['Breathe out. Hold. She\'s watching. Breathe out.'], hurt: ['Not the arm. Not the arm.'] },
@@ -78,6 +78,10 @@ const OWN = {
   ochoa: { warn: ['Last call. Come out on your own feet.'], fire: ['Get low. Lower than that.'], drown: ['My chest. Can\'t. Can\'t.'], grief: ['I had you. I had hold of you.'] },
   crewe: { held: ['Don\'t shut me in, don\'t shut me in!'], spot: ['Didn\'t see me. Good.'], alone: ['Two days. It was only two days. There\'s a door. There\'s always a door.'] },
   rademaker: { hurt: ['Oh, that\'s... I don\'t want to look at that.'], allyask: ['You\'ve got an honest face. I\'ve always wanted one.'], alone: ['Smile, Clive. Somebody\'s always watching.'], betray: ['I did tell you what I was. You laughed.'] },
+  gilchrist: { attack: ['Same stroke. Same stroke.'], tradeask: ['Anything you can chew. I\'ll give you a fair price.'], alone: ['One more row. Then you can sit down. One more row.'], yield: ['Please. There\'s four of them eating off me.'] },
+  arroyo: { spot: ['Slowly. Everything goes better if you\'re slow.'], fire: ['Stay under the smoke. It isn\'t your enemy.'], badhurt: ['My throat. It\'s closing. It\'s closing.'], alone: ['Don\'t flap. They can feel it when you flap.'] },
+  murata: { spot: ['Don\'t step there. Actually, do.'], alone: ['It\'s only dark. It\'s only dark. It\'s only the lights off.'], killed: ['I didn\'t even have to be here.'], hurt: ['Live wire! Ah. Ah, live.'] },
+  tesfaye: { attack: ['Hold still. This\'ll be quick work.'], warn: ['I said no. I don\'t say it twice.'], fire: ['That\'s nothing. I\'ve worn hotter.'], alone: ['I didn\'t sign it. I never signed it.'] },
 };
 export const PASTS = [
   { kind: 'ex', name: 'You used to be together', trust: .35, grudge: .25, open: ['They read your name out and I had to sit down.', 'You still tie your boots like that.'], ally: ['I know you. That\'s more than anyone else out here can say.'], betray: ['I left once already. This is just the same thing, louder.'], yield: ['You used to say my name when you were frightened. Say it now.'] },

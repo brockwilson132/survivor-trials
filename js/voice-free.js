@@ -57,6 +57,7 @@ const INTENT = [
   ['trustme', /\b((you can |please )?trust me|i (promise|swear)|i give you my word|you have my word|i will (protect|look after|help|keep) you|i (have|got) your back|i will not (leave|let) you)\b/],
   ['howold', /\b(how old are you|what is your age|your age|you look (young|old))\b/],
   ['name', /\b(what is your name|who are you|what (do|should|can) (they|i|people) call you|do i know you|have we met)\b|\bmy name is\b|\bi am called\b/],
+  ['homethink', /\b((what|how) (do|does|did) (they|people|everybody|everyone|your (family|district|people)) (there |at home |back home |in your district )?(think|feel|say)( there| at home| back home)?( about| of)? ?(this|it|the games|the trials|all this)|proud of you (there|at home|back home)|what are the (games|trials) like (there|at home|for you))\b/],
   ['town', /\b(where (are you|do you come|did you grow up|do you live) ?(from)?|what (town|place|district) |your (town|district|hometown|home town)|what is it like (there|where you)|who else is from)\b/],
   ['draw', /\b(the draw|were you (chosen|drawn|picked|called)|did you (volunteer|step forward|get (chosen|picked|drawn))|when they (called|read|drew) (your|my) name|how did they (pick|choose))\b/],
   ['pack', /\b(the pack|(the )?(strong|trained) ones|the group|who is (together|teaming|working together)|hunting (together|in a group)|careers?)\b/],
@@ -133,7 +134,7 @@ const L = {
   deadnone: { any: ['Nobody yet, that I know of. Give it time.', 'Not one so far. That won’t last.'] },
   alive: { any: ['As far as I know, {x} is still out there.', 'I haven’t heard anything about {x}. So alive, I suppose.', '{x} was fine the last time I saw anything.'] },
   count: { any: ['I’ve counted {n} gone. So {m} of us left.', '{n} so far. That leaves {m}, and you and me are two of them.'] },
-  count0: { any: ['All of us, as far as I know. Twenty.', 'Nobody’s gone yet. I’ve been listening.'] },
+  count0: { any: ['All of us, as far as I know. Twenty-four.', 'Nobody’s gone yet. I’ve been listening.'] },
   seenone: { any: ['I saw {x} {d}. {ago}.', '{x} was {d}. {ago}. Moving, not resting.', '{ago} I saw {x}, {d}. I went the other way.'], quiet: ['{x}. {d}. {ago}.'], scared: ['{x}! {x} was {d}! {ago}. I just ran.'] },
   seenow: { any: ['{x} is right over there. Don’t look round.', 'I can see {x} from here. {d}. Keep your voice down.'] },
   seennot: { any: ['I haven’t seen {x} since it started.', 'No. I don’t know where {x} is. That worries me.'] },
@@ -175,11 +176,12 @@ const L = {
   trustno: { any: ['Everybody says that.', 'I’d like to believe you.', 'Then show me. Don’t tell me.'], hard: ['Your word’s worth nothing out here.', 'We’ll see.'] },
   age: { any: ['{a}. Too young for this. So’s everyone.', 'I’m {a}. I had a birthday not long ago. It was a good one, too.', '{a}. How old are you?'], quiet: ['{a}.'] },
   name: { any: ['{me}. I’m from {town}. And you’re {you}. I know. I’ve been learning everybody’s name.', '{me}. We have met, you know.', 'I’m {me}. You can call me that. Most people here just point.'] },
-  townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}'] },
+  townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}', '{town}. {games}'] },
+  homethink: { any: ['{town}? {games}'] },
   nopeople: { any: ['There’s nobody else from {town} left, as far as I know.', 'It’s just me now, from {town}.'] },
   mates: { any: ['{x} is from {town} too. I used to see {xhim} around. It makes this harder.', '{x} and me, we’re both from {town}. We don’t talk about it.'] },
   signed: { any: ['I signed for it. {why}', 'Nobody drew me. I put my name down against what we owed. {why}'] },
-  sent: { any: ['They voted. The whole town. I watched the hands go up.', 'My town picked me. I could tell you exactly who put their hand up.', 'I got sent. People I’ve known all my life, and they couldn’t look at me after.'], hard: ['They voted for me. If I get home, I’ve got a list.'] },
+  sent: { any: ['They voted. The whole district. I watched the hands go up.', 'My district picked me. I could tell you exactly who put their hand up.', 'I got sent. People I’ve known all my life, and they couldn’t look at me after.'], hard: ['They voted for me. If I get home, I’ve got a list.'] },
   packnames: { any: ['{x} and {y} left the doors together. Stay out of their way.', '{x}’s lot. They were agreed before we ever came out here.'], scared: ['{x} and {y}. They’re hunting together. I heard them laughing.'] },
   packme: { any: ['Yeah, I’m with {x}. So think about what you do next.', 'You’ve been counting us. That’s smart.'], sly: ['Me? With {x}? Who told you that?'] },
   packover: { any: ['That group’s finished. They turned on each other.', 'They broke up. I wouldn’t relax, though. They’re just hunting one at a time now.'] },
@@ -199,7 +201,7 @@ const L = {
   love: { any: ['Oh. That’s... not what I expected you to say.', 'Don’t. Please. One of us is going to have to live with this.', 'You pick your moments. Ask me again if we’re both alive tomorrow.'], hard: ['Is that supposed to stop me?', 'You’re very strange. Don’t stop, though.'], warm: ['That’s the nicest thing anyone’s said to me in this place.', 'I like you too. I wish I’d met you anywhere else.'], sly: ['Careful. The cameras love that sort of thing.'], quiet: ['...Oh.', 'I don’t know what to say to that.'] },
   nice: { any: ['Thank you. I needed that today.', 'Do you think so?', 'You’re not so bad yourself.'], hard: ['Flattery won’t save you.', 'I know.'], warm: ['Stop it. Thank you.', 'You’ve no idea how much that helps.'], sly: ['Go on. Don’t stop there.'], quiet: ['Thanks.'], scared: ['Really? I don’t feel like it.'] },
   rude: { any: ['Say that again when it matters.', 'Is that supposed to hurt? I’ve had worse from my own family.', 'Nice. Really nice.'], hard: ['Come here and say it.', 'Keep talking. I’m enjoying this.'], warm: ['You don’t mean that. You’re frightened.', 'That was a horrible thing to say.'], sly: ['And yet you keep talking to me.'], quiet: ['...', 'Fine.'], scared: ['Why would you say that?'] },
-  joke: { any: ['Twenty people walk into a forest. That’s it. That’s the joke.', 'My brother knows a hundred jokes. I know the ends of about four.', 'What did the tree say to the climber? Nothing. It’s a tree. I’m so tired.', 'I was going to tell you one about the food here, but you’ve suffered enough.'] },
+  joke: { any: ['Twenty-four people walk into a forest. That’s it. That’s the joke.', 'My brother knows a hundred jokes. I know the ends of about four.', 'What did the tree say to the climber? Nothing. It’s a tree. I’m so tired.', 'I was going to tell you one about the food here, but you’ve suffered enough.'] },
   sing: { any: ['I only know the one my mother sang, and I’d cry. So, no.', 'Not here. Sound carries. Maybe if we get out.', 'I can whistle. Badly. It scares the birds.'] },
   tell: { any: ['Something true? I hid my own letter from my family for two days.', 'When I was small I thought the dam was the edge of the world. I wasn’t far wrong.', 'I keep thinking about toast. Just hot toast. That’s all there is in my head.', 'I counted the steps from the bus to the door. Forty-one. I don’t know why I’m telling you that.', 'I’ve never been this far from {town} before. I always wanted to travel. Ha.', 'I once got lost for a whole day, two streets from my house. So don’t follow me.'] },
   plan: { any: ['Water first. Then somewhere high before it gets dark.', 'We keep moving. Whoever sits still gets found.', 'Let’s get off the open ground and then think.', 'Find food, stay out of sight, and let the others wear each other out.'] },
@@ -240,8 +242,6 @@ const L = {
   far: { any: ['What? Come closer!', 'I can’t hear you!'] },
   enough: { any: ['I don’t want to talk any more. Not now.', 'That’s enough. I need to think.', 'Let’s stop there. We’ve been standing here too long.'] },
 };
-/** Where people come from, by the kind of life they know. The towns themselves belong to js/show-draw.js; these are the fallback until it is there. */
-export const TOWNS = { fight: ['Hask', 'Stone dust and soldiers. You learn to keep your chin down.'], hunt: ['Orrin Fell', 'Hills, dogs, and nobody for miles. I didn’t know I liked it.'], water: ['Sallowmere', 'Boats and nets. Everything smells of fish, and you stop noticing.'], height: ['Tarn Rigg', 'Timber and cable. You can hear the saws in your sleep.'], city: ['Lowgate', 'It’s loud, and it never gets dark. I can’t sleep without the noise.'] };
 // Everyday subjects. Whatever you bring up, they have something of their own to say about it, and often want to know about you.
 const T = [
   ['dog', /\b(dogs?|cats?|pets?|puppy|horses?)\b/, ['We had a dog that ate a whole boot once. The whole boot.', 'I miss having an animal about. They don’t want anything from you.'], 'Have you got a dog at home?'],
@@ -309,7 +309,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
     if (asked && (!o.id || o.soft || o.id === 'person') && !o.q) { const h = HEARD[asked.subj], yn = rd?.said || (/\b(no|not|never|nothing|nobody)\b/.test(o.t) ? 'no' : /\b(yes|yeah|yep|sure|a bit|little)\b/.test(o.t) ? 'yes' : ''); w.trustBy(rd?.top === 'cold' || rd?.top === 'evasive' ? -.02 : .05, 'talked'); if (asked.subj === 'rival' && x && live && w.dead(o.x)) return fin(S('xdead')); if (h && yn) return fin(h[yn]); if (chat && rd) { const m = chat.more?.(rd, asked), said_ = chat.react(rd, asked, r); if (m && (conv.asks || 0) < 6) { out.ask = m; conv.asks = (conv.asks || 0) + 1; } return fin(said_); } }
     const order = (kind, k) => { if (!live) return S('orderpre'); if (!w.ally()) return S(kind === 'run' || kind === 'hide' ? 'behind' : 'notyours'); w.order(kind, o); return S(k); };
     switch (o.id) {
-      case 'hello': return fin(S(foe() ? 'hello_foe' : conv.n > 2 ? 'again' : 'hello'));
+      case 'homethink': return fin(S('homethink', { games: w.town?.games || '' })); case 'hello': if (conv.n < 2 && !foe() && w.town?.hello && rng() < .45) return fin(w.town.hello); return fin(S(foe() ? 'hello_foe' : conv.n > 2 ? 'again' : 'hello'));
       case 'bye': out.end = true; return fin(S(live ? 'bye' : 'bye_pre'));
       case 'quiet': w.hush?.(); return fin(S('quiet'));
       case 'giveup': { if (!live) return fin(S('nofight')); if (!foe()) return fin(S('noneed')); const d = w.deal('surrender'); return fin(d.ok ? S('truceyes') : S('truceno')); }
@@ -326,7 +326,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'heal': { if (!live) return fin(chat ? S('hurtno') : S('hurtno')); const h = w.hurt(); if (!h) return fin(S('hurtno')); if (tr() < -.05 || foe()) return fin(S('hurtlie')); return fin(S('hurtbad', { p: h })); }
       case 'imhurt': { if (!live) return fin(S('helppre')); if (foe() || !w.ally() && tr() + warmth * .5 < .22) return fin(S('helpno')); const g = w.has('med') && w.give('med', true); w.trustBy(.03, 'asked for help'); return fin(g ? S('helpyou', { i: g }) : S('helptalk')); }
       case 'who_dead': { if (!live) return fin(chat ? pick(T.find(a => a[0] === 'death')[2]) : S('time')); const d = w.last(); if (!d) return fin(S('deadnone')); if (d.mine) return fin(S('deadme', { x: d.x })); if (d.how === 'saw') return fin(S('deadsaw', { x: d.x })); if (d.how === 'word') return fin(S('deadword', { x: d.x })); if (d.how === 'told') return fin(S('deadheard', { x: d.x })); if ((r.temper?.honesty ?? .6) < .4 && tr() < .3 && d.guess) return fin(S('deadlie', { x: d.guess })); return fin(S('deaddont', { f: w.friend?.() || 'anyone I know' })); }
-      case 'how_many': { if (!live) return fin(S('count0')); const n = w.tolls(); return fin(n ? S('count', { n: n > 12 ? 'about ' + n : n, m: 20 - n }) : S('count0')); }
+      case 'how_many': { if (!live) return fin(S('count0')); const n = w.tolls(); return fin(n ? S('count', { n: n > 12 ? 'about ' + n : n, m: 24 - n }) : S('count0')); }
       case 'is_dead': case 'person': { if (o.x === r.id) return fin(S('xself')); const gone = live && w.dead(o.x); if (o.id === 'is_dead') { if (gone) return fin(S(gone === 'saw' ? 'deadsaw' : gone === 'word' ? 'deadword' : 'deadheard')); return fin(S(live ? 'alive' : 'seenpre')); } if (gone) return fin(S('xdead')); const l = w.likes(o.x), k = best(x); return fin(l > .2 ? S('xfriend') : l < -.15 ? S('xfoe') : k && rng() < .75 ? S('xskill', { s: SK[k] }) : S('xdunno')); }
       case 'seen': { if (!live) return fin(x ? S('seenpre') : S('seenpre', { x: w.friend?.() || 'Everybody' })); if (tr() < -.25) return fin(S('seenwont')); if (x && w.dead(o.x)) return fin(S('xdead')); const g = w.seen(o.x, o); if (!g) return fin(S(x ? 'seennot' : 'seenno')); const y = w.person(g.id); return fin(say(g.now ? 'seenow' : 'seenone', c, pro(y, { d: g.dir, ago: g.ago }))); }
       case 'news_dead': { if (o.x === r.id) return fin(S('xself')); const k = live && w.dead(o.x); if (!live) return fin(S('toldalive')); if (k) return fin(S('toldknew')); const b = w.believe('dead', o); return fin(S(b === false ? 'toldalive' : b ? 'tolddead' : 'tolddoubt')); }
@@ -344,7 +344,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'thanks': w.trustBy(.02, 'thanked'); return fin(S('thanks'));
       case 'trustme': { const ok = tr() + warmth * .4 > .32; w.trustBy(ok ? .06 : .02, 'promised'); w.vow?.(rd); return fin(S(ok ? 'trustyes' : 'trustno')); }
       case 'howold': return fin(S('age')); case 'name': return fin(S('name'));
-      case 'town': { const m = w.mates?.() || []; if (/\bwho else\b/.test(o.t)) return fin(m.length ? say('mates', c, pro(m[0], { town: w.town.name })) : S('nopeople')); return fin(S('townlive', { life: w.town?.life || '' })); }
+      case 'town': { const m = w.mates?.() || []; if (/\bwho else\b/.test(o.t)) return fin(m.length ? say('mates', c, pro(m[0], { town: w.town.name })) : S('nopeople')); return fin(S('townlive', { life: w.town?.life || '', games: w.town?.games || '' })); }
       case 'draw': return fin(w.how1 === 'sent' ? S('sent') : w.how1 === 'signed' ? S('signed', { why: w.why || '' }) : !w.how1 && w.why && rng() < .5 ? S('stepped', { why: w.why }) : S('drawn'));
       case 'price': { const p = w.price?.(); return fin(!p ? S('priceno') : p.you ? S('priceyou') : p.me ? S('priceme') : S('pricex', { x: p.x, xhim: p.him })); }
       case 'coach': return fin(S('coachq'));

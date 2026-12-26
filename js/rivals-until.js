@@ -2,7 +2,7 @@
 // counts it down for both of you. Honest people stop at the number and say so. Others have already decided to stop a little sooner, and do not say so.
 import { card } from './rivals-watch.js';
 export const STEPS = [12, 8, 6, 4, 3], CLEAN = 90; // numbers people offer; seconds nobody touches the other after a clean parting
-const WORD = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], big = n => { const w = WORD[n] || String(n); return w[0].toUpperCase() + w.slice(1); };
+const WORD = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three'], big = n => { const w = WORD[n] || String(n); return w[0].toUpperCase() + w.slice(1); };
 export function createUntil(G, R, X, M) {
   const rnd = () => G.rng(); let n = 0, early = new Map(), pend = null, parting = []; const P = () => R.player, tell = (r, s) => { r.mind.sayT = -99; R.say(r, 'hint', null, 1, s); }, near = (r, d) => r.pos.distanceToSquared(P().pos) < d * d;
   const mine = () => R.list.filter(r => r.alive && r.allies.has(P())), U = R.until = { get n() { return n; }, get early() { return early; } };

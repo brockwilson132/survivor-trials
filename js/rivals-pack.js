@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
 import { createStore } from './rivals-store.js';
+import { waysOf } from './districts-ways.js';
 export const SIZE = 3, FEW = 7; // one place is left open: four is the most any group can hold, and the fourth may be you
 export function createPack(G, R, X, V, M) {
   const rnd = () => G.rng(), K = { list: [], broken: false, raids: 0, formed: false, joined: 0, split: new Set(), why: '', end: '', hungry: 0, aloneT: 0 }, spot = new THREE.Vector3(); let tick = 0, been = [], told = 0, shout = 0, askT = 0;
@@ -12,7 +13,7 @@ export function createPack(G, R, X, V, M) {
   /** Together means still allied with at least one of the others. */
   K.together = r => K.has(r) && r.alive && K.list.some(o => o !== r && o.alive && r.allies.has(o));
   /** How much somebody looks like one of them: strong, bold, not gentle, and not already promised to you. */
-  K.fit = r => r.mind.pact || r.mind.loner ? -1 : r.skill.melee * .9 + r.skill.block * .2 + r.temper.nerve * .55 + r.temper.risk * .45 - r.temper.warmth * .5 + (r.looks.muscle || .4) * .3 - (r.age > 50 ? .1 : 0);
+  K.fit = r => r.mind.pact || r.mind.loner ? -1 : r.skill.melee * .9 + r.skill.block * .2 + r.temper.nerve * .55 + r.temper.risk * .45 - r.temper.warmth * .5 + (r.looks.muscle || .4) * .3 + (waysOf(r.district)?.trains ? .16 : -.04); // the districts that train their children have always hunted together
   K.open = () => { K.pick(); store.open(); };
   K.pick = () => { K.list = [...R.list].map(r => [r, K.fit(r) + rnd() * .55]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, SIZE).map(x => x[0]); K.broken = false; K.formed = K.list.length > 1; been = []; told = 0; if (!K.formed) return;
     for (let i = 1; i < K.list.length; i++) R.ally(K.list[0], K.list[i]);
@@ -33,7 +34,7 @@ export function createPack(G, R, X, V, M) {
   const LINES = ['Spread out. Look up as well.', 'Somebody has been drinking here.', 'We can wait longer than you can!', 'That bark is wet. They climbed.', 'Come out and it will be quick!', 'Quiet. No. Go on.', 'Leave the small ones. They starve by themselves.', 'Who had this place last year?'];
   const enough = () => R.alive > FEW && !R.gather, near = (a, b, d) => a.pos.distanceToSquared(b.pos) < d * d;
   /** Somebody strong they come across is asked in, not cut down, while there is a place free. You are never asked this way: you ask them. */
-  function recruit(L) { if (L.length >= SIZE || R.now < askT) return; for (const r of L) for (const k of r.mind.know) { const a = k.a; if (!a.mind || !a.alive || !(k.see || R.now - k.t < 12) || k.d > 40 || K.list.includes(a) || a.allies.size || a.sleeping || a.yielding || r.mind.grudge[a.ix] > .5 || a.mind.grudge[r.ix] > .5 || K.fit(a) < .3) continue;
+  function recruit(L) { if (L.length >= SIZE || R.now < askT) return; for (const r of L) for (const k of r.mind.know) { const a = k.a; if (R.minds?.will(r) || !a.mind || R.minds?.will(a) || !a.alive || !(k.see || R.now - k.t < 12) || k.d > 40 || K.list.includes(a) || a.allies.size || a.sleeping || a.yielding || r.mind.grudge[a.ix] > .5 || a.mind.grudge[r.ix] > .5 || K.fit(a) < .3) continue;
       askT = R.now + 15; if (rnd() > .5 + a.temper.risk * .4 + (1 - a.temper.honesty) * .2) continue; if (r.mind.fight?.foe === a) R.endFight(r); if (a.mind.fight?.foe === r) R.endFight(a); if (!R.ally(r, a)) continue; for (const o of [r, ...r.allies]) if (o !== a && o.mind && K.list.includes(o)) for (const [p, q] of [[o, a], [a, o]]) { p.mind.trust[q.ix] = Math.max(p.mind.trust[q.ix], .25); p.mind.turn[q.ix] = 0; }
       K.list.push(a); K.joined++; R.say(r, 'raid', null, 1, 'You. You are better with us than under us.'); G.events.emit('pack', { state: 'joined', list: living(), who: a }); return; } }
   /** Lost in the dark, or cut by a friend's bad swing, is not the same as leaving. They find each other again. */
@@ -43,7 +44,7 @@ export function createPack(G, R, X, V, M) {
   function hold() { const L = living().filter(r => !K.split.has(r.id)); if (!L.length) return fall('dead'); recruit(L); mend(L);
     if (L.length < 2) { if (!enough()) return fall('dead'); K.aloneT ||= R.now; if (R.now - K.aloneT > 270) fall('dead'); return; } K.aloneT = 0;
     K.hungry = short(L) ? (K.hungry || 0) + 2 : 0; const starving = K.hungry > 60 && R.now > R.t0 + 600;
-    if (enough() && !starving) { for (const r of L) for (const o of L) if (o !== r && r.allies.has(o)) { r.mind.turn[o.ix] = Math.min(r.mind.turn[o.ix], .4); if (r.mind.turnOn === o) r.mind.turnOn = null; } return; }
+    if (enough() && !starving) { for (const r of L) for (const o of L) if (o !== r && r.allies.has(o)) { r.mind.turn[o.ix] = Math.min(r.mind.turn[o.ix], .4); if (r.mind.turnOn === o && !R.minds?.will(r)) r.mind.turnOn = null; } return; }
     K.why = starving ? 'hunger' : 'few'; const w = L.reduce((b, r) => r.temper.honesty < b.temper.honesty ? r : b), o = L.filter(x => x !== w && w.allies.has(x)).sort((a, b) => M.strength(b) - M.strength(a))[0]; if (o) w.mind.turn[o.ix] = cl(w.mind.turn[o.ix] + .035, 0, 1.2); else if (!L.some(r => K.together(r))) fall('apart'); }
   function fall(why, by) { if (K.broken) return; K.broken = true; K.end = why; G.events.emit('pack', { state: 'broken', list: K.list, why, by: by || null }); }
   G.events.on('betray', ({ a, b }) => { if (K.broken || !K.list.includes(a) || !K.list.includes(b)) return; K.split.add(a.id); fall(K.why === 'hunger' ? 'hunger' : 'betrayal', a); });

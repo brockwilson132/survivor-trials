@@ -1,0 +1,37 @@
+// What your district does for you, and against you. The words and numbers are in districts-ways.js; this makes them count: how the city starts out seeing you,
+// who you already trust or cannot forgive, what a district sends to somebody who was kind to one of theirs, and what it costs to kill your own.
+import { DISTRICTS, byN, label } from './districts.js';
+import { waysOf } from './districts-ways.js';
+export const STAND = .45; // a district the city has no opinion about
+/** 1 for an ordinary place. The poor pay more for everything they are sent, and are taken to heart faster. */
+export const priceOf = n => 1.1 - ((waysOf(n)?.stand ?? STAND) - .1) * .25, heartOf = n => 1.18 - (waysOf(n)?.stand ?? STAND) * .4;
+const MOST = 2; // gifts from grateful districts in one match
+export function createHome(G, S) {
+  const E = G.events, me = () => G.player?.actor, all = () => G.match?.actors || [], rivals = () => G.rivals?.list || [], live = () => G.state === 'play' && !G.match?.locked, later = []; let F, clock = 0, near = 0, painted = false;
+  const fresh = () => ({ sent: [], tokens: [], own: false, spared: [], met: [] }); F = fresh();
+  const wait = (s, f) => later.push([clock + s, f]), partner = a => S.draw?.partner?.(a), speak = (r, text) => { if (!r?.mind || r.alive === false || !text) return; r.mind.sayT = -9; G.rivals.say(r, 'talk', null, 1, text); };
+  const H = { ways: a => waysOf(a?.district), get tokens() { return F.tokens; }, /** What your mentor has worked out for people like you. */ get counsel() { return waysOf(me()?.district)?.plan || null; }, get keepsake() { const t = waysOf(me()?.district)?.token; return t ? `You may take one thing from home in with you. It is ${t.name}. ${t.why}` : null; }, /** Stands in for a sponsor when a whole district pays for something. */ giver: id => { const n = +String(id).replace('home-', ''), d = String(id).startsWith('home-') && byN(n); return d ? { id, name: d.name, kind: 'home', icon: 'heart', color: waysOf(n).look.trim } : null; },
+    /** Once a match, after partners and friends have been settled. */
+    settle() { H.undress(); F = fresh(); later.length = 0; clock = near = 0; for (const a of all()) S.social?.addFavour?.(a, ((waysOf(a.district)?.stand ?? STAND) - STAND) * 14); for (const r of rivals()) { const w = waysOf(r.district); if (!w || !r.mind) continue; for (const o of all()) if (o !== r && o.district === w.grudge.n) r.mind.trust[o.ix] = Math.max(-1, (r.mind.trust[o.ix] || 0) - .12 - r.temper.temper * .08); } },
+    /** Your own district and whoever watches it: said once, over the gate. */
+    seed() { for (const a of all()) { const w = waysOf(a.district); if (w) S.score(a, w.sponsor, 4, 'Home'); } },
+    /** The stylists' one evening: everybody in their district's colors, before the crowd. */
+    dressUp() { painted = true; for (const a of all()) (a.isPlayer ? G.player?.body : a.body)?.paint?.(waysOf(a.district)?.look); const w = waysOf(me()?.district); if (w) wait(3, () => G.ui?.toast?.(`They have dressed you as ${byN(w.n).name}: ${w.look.words[0].toLowerCase() + w.look.words.slice(1)}`, { icon: 'person', col: '#f0a636', seconds: 7 })); },
+    undress() { if (!painted) return; painted = false; for (const a of all()) (a.isPlayer ? G.player?.body : a.body)?.paint?.(null); },
+    reset() { F = fresh(); later.length = 0; clock = 0; },
+    update(dt) { if (G.paused) return; clock += dt; for (let i = later.length - 1; i >= 0; i--) if (later[i] && later[i][0] <= clock) later.splice(i, 1)[0][1](); if (clock > near && live()) { near = clock + 1; const a = me(), p = partner(a); if (p?.mind && p.alive !== false && a.alive && !p.mind.fight && !p.sleeping && !p.lastWords && (p.mind.grudge[a.ix] || 0) < .4 && p.mind.know?.[a.ix]?.see && p.pos.distanceToSquared(a.pos) < 120) { const l = H.meets(p, a); if (l) { p.mind.lookAt = a; speak(p, l); } } } } };
+
+  /** Bread from strangers. A district sends something, once, to somebody who was kind to one of theirs. */
+  function send(n, why) { const w = waysOf(n), a = me(), d = byN(n); if (!w || F.sent.includes(n) || F.sent.length >= MOST) return; F.sent.push(n); wait(why === 'farewell' ? 34 : 50, () => { if (!live() || !a?.alive) return; const defs = G.items?.defs || {}, s = H.giver('home-' + n), items = w.loss.items.filter(i => defs[i]); S.gift(a, s, items, { from: s, lines: [w.loss.say, label(d.n)] }); S.say?.(`That one is not from a sponsor. ${d.name} sent it.`, true); S.social?.addFavour?.(a, 5, 'a district thanked you'); }); }
+  E.on('farewell', ({ actor: r, by }) => { if (!by?.isPlayer || !r?.district) return; const w = waysOf(r.district), mine = r.killer?.isPlayer; if (!F.tokens.includes(r.id)) { F.tokens.push(r.id); wait(4.5, () => G.ui?.toast?.(`You took ${r.short}’s keepsake: ${w.token.name}`, { icon: 'hand', col: '#93bd5c', seconds: 5 })); } if (!mine && r.district !== me()?.district) send(r.district, 'farewell'); });
+  E.on('mercy', ({ actor: r, by }) => { if (!by?.isPlayer || !r?.district || F.spared.includes(r.district)) return; F.spared.push(r.district); const d = byN(r.district), p = partner(r); S.social?.addFavour?.(me(), 3, 'spared one of theirs'); wait(7, () => live() && S.say?.(`They are on their feet in ${d.name}.`)); if (p?.mind && p.alive !== false) { p.mind.trust[me().ix] = Math.min(1, p.mind.trust[me().ix] + .12); if (r.district !== me()?.district && r.temper?.warmth > .5) send(r.district, 'mercy'); } });
+  E.on('death', ({ actor: a, by }) => { if (!live() || !a?.district || a.isPlayer) return; const w = waysOf(a.district), p = partner(a);
+    if (by?.isPlayer) { if (a.district === me()?.district) { if (!F.own) { F.own = true; S.social?.addFavour?.(me(), -14, 'killed your own partner'); wait(10, () => S.draw?.say?.('That was ours. You and I both know it. I will keep sending what I can. Do not ask me to talk.')); } } else if (!a.mind?.fight && !a.yielding) S.social?.addFavour?.(me(), -2, 'their district saw it'); }
+    if (p?.mind && p.alive !== false && p !== by) { if (by && by !== p) p.mind.grudge[by.ix] = Math.min(1, (p.mind.grudge[by.ix] || 0) + (p.pos.distanceToSquared(a.pos) < 900 ? .35 : 0)); if (p.pos.distanceToSquared(a.pos) < 160 && !p.mind.fight) wait(3.2, () => { if (!p.mind.fight) speak(p, w.rite.say); }); } });
+  /** Bringing somebody the thing their partner carried. Any word you say to them is enough: it is in your hand. */
+  E.on('talked', ({ rival: r }) => { if (!live() || !r?.district) return; const p = all().find(a => a !== r && a.district === r.district); const i = p ? F.tokens.indexOf(p.id) : -1; if (i < 0) return; F.tokens.splice(i, 1); const w = waysOf(r.district), mine = p.killer?.isPlayer; S.social?.addTrust?.(r, mine ? .1 : .4, 'brought the keepsake'); G.rivals?.kin?.add?.(r, mine ? .05 : .3, 'brought the keepsake'); wait(2.6, () => speak(r, mine ? `Where did you get that? Where did you get it?` : `That’s ${p.short}’s. ${w.token.why} Thank you.`)); G.ui?.toast?.(`You gave ${r.short} ${w.token.name}`, { icon: 'hand', col: '#93bd5c', seconds: 5 }); });
+  /** The first time somebody from the grudge district, or your own, is close enough to say something. */
+  H.meets = (r, a) => { const w = waysOf(r?.district), k = r?.id + (a?.id || ''); if (!w || !a || F.met.includes(k)) return null; const l = a.district === r.district ? w.partner : a.district === w.grudge.n ? w.foe : null; if (l) F.met.push(k); return l; };
+  G.save?.register?.('home', { version: 1, save: () => ({ ...F }), load(d) { F = { ...fresh(), ...d }; } });
+  return H;
+}
