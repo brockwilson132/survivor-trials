@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createRig, pose0 } from './creatures-rig.js';
 import { createBrain, TRAITS } from './creatures-ai.js';
 import { createSmall } from './creatures-small.js';
+import { createWasps } from './creatures-wasps.js';
 import { QUAD } from './creatures-models.js';
 import { addWound } from './survival-vitals.js';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, NAMES = { boar: 'Boar', wolf: 'Wolf', deer: 'Deer', snake: 'Viper', bird: 'Grouse', fish: 'Trout', leech: 'Leeches' }, SMALL = { bird: 1, fish: 1, leech: 1 };
@@ -66,8 +67,9 @@ export function create(G) {
 
   C.init = async () => { rig = createRig(G); C.rig = rig; brain = createBrain(G, C); small = createSmall(G, C, brain, rig); rig.warm(); const ev = G.events; ev.on('noise', d => { if (d.kind !== 'smoke' && d.kind !== 'birds') C.noise(d.pos, d.loudness, d.by); }); ev.on('siren', () => { C.alarm = 40; }); ev.on('surge', () => { C.alarm = 60; }); };
   C.populate = () => { const p = new THREE.Vector3(); C.clear(); pack(place('wolf', p), 3); C.spawn('boar', place('boar', p), 2); C.spawn('snake', place('snake', p)); C.spawn('snake', place('snake', p)); C.spawn('deer', place('deer', p), 2); for (const k of ['bird', 'bird', 'fish', 'fish', 'fish', 'leech']) { small.site(k, G.rng, p); group(k, p); } };
-  C.reset = () => { if (!rig) return; C.clear(); if (!G.world && !C.standIns.length && !G.params.has('zoo')) return; C.populate(); };
-  C.update = dt => { if (!rig) return; C.alarm = Math.max(0, C.alarm - dt); brain.frame(); brain.packs(packs, dt); let corpses = 0;
+  const wasps = C.wasps = createWasps(G);
+  C.reset = () => { wasps.reset(); if (!rig) return; C.clear(); if (!G.world && !C.standIns.length && !G.params.has('zoo')) return; C.populate(); };
+  C.update = dt => { wasps.update(dt); if (!rig) return; C.alarm = Math.max(0, C.alarm - dt); brain.frame(); brain.packs(packs, dt); let corpses = 0;
     for (let i = list.length - 1; i >= 0; i--) { const c = list[i]; if (c.group) { rig.advance(c, dt); continue; } if (c.alive) { if (c.bleed) { c.hp -= c.bleed * dt; c.bleed *= Math.exp(-dt / 45); if (c.bleed > .002 && Math.random() < dt * c.bleed * 90) G.world?.decal?.(c.pos, UP, 'blood', .12 + Math.random() * .15); if (c.hp <= 0) { die(c, c.by, 'blood loss'); continue; } } brain.update(c, dt); } else { corpses++; if (c.p.dead < 1) { c.p.dead = Math.min(1, c.p.dead + dt * 1.7); c.p.jaw *= .9; c.p.crouch *= .9; c.p.graze *= .9; c.p.lunge *= .8; c.p.howl *= .8; c.p.shake = 0; c.p.paw = 0; if (c.p.dead >= 1) G.world?.decal?.(c.pos, UP, 'blood', .9); } const g = brain.H(c.pos.x, c.pos.z), lv = brain.level(c.pos.x, c.pos.z), y = Math.max(g, lv - .25); if (Math.abs(y - c.pos.y) > .01) { c.pos.y += (y - c.pos.y) * Math.min(1, dt * 5); c.settled = false; if (lv > g + .3) { const f = G.water?.flow?.(c.pos.x, c.pos.z); if (f) { c.pos.x = clamp(c.pos.x + (f.x || 0) * dt * .5, -125, 125); c.pos.z = clamp(c.pos.z + (f.z || f.y || 0) * dt * .5, -112, 125); } } } if (corpses > 8 && G.time - c.diedAt > 90 && unseen(c.pos)) { remove(c); continue; } } rig.advance(c, dt); }
     small.update(groups, dt); for (const g of groups) if (g.kind === 'leech') for (const m of g.m) rig.advance(m, dt); rig.render(G.time); };
   const UP = new THREE.Vector3(0, 1, 0); return C;

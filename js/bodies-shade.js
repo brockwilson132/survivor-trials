@@ -13,7 +13,19 @@ let NT; export function noiseTex() {
     d[i] = min(255, max(0, (a / 1.06 - .5) * 300 + 128)); d[i + 1] = min(255, max(0, (F(x, y) * .5 + W[y * N + x] * .5) * 255)); d[i + 2] = min(255, max(0, (b / .94 - .5) * 300 + 115)); d[i + 3] = 128 + 60 * Math.sin(x * Math.PI / 4) + 60 * Math.sin(y * Math.PI / 4) * (((x >> 3) + (y >> 3)) & 1 ? 1 : -1) * .8; }
   NT = new THREE.DataTexture(d, N, N); NT.wrapS = NT.wrapT = THREE.RepeatWrapping; NT.magFilter = THREE.LinearFilter; NT.minFilter = THREE.LinearMipmapLinearFilter; NT.generateMipmaps = true; NT.anisotropy = 4; NT.needsUpdate = true; return NT;
 }
-let DT; function digits() { if (DT) return DT; const c = document.createElement('canvas'); c.width = 640; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 640, 96); x.fillStyle = '#fff'; x.font = '700 92px "Arial Narrow",Arial,sans-serif'; x.textAlign = 'center'; for (let i = 0; i < 10; i++) x.fillText(i, i * 64 + 32, 82, 52); DT = new THREE.CanvasTexture(c); DT.anisotropy = 4; return DT; }
+// Badges, after the digits in the strip and in the order of BADGES in uniform.js. Each is 64 wide and 96 high but worn square, so they are drawn in a unit box.
+function badges(x) {
+  const P = (...a) => { x.beginPath(); a.forEach(([u, v], i) => i ? x.lineTo(u, v) : x.moveTo(u, v)); x.closePath(); x.fill(); }, S = w => { x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#fff'; };
+  const draw = [
+    () => { S(.11); for (const y of [.30, .52, .74]) { x.beginPath(); for (let i = 0; i <= 24; i++) x.lineTo(.12 + i / 24 * .76, y - .075 * Math.sin(i / 24 * Math.PI * 4)); x.stroke(); } },
+    () => { P([.06, .84], [.40, .16], [.56, .48], [.66, .34], [.94, .84]); },
+    () => { x.beginPath(); x.moveTo(.5, .06); x.quadraticCurveTo(1, .42, .5, .80); x.quadraticCurveTo(0, .42, .5, .06); x.fill(); S(.08); x.beginPath(); x.moveTo(.5, .74); x.lineTo(.5, .94); x.stroke(); },
+    () => { x.beginPath(); x.arc(.5, .5, .20, 0, 7); x.fill(); S(.08); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); x.beginPath(); x.moveTo(.5 + c * .30, .5 + s * .30); x.lineTo(.5 + c * .42, .5 + s * .42); x.stroke(); } },
+    () => { x.beginPath(); x.moveTo(.52, .06); x.bezierCurveTo(.60, .30, .90, .44, .80, .70); x.bezierCurveTo(.72, .96, .28, .96, .20, .70); x.bezierCurveTo(.14, .52, .30, .44, .34, .30); x.bezierCurveTo(.42, .36, .54, .28, .52, .06); x.fill(); },
+    () => { S(.12); x.beginPath(); x.arc(.5, .5, .34, 0, 7); x.stroke(); }];
+  draw.forEach((f, i) => { x.save(); x.translate((10 + i) * 64 + 3, 4); x.scale(58, 88); f(); x.restore(); });
+}
+let DT; function digits() { if (DT) return DT; const c = document.createElement('canvas'); c.width = 1024; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 96); x.fillStyle = '#fff'; x.font = '700 92px "Arial Narrow",Arial,sans-serif'; x.textAlign = 'center'; for (let i = 0; i < 10; i++) x.fillText(i, i * 64 + 32, 82, 52); badges(x); DT = new THREE.CanvasTexture(c); DT.anisotropy = 4; return DT; }
 
 export const PARS = `
 vec3 bumpN(vec3 p, vec3 n, float h){ vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross(n,a); float d=dot(a,r1),la=length(a),lb=length(b); vec3 g=sign(d)*(clamp(dFdx(h),-.8*la,.8*la)*r1+clamp(dFdy(h),-.8*lb,.8*lb)*r2); return normalize(abs(d)*n-g); }
@@ -33,7 +45,7 @@ if(vK>.5&&vK<1.6){ float ax=abs(h0.x), f=-h0.z, my=uMouth.x, mw=uMouth.y; vec3 d
   vH=h0+vec3(0.,bl*0.,0.); transformed+=d*uHead.w; }` + BODY_VB;
 const FP = `
 varying vec3 vR; varying vec3 vH; varying vec4 vA; varying vec3 vRN; varying float vJ; varying float vK;
-uniform sampler2D uN,uDig; uniform vec4 uHead,uMouth,uFx,uEx,uGeo,uSh,uSt,uEye,uFeat; uniform vec3 uTopC,uLayC,uLegC,uBootC,uSkin,uHairC,uIris; uniform vec4 uW[${MAXW}]; uniform vec4 uWd[${MAXW}]; uniform vec4 uWk[${MAXW}]; uniform int uWn; uniform vec4 uCond; uniform vec4 uMark; uniform mat3 uHM; uniform float uNum; uniform vec4 uFace,uKit; uniform vec3 uTrimC,uBadgeC;
+uniform sampler2D uN,uDig; uniform vec4 uHead,uMouth,uFx,uEx,uGeo,uSh,uSt,uEye,uFeat; uniform vec3 uTopC,uLayC,uLegC,uBootC,uSkin,uHairC,uIris; uniform vec4 uW[${MAXW}]; uniform vec4 uWd[${MAXW}]; uniform vec4 uWk[${MAXW}]; uniform int uWn; uniform vec4 uCond; uniform vec4 uMark; uniform mat3 uHM; uniform float uNum; uniform vec4 uFace,uKit; uniform vec3 uTrimC,uBadgeC,uNumC,uPut;
 float gRough=.85,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.; vec3 gEN=vec3(0.);
 ${PARS}` + BODY_FP;
 // Clothes, skin, eyes and wounds: look-cloth.js and look-skin.js.
@@ -55,7 +67,7 @@ export function bodyMaterial(S, self = false) {
   const u = { uN: { value: noiseTex() }, uDig: { value: digits() }, uHead: { value: V4(...O, hs) }, uMouth: { value: V4(F.my, F.mw, F.lips, { stubble: 1, full: 2, short: 2, goatee: 2 }[P.beard] || 0) }, uFx: { value: V4(0, 0, 0, 0) }, uEx: { value: V4(0, 0, 0, old) },
     uGeo: { value: V4(S.hem, S.sleeveEnd, S.hp[1], S.H) }, uSh: { value: V4(S.sh[0], S.sh[1], S.ad[0], S.ad[1]) }, uSt: { value: V4(TOP[P.top] || 2, LAY[P.layer] || 0, S.open, S.layerSleeve ? 1 : 0) }, uEye: { value: V4(F.ex, F.ez, F.eo, F.tilt) }, uFeat: { value: V4(buzz ? .72 : 1, .0915 + P.K.np * .002, P.top === 'rashguard' ? 0 : P.f ? 2 : 1, (P.brow - .5) * .002 + (P.f ? .0012 : 0)) },
     uTopC: { value: col(P.topColor) }, uLayC: { value: col(P.layerColor) }, uLegC: { value: col(P.legs) }, uBootC: { value: col(P.boots) }, uSkin: { value: skinColor(P.skin) }, uHairC: { value: hc }, uIris: { value: col(P.eyes) },
-    uW: { value: Array.from({ length: MAXW }, () => V4()) }, uWd: { value: Array.from({ length: MAXW }, () => V4()) }, uWk: { value: Array.from({ length: MAXW }, () => V4()) }, uWn: { value: 0 }, uCond: { value: V4(0, 0, 0, -.3) }, uMark: { value: V4(P.marks.includes('freckles') ? 1 : 0, P.marks.includes('sunburn') ? .9 : P.marks.includes('weathered') ? .4 : 0, SCAR[P.marks.find(m => SCAR[m])] || 0, P.f ? .72 : .85) }, uHM: { value: new THREE.Matrix3() }, uNum: { value: 0 }, uKit: { value: V4(0, 0, 0, 0) }, uTrimC: { value: col(0) }, uBadgeC: { value: col(0xffffff) }, uFace: { value: V4((P.f ? .0031 : .0044) * (1 + P.K.bt * .42), P.K.ba, P.K.hd, .0152 + (P.f ? .0006 : 0) + P.K.es * .0011) } }; void has;
+    uW: { value: Array.from({ length: MAXW }, () => V4()) }, uWd: { value: Array.from({ length: MAXW }, () => V4()) }, uWk: { value: Array.from({ length: MAXW }, () => V4()) }, uWn: { value: 0 }, uCond: { value: V4(0, 0, 0, -.3) }, uMark: { value: V4(P.marks.includes('freckles') ? 1 : 0, P.marks.includes('sunburn') ? .9 : P.marks.includes('weathered') ? .4 : 0, SCAR[P.marks.find(m => SCAR[m])] || 0, P.f ? .72 : .85) }, uHM: { value: new THREE.Matrix3() }, uNum: { value: 0 }, uKit: { value: V4(0, 0, 0, 0) }, uTrimC: { value: col(0) }, uBadgeC: { value: col(0) }, uNumC: { value: col(0) }, uPut: { value: new THREE.Vector3() }, uFace: { value: V4((P.f ? .0031 : .0044) * (1 + P.K.bt * .42), P.K.ba, P.K.hd, .0152 + (P.f ? .0006 : 0) + P.K.es * .0011) } }; void has;
   if (self) { u.uNear = { value: new THREE.Vector2(.13, .20) }; u.uStrap = { value: [V4(), V4()] }; }
   Object.assign(u, bodyUniforms(S)); const m = std((self ? 'st-self' : 'st-body') + quality(), { ...(self ? { side: THREE.DoubleSide } : {}), ...(quality() === 'low' ? { defines: { STANDARD: '', LOW: '' } } : {}) }); m.userData.u = u;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + VP).replace('#include <begin_vertex>', VB);

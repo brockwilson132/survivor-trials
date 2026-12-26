@@ -1,26 +1,28 @@
-// What everyone in the trials wears. One uniform for all twenty and the player; an arena may set its own as G.arena.uniform, in the same shape as FOREST.
-// Anything an arena leaves out comes from FOREST, so { colors: { layer: 0x6b5a3c } } is already a whole uniform.
+// What everyone in the trials wears: G.arena.uniform (the shape is described in arena.js), read here by bodies, sleeves and portraits alike.
+// Anything an arena leaves out comes from the forest's, so { colors: { layer: 0x6b5a3c } } is already a whole uniform.
 import { ROSTER } from './rivals-roster.js';
+import { ARENAS } from './arena.js';
 export const TOPS = ['tee', 'henley', 'shirt', 'flannel', 'sweater', 'hoodie', 'rashguard'], LAYERS = ['vest', 'cardigan', 'jacket', 'shell', 'coat'];
 /** How the outer cloth takes the light: [added roughness, wet-looking shine, fuzz]. */
 export const MATERIALS = { canvas: [0, 0, 0], waxed: [-.22, .10, 0], wool: [.05, 0, .9], rubber: [-.36, .22, 0] };
-export const FOREST = {
-  name: 'forest',
-  cut: { top: 'tee', layer: 'shell' },      // top: one of TOPS. layer: one of LAYERS, or null for no jacket
-  material: 'waxed',                         // one of MATERIALS
-  colors: { top: 0x23282a, layer: 0x3d473f, legs: 0x35342d, boots: 0x231d19, trim: 0xb4622a, badge: 0xd8d2c2 }, // trim: shoulders and a band round each arm
-  badge: 'number',                           // 'number' (chest, sleeves and back) or null
-  trim: true,
-};
+/** Badges that can be drawn (bodies-shade.js draws them, in this order after the ten digits). */
+export const BADGES = ['wave', 'peak', 'leaf', 'sun', 'flame', 'ring'];
+export const FOREST = ARENAS[0].uniform;
 const seen = new WeakMap(), hex = (v, d) => Number.isFinite(v) ? v : typeof v === 'string' && /^#?[0-9a-f]{6}$/i.test(v) ? parseInt(v.replace('#', ''), 16) : d;
+const places = (v, d) => v == null ? d : Array.isArray(v) ? v : [v];
 function whole(u) {
-  const c = u.cut || {}, k = u.colors || {}, colors = {}; for (const n in FOREST.colors) colors[n] = hex(k[n], FOREST.colors[n]);
-  const w = { name: u.name || 'arena', material: MATERIALS[u.material] ? u.material : FOREST.material, colors, badge: u.badge === undefined ? FOREST.badge : u.badge, trim: u.trim ?? FOREST.trim,
-    cut: { top: TOPS.includes(c.top) ? c.top : FOREST.cut.top, layer: c.layer === null ? null : LAYERS.includes(c.layer) ? c.layer : FOREST.cut.layer } };
-  w.shape = w.cut.top + '/' + (w.cut.layer || ''); w.key = JSON.stringify([w.shape, w.material, colors, w.badge, w.trim]); return w;
+  const c = u.cut || {}, k = u.colors || {}, colors = {}, F = FOREST; for (const n in F.colors) colors[n] = hex(k[n], F.colors[n]);
+  const b = u.badge === undefined ? F.badge : u.badge, n = u.number === undefined || u.number === true ? F.number : u.number;
+  const w = { colors, material: MATERIALS[u.material] ? u.material : F.material, trim: k.trim !== null, // trim: null means no shoulders or arm band
+    cut: { top: TOPS.includes(c.top) ? c.top : F.cut.top, layer: c.layer === null ? null : LAYERS.includes(c.layer) ? c.layer : F.cut.layer },
+    badge: b && BADGES.includes(b.shape ?? F.badge.shape) ? { shape: b.shape ?? F.badge.shape, color: hex(b.color, colors.trim), at: places(b.at, ['chest']) } : null,
+    number: n ? { at: places(n.at, F.number.at), color: hex(n.color, F.number.color) } : null };
+  w.shape = w.cut.top + '/' + (w.cut.layer || ''); w.key = JSON.stringify(w); return w;
 }
 /** The uniform in force now, with every field filled in. shape changes when bodies must be rebuilt, key when anything changes. Do not edit an arena's uniform in place: give it a new object. */
 export function uniformOf(G) { const u = G?.arena?.uniform || FOREST; let w = seen.get(u); if (!w) seen.set(u, w = whole(u)); return w; }
+/** What is worn at a place ('chest', 'back' or 'sleeve') as a cell of the picture strip: 0 nothing, -1 the number, else the badge's cell. */
+export function markAt(w, at) { return w.number?.at.includes(at) ? -1 : w.badge?.at.includes(at) ? 10 + BADGES.indexOf(w.badge.shape) : 0; }
 const NUM = Object.fromEntries(ROSTER.map((r, i) => [r.id, i + 1]));
 /** The number someone wears, 1 to 99: their own if they were given one, else their place in the roster. */
 export function numberOf(s) { const n = s?.number ?? s?.looks?.number; if (n > 0) return n % 100 | 0; if (NUM[s?.id]) return NUM[s.id]; let h = 7; for (const c of String(s?.id ?? '')) h = h * 31 + c.charCodeAt(0) >>> 0; return 21 + h % 79; }

@@ -5,7 +5,7 @@ import { meshHair } from './bodies-hair.js';
 import { bodyMaterial, hairMaterial, MAXW } from './bodies-shade.js';
 import { I, BASE, ACT, nameOf, ss, cl, lerp } from './bodies-poses.js';
 import { Rig, Ragdoll, capsules, hitRig, PARTS } from './bodies-rig.js';
-import { uniformOf, numberOf, MATERIALS } from './uniform.js';
+import { uniformOf, numberOf, markAt, MATERIALS } from './uniform.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, NB = BONES.length, bi = Object.fromEntries(BONES.map((b, i) => [b, i]));
 const KIND = { cut: 0, pierce: 1, bite: 2, blunt: 3, burn: 4, cold: 3, bandage: 5, splash: 6 }, MAIN = { head: 'head', neck: 'neck', chest: 'chest', belly: 'spine', armL: 'uarmL', armR: 'uarmR', handL: 'handL', handR: 'handR', legL: 'thighL', legR: 'thighR', footL: 'footL', footR: 'footR' };
 const a = new V(), b = new V(), c = new V(), d = new V(), q = new Q(), q1 = new Q(), m = new THREE.Matrix4(), inv = new THREE.Matrix4(), ONE = new V(1, 1, 1), bx = new V(), YQ = new Q();
@@ -14,10 +14,11 @@ const AIMQ = new Q().setFromAxisAngle(new V(1, 0, 0), -Math.PI / 2);
 export function create(G) {
   const cache = new Map(), live = new Set(), ports = new Map(); let epoch = 0, frame = 0, cam = new V(), jobs = 0;
   const toGeo = g => { const o = new THREE.BufferGeometry(), A = (n, x, s, z) => o.setAttribute(n, new THREE.BufferAttribute(x, s, z)); A('position', g.p, 3); A('normal', g.n, 3, true); if (g.si) { A('skinIndex', g.si, 4); A('skinWeight', g.sw, 4, true); A('aR', g.r, 4, true); } else { A('aR', g.a, 4, true); A('aT', g.t, 2); } o.setIndex(new THREE.BufferAttribute(g.i, 1)); o.boundingSphere = new THREE.Sphere(new V(0, .9, 0), 1.6); return o; };
-  const keyOf = s => { const l = s.looks || s; return (s.id ?? l.seed ?? '') + JSON.stringify([l.sex ?? s.sex, l.age ?? s.age, l.height, l.muscle, l.fat, l.skin, l.hair, l.beard, l.face, l.marks, uniformOf(G).cut, l.hat]); };
+  const cutOf = s => s.own ? (s.looks || s).clothes : uniformOf(G).cut; // own: not a contestant, keeps the clothes in looks (the host)
+  const keyOf = s => { const l = s.looks || s; return (s.id ?? l.seed ?? '') + JSON.stringify([l.sex ?? s.sex, l.age ?? s.age, l.height, l.muscle, l.fat, l.skin, l.hair, l.beard, l.face, l.marks, cutOf(s), l.hat]); };
   // Shapes depend on the cut of the uniform only. Its colors and the number are put on in Body.wear(), so a new color needs no new shape.
-  const plain = s => ({ id: s.id, sex: s.sex, age: s.age, looks: s.looks ? { ...JSON.parse(JSON.stringify(s.looks)), clothes: uniformOf(G).cut } : JSON.parse(JSON.stringify({ height: s.height, muscle: s.muscle, fat: s.fat, skin: s.skin, hair: s.hair, beard: s.beard, eyes: s.eyes, face: s.face, marks: s.marks, clothes: uniformOf(G).cut, hat: s.hat, seed: s.seed })) });
-  const entry = spec => { const key = keyOf(spec); let e = cache.get(key); if (!e) { const S = sculpt(plain(spec)); cache.set(key, e = { key, S, caps: capsules(S), lod: [], pend: false, shape: uniformOf(G).shape }); } return e; };
+  const plain = s => ({ id: s.id, sex: s.sex, age: s.age, looks: s.looks ? { ...JSON.parse(JSON.stringify(s.looks)), clothes: cutOf(s) } : JSON.parse(JSON.stringify({ height: s.height, muscle: s.muscle, fat: s.fat, skin: s.skin, hair: s.hair, beard: s.beard, eyes: s.eyes, face: s.face, marks: s.marks, clothes: cutOf(s), hat: s.hat, seed: s.seed })) });
+  const entry = spec => { const key = keyOf(spec); let e = cache.get(key); if (!e) { const S = sculpt(plain(spec)); cache.set(key, e = { key, S, caps: capsules(S), lod: [], pend: false, shape: spec.own ? '' : uniformOf(G).shape }); } return e; };
   const build = (e, l) => e.lod[l] ||= (() => { const h = meshHair(e.S, l); return { body: toGeo(meshBody(e.S, l)), hair: h && toGeo(h) }; })();
   // Best mesh available now: the exact one if ready, else the simple one while the worker finishes.
   const pick = (e, l) => e.lod[l] ? l : e.pend ? (e.lod[1] && l < 1 ? 1 : (build(e, 2), 2)) : (build(e, l), l);
@@ -46,8 +47,8 @@ export function create(G) {
       this.cur = new Float32Array(I.N); this.from = new Float32Array(I.N); this.tgt = new Float32Array(I.N); this.act = new Float32Array(I.N); this.held = { left: null, right: null }; this.last = new V(); this.seed = (parseInt(S.P.age) * 7.3 + S.H * 31) % 10; if (self) { this.lod = 0; this.mesh.visible = false; this.mesh.castShadow = false; } else this.setLod(2); this.reset();
     }
     /** True when the uniform's cut has changed since this body was made, so it has to be made again. */
-    get stale() { return this.e.shape !== uniformOf(G).shape; }
-    wear() { const w = uniformOf(G), c = w.colors, u = this.u; if (this.worn === w.key) return; this.worn = w.key; u.uTopC.value.set(c.top); u.uLayC.value.set(c.layer); u.uLegC.value.set(c.legs); u.uBootC.value.set(c.boots); u.uTrimC.value.set(c.trim); u.uBadgeC.value.set(c.badge); u.uNum.value = w.badge === 'number' ? this.number : 0; u.uKit.value.set(w.trim ? 1 : 0, ...MATERIALS[w.material]); }
+    get stale() { return !!this.e.shape && this.e.shape !== uniformOf(G).shape; }
+    wear() { if (!this.e.shape) return; const w = uniformOf(G), c = w.colors, u = this.u; if (this.worn === w.key) return; this.worn = w.key; u.uTopC.value.set(c.top); u.uLayC.value.set(c.layer); u.uLegC.value.set(c.legs); u.uBootC.value.set(c.boots); u.uTrimC.value.set(c.trim); u.uNumC.value.set(w.number?.color ?? 0); u.uBadgeC.value.set(w.badge?.color ?? 0); u.uNum.value = this.number; u.uPut.value.set(markAt(w, 'chest'), markAt(w, 'back'), markAt(w, 'sleeve')); u.uKit.value.set(w.trim ? 1 : 0, ...MATERIALS[w.material]); }
     setLod(l) { l = pick(this.e, l); if (this.lod === l) return; this.lod = l; const g = this.e.lod[l]; this.mesh.geometry = g.body; if (this.hair) { this.hair.visible = !!g.hair; if (g.hair) this.hair.geometry = g.hair; } }
     reset() { this.detach(); this.wear(); this.wounds = []; this.hurt = {}; this.rag = null; this.dead = false; this.asleep = false; this.base = 'idle'; this.bT = 9; this.bD = .1; this.action = null; this.aW = 0; this.aT = 0; this.look = null; this.lk = { y: 0, p: 0, ay: 0, ap: 0 }; this.t = this.seed * 9; this.ph = this.seed % 1; this.cph = 0; this.sp = 0; this.vx = 0; this.vf = 1; this.speed = null; this.fear = this.pain = 0; this.talking = false; this.letGo = false; this.drawn = undefined; this.mood = { fear: 0, pain: 0, anger: 0, effort: 0, cold: 0 }; this.face = { x: 0, y: 0, z: 0, j: 0 }; this.talkT = 0; this.blinkT = 2; this.sac = 0; this.gx = this.gy2 = 0; this.kick = [0, 1]; this.limp = 0; this.skip = 0; this.fresh = true; this.work = null; this.slump = 0; this.grow = 0; this.wetT = 0;
       const u = this.u; u.uWn.value = 0; u.uCond.value.set(0, 0, .12, -.12); this.rig.reset(); this.rig.gl = this.rig.gr = this.rig.gh = undefined; this.ctx = { t: 0, sp: 0, ph: 0, cph: 0, stride: 1.4, dx: 0, df: 1, limp: 0, limpSide: 1, seed: this.seed, slump: 0, kick: this.kick, long: false, work: null, chew: 0, sit: false, drawn: undefined }; BASE.idle(this.tgt, this.ctx); this.cur.set(this.tgt); this.solve(0); if (this.hair) this.hair.material.userData.u.uSoak.value = 0; return this; }
@@ -141,7 +142,7 @@ export function create(G) {
     const g = cv.getContext('2d'), im = g.createImageData(W, H), f = v => { v *= .62; v = v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14); return 255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2); }; for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) { const o = (yy * W + x) * 4; for (let c0 = 0; c0 < 3; c0++) { let v = 0; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) v += Math.min(2, px[(((H * 2 - 1 - yy * 2 - j) * W * 2) + x * 2 + i) * 4 + c0]); im.data[o + c0] = f(v / 4); } im.data[o + 3] = 255; } g.putImageData(im, 0, 0); live.delete(B0); B0.dispose(); ports.set(k, cv); return cv; }
 
   // After a change of cut the old shapes go, once nobody wears them and no worker is busy.
-  let shape = uniformOf(G).shape, clear = false; function drop() { let left = false; const used = new Set(); for (const o of live) used.add(o.e); for (const [k, e] of cache) { if (e.shape === shape) continue; if (used.has(e)) { left = true; continue; } for (const l of e.lod) { l?.body.dispose(); l?.hair?.dispose(); } e.self?.dispose(); cache.delete(k); } clear = left; }
+  let shape = uniformOf(G).shape, clear = false; function drop() { let left = false; const used = new Set(); for (const o of live) used.add(o.e); for (const [k, e] of cache) { if (!e.shape || e.shape === shape) continue; if (used.has(e)) { left = true; continue; } for (const l of e.lod) { l?.body.dispose(); l?.hair?.dispose(); } e.self?.dispose(); cache.delete(k); } clear = left; }
 
   const byDist = (x, y) => (x.dist ?? 99) - (y.dist ?? 99);
   const api = {

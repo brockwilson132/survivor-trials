@@ -1,5 +1,5 @@
 // Who is on your side when you are dying. Three days of being watched leave a feeling in each sponsor: what you showed and how you treated
-// people in training, what the high room could not forget, and how you spoke on the telephones. During the match that feeling decides whether
+// people in training, what the high room could not forget, and how you spoke in the interview. During the match that feeling decides whether
 // anybody answers, how close to death you get first, how good the help is, and what the note says. This file only reads the other systems.
 import { SPONSORS } from './show-sponsors.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ids = SPONSORS.map(s => s.id), each = f => Object.fromEntries(ids.map(id => [id, f(id)]));
@@ -25,7 +25,7 @@ export function pack(kind, level, wound, defs = {}) { const L = [...(RESCUE[kind
 
 const PLACE = { bow: 'the bows', blade: 'the blades', climb: 'the wall', snare: 'the snares', fire: 'the fires', aid: 'first aid' };
 const DEED = { bow: 'that shot', blade: 'you and those blades', throw: 'that throw', heavy: 'how hard you hit', climb: 'how high you went', snare: 'that snare', fire: 'the fire you made', aid: 'your hands, how steady they were', hook: 'what you did with the hook', valve: 'you, turning that wheel', breath: 'how long you stayed under', tank: 'what you did at the tank', balance: 'you, standing up there', refuse: 'how you stood there and gave them nothing', provoke: 'their faces when you hit the glass', leap: 'that jump' };
-const SPOKE = { honest: 'You told the truth on the telephone.', warm: 'You were kind to a stranger on the telephone.', funny: 'You made the whole road laugh.', defiant: 'You said you would not lie down.', humble: 'You asked for nothing on the telephone.', boastful: 'You said you were the best of them.', cold: 'You frightened people on the telephone.' };
+const SPOKE = { honest: 'You told the truth in that interview.', warm: 'You were kind when you could have been clever.', funny: 'You made the whole country laugh.', defiant: 'You said you would not lie down.', humble: 'You asked for nothing in that interview.', boastful: 'You said you were the best of them.', cold: 'You frightened people in that interview.' };
 const DO = { bleeding: 'Tie it tight. Then move.', infection: 'Take all of it.', venom: 'Now. Do not wait.', cold: 'Get dry. Do not sleep yet.', thirst: 'Small sips.', hunger: 'Eat slowly.', weak: 'Eat. Then get up.' };
 /** Which part of the days before is going on. */
 const partOf = s => s === 'interview' ? 'talk' : s === 'trial' || s === 'after' || s === 'wait' ? 'trial' : s ? 'train' : null;
@@ -45,6 +45,9 @@ export function createBackers(G, S) {
   E.on('vow-broken', ({ actor }) => { if (actor?.isPlayer) F.broken = 'They remember what you promised.'; }); E.on('betray', ({ a }) => { if (a?.isPlayer) F.broken = 'They saw what you did to your friend.'; });
   /** show.js passes on every point a sponsor gives, so a feeling can follow it. */
   B.note = (a, id, points, why) => { if (!a?.isPlayer) return; if (S.pre?.stage === 'interview') { F.said[id] += points; F.ready = false; } else if (live()) F.live[id] = cl(F.live[id] + points / pick(55, 110), -.8, 1); };
+
+  /** The truce was broken: all of them step back at once. */
+  B.forsake = () => { for (const id of ids) F.live[id] = -.8; F.ready = false; };
 
   /** The three days, as each sponsor took them: -1..1 for training, trial and talk. Worked out once, when it is first needed. */
   function settle() {
