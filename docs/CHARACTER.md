@@ -37,7 +37,7 @@ While enemies are near, the game follows the danger as one episode: its worst mo
 | Cunning | Traps, drownings, passing unseen. |
 | Defiant | Refused to move when told to, more so the second time. Refused an offer you badly needed. |
 | Grieving | Stayed with the dying, closed their eyes. More with danger near. |
-| Humble | Did something good that nobody was there to see, after a modest interview. |
+| Humble | Did something good with nobody there, after a modest interview. |
 
 ## What each sponsor wants
 
@@ -52,6 +52,21 @@ Repeating a deed counts for less each time. A sponsor pays more easily when the 
 
 Darkness, rain and fog, a crowd that dislikes you and a long hesitation all make mistakes likelier. Courage may look like recklessness, mercy like weakness, grief like an act, and cruelty like necessity. The commentary says how it looked. One sponsor in each match watches the whole tape and is never fooled. When someone who was there is still alive, the evening pictures may put a mistake right.
 
+## Who saw it: the lenses
+
+Code: `js/show-cameras.js`. Test: `node tools/show-cameras.mjs`. Forty small glass eyes sit on tree trunks at about 1.75 m, near places people go. Each turns slowly, with a faint motor sound, to whatever looks interesting, and fighting draws them. They are late, and a quarter of the time they look at nothing, so they are no use for finding people. In the test, a player visiting loot, herbs and crates was in somebody's picture at 28% of the stops.
+
+| Who saw the deed | What reaches the sponsors and the crowd |
+|---|---|
+| A lens had it | 70 to 100%, depending on the picture. Fewer mistakes, too. |
+| No lens, but somebody was there | Half, and easily misread. If they live until the evening pictures, they tell it and the whole truth counts. |
+| Nobody | A quarter, as rumour. No note or commentary mentions it. |
+| No lens, because you covered or broke the ones nearby | Nothing, until somebody who was there talks. |
+
+You can hold an empty hand over a lens to cover it with mud (on a desktop, look at it from close by and hold G), hit it with a weapon, or shoot it. Mud lasts until heavy rain or dawn. A broken lens is replaced later, when you are far away. Breaking one is a small act of defiance. Three blinded within five minutes bring an answer: the announcer says the pictures are gone, and animals are driven towards you. Looking straight into a lens that is looking at you gets a murmur from the crowd.
+
+A humble deed now needs a lens and no witness: you thought nobody was watching.
+
 ## What you notice
 
 - Whether a tin comes, how early, how good, from whom, and what the note says you did.
@@ -61,7 +76,7 @@ Darkness, rain and fog, a crowd that dislikes you and a long hesitation all make
 
 ## Measured
 
-The test plays the same match in different ways and then lets each player bleed equally. Four different matches gave the same pattern.
+The test plays the same match in different ways, with every deed filmed, and then lets each player bleed equally. Four different matches gave the same pattern.
 
 | Way of playing | Crowd | First help comes with | From |
 |---|---|---|---|
@@ -76,11 +91,10 @@ Cruelty still gets help sooner than ordinary play, because the bookmaker likes a
 
 ## For other code
 
-Each entry in `show.character.deeds` holds `kind` (what it was), `pub` (how it looked) and `saw` (ids of the people who watched). The verdict in `deed()` is separate from who learned of it, so another kind of witness can be added there. It uses its own luck and never `G.rng()`.
+Each entry in `show.character.deeds` holds `kind` (what it was), `pub` (how it looked) and `saw` (ids of the people who watched). `reach` is how much of it got out. It uses its own luck and never `G.rng()`.
 
 ## Next steps
 
-1. **Lenses in the trees** (idea 5 in `HUNGER-GAMES-IDEAS.md`). At present sponsors see every deed, better or worse. With lenses, `deed()` would ask which lens had you in view. A filmed deed would reach sponsors clearly, and an unfilmed one only through witnesses, late or never.
-2. **Screens that twist what you did** (idea 6). The evening pictures already choose a deed and can correct a mistake, so they could also tell a lie.
-3. **What you say.** Promises are followed today only through meetings, sharing and the interview. Free conversation could report a promise, a lie, a confession or an apology through `deed()`.
-4. **The coach** could tell you in plain words what people are saying about you.
+1. **Screens that twist what you did** (idea 6). The evening pictures already choose a deed and can correct a mistake, so they could also tell a lie.
+2. **What you say.** Speaking to a lens belongs here: the event `lens {state: 'met'}` says when you are looking into one. Promises are followed today only through meetings, sharing and the interview. Free conversation could report a promise, a lie, a confession or an apology through `deed()`.
+3. **The coach** could tell you in plain words what people are saying about you.
