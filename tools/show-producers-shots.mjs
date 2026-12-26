@@ -9,7 +9,7 @@ const S = async (n, code) => { if (only.length && !only.includes(n)) return; try
 const table = `fresh(4); const ok=O.offer('table','food'); if(!ok) throw new Error('no table'); const q=O.now.pos;`;
 await S('table-far', table + `run(3); window.info=stand(q,55,0,.12); run(.3); await 0; `);
 await S('table-near', table + `run(12); stand(q,5.5,1.2,-.08); run(.4)`);
-await S('table-open', table + `run(O.now.open+1.5,1/20); away(q,7); const y=O.now.yaw; const p=new G.THREE.Vector3(q.x+Math.sin(y)*1.5+Math.cos(y)*.5,q.y,q.z+Math.cos(y)*1.5-Math.sin(y)*.5); G.player.place(p,y+.2); G.input.look(0,-.62); run(.3)`);
+await S('table-open', table + `run(O.now.open+1.5,1/20); away(q,7); const y=O.now.yaw; const p=new G.THREE.Vector3(q.x+Math.sin(y)*1.5+Math.cos(y)*.5,q.y,q.z+Math.cos(y)*1.5-Math.sin(y)*.5); G.player.place(p,y+.2); G.input.look(0,-.62); run(2); window.info=O.now.items.map(i=>[i.id,i.state,i.holder?.short||0,i.mesh.visible,...i.pos.clone().sub(q).toArray().map(v=>+v.toFixed(2))].join(' ')); console.error('items '+info.join(' | '))`);
 await S('guests', table + `run(O.now.open+22,1/20); stand(q,14,.6,-.02); run(.3)`);
 await S('board', `const m=new G.THREE.Mesh(new G.THREE.PlaneGeometry(3.75,2),new G.THREE.MeshBasicMaterial({map:G.show.board,toneMapped:false,depthTest:false})); ${table} run(8); G.show.screen.redraw(); m.renderOrder=99; G.camera.add(m); m.position.z=-1.75; window.bm=m;`);
 await S('bait', `window.bm?.removeFromParent(); fresh(6); const h=G.world.HUBS[3]; G.player.place({x:h.x+5,y:G.world.ground(h.x+5,h.y+3,h.z),z:h.z},0); run(1); const ok=O.offer('bait','food'); if(!ok) throw new Error('no bait'); run(1); stand(O.now.pos,3.2,0,-.22); run(.3)`);

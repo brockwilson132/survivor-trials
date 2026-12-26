@@ -10,7 +10,7 @@ export function createProducers(G) {
   const voice = createVoice(G), D = { lure: (r, o) => { lures.set(r, o); if (r.mind) r.mind.think = Math.min(r.mind.think ?? 0, 0); }, excite: n => X.excite(n) }, offers = createOffers(G, voice, D);
   /** Longer matches leave longer silences between one push and the next, and longer still at night. */
   const pace = () => (G.days?.pick?.(1, G.days.night ? 3.4 : 2.1) ?? 1);
-  const X = { live, voice, offers, get boredom() { return dull; }, get still() { return still; }, get cooling() { return cool; }, get handler() { return voice.who; }, get pace() { return pace(); },
+  const X = { live, voice, offers, get boredom() { return dull; }, get still() { return still; }, get cooling() { return cool; }, get lonely() { return lonely; }, get handler() { return voice.who; }, get pace() { return pace(); },
     excite(n) { dull = Math.max(0, dull - n); },
     /** Where the Organizers have made a rival want to be, or null: { pos, item?, until, w, near, gait }. Asked by the rivals' own minds. */
     lure(r) { const l = lures.get(r); if (!l) return null; if (G.time > l.until || l.who && !l.who.alive || l.item && (l.item.holder || l.item.gone || l.item.state !== 'ground')) { lures.delete(r); return null; } if (l.who?.pos && l.who.pos.distanceToSquared(l.pos) > 60 && l.track !== false) l.pos.copy(l.who.pos); return l; },
