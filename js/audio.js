@@ -33,7 +33,7 @@ export function create(G) {
   const got = ({ name, i, loop, d }) => { if (loop) { beds[name] = buffer(d); return; } (bufs[name] ||= [])[i] = buffer(d); };
   const resolve = n => n.includes('-') ? resolve(n.replace(/-/g, '_')) : SOUNDS[n] ? n : ALIAS[n] ? ALIAS[n] : n.startsWith('step_') ? 'step_leaf' : null;
 
-  const A = { always: true, SOUNDS, LOOPS, graph, get ctx() { return ctx; }, get voices() { return voices.length; }, get score() { return score; }, get pending() { return q.length; }, buffers: bufs, beds, resolve,
+  const A = { always: true, /** 0..1: how much of everything beyond arm's reach is held back. Set by show-release.js. */ quiet: 0, SOUNDS, LOOPS, graph, get ctx() { return ctx; }, get voices() { return voices.length; }, get score() { return score; }, get pending() { return q.length; }, buffers: bufs, beds, resolve,
     unlock() {
       if (ctx) { ctx.resume?.(); return; }
       try { ctx = new AudioContext({ latencyHint: 'interactive' }); } catch { return; }
@@ -51,7 +51,7 @@ export function create(G) {
       const value = def[4] * 10 - dist * .4; if (voices.length >= MAXV) { let w = null; for (const v of voices) if (!w || v.value < w.value) w = v; if (w.value > value) return null; end(w, .02); }
       let n = list.length, buf = null; for (let k = 0, s = Math.random() * n | 0; k < n && !buf; k++) buf = list[(s + k) % n]; if (!buf) return null;
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = (o.rate || 1) * (.95 + Math.random() * .1);
-      const v = { id, src, value, dist, node: null, g: ctx.createGain(), done: false }; v.g.gain.value = Math.min(1.6, (o.gain ?? 1) * def[2]); let head = src;
+      const v = { id, src, value, dist, node: null, g: ctx.createGain(), done: false }; v.g.gain.value = Math.min(1.6, (o.gain ?? 1) * def[2]) * (p && A.quiet ? 1 - A.quiet * .9 * Math.min(1, Math.max(0, (dist - 4) / 8)) : 1); let head = src;
       if (p && dist > 12) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, 16000 / (1 + dist * .055)); head.connect(f); head = f; }
       head.connect(v.g); if (p) { v.node = panner(p, def[3], dist < 14 && voices.filter(x => x.hr).length < HRTF); v.hr = v.node.panningModel === 'HRTF'; v.g.connect(v.node).connect(bus.sfx); } else v.g.connect(o.dry ? bus.master : bus.sfx);
       src.onended = () => { if (!v.done) { v.done = true; const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); } v.g.disconnect(); v.node?.disconnect(); };
@@ -94,7 +94,7 @@ export function create(G) {
     if (sinceHit < 14) d = Math.max(d, 1 - sinceHit / 22); if ((p.health?.blood ?? 5) < 3.2) d = Math.max(d, .5); return d; }
   function quarter() { // four times a second
     const W = G.weather || {}, st = G.state, out = st === 'play' || st === 'dead' || st === 'won', p = me(), under = out && G.water && cam.y < (G.water.at?.(cam.x, cam.z) ?? G.water.level ?? -99) - .05;
-    bus.master.gain.setTargetAtTime((G.settings.volume ?? .9) * (G.paused ? .35 : 1), ctx.currentTime, .15); bus.wet.frequency.setTargetAtTime(under ? 420 : 20000, ctx.currentTime, .06); bus.send.gain.setTargetAtTime(out ? .16 : .42, ctx.currentTime, .4); for (const g of bus.fb) g.gain.setTargetAtTime(out ? .5 : .72, ctx.currentTime, .4);
+    bus.master.gain.setTargetAtTime((G.settings.volume ?? .9) * (G.paused ? .35 : 1), ctx.currentTime, .15); bus.amb.gain.setTargetAtTime(1 - (A.quiet || 0) * .88, ctx.currentTime, .25); bus.mus.gain.setTargetAtTime(.3 * (1 - (A.quiet || 0) * .9), ctx.currentTime, .25); bus.wet.frequency.setTargetAtTime(under ? 420 : 20000, ctx.currentTime, .06); bus.send.gain.setTargetAtTime(out ? .16 : .42, ctx.currentTime, .4); for (const g of bus.fb) g.gain.setTargetAtTime(out ? .5 : .72, ctx.currentTime, .4);
     const rain = +W.rain || 0, wd = typeof W.wind === 'number' ? W.wind : W.wind?.length?.() ?? .2, high = Math.min(1, Math.max(0, (cam.y - 5) / 14));
     const dk = +W.dark || 0; if (out) listen(dk, rain); bed('forest', out ? .8 * (1 - rain * .5) * (1 - high * .3) * (1 - dk * .65) * (.25 + .75 * hush) : 0); bed('night', out ? dk * (1 - rain * .8) * (1 - high * .4) * hush : 0); bed('rain', out ? rain * 1.1 : 0); bed('wind', out ? Math.min(1.2, wd * .7 + high * .35 + .08 + (G.frost?.around || 0) * .6 + (G.frost?.falling ? .2 : 0)) : .05); bed('underwater', under ? 1 : 0); const sg = G.show?.pre?.stage; bed('crowd', out || st === 'menu' ? 0 : sg === 'trial' || sg === 'after' ? 0 : sg === 'interview' ? .35 : sg === 'wait' ? .4 : st === 'showcase' ? .5 : .9); bed('hum', sg === 'interview' ? .8 : sg === 'trial' ? .5 : 0); if (!out && (sg === 'interview' || sg === 'canteen' || sg === 'wait')) bed('rain', sg === 'interview' ? .55 : .3); if ((sg === 'canteen' || sg === 'wait') && Math.random() < .16) A.play('clink', { pos: tmp.set(cam.x + Math.random() * 10 - 5, 1.1, cam.z - Math.random() * 6) });
     // Moving water: the nearest three places it can be heard from, plus the dam.

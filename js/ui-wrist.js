@@ -1,13 +1,18 @@
 // The wrist band: body map, blood, needs, the water clock. It wakes when you turn it toward your face and sleeps otherwise.
 import * as THREE from 'three';
-import { merge } from './ui-geo.js';
+import { merge, tint } from './ui-geo.js';
 import { C, Panel, icon, text, box, ring, level, mmss, oddsText, NARROW } from './ui-draw.js';
 // Body map in a 200 x 420 box: [part, x, y, w, h, corner]. Drawn as if you were looking at yourself in a mirror.
 const MAP = [['head', 76, 0, 48, 56, 22], ['neck', 88, 58, 24, 16, 5], ['chest', 58, 76, 84, 74, 16], ['belly', 64, 153, 72, 62, 14], ['armL', 28, 80, 26, 100, 12], ['armR', 146, 80, 26, 100, 12], ['handL', 24, 183, 28, 34, 11], ['handR', 148, 183, 28, 34, 11], ['legL', 62, 219, 34, 134, 14], ['legR', 104, 219, 34, 134, 14], ['footL', 48, 357, 48, 24, 10], ['footR', 104, 357, 48, 24, 10]];
 const partCol = v => v > .85 ? '#5f7d70' : v > .6 ? C.moss : v > .35 ? C.amber : v > .05 ? C.blood : '#5a1a12';
 export function createWrist(G) {
   const group = new THREE.Group(), panel = new Panel(G, .156, .104, 768, draw, { parent: group, interactive: false, transparent: true, order: 12 }); panel.mesh.position.z = .009; panel.mesh.visible = true;
-  const strap = new THREE.CylinderGeometry(.037, .034, .058, 14, 1, true).rotateZ(Math.PI / 2).translate(0, 0, -.03), slab = new THREE.BoxGeometry(.166, .114, .016), cloth = new THREE.MeshLambertMaterial({ color: 0x20282a, side: THREE.DoubleSide }), body = new THREE.Mesh(strap, cloth), back = new THREE.Mesh(slab, cloth); let open = .36; group.add(body, back); G.scene.add(group); group.visible = false;
+  // A woven strap with real thickness, and a rounded metal case with a dark glass front
+  const wv = document.createElement('canvas'); wv.width = wv.height = 32; const wc = wv.getContext('2d'); wc.fillStyle = '#33362d'; wc.fillRect(0, 0, 32, 32); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { wc.fillStyle = (x + y) % 2 ? '#464a3e' : '#24271f'; wc.fillRect(x * 4 + .5, y * 4 + .5, 3, 3); } const weave = new THREE.CanvasTexture(wv); weave.colorSpace = THREE.SRGBColorSpace; weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(20, 5); weave.anisotropy = 4;
+  const strap = new THREE.LatheGeometry([[.0342, -.017], [.0342, .017], [.0352, .019], [.0366, .019], [.0376, .017], [.0376, -.017], [.0366, -.019], [.0352, -.019], [.0342, -.017]].map(p => new THREE.Vector2(...p)), 28).rotateZ(Math.PI / 2).translate(0, 0, -.03);
+  const plate = (w, h, r, d, b, z) => { const s = new THREE.Shape(), x = w / 2 - b, y = h / 2 - b; s.moveTo(-x + r, -y).lineTo(x - r, -y).quadraticCurveTo(x, -y, x, -y + r).lineTo(x, y - r).quadraticCurveTo(x, y, x - r, y).lineTo(-x + r, y).quadraticCurveTo(-x, y, -x, y - r).lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y); return new THREE.ExtrudeGeometry(s, { depth: d - b * 2, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, z + b); };
+  const slab = plate(.168, .116, .016, .0155, .003, -.008), glass = plate(.158, .106, .012, .0012, .0004, .0072);
+  const body = new THREE.Mesh(strap, new THREE.MeshLambertMaterial({ map: weave, side: THREE.DoubleSide })), back = new THREE.Mesh(merge([tint(slab, 0x2c3234), tint(glass, 0x0b0f11)]), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x5a6264 })); let open = .36; group.add(body, back); G.scene.add(group); group.visible = false;
   const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), eye = new THREE.Vector3(), to = new THREE.Vector3(), look = new THREE.Vector3(), M = new THREE.Matrix4(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
   const W = { group, panel, awake: false, glow: 0, hold: 0, force: false, get draws() { return panel.draws; } }; let key = '', poll = 0, S = {};
   function read() { const a = G.player?.actor || {}, h = a.health || {}, v = a.vitals || {}, m = G.match || {}, ns = m.nextSurge; let rate = 0; const bl = []; for (const w of h.wounds || []) { const b = w.bleeding ?? w.bleed ?? 0; if (b > .00005 && !w.closed) { rate += +b; bl.push(w.part); } }

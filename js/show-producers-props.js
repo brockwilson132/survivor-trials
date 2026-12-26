@@ -14,7 +14,7 @@ export function createProps(G) {
     set = { table: new THREE.Mesh(table, mat), crate: new THREE.Mesh(crate, mat), mat }; beam = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
       // brightest down the middle, nothing at the edges, so it is light in the air and not a wall
       vertexShader: 'varying float h; varying vec3 n, e; void main() { h = position.y; vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * vec3(position.x, 0., position.z); e = p.xyz; gl_Position = projectionMatrix * p; }',
-      fragmentShader: 'uniform float k; varying float h; varying vec3 n, e; void main() { float m = abs(dot(normalize(n.xz), normalize(e.xz))); gl_FragColor = vec4(vec3(.6, .24, .11) * k * m * m * m * (1. - h) * (1. - h), 1.); }' })); beam.renderOrder = 6; beam.frustumCulled = false;
+      fragmentShader: 'uniform float k; varying float h; varying vec3 n, e; void main() { float m = abs(dot(normalize(n.xz), normalize(e.xz))); gl_FragColor = vec4(vec3(.6, .24, .11) * k * mix(.16, 1., smoothstep(6., 65., length(e))) * m * m * m * (1. - h) * (1. - h), 1.); }' })); beam.renderOrder = 6; beam.frustumCulled = false;
     plate = new Panel(G, .32, .104, 368, (c2, w, h) => { box(c2, 2, 2, w - 4, h - 4, 10, C.bone, C.ink, 5); text(c2, plate.name || '', w / 2, h / 2 + 3, 66, C.ink, 'center', 800, FONT, w - 40); }, { interactive: false, order: 0 }); for (const k of ['table', 'crate']) { set[k].visible = false; set[k].receiveShadow = true; G.scene.add(set[k]); } beam.visible = false; G.scene.add(beam);
   }
   const off = () => { if (solid) { solid.on = false; for (const c of G.world?.solids?.cells || []) { const i = c.indexOf(solid); if (i >= 0) c.splice(i, 1); } solid = null; } };
@@ -25,7 +25,7 @@ export function createProps(G) {
     /** A point on top of what is standing: along and across it, in metres. */
     at(x, z, out = new THREE.Vector3()) { const o = set[on]; return out.set(x, on === 'table' ? TOP : CRATE, z).applyAxisAngle(THREE.Object3D.DEFAULT_UP, o.rotation.y).add(o.position); },
     light(v) { if (beam) beam.visible = v; },
-    update(dt) { if (!on || !beam.visible) return; t += dt; glow.k.value = (1 - .55 * (G.weather?.dark ?? 0)) * (.62 + .18 * Math.sin(t * 2.1)); },
+    update(dt) { if (!on || !beam.visible) return; t += dt; glow.k.value = (2.2 - .9 * (G.weather?.dark ?? 0)) * (.62 + .18 * Math.sin(t * 2.1)); },
     hide() { if (!on) return; set[on].visible = false; beam.visible = false; plate.show(false); on = null; off(); },
     clear() { off(); on = null; if (!set) return; set.table.removeFromParent(); set.crate.removeFromParent(); beam.removeFromParent(); set.table.geometry.dispose(); set.crate.geometry.dispose(); set.mat.dispose(); beam.geometry.dispose(); beam.material.dispose(); plate.dispose(); set = beam = plate = null; } };
   return X;
