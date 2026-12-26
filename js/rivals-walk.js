@@ -3,8 +3,9 @@
 // A scene that starts with people already moving gives practice.from, the place they come in from.
 import * as THREE from 'three';
 import { ROOMS, roomAt } from './show-facility.js';
+import { OVER, stepped } from './bodies-poses.js';
 const { sin, cos, abs, min, max, sqrt, hypot, atan2, floor, PI } = Math, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, wrap = a => atan2(sin(a), cos(a)), ss = t => (t = cl(t)) * t * (3 - 2 * t);
-const CELL = .35, BODY = .24, NEAR = .36; // grid step, how wide a person is, how far in front of a seat they stand before sitting
+const CELL = .35, BODY = .24, NEAR = OVER; // grid step, how wide a person is, how far in front of a seat they stand before sitting
 /** Paths over the floor of one room. Cells are only tested when somebody first wants to cross them. */
 export function floorPlan(G, x0, z0, x1, z1) {
   const w = Math.ceil((x1 - x0) / CELL), h = Math.ceil((z1 - z0) / CELL), N = w * h, ok = new Int8Array(N), cost = new Float32Array(N), from = new Int32Array(N), mark = new Int32Array(N), shut = new Int32Array(N), p = new THREE.Vector3(); let run = 0; const hk = [], hf = [];
@@ -31,7 +32,9 @@ export function createWalk(G, R) {
   W.there = r => !r.w || !r.w.go && (r.seat ? r.w.sit >= 1 : hypot(r.w.x - r.practice.pos.x, r.w.z - r.practice.pos.z) < .3);
   /** Properly sitting. */
   W.sat = r => !r.w || r.w.sit >= 1;
-  const make = r => { const p = r.practice, a = p.from || p.pos, seated = !p.from && r.seat; r.poseNow = null; return r.w = { x: a.x, z: a.z, y: p.pos.y, yaw: p.from ? atan2(-(p.pos.x - a.x), -(p.pos.z - a.z)) : p.yaw, turn: 0, v: 0, go: false, wait: p.from ? .2 + (r.ix * .37 % 1) * 1.6 : .2, path: [], i: 0, want: false, gx: a.x, gz: a.z, sit: seated ? 1 : 0, q: seated || null, best: 1e9, stuck: 0, ghost: 0, back: false, look: null, lookT: rnd() * 3, pace: 1.14 + (r.ix * .619 % 1) * .26 + .14 * (r.skill?.stamina ?? .4) }; };
+  /** The point n metres before the end of the way from a to b, so nobody has to cross a whole hall in front of you. */
+  const part = (a, b, n) => { const L = []; plan(a.x).path(a.x, a.z, b.x, b.z, L); let x = b.x, z = b.z; for (let i = L.length - 4; i >= -2; i -= 2) { const px = i < 0 ? a.x : L[i], pz = i < 0 ? a.z : L[i + 1], d = hypot(px - x, pz - z); if (d >= n) return { x: x + (px - x) * n / d, z: z + (pz - z) * n / d }; n -= d; x = px; z = pz; } return a; };
+  const make = r => { const p = r.practice, a = p.from && p.within ? part(p.from, p.pos, p.within) : p.from || p.pos, seated = !p.from && r.seat; r.poseNow = null; return r.w = { x: a.x, z: a.z, y: p.pos.y, yaw: p.from ? atan2(-(p.pos.x - a.x), -(p.pos.z - a.z)) : p.yaw, turn: 0, v: 0, go: false, wait: p.from ? .2 + (r.ix * .37 % 1) * 1.6 : .2, path: [], i: 0, want: false, gx: a.x, gz: a.z, sit: seated ? 1 : 0, q: seated || null, best: 1e9, stuck: 0, ghost: 0, back: false, look: null, lookT: rnd() * 3, pace: 1.14 + (r.ix * .619 % 1) * .26 + .14 * (r.skill?.stamina ?? .4) }; };
   const at = (r, w) => { r.pos.set(w.x, w.y, w.z); r.yaw = w.yaw; };
   const turn = (w, to, dt, fast) => { const e = wrap(to - w.yaw), top = min(abs(e) * 4.2, fast); w.turn += (Math.sign(e) * top - w.turn) * min(1, dt * 9); const s = w.turn * dt; w.yaw = wrap(w.yaw + (abs(s) > abs(e) && s * e > 0 ? e : s)); return abs(e); };
   const ask = (r, w) => { if (!w.want) { w.want = true; queue.push(r); } };
@@ -43,8 +46,8 @@ export function createWalk(G, R) {
     if (r.down > 0) { w.v = 0; w.go = false; w.sit = 0; w.q = null; r.vel.set(0, 0, 0); if (hypot(p.pos.x - w.x, p.pos.z - w.z) < .7) { w.x += (p.pos.x - w.x) * min(1, dt * 8); w.z += (p.pos.z - w.z) * min(1, dt * 8); } at(r, w); return; }
     const q = r.seat;
     // getting up, sitting down
-    if (w.q && w.q !== q) { w.sit = max(0, w.sit - dt / 1.05); front(w.q, F); const k = ss((w.sit - .1) / .8); w.x = F.x + (w.q.pos.x - F.x) * k; w.z = F.z + (w.q.pos.z - F.z) * k; r.vel.set(0, 0, 0); if (!w.rose) { w.rose = true; r.poseNow = null; } if (!w.sit) { w.q = null; w.rose = false; w.wait = .1; } at(r, w); return; }
-    if (w.q) { w.sit = min(1, w.sit + dt / 1.25); front(q, F); const k = ss((w.sit - .15) / .75); w.x = F.x + (q.pos.x - F.x) * k; w.z = F.z + (q.pos.z - F.z) * k; turn(w, q.yaw, dt, 1.6); r.vel.set(0, 0, 0); glance(r, w, P, dt); at(r, w); return; }
+    if (w.q && w.q !== q) { w.sit = max(0, w.sit - dt / (w.q.over ? 1.75 : 1.05)); front(w.q, F); const k = w.q.over ? stepped(w.sit) : ss((w.sit - .1) / .8); w.x = F.x + (w.q.pos.x - F.x) * k; w.z = F.z + (w.q.pos.z - F.z) * k; r.vel.set(0, 0, 0); if (!w.rose) { w.rose = true; r.poseNow = null; } if (!w.sit) { w.q = null; w.rose = false; w.wait = .1; } at(r, w); return; }
+    if (w.q) { w.sit = min(1, w.sit + dt / (q.over ? 1.95 : 1.25)); front(q, F); const k = q.over ? stepped(w.sit) : ss((w.sit - .15) / .75); w.x = F.x + (q.pos.x - F.x) * k; w.z = F.z + (q.pos.z - F.z) * k; turn(w, q.yaw, dt, 1.6); r.vel.set(0, 0, 0); glance(r, w, P, dt); at(r, w); return; }
     // where to: in front of the seat, or the spot, or a step back from somebody who crowds it
     let gx = p.pos.x, gz = p.pos.z; if (q) { front(q, F); gx = F.x; gz = F.z; } else if (P) { const d = hypot(gx - P.x, gz - P.z), near = hypot(w.x - P.x, w.z - P.z); if (d > .85) w.back = false; else if (near < .58) w.back = true; if (w.back) { let ax = w.x - P.x, az = w.z - P.z; const l = hypot(ax, az) || 1; ax = P.x + ax / l * .84; az = P.z + az / l * .84; if (plan(ax).free(ax, az)) { gx = ax; gz = az; } } }
     const D = hypot(gx - w.x, gz - w.z), moved = hypot(gx - w.gx, gz - w.gz); if (!w.go && D > (w.back ? .10 : .16)) { w.go = true; w.gx = gx; w.gz = gz; w.path.length = 0; w.stuck = 0; w.shuffle = D < .6 && plan(w.x).clear(w.x, w.z, gx, gz); if (w.shuffle) { w.path.push(gx, gz); w.i = 0; w.best = 1e9; } else { w.wait = max(w.wait, .22 + rnd() * .25); ask(r, w); } } else if (w.go && moved > .25) { w.gx = gx; w.gz = gz; if (w.shuffle && D < .7) { w.path[0] = gx; w.path[1] = gz; } else { w.shuffle = false; ask(r, w); } }
@@ -60,7 +63,7 @@ export function createWalk(G, R) {
           top = min(top, sqrt(2 * 1.25 * max(0, rem - .02)) + .06); w.v += cl(top - w.v, -3.2 * dt, 1.9 * dt); const s = min(w.v * dt, last ? d : 9); vx = dx * w.v; vz = dz * w.v; w.x += dx * s; w.z += dz * s;
           w.look ||= look0(w); if (w.lookT < .4) { const m = min(w.i + (d < 1.2 && !last ? 1 : 0), n - 1); w.look.set(w.path[m * 2], w.y + 1.35, w.path[m * 2 + 1]); w.lookT = .4; } w.lookT -= dt; if (hypot(w.look.x - w.x, w.look.z - w.z) < 1) w.look = null;
           if (rem < w.best - .15) { w.best = rem; w.stuck = 0; } else if ((w.stuck += dt) > 2.4) { w.stuck = 0; w.ghost = 1.6; w.best = 1e9; ask(r, w); } } } }
-    else { slow(w, dt); const to = q ? q.yaw : p.yaw, e = abs(wrap(to - w.yaw)); if (e > .7 && w.wait <= 0 && abs(w.turn) < .05) w.wait = .28; if (e > .5) { w.look ||= look0(w); w.look.set(w.x - sin(to) * 3, w.y + 1.5, w.z - cos(to) * 3); w.lookT = .5; } if (w.wait > 0) w.wait -= dt; else if (e > .02) turn(w, to, dt, 2.4); else w.turn = 0; if (q && e < .3 && D < .2) { w.q = q; w.sit = 0; r.poseNow = null; } else if (e < .5) glance(r, w, P, dt); }
+    else { slow(w, dt); const to = q ? q.yaw : p.yaw, e = abs(wrap(to - w.yaw)); if (e < .5) w.seen = false; else if (e > .7 && !w.seen && abs(w.turn) < .05) { w.seen = true; w.wait = max(w.wait, .28); } if (e > .3 && r.poseNow === 'sit') w.wait = 1; /* off the floor first */ /* the head goes first, once, then the feet */ if (e > .5) { w.look ||= look0(w); w.look.set(w.x - sin(to) * 3, w.y + 1.5, w.z - cos(to) * 3); w.lookT = .5; } if (w.wait > 0) w.wait -= dt; else if (e > .02) turn(w, to, dt, 2.4); else w.turn = 0; if (q && e < .3 && D < .2) { w.q = q; w.sit = 0; r.poseNow = null; } else if (e < .5) glance(r, w, P, dt); }
     r.vel.set(vx, 0, vz); at(r, w); };
   const look0 = w => w._l ||= new THREE.Vector3(), slow = (w, dt) => { w.v = max(0, w.v - 3 * dt); };
   /** Standing or sitting about, people look at whoever is near, at each other, and away again. */
