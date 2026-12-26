@@ -1,5 +1,5 @@
 {
- "version": "f1dcbf1eda1a3cb8",
+ "version": "e45bb13cc2e9e933",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -37,7 +37,7 @@
   "js/bodies-hair.js": "b4725d047acd6dc78ed911faa5a24500984693954994c71328685f55769ade79",
   "js/bodies-motion.js": "30da1ed28d7b06d43aa09f0dc3f97d2f29684848ca5b60ba5ed390256cb295b9",
   "js/bodies-poses.js": "ea67586b3fa4c65b759c5d208da377fe3c2f8fe0509280b6247cf1ecc50e5bd0",
-  "js/bodies-rig.js": "be1042f7f9cef718f92e13bedb3b45e260456e0a8c7ca746f7054d862b773aac",
+  "js/bodies-rig.js": "0cbe7e344a395a5d99cf99a816c860396ae701b1e043de5ee5859454647a4cd4",
   "js/bodies-sculpt.js": "d23b1e83a11c80772ebf9fcab3195637b3b88a97aca7f7df8bfeb8a7c4cf7b8f",
   "js/bodies-shade.js": "b61d017dfb1e5191c968070b78111e655ef08f85bb14eb1b9b031d62a4ea700f",
   "js/bodies-worker.js": "70481f4c72ef315d27a234481231d1bbd5593e70f7bb7bbcee4d1ef15fc3fabb",
