@@ -5,7 +5,7 @@ It should feel as close to the Hunger Games as it can: hungry, hunted, watched, 
 
 A modern televised survival contest in a flooded old-growth forest below a failing dam. Twenty adults enter alone and empty-handed. One leaves. A short match lasts 30 to 45 minutes; a long one runs over 3 to 5 days and nights, with saving between sessions.
 
-- 20 contestants including the player, ten men and ten women, all aged 22 to 60. No children anywhere. They are strangers defined by their work, in five skill areas of four. Areas are occupations, not places or teams, and nobody is paired.
+- 20 contestants including the player, ten men and ten women, all aged 18 to 23 and clearly adults. Nobody under 18 appears anywhere. They are strangers defined by the work they grew up doing, in five skill areas of four. Areas are occupations, not places or teams, and nobody is paired.
   - Fight (steady when hurt): wrestler, fencer, soldier, butcher
   - Hunt (reads tracks and blood): bowhunter, trapper, tracker, shepherd
   - Water (quiet swimming, resists cold): free diver, river guide, fisher, boatbuilder

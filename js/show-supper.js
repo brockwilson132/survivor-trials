@@ -7,8 +7,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), face = (a, b) => 
 const END = CANTEEN.long[0], HEAD = { pos: V(END.x + 3.3, 0, END.z), yaw: Math.PI / 2 }, PLATE = V(END.x + 2.34, .86, END.z + .02);
 // The third place at the corner was never laid: whoever sits there came too late for the hatch.
 const PLACES = [CANTEEN.seats[7], CANTEEN.seats[5], { pos: V(END.x + 2.1, 0, END.z - .74), yaw: Math.PI, table: 0, side: -1 }], REST = CANTEEN.seats.filter(s => s.table !== 0);
-const YOU = [['honest', 'I worked. I was tired. I thought there would be more time.'], ['warm', 'You are the first person who has asked me that.'], ['funny', 'Badly. That is why I am here.'], ['cold', 'That is my business.']];
-const WAITING = [['warm', 'My family. I told them I would be home by spring.'], ['honest', 'Somebody who will be watching. I try not to think about it.'], ['evasive', 'Can we talk about something else?'], ['cold', 'Nobody. It makes this easier.']];
+const YOU = [['honest', 'I helped at home. I was going to leave in the spring. I kept saying that.'], ['warm', 'You are the first person who has asked me that.'], ['funny', 'Badly. That is why I am here.'], ['cold', 'That is my business.']];
+const WAITING = [['warm', 'My family. I told them I would be home by my birthday.'], ['honest', 'Somebody who will be watching. I try not to think about it.'], ['evasive', 'Can we talk about something else?'], ['cold', 'Nobody. It makes this easier.']];
 const FEED = [['warm', 'Take mine. Go on.'], ['humble', 'Half each.'], ['cold', 'You should have come sooner.'], ['evasive', 'Say nothing and eat.']], VOW = [['warm', 'I promise.'], ['humble', 'I will try. That is all I can say.'], ['funny', 'Ask me after pudding.'], ['cold', 'Do not ask me that.']];
 // Spoken answers: "I can't" is a no, but "I won't forget" and "I'm not hungry, have it" are not.
 const KIND_NO = /\b(don'?t (worry|need|want) ?(it|any|this)?|(won'?t|will not|never) (forget|let|leave|fail)|no problem|not a problem|why not|not (that |very |so |really |even )?hungry)\b/g;
