@@ -47,11 +47,16 @@ export function headMesh(o, S, lod, B, vert, extra) {
   const part = D.parts.head, H = photoHead(S), p = places(part, S), n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), kind = arr(Uint8Array, part.kind), mv = moves(part, H.k, H.rest.blink, lod > 1 ? 0 : 1) /* far away the lips stay shut: nothing is behind them */, { O, hs } = S; let top = 0; for (const i of ix) top = max(top, i + 1);
   const base = o.p.length / 3; o.uv ||= []; o.m ||= [[], [], []]; while (o.uv.length < base * 2) o.uv.push(0, 0); for (const a of o.m) while (a.length < base * 4) a.push(0);
   for (let i = 0; i < top; i++) { const v = at[i], q = [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], h = [q[0] / hs, (q[1] - O[1]) / hs, (q[2] - O[2]) / hs], kd = kind[v];
+    // The picture's neck ends in a notch at the front, above some collars: draw it further down.
+    if (!kd) { const e = .046 * ss(-.128, -.160, h[1]) * ss(.018, -.004, h[2]); h[1] -= e; q[1] -= e * hs; }
     // Below the collar the neck narrows, so that it never shows through the clothes.
-    const c = -.128 - .030 * ss(.02, -.05, h[2]) - .012 * ss(.02, .06, abs(h[0])) * ss(.075, .045, h[2]) + .010 * ss(.050, .080, h[2]), tuck = ss(c, c - .030, h[1]); if (tuck > 0 && !kd) { const r = hypot(h[0], h[2] - .030) || 1, want = min(r, lerp(r, min(r, .050 - .026 * ss(-.150, -.180, h[1])), tuck)); q[0] *= want / r; q[2] = O[2] + (.030 + (h[2] - .030) * want / r) * hs; }
+    const c = -.128 - .040 * ss(.02, -.03, h[2]) - .012 * ss(.02, .06, abs(h[0])) * ss(.075, .045, h[2]) + .010 * ss(.050, .080, h[2]) - .022 * ss(.048, .056, S.nr) * ss(.060, .030, h[2]), tuck = ss(c, c - .030, h[1]); if (tuck > 0 && !kd) { const r = hypot(h[0], h[2] - .030) || 1, want = min(r, lerp(r, min(r, .050 - .026 * ss(-.150, -.180, h[1])), tuck)); q[0] *= want / r; q[2] = O[2] + (.030 + (h[2] - .030) * want / r) * hs; }
     const k = kd ? 1 : ss(-.155, -.075, h[1] + max(0, h[2]) * .35), m = kd === 0 ? extra(h) : [0, 0], w = [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, h[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, h[1]))]];
     vert(o, ...q, n[v * 3], n[v * 3 + 1], n[v * 3 + 2], w, .5 + m[0] * 12, m[1], lod > 1 ? .45 + .55 * sh[v] / 255 : sh[v] / 255, kd === 1 ? 5.5 : kd === 2 ? 6 : 5); o.uv.push(uv[i * 2], uv[i * 2 + 1]); for (let a = 0; a < 3; a++) for (let c = 0; c < 4; c++) o.m[a].push(mv[a][v * 4 + c]); }
   for (const i of ix) o.i.push(base + i);
+  // At the middle distance nothing is drawn inside the mouth, so a dark back keeps the background from showing between the lips
+  if (lod === 1) { const at0 = o.p.length / 3, w = H.mw * hs * .92, y = H.E[1] + H.my * hs, z = H.E[2] + H.mix.reduce((a, [i, k]) => a + part.marks[i].corner[2] * k, 0) * H.k + .007;
+    for (const [a, b] of [[-1, .008], [1, .008], [.5, -.016], [-.5, -.016]]) { vert(o, a * w, y + b, z, 0, 0, -1, [[B.head, 1]], 0, .5, .02, 6); o.uv.push(0, 0); for (const m of o.m) m.push(0, 0, 0, 0); } o.i.push(at0, at0 + 1, at0 + 2, at0, at0 + 2, at0 + 3); }
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 /** One hand, k 1 right or -1 left. */

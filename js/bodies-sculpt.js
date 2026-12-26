@@ -2,7 +2,7 @@
 // (three.js is never loaded here.)
 // Rest pose: standing, facing -z, right side +x, arms 42 degrees out from the body.
 import { scalp, beard, thick, styleOf, farHair } from './bodies-hair.js';
-import { faceOf } from './bodies-faces.js';
+import { BUILD, faceOf } from './bodies-faces.js';
 import { ready as photo, headMesh, handMesh, photoHead, crown } from './people.js';
 const { min, max, abs, sqrt, sin, cos, exp, PI, floor, hypot } = Math;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -50,7 +50,7 @@ export function sculpt(spec) {
   const m = f ? [[.44, .060, .040, .045], [.47, .083, .048, .056], [.50, .100, .055, .074], [.53, .103, .058, .073], [.565, .096, .057, .055], [.61, .078, .053, .043], [.65, .077, .054, .044], [.70, .084, .058, .051], [.74, .089, .062, .056], [.775, .085, .056, .056], [.805, .070, .043, .050], [.826, .050, .033, .045], [.843, .034, .020, .037], [.87, .022, .012, .029]]
     : [[.44, .060, .040, .045], [.47, .080, .050, .056], [.50, .094, .058, .070], [.53, .095, .059, .068], [.565, .090, .058, .053], [.61, .083, .056, .045], [.65, .085, .058, .046], [.70, .094, .064, .054], [.74, .101, .068, .060], [.775, .096, .062, .060], [.805, .080, .049, .055], [.826, .060, .038, .050], [.843, .039, .024, .040], [.87, .026, .015, .032]];
   // Nobody's frame is quite like the next: shoulders, ribcage and hips each lean their own way, and the young are slighter
-  const hf = hash(P.id + 'frame'), frame = ((hf & 255) / 127.5 - 1), hipv = ((hf >>> 8 & 255) / 127.5 - 1), waist = ((hf >>> 16 & 255) / 127.5 - 1), legv = ((hf >>> 21 & 255) / 127.5 - 1), slight = 1 - ss(23, 30, age), girth = y => { const c = ss(.60, .72, y) * ss(.86, .80, y), h = ss(.60, .54, y) * ss(.44, .49, y); return 1 + c * (.075 * frame - .110 * slight) + h * (.065 * hipv - (f ? .100 : .070) * slight) + (.065 * waist - .03 * slight) * exp(-(((y - .62) / .05) ** 2)); };
+  const hf = hash(P.id + 'frame'), [frame, hipv, waist, legv] = BUILD[P.id] || [0, 8, 16, 21].map(b => (hf >>> b & 255) / 127.5 - 1), slight = 1 - ss(23, 30, age), girth = y => { const c = ss(.60, .72, y) * ss(.86, .80, y), h = ss(.60, .54, y) * ss(.44, .49, y); return 1 + c * (.075 * frame - .110 * slight) + h * (.065 * hipv - (f ? .100 : .070) * slight) + (.065 * waist - .03 * slight) * exp(-(((y - .62) / .05) ** 2)); };
   const limb = 1 - .085 * slight + .04 * frame, thigh = 1 - .125 * slight + .055 * legv + .025 * hipv, deep = 1 - .05 * slight + .02 * frame;
   const N = 90, y0 = .3 * H, dy = .6 * H / N, tab = new Float32Array((N + 1) * 6);
   const row = (y, k) => { let i = 0; while (i < m.length - 2 && m[i + 1][0] < y) i++; const a = m[max(0, i - 1)], b = m[i], c = m[i + 1], d = m[min(m.length - 1, i + 2)], t = cl((y - b[0]) / (c[0] - b[0])), p = (c[k] - a[k]) * .5, q = (d[k] - b[k]) * .5; return b[k] + t * (p + t * (3 * (c[k] - b[k]) - 2 * p - q + t * (2 * (b[k] - c[k]) + p + q))); };
@@ -256,9 +256,11 @@ export function meshBody(S, lod) {
   const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
   const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
+  // Height of the clothed body where the collar rests, all the way round
+  const rims = photo() ? Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * PI, c = cos(a), s = sin(a), r = S.nr * hs + .012 + .010 * Math.abs(s) + (c > 0 ? .008 * c : 0); let lo = .74 * H, hi = .90 * H; for (let k = 0; k < 12; k++) { const m = (lo + hi) / 2; S.body(s * r, m, O[2] + .036 - c * r) < 0 ? lo = m : hi = m; } return lo; }) : null;
   const put = (x, y, z) => { const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; let ao = occ(S.body, x, y, z, n, .035);
     // Inside the collar the cloth lies flat and low, so the neck comes out of it along a clean line
-    const dz = z - O[2] - .036, q = hypot(x, dz), rim = H * (.8255 + .0125 * dz / max(q, .001)) - .004; if (photo() && q < S.nr * hs + .010 && y > rim) { y = rim; n[0] = n[2] = 0; n[1] = 1; ao = .45; }
+    const dz = z - O[2] - .036, q = hypot(x, dz); if (photo() && y > .78 * H && q < .12) { const c = -dz / max(q, .001), r = S.nr * hs + .012 + .010 * Math.abs(x) / max(q, .001) + (c > 0 ? .008 * c : 0), t = (Math.atan2(x, -dz) / (2 * PI) + 1) % 1 * 24, i = floor(t), rim = lerp(rims[i % 24], rims[(i + 1) % 24], t - i) - .009; if (q < r + .006 - (lod ? .028 : .020) * max(0, c) && y > rim) { y = rim; n[0] = n[2] = 0; n[1] = 1; ao = .45; } }
     return vert(o, x, y, z, ...n, w, aw, lw, ao, 0); };
   nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, put, o); if (lod > 1) arms(o, S, put);
   // Head: the real one when its file has arrived, else the sculpted one
