@@ -1,7 +1,7 @@
 // The rooms of the days before the match, apart from the training floor: where things stand, how they look and what is solid.
 //   stage    x 1200  the live interview, in front of an audience
 //   floor    x 1300  your own floor: a dining table, a sunken sofa, a wall screen, and the city outside
-//   holding  x 1400  where the twenty sit until their names are called
+//   holding  x 1400  where the contestants sit until their names are called
 //   wings    x 1500  behind the stage: mirrors, clothes, a screen with everybody's score
 //   launch   x 1600  the bare room under the arena, with the tube that takes you up
 // Shapes only, so tests can read it without a page. js/show-rooms.js draws them, js/items-rooms.js lays the loose things and answers for floors and walls.
@@ -10,12 +10,12 @@ const { PI, cos, sin } = Math;
 export const X = { stage: 1200, floor: 1300, holding: 1400, wings: 1500, launch: 1600 }, TOP = .7775;
 const seat = (x, z, yaw, table, side, out) => ({ pos: V(x, 0, z), yaw, table, side, out }), G = X.stage, F = X.floor, H = X.holding, W = X.wings, U = X.launch;
 export const STAGE = { x: G, hx: 4.6, hz: 3.4, stand: { pos: V(G, 0, .62), yaw: 0 }, button: V(G + .3, 1.035, -.02), panel: V(G, 1.86, -1.18), speakers: [V(G - 1.9, 2.55, -2.9), V(G + 1.9, 2.55, -2.9)], road: V(G, 1.5, -14) };
-// The dining table runs along x. You sit at the end with your back to the sofa, your town on both sides of the corner, your coach further up.
+// The dining table runs along x. You sit at the end with your back to the sofa, your partner and your friends on both sides of the corner, your coach further up.
 const DX = -3.7, DZ = -1.0, HALF = 1.7;
 export const FLOOR = { x: F, hx: 9, hz: 6.2, table: V(F + DX, 0, DZ), head: { pos: V(F + DX + HALF + .72, 0, DZ), yaw: PI / 2 }, plate: V(F + DX + HALF - .32, .86, DZ + .02),
   seats: [[1.35, 1], [.40, 1], [1.35, -1], [.40, -1], [-.55, 1], [-.55, -1]].map(([dx, s]) => seat(F + DX + dx, DZ + s * .90, s > 0 ? 0 : PI, 0, s, V(0, 0, s))),
   sofa: [[4.3, 1.9], [5.3, 1.9], [6.3, 1.9]].map(([x, z]) => seat(F + x, z, -.6, 1, 1, V(0, 0, -1))), watch: { pos: V(F + 4.4, 0, .5), yaw: -PI / 2 }, coach: { pos: V(F + 6.9, 0, -2.3), yaw: 1.25 }, screen: { pos: V(F + 8.86, 2.02, -.4), yaw: -PI / 2, w: 4.6, h: 2.5 }, window: { pos: V(F, 1.95, -6.32), w: 18, h: 3.7 } };
-export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 18 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 3.6 - (i >> 1) * 1.0, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };
+export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 24 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 4.4 - (i >> 1) * .86, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };
 const LONG = [[-4.6, -2.5], [4.6, -2.5], [-5.3, 2.3], [5.3, 2.3]]; // mirror tables: centre x and z
 export const WINGS = { x: W, hx: 9, hz: 6.2, stand: { pos: V(W, 0, 3.9), yaw: 0 }, long: LONG.map(([x, z]) => V(W + x, 0, z)), seats: LONG.flatMap(([x, z], t) => [[-1.75, 1], [-1.75, -1], [-.85, 1], [-.85, -1], [1.3, 1], [1.3, -1], [.4, -1], [2.1, 1]].map(([dx, s]) => seat(W + x + dx * (x < 0 ? 1 : -1), z + s * .74, s > 0 ? 0 : PI, t, s, V(0, 0, s)))), queue: [V(W - 1.3, 0, -4.5), V(W + .1, 0, -4.2), V(W + 1.4, 0, -4.6)], curtain: V(W, 0, -6), screen: { pos: V(W, 1.86, 1.36), yaw: 0 }, rails: [[-8.55, -4.2, 13], [8.55, -3.6, 11]] };
 export const LAUNCH = { x: U, hx: 2.9, hz: 2.9, stand: { pos: V(U + .2, 0, 1.7), yaw: 0 }, tube: V(U, 0, -1.55), r: .68, coach: { pos: V(U + 1.25, 0, -.25), yaw: 2.4 }, clock: V(U - 1.95, 2.0, -2.78) };

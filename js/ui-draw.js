@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { trainingOf, sleeveOf } from './uniform.js';
 export const C = { ink: '#0c1412', panel: '#13201d', raise: '#1f302b', line: '#3a5049', bone: '#f2ead8', dim: '#a9b3a4', amber: '#f0a636', water: '#5cc0d6', blood: '#e2503a', moss: '#93bd5c', violet: '#b79ad6', warm: '#ff8c4a' };
-export const AREA_COL = { fight: '#e0694f', hunt: '#cdb04e', water: '#5cb4d0', height: '#8cc070', city: '#b79ad6' };
+export const AREA_COL = { fight: '#e0694f', hunt: '#cdb04e', water: '#5cb4d0', height: '#8cc070', city: '#b79ad6', make: '#e0a04a' };
 export const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
 export const FONT = 'Roboto, "Segoe UI", system-ui, sans-serif', NARROW = '"Roboto Condensed", "Arial Narrow", Roboto, "Segoe UI", system-ui, sans-serif';
 // Icons in a 24 x 24 box. Leading '-' means stroked, otherwise filled.

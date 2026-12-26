@@ -79,6 +79,6 @@ export function createBackers(G, S) {
   B.reset = () => { F = fresh(); tick = 0; quiet = 0; alone = 0; told = false; waited = 0; if (S.social) S.social.wait = -1e9; /* the crowd's hat in show-social.js is folded into this */ };
   // Feelings are settled before the doors open, so they are saved as they stand: what caused them is gone after a load. So are gifts still out there.
   G.save?.register('backers', { version: 1, save: () => { settle(); return { F: JSON.parse(JSON.stringify(F)), told, quiet }; }, load: o => { F = { ...fresh(), ...o.F, ready: true }; told = !!o.told; quiet = o.quiet || 0; if (S.social) S.social.wait = -1e9; } });
-  G.save?.register('gifts', { version: 1, save: io => S.drums.filter(d => d.gift && d.state !== 'open').map(d => ({ to: io.ref(d.actor), by: d.sponsor.id, items: [...d.items], lines: d.note.lines, at: io.v(d.line) })), load: (l, io) => { for (const o of l || []) { const a = io.actor(o.to), s = SPONSORS.find(x => x.id === o.by); if (a && s) S.giftBack(a, s, o.items, { from: s, lines: o.lines }, o.at, io); } } });
+  G.save?.register('gifts', { version: 1, save: io => S.drums.filter(d => d.gift && d.state !== 'open').map(d => ({ to: io.ref(d.actor), by: d.sponsor.id, items: [...d.items], lines: d.note.lines, at: io.v(d.line) })), load: (l, io) => { for (const o of l || []) { const a = io.actor(o.to), s = SPONSORS.find(x => x.id === o.by) || S.home?.giver(o.by); if (a && s) S.giftBack(a, s, o.items, { from: s, lines: o.lines }, o.at, io); } } });
   B.reset(); return B;
 }

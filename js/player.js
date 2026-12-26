@@ -25,7 +25,7 @@ export function create(G) {
   P.noise = (loudness, pos = actor.pos) => { if (loudness > .02) G.events.emit('noise', { pos, loudness: Math.min(1, loudness), by: actor }); };
 
   /** Who the player is: a roster entry, or a trade name with a skill table. */
-  P.become = o => { for (const k of ['area', 'trade', 'name', 'sex', 'age', 'looks']) if (o[k] !== undefined) actor[k] = o[k]; if (o.skill) actor.skill = { ...o.skill }; hands.look(o.looks); };
+  P.become = o => { for (const k of ['district', 'area', 'trade', 'name', 'sex', 'age', 'looks']) if (o[k] !== undefined) actor[k] = o[k]; if (o.skill) actor.skill = { ...o.skill }; hands.look(o.looks); };
   /** Puts the player's feet somewhere and forgets all motion. yaw 0 looks along -z. */
   P.place = (pos, yaw) => move.place(pos, yaw);
   P.shove = v => move.shove(v);
