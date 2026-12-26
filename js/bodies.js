@@ -168,7 +168,7 @@ export function create(G) {
   const api = {
     list: live, get pending() { return jobs; }, /** How many shapes came ready-made from this device. */ kept: 0,
     /** False while the close-up shape is still being made in the background. */
-    ready(spec) { const e = cache.get(keyOf(spec, trainingOf())); return !e || !e.pend || !!e.lod[0]; }, warm, portrait, portraitSoon: spec => shoot(spec, true), sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
+    ready(spec) { const k = keyOf(spec, trainingOf()); if (cache.get(k)?.lod[0]) return true; warm([spec], trainingOf()); return !cache.get(k)?.pend && G.state !== 'play'; /* without workers it is made on the spot, but never during play */ }, warm, portrait, portraitSoon: spec => shoot(spec, true), sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
     /** Lets go of a shape nobody wears any more. */ drop(spec) { for (const kit of [trainingOf(), arenaKit(G)]) { const e = cache.get(keyOf(spec, kit)); if (!e || e.pend || e.busy || e.selfT) continue; let used = false; for (const o of live) if (o.e === e) used = true; if (used) continue; for (const l of e.lod) { l?.body?.dispose(); l?.hair?.dispose(); } e.self?.dispose?.(); cache.delete(e.key); for (const k of ports.keys()) if (k.startsWith(e.key)) ports.delete(k); } },
     /** False while somebody could not yet change into the arena's uniform. */
     get prepared() { if (!pool.length && !todo.length && !jobs) return true; if (ahead.length) return false; for (const s of people) { const e = cache.get(keyOf(s, arenaKit(G))); if (!e || e.pend && !e.lod[1]) return false; } return true; },
