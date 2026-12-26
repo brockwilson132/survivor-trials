@@ -1,5 +1,5 @@
 {
- "version": "873a7baea73135c3",
+ "version": "c82217502002cb9b",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -49,7 +49,7 @@
   "js/combat-grapple.js": "08b2dc190128167e5fef714657c4b4c3c010785f7d95558778f55e5d2210adf5",
   "js/combat-shape.js": "7daaf6849ba297e72f88af9ee4a62b4a45a234030d9c217f51cadc7368abc420",
   "js/combat-shot.js": "6b921f7d88756c7b97e347309f3465fc4ae66f8844afb22bfea405e4a12b3637",
-  "js/combat.js": "734c4296badbb79ca3a728422fcfa44cd8edbc36d2e00a78e3ef2e123b3680d7",
+  "js/combat.js": "730f9ea7a9774c3796d6e8fc68b8c7fa279d8aa1b7e7e6bfb530f5e9ec33b7ef",
   "js/creatures-ai.js": "406bedffee1c51724b740bdc523c27fcf8cd4ffbc7f773ed77a0bc4a75b0049b",
   "js/creatures-models.js": "a776da6488c6350c98a00a235d79a8058d343c1c7d5df0dc5a841784ddbe5616",
   "js/creatures-rig.js": "d8905293e42af10a0afb2523cd3e3aa97b96f1ac4534e5005319524c2c5869b8",
