@@ -23,6 +23,8 @@ export function createBody(G, P) {
   function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
   /** A stylist's colors on your own clothes and sleeves, or null for the uniform again. */
   B.paint = l => { B.body?.paint?.(l); P.hands.look(A.looks, l); };
+  /** Clothes of your own for one evening (a whole uniform, see uniform.js), or null for the uniform again. */
+  B.wear = w => { B.body?.wear?.(w); P.hands.look(A.looks, w); };
   // What combat sees as actor.body: only marks, never hit tests or poses.
   const face = { get root() { return B.body?.root; }, wound(part, kind, sev, point, dir) { const b = B.body; if (!b || !(sev > .03) || /^(arm|hand|head|neck)/.test(part)) return null; const L = A.health.wounds, src = L[L.length - 1]; const w = b.wound(part, kind, sev, B.shown ? point : null, dir); if (w && src?.part === part && src.kind === kind) { w.src = src; if (src.stuck && src.stuck.kind !== 'stone') stick(w, dir, src.stuck.kind); const c = b.u.uW.value[w.i]; c.z = b.S.slim(c.y, c.z); w.rest.z = c.z; } return w; } };
   // An arrow or dart that has just gone in stays there until the wound is dressed.

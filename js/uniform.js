@@ -22,6 +22,8 @@ function whole(u) {
 }
 /** What everyone wears before the match, the same whatever the arena, so that it gives nothing away: close-fitting, with the number. */
 export const TRAINING = { cut: { top: 'rashguard', layer: null }, material: 'canvas', colors: { top: 0x26292f, layer: 0x26292f, legs: 0x1b1d22, boots: 0x15161a, trim: 0x9c2f2b }, badge: null, number: { at: ['chest', 'back', 'sleeve'], color: 0xd9d6ce } };
+/** Any uniform with every field filled in, for one person's clothes on one evening (show-outfits.js). */
+export const kitOf = u => full(u);
 const full = u => { let w = seen.get(u); if (!w) seen.set(u, w = whole(u)); return w; };
 /** With every field filled in. shape is the cut (another shape needs other meshes), key is everything. Do not edit an arena's uniform in place: give it a new object. */
 export const trainingOf = () => full(TRAINING), arenaKit = G => full(G?.arena?.uniform || FOREST);

@@ -3,23 +3,24 @@
 import * as THREE from 'three';
 import { shapeOf } from './combat-shape.js';
 import { createBag } from './player-bag.js';
+import { createLesson } from './player-lesson.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, other = s => s === 'left' ? 'right' : 'left';
 export const AMMO = { bow: 'arrow', slingshot: 'stone', blowgun: 'dart' };
 const WEAPON = ['melee', 'bow', 'throw'], SOFT = /garrote|net$|rope/, HEAVY = 4, NAMES = ['on your back', 'at your hip', 'on your belt', 'on your belt', 'on your belt', 'on your belt', 'strapped to your pack'];
 // Fields of an item that belong to where it lies, not to what it is.
 const LIES = new Set(['uid', 'id', 'slot', 'vis', 'gone', '_d', 'state', 'n', 'vx', 'vy', 'vz', 'floor', 'placed', 'lod', 'face', 'on', 'yaw', 'ph', 'wet', 'lit', 'seat', 'cooking']);
 export function createGear(G, P) {
-  const A = P.actor, rig = G.rig, slots = { back: null, hip: null, belt: [null, null, null, null], strap: null }, W = { slots, saved: [], places: ['back', 'hip', 'belt', 'belt', 'belt', 'belt', 'strap'] }, zones = W.zones = { back: V(), pack: V(), hip: V(), buckle: V(), belt: [V(), V(), V(), V()] }, f = V(), r = V(), t = V(), u = V(), ax = V(), nx = V(), pt = V(), q = Q(), m = new THREE.Matrix4(), inv = new THREE.Matrix4(), rq = Q(), UP = new THREE.Vector3(0, 1, 0); let wear, seen = null, tick = 0, bWas = false; const bag = W.bag = createBag(G, P, W);
+  const A = P.actor, rig = G.rig, slots = { back: null, hip: null, belt: [null, null, null, null], strap: null }, W = { slots, saved: [], places: ['back', 'hip', 'belt', 'belt', 'belt', 'belt', 'strap'] }, zones = W.zones = { back: V(), pack: V(), hip: V(), buckle: V(), belt: [V(), V(), V(), V()] }, f = V(), r = V(), t = V(), u = V(), ax = V(), nx = V(), pt = V(), q = Q(), m = new THREE.Matrix4(), inv = new THREE.Matrix4(), rq = Q(), UP = new THREE.Vector3(0, 1, 0); let wear, seen = null, tick = 0, bWas = false; const bag = W.bag = createBag(G, P, W), lesson = W.lesson = createLesson(G, P, W);
   const idOf = it => it.def?.id || it.id, defs = () => G.items?.defs || {}, all = () => [slots.back, slots.hip, ...slots.belt, slots.strap], worn = () => A.worn ||= {}, nameOf = it => it.def?.name || idOf(it);
   const longish = it => { const l = shapeOf(it).len; return !SOFT.test(idOf(it)) && (WEAPON.includes(it.def?.type) && l > .42 || l > 1); };
   W.mass = () => { let k = 0; for (const it of all()) if (it) k += shapeOf(it).mass; for (const id in A.inv) k += (defs()[id]?.mass || .1) * A.inv[id] * .5; for (const p in A.worn) if (A.worn[p]) k += (defs()[A.worn[p].id]?.mass || .1) * .5; return k; };
   W.init = () => {
-    bag.init();
+    bag.init(); lesson.init();
     // belt with four loops, only in view when the player looks down
     const N = 40, pos = [], idx = []; const ring = (a0, a1, n, rad, h, y) => { const b = pos.length / 3; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; for (const s of [-1, 1]) pos.push(Math.sin(a) * rad, y + s * h, -Math.cos(a) * rad * .74); } for (let i = 0; i < n; i++) { const k = b + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }; ring(-Math.PI, Math.PI, N, .185, .02, 0); for (const a of LOOP) ring(a - .13, a + .13, 3, .196, .03, 0); ring(-.14, .14, 3, .194, .026, 0);
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(idx); bg.computeVertexNormals(); wear = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: .8, side: THREE.DoubleSide })); rig.add(wear); W.belt = wear; };
   const LOOP = [.45, .85, 1.25, 1.75];
-  W.reset = () => { for (const it of all()) if (it) { G.items?.remove?.(it); it.mesh?.removeFromParent(); } slots.back = slots.hip = slots.strap = null; slots.belt.fill(null); W.saved.length = 0; A.worn = {}; seen = null; bag.reset(); };
+  W.reset = () => { for (const it of all()) if (it) { G.items?.remove?.(it); it.mesh?.removeFromParent(); } slots.back = slots.hip = slots.strap = null; slots.belt.fill(null); W.saved.length = 0; A.worn = {}; seen = null; bag.reset(); lesson.reset(); };
   const put = it => { it.holder = A; it.state = 'holstered'; if (it.mesh) { rig.updateMatrixWorld(true); rig.attach(it.mesh); it.mesh.visible = true; } }, set = (i, it) => { if (i > 1 && i < 6) slots.belt[i - 2] = it; else slots[W.places[i]] = it; };
   /** What is in a place: 0 back, 1 hip, 2 to 5 the belt, 6 the strap. */ W.at = i => (i > 1 && i < 6 ? slots.belt[i - 2] : slots[W.places[i]]) || null;
   /** Puts a thing straight into place. */ W.hang = (i, it) => { set(i, it); put(it); };
@@ -35,7 +36,7 @@ export function createGear(G, P) {
   W.beside = (p, d) => { const y = p.y - P.hip.y; if (y < -.4 || p.y < A.pos.y + .4 || p.y > A.eye.y + .1) return false; if (Math.hypot(p.x - A.eye.x + f.x * .06, p.z - A.eye.z + f.z * .06) > (WEAPON.includes(d?.type) ? .42 : .5)) return false; for (const x of G.survival?.fires || []) if (Math.hypot(x.pos.x - p.x, x.pos.z - p.z) < 1.2) return false; return true; };
   /** Free places for a thing, best first; z is where the hand is. */
   function order(it, z = null) { const d = it.def || {}, L = [], add = (...k) => { for (const i of k) if (!L.includes(i)) L.push(i); }; if (shapeOf(it).mass > HEAVY) return L; if (longish(it)) { if (z === 0 || z === 1) add(z); if (z === 'pack') add(6); if (d.place === 'back') add(0); else if (d.place === 'hip' || d.type === 'melee' && shapeOf(it).len < 1.15) add(1); add(0, 1, 6); }
-    else { if (z > 1) add(z); if (z === 1) add(2, 3, 4, 5); if (z === 'pack' || z === 0 || z === 'buckle' || d.place === 'pack') add('pack'); if (d.place === 'belt' || !d.place && WEAPON.includes(d.type)) add(2, 3, 4, 5); add('pack'); }
+    else { if (['food', 'med', 'material'].includes(d.type) && !d.place) add('pack'); if (z > 1) add(z); if (z === 1) add(2, 3, 4, 5); if (z === 'pack' || z === 0 || z === 'buckle' || d.place === 'pack') add('pack'); if (d.place === 'belt' || !d.place && WEAPON.includes(d.type)) add(2, 3, 4, 5); add('pack'); }
     return L.filter(i => i === 'pack' || !W.at(i)); }
   /** Where a thing would go, in words, or null. */
   W.where = (it, z) => { const i = order(it, z)[0]; return i === undefined ? null : i === 'pack' ? 'into your pack' : NAMES[i]; };
@@ -63,6 +64,7 @@ export function createGear(G, P) {
   /** Brings a thing to a hand: an id from the pack, or a place 0 to 6. What the hand held is put away first. */
   W.draw = (what, side = 'right') => { const h = P.hands.H[side], num = typeof what === 'number'; if (num ? !W.at(what) : !(A.inv[what] > 0)) return false; if (P.arm(side) < .14) { bag.say('That hand will not hold', side); return false; }
     if (h.support) P.hands.free(side); let it = null; if (num) it = get(what); /* its place is free now for what the hand held */ if (h.item && !W.stash(side, null, true)) { if (num) W.hang(what, it); W.full(side); return false; } if (num) P.hands.take(side, it, 0); else if (!into(side, what)) return false; h.kept = true; rustle(side); G.events.emit('take', { actor: A, item: h.item, id: num ? idOf(it) : what }); return true; };
+  /** Where to find again what a hand holds now, once it has been put away: a place or an id. */ W.held = side => { const it = P.hands.H[side].item; if (!it) return null; const i = order(it)[0]; return i === 'pack' ? idOf(it) : i ?? null; };
   /** An empty hand closes at p. True if it found something of the player's own. busy: it is already on something else. */
   W.reach = (side, p, busy) => {
     const u = bag.under(p); if (u) { if (u.what !== undefined && u.what !== side) bag.use(u.what, side); return true; }
@@ -95,7 +97,7 @@ export function createGear(G, P) {
     if (slots.hip) { t.copy(UP).multiplyScalar(-.9).addScaledVector(f, -.42).normalize(); lay(slots.hip, zones.hip, ax.copy(t), f); }
     slots.belt.forEach((it, i) => { if (it) { lay(it, zones.belt[i], ax.copy(UP).negate(), r); } });
     if (slots.strap) { t.copy(r).multiplyScalar(.75).addScaledVector(UP, -.6).normalize(); ax.copy(t); const s = shapeOf(slots.strap); lay(slots.strap, pt.copy(zones.pack).addScaledVector(f, -.09).addScaledVector(ax, .3 - (s.tip + s.back) * .5), ax, r); }
-    if ((tick -= dt) < 0) { tick = .15; count(); } const b = G.input.xr ? !!G.input.hands.right.pressed.b : !!G.input.keys?.has('KeyI'); if (b && !bWas && !G.paused) bag.toggle(); bWas = b; bag.update(dt);
+    if ((tick -= dt) < 0) { tick = .15; count(); } const b = G.input.xr ? !!G.input.hands.right.pressed.b : !!G.input.keys?.has('KeyI'); if (b && !bWas && !G.paused) bag.toggle(); bWas = b; bag.update(dt); lesson.update(dt);
     if (!G.input.xr) keys(); };
   // desktop: 1 back, 2 hip, 3-6 belt loops, 7-0 pack; the same key puts a held item away
   const was = {}; function keys() { const K = G.input.keys; ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].forEach((k, i) => { const d = K.has(k), p = d && !was[k]; was[k] = d; if (!p || !A.alive) return; const h = P.hands.H.right; if (h.item) { if (W.stash('right', i < 6 ? i : 'pack')) h.latch = false; return; } if (i < 6) W.draw(i, 'right'); else W.draw(Object.keys(A.inv).filter(x => A.inv[x] > 0)[i - 6], 'right'); }); }

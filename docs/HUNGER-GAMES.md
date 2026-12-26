@@ -25,7 +25,7 @@ Survivor Trials is its own game. We use the structure and build our own version 
 | Each team has its own floor with its mentor; dinner is there on the first night ([study guide, ch. 5 to 6](https://www.gradesaver.com/the-hunger-games/study-guide/summary-chapters-5-6)) | `floor`: supper with the three from your town and your coach |
 | Three days of training from ten, an expert at each station, then private sessions on the third afternoon in front of bored judges on a balcony ([ch. 7 to 9](https://www.gradesaver.com/the-hunger-games/study-guide/summary-chapter-7-9)) | Three sessions, `holding`, the trial |
 | Scores from 1 to 12 on television that evening, watched with the team ([ch. 8](https://www.litcharts.com/lit/the-hunger-games/chapter-8)) | `scores`, on the wall of your own floor |
-| Interviews of about three minutes on a stage, in front of a crowd ([ch. 9](https://www.litcharts.com/lit/the-hunger-games/chapter-9)) | `wings`, then `stage` |
+| Interviews of about three minutes on a stage, in front of a crowd ([ch. 9](https://www.litcharts.com/lit/the-hunger-games/chapter-9)) | `wings` (stylist, mirror, seven outfits), then `stage`: a talk with one host, `js/show-live.js` |
 | On the last morning a bare room under the arena, one person with you, a glass tube, sixty seconds ([ch. 10](https://www.litcharts.com/lit/the-hunger-games/chapter-10)) | `launch`, then the slow doors |
 
 **The lunch room.** The first book does mention one beside the gym, where the contestants eat between sessions ([ch. 7](https://www.litcharts.com/lit/the-hunger-games/chapter-7)). We leave it out: meals are on your own floor.
