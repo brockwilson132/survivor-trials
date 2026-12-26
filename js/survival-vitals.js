@@ -38,7 +38,7 @@ export function stepVitals(a, dt, env) {
   const cloth = (env.clothing || .3) * (1 - v.wet * .7);
   let want = .34 + env.temp * .6 + cloth * .34 - v.wet * .2 - env.wind * .1 * (1 - env.cover) + ex * .1 + env.fire * .85 + (env.sleeping ? -.05 : 0) + (v.food - .5) * .08;
   if (soak > .35) want -= .62 * soak * (swim ? .5 : 1); want = clamp(want, 0, 1);
-  v.warmth = near(v.warmth, want, dt / (want > v.warmth ? 45 : soak > .35 ? (swim ? 330 : 170) : 300));
+  v.warmth = near(v.warmth, want, dt / (want > v.warmth ? 45 : (soak > .35 ? (swim ? 330 : 170) : 300) / (a.fit?.chill ?? 1)));
   // infection drives fever
   let pain = 0, fever = 0, loss = 0, legs = 0, armL = 0, armR = 0;
   for (let i = ws.length - 1; i >= 0; i--) { const w = normalise(ws[i]), k = KINDS[w.kind]; w.age += dt; w.pressed = Math.max(0, w.pressed - dt);
@@ -63,8 +63,9 @@ export function stepVitals(a, dt, env) {
   v.antibiotic = Math.max(0, v.antibiotic - dt); v.painkiller = Math.max(0, v.painkiller - dt); v.daze = Math.max(0, v.daze - dt / 90);
   // needs
   const hot = clamp((v.warmth - .92) * 5), chill = clamp((.45 - v.warmth) * 2.4);
-  v.water = clamp(v.water - dt * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
-  v.food = clamp(v.food - dt * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
+  const need = a.fit?.need ?? 1; // endurance, see build.js
+  v.water = clamp(v.water - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
+  v.food = clamp(v.food - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
   v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.rest ?? 1) * (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
   if (loss < .0006 && h.blood < BLOOD.full) h.blood = Math.min(BLOOD.full, h.blood + dt * .0007 * clamp(v.water * 1.6) * (.5 + v.food * .5) * (env.sleeping ? 2 : 1));
   // poisoned: a taste makes you ill, a handful kills within two minutes of the first cramp
