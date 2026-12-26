@@ -1,10 +1,11 @@
 // node tools/player-test.mjs [filter] [--real] : --real uses every system the game has (cases in player-cases-real.js); otherwise it drives the player and combat systems in a stand-in world and checks what happens.
+import { quiet } from './quiet.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const req = createRequire(import.meta.url); let pw; for (const p of ['playwright', 'playwright-core', '/tmp/pw/node_modules/playwright-core']) try { pw = req(p); break; } catch {}
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), T = { '.html': 'text/html', '.js': 'text/javascript' }, real = process.argv.includes('--real'), filter = process.argv.slice(2).find(x => x[0] !== '-') || '';
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 await new Promise(r => srv.once('listening', r));
-const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 400 } }); let bad = 0;
+const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await quiet(await b.newPage({ viewport: { width: 640, height: 400 } })); let bad = 0;
 p.on('console', m => m.type() === 'error' && !/GPU|404/i.test(m.text()) && (bad++, console.log('[error]', m.text().slice(0, 600)))); p.on('pageerror', e => { bad++; console.log('[pageerror]', (e.stack || e.message).slice(0, 600)); });
 await p.goto(`http://127.0.0.1:${srv.address().port}/?still=1&seed=3${real ? '' : '&only=player,combat'}`); await p.waitForFunction('window.ready', null, { timeout: 120000 });
 const cases = fs.readFileSync(path.join(root, real ? 'tools/player-cases-real.js' : 'tools/player-cases.js'), 'utf8').split(/^\/\/ == /m).slice(1).map(s => { const i = s.indexOf('\n'); return [s.slice(0, i).trim(), s.slice(i + 1)]; });

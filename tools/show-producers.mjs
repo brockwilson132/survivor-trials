@@ -3,6 +3,7 @@ import { boot, miniPlayer, THREE } from './rivals-stubs.mjs'; import { byId } fr
 const seed = +(process.argv[2] || 3); let bad = 0; const ok = (c, n, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n + '  ' + x); };
 const G = await boot({ skip: ['bodies'], player: miniPlayer('idle', byId) }), said = [], toasts = []; G.events.on('organizer', e => said.push(e.key + ': ' + e.line));
 G.ui = { choosing: null, choose(o) { this.choosing = o; return {}; }, pick(id) { const o = this.choosing; this.choosing = null; o?.onPick(id); }, answer(id) { this.pick(id); }, toast: s => toasts.push(s), subtitle() {}, reset() { this.choosing = null; } };
+for (const k of ['blades', 'bows']) if (G.combat?.[k]) G.combat[k].update = () => {}; // they expect hands
 const S = G.show, X = S.producers, O = X.offers, A = () => G.player.actor, step = (s, f) => { for (let t = 0; t < s; t += .1) { if (A()) Object.assign(A().health, { blood: 5 }); G.step(.1); if (f?.()) return true; } return false; };
 const fresh = sd => { G.ui.choosing = null; G.match.start({ quick: true, seed: sd, mode: 'short' }); while (G.match.locked) G.step(.1); step(20); const p = G.world.nav.random(3); G.player.place(p); O.cool = 1e9; X.boredom; };
 const others = () => G.rivals.list.filter(r => r.alive);

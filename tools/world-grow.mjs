@@ -1,8 +1,9 @@
 // node tools/world-grow.mjs [matches] : all systems. Grows a forest during practice, plays, ends, starts at once, over several matches. Prints the longest world frame, swaps and memory.
+import { quiet } from './quiet.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const req = createRequire(import.meta.url); let pw; for (const p of ['playwright', 'playwright-core', '/tmp/pw/node_modules/playwright-core']) try { pw = req(p); break; } catch {}
 const root = path.resolve(import.meta.dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript' }, srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0); await new Promise(r => srv.once('listening', r));
-const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] }), p = await b.newPage({ viewport: { width: 320, height: 200 } });
+const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] }), p = await quiet(await b.newPage({ viewport: { width: 320, height: 200 } }));
 p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU|404/i.test(m.text()) && console.log('[' + m.type() + ']', m.text().slice(0, 500))); p.on('pageerror', e => console.log('[pageerror]', (e.stack || e.message).slice(0, 600)));
 await p.goto(`http://127.0.0.1:${srv.address().port}/?still=1&seed=5`); await p.waitForFunction('window.ready', null, { timeout: 120000 }); p.setDefaultTimeout(0); await p.evaluate(() => G.renderer.setSize(48, 30, false));
 for (let i = 0; i < +(process.argv[2] || 10); i++) { const r = await p.evaluate(async i => {

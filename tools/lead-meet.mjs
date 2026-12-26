@@ -1,9 +1,10 @@
 // node tools/lead-meet.mjs : emulated Quest 3. Headset off, controller loss, second match, knock-down, death and win order, carried-over state.
+import { quiet } from './quiet.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const req = createRequire(import.meta.url); let pw; for (const p of ['playwright', 'playwright-core', '/tmp/pw/node_modules/playwright-core']) try { pw = req(p); break; } catch {}
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), T = { '.html': 'text/html', '.js': 'text/javascript' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0); await new Promise(r => srv.once('listening', r));
-const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 400 } });
+const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await quiet(await b.newPage({ viewport: { width: 640, height: 400 } }));
 p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU|404/i.test(m.text()) && console.log('[' + m.type() + ']', m.text().slice(0, 400))); p.on('pageerror', e => console.log('[pageerror]', (e.stack || e.message).slice(0, 500)));
 await p.addInitScript({ path: path.join(root, 'tools/iwer.min.js') }); await p.addInitScript(() => { const D = window.xrd = new IWER.XRDevice(IWER.metaQuest3); D.installRuntime({ forceInstall: true }); D.stereoEnabled = true; });
 const t0 = Date.now(); await p.goto(`http://127.0.0.1:${srv.address().port}/?seed=5`); await p.waitForFunction('window.ready', null, { timeout: 120000 }); console.log('load', Date.now() - t0);
