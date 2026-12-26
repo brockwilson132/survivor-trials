@@ -10,7 +10,7 @@ import { createRoomThings } from './items-rooms.js';
 import { createReact } from './items-react.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, UP = new V(0, 1, 0);
 export function create(G) {
-  const all = new Set(), home = new THREE.Group(), geo = {}, a = new V(), b = new V(), q = new Q(), m = new THREE.Matrix4(), cam = new V(), MAX = 420; home.name = 'loose items'; G.scene.add(home); let batch, spot, uid = 0, tick = 0, order = [];
+  const all = new Set(), home = new THREE.Group(), geo = {}, a = new V(), b = new V(), q = new Q(), m = new THREE.Matrix4(), cam = new V(), MAX = 760; home.name = 'loose items'; G.scene.add(home); let batch, spot, uid = 0, tick = 0, order = [];
   for (const k in DEFS) DEFS[k].lie = null;
   const dress = (mesh, def) => { mesh.userData.item = def.id; if (def.grip) mesh.userData.grip = def.grip; return mesh; };
   const mesh = id => { const def = DEFS[id]; if (!def) return null; const o = new THREE.Mesh(geometry(id), material(0)); o.name = id; o.castShadow = def.length > .3; o.receiveShadow = false; return dress(o, def); };

@@ -42,7 +42,7 @@ export function create(G) {
   function posture(dt) {
     G.camera.getWorldPosition(actor.eye); G.camera.getWorldQuaternion(q); d.set(0, 0, -1).applyQuaternion(q); if (Math.abs(d.y) > .85) d.set(0, d.y > 0 ? -1 : 1, 0).applyQuaternion(q); P.yaw = actor.yaw = Math.atan2(-d.x, -d.z);
     // chest turns after the head, and quicker once the neck runs out
-    let dy = P.yaw - P.torsoYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); P.torsoYaw += Math.abs(dy) > 1 ? dy - Math.sign(dy) : dy * Math.min(1, dt * 2.5);
+    let dy = P.yaw - P.torsoYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); P.torsoYaw += Math.abs(dy) > 1 ? dy - Math.sign(dy) * .98 /* a hair past the limit, or it stays there for good */ : dy * Math.min(1, dt * 2.5);
     f.set(-Math.sin(P.torsoYaw), 0, -Math.cos(P.torsoYaw)); r.set(-f.z, 0, f.x);
     const y = actor.pos.y, h = actor.eye.y - y, E = e.copy(actor.eye); C.head.a.copy(E).addScaledVector(f, -.03); C.head.b.copy(C.head.a).addScaledVector(UP, .05); C.neck.a.copy(E).addScaledVector(UP, -.15).addScaledVector(f, -.05); C.neck.b.copy(C.neck.a).addScaledVector(UP, -.07);
     const k = cl(h / P.height, .35, 1), sh = E.y - .27 * (.5 + .5 * k), hy = y + Math.max(.18, h * .57); C.chest.a.set(actor.eye.x, sh - .04, actor.eye.z).addScaledVector(f, -.08); hip.set(actor.eye.x, hy, actor.eye.z).addScaledVector(f, -.08 - .25 * (1 - k)); C.chest.b.lerpVectors(C.chest.a, hip, .5); C.belly.a.lerpVectors(C.chest.a, hip, .62); C.belly.b.copy(hip); P.hip = hip;

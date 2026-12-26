@@ -28,6 +28,8 @@ export function createMarket(G, S) {
     bet(a, n, why) { const p = rec(a); p.bets = cl(p.bets + n, -.3, .35); if (n > 0 && why) p.say.bets = why; },
     /** A public try at a station: q 0..1. */
     trained(a, station, q) { const p = rec(a), n = (q - .45) * .07; p.form = cl(p.form + n, -.25, .25); p.say.form = n > 0 ? `Good at ${station.toLowerCase()}` : `Struggled at ${station.toLowerCase()}`; },
+    /** Somebody is on the stage and the public is listening. d: what the whole interview has won so far, now: what the last answer did. */
+    spoke(a, d, now = 0) { const p = rec(a); p.spoke = true; p.stage = cl(d * .013, -.15, .17); p.say.stage = d > 7 ? 'The audience loves them' : 'Good interview'; if (Math.abs(now) > 2) B.bet(a, cl(now * .005, -.03, .05), 'Money after that answer'); },
     /** How they looked when they came out of the private session. */
     face(a, mood) { const p = rec(a); p.face = { pleased: .14, shaken: -.13, hurt: -.10, flat: -.05, blank: -.02 }[mood] ?? 0; p.say.face = { pleased: 'Came out smiling', shaken: 'Came out shaking', hurt: 'Came out holding an arm' }[mood] || 'Came out saying nothing'; },
     /** Their score has just been read out. Returns the prices before and after. */
