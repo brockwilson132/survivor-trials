@@ -9,7 +9,7 @@ One free key is enough to start. Add more than one and different people think wi
 | Google Gemini | free | Three models. Google shows your own limits at aistudio.google.com/rate-limit. |
 | Groq | free | GPT-OSS (OpenAI's open models) and Qwen. At most about 570 decisions a day in all, one match or a little more. Groq's own pages disagree about the daily number, so it may be fewer. |
 | OpenRouter | free | Nemotron and GLM. 50 requests a day, so it only adds variety. |
-| Claude | your credit | Fills the gaps. A whole match on Haiku is about 5 cents by estimate, and about 25 cents with Sonnet for two people. |
+| Claude | your credit | Fills the gaps. By estimate, a whole match on Haiku is 5 to 10 cents, or about 30 cents with Sonnet for two people. Beside the free companies it is about a cent. |
 
 A match takes about 300 to 400 decisions, by tests with a stand-in. The game stops asking a company when its limit is reached and shares people among whatever is left.
 

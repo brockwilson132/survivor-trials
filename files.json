@@ -1,5 +1,5 @@
 {
- "version": "cc6c0ec23e69da06",
+ "version": "6d0d172d3044c8d5",
  "files": {
   "index.html": "86ea873499dd8152c3098ce6ee50620213d164c57247890457ab4fb077d8025a",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
@@ -56,9 +56,9 @@
   "js/look.js": "c87c2322f402fcce67ee94360244c00a70bdf410171bbf870e39e2b6b821ea4e",
   "js/main.js": "d2e451ad169cf654deb975e4688a322ef4f27c093715bba517f7f9a03999e9bc",
   "js/match.js": "8f274de10b1e65776fab438865e0c984cf9d913f1678b2090c0684eb8e11a409",
-  "js/minds-api.js": "48749c8f283431d2ea763c8b9d3a309093b1c972108095045efb5d369eca7f73",
-  "js/minds-note.js": "43d6af37bbe8a6c8b675c87df7949af0c1dec374a247f4659acb23988c61c211",
-  "js/minds.js": "bde5c34bbea61e14ce8b98484331d4bad153e3504d1a62a9f455d8e216e4912d",
+  "js/minds-api.js": "032d2629097d9bd4b128a2649ee6f4cb8564e8d1dc2146e2475266dad7d21401",
+  "js/minds-note.js": "33b35f0adcde4667fe5cc62e6bfec0aed95d10b4030f1f6c644efc842b2c2786",
+  "js/minds.js": "b10e3f04b5f80c01bb638227661165a1a3faf2c220badf1592f3afb789d0d53b",
   "js/player-body.js": "dbb5b7f576dc4679a839fc73ee2ff7df9d8ceeca3f9302a84c820032f80cea5a",
   "js/player-gear.js": "c1e88a8a70532603b6c470e47dd084e5e51f0ff057098aba87fb971f60c0f59e",
   "js/player-handmesh.js": "58df0108e917936cc7fe8355181f163fcc0b78aaba1c2039a23a7c8d84f03b62",

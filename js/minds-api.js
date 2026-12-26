@@ -16,8 +16,8 @@ export const MODELS = [
   { on: 'groq', id: 'qwen/qwen3.8-27b', by: 'Qwen', effort: 'none', think: 0, rpm: 10, tpm: 8000, rpd: 1000, tpd: 200000 },
   { on: 'openrouter', id: 'nvidia/nemotron-3-ultra-550b-a55b:free', by: 'Nemotron', effort: 'none', think: 0, rpm: 18, rpd: 50, pool: 'orfree', loose: true },
   { on: 'openrouter', id: 'z-ai/glm-5.3:free', by: 'GLM', effort: 'low', think: 500, rpm: 18, rpd: 50, pool: 'orfree' },
-  { on: 'claude', id: 'claude-haiku-5-5', by: 'Claude Haiku', price: [.1, .5], think: 0, rpm: 40, tpm: 40000, rpd: 3000 },
-  { on: 'claude', id: 'claude-sonnet-5-6', by: 'Claude Sonnet', price: [2, 10], think: 500, rpm: 20, tpm: 40000, rpd: 500, few: 2 }, // cannot be told not to think. For two people at most, and never in place of somebody else's model
+  { on: 'claude', id: 'claude-haiku-5-5', by: 'Claude Haiku', price: [.1, .5], hit: .1, think: 0, rpm: 40, tpm: 40000, rpd: 3000 },
+  { on: 'claude', id: 'claude-sonnet-5-6', by: 'Claude Sonnet', price: [2, 10], hit: .05, think: 500, rpm: 20, tpm: 40000, rpd: 500, few: 2 }, // cannot be told not to think. For two people at most, and never in place of somebody else's model
 ];
 export const HAIKU = MODELS.find(m => m.id === 'claude-haiku-5-5');
 /** Claude is the only one that costs anything. These are dollars; the limit set on Anthropic's own page stands behind them. */
@@ -102,7 +102,8 @@ export const line = {
   async ask({ model: m, system, user, schema, tokens = 220, wait = 8000, signal }) {
     const h = state(m), t0 = now(), out = { ok: false, text: '', why: '', ms: 0, usd: 0, tokens: [0, 0, 0] }, a = new AbortController(), drop = () => a.abort(); let late = false; const timer = setTimeout(() => { late = true; a.abort(); }, wait); signal?.addEventListener('abort', drop);
     // until the answer says what it used, count it as if it had used the most it can
-    const size = Math.ceil((system.length + user.length) / 4), most = [size + tokens + m.think, m.price ? (size * m.price[0] + (tokens + m.think) * m.price[1]) / 1e6 : 0], entry = meter.count(m, ...most); let real = most;
+    // (Claude: about 2.5 characters to a token, and the form of the answer is explained to it at our cost)
+    const size = Math.ceil((system.length + user.length + (schema && m.price ? JSON.stringify(schema).length : 0)) / (m.price ? 2.5 : 4)), most = [size + tokens + m.think, m.price ? (size * m.price[0] + (tokens + m.think) * m.price[1]) / 1e6 : 0], entry = meter.count(m, ...most); let real = most;
     const rest = (why, s) => { out.why = why; if (s) h.until = now() + s; else if (++h.bad >= 3) { h.bad = 0; h.until = now() + 60; } };
     try {
       const strict = schema && h.plain < 1 && !m.loose, body = m.on === 'claude' ? { model: m.id, max_tokens: tokens + m.think, ...(!m.think && { thinking: { type: 'disabled' } }), output_config: { effort: 'low', ...(schema && { format: { type: 'json_schema', schema } }) }, system: schema ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system, messages: [{ role: 'user', content: user }] }
@@ -113,7 +114,7 @@ export const line = {
         else if (t.day) { rest(t.why, Math.max(3600, t.rest || 0)); h.day = true; for (const o of MODELS) if (o !== m && m.pool && o.pool === m.pool) Object.assign(state(o), { until: h.until, day: true }); } else rest(t.why, t.shape ? 3600 : t.rest); return out; }
       const u = b?.usage || {}, c = b?.choices?.[0], cl = m.on === 'claude', hit = (cl ? u.cache_read_input_tokens : u.prompt_tokens_details?.cached_tokens) || 0; h.bad = 0; h.day = false;
       out.tokens = cl ? [(u.input_tokens || 0) + hit + (u.cache_creation_input_tokens || 0), u.output_tokens || 0, hit] : [u.prompt_tokens || 0, Math.max(u.completion_tokens || 0, (u.total_tokens || 0) - (u.prompt_tokens || 0)), hit];
-      if (out.tokens[0]) real = [out.tokens[0] + out.tokens[1], m.price ? ((out.tokens[0] - hit * .9 + (u.cache_creation_input_tokens || 0) * .25) * m.price[0] + out.tokens[1] * m.price[1]) / 1e6 : 0];
+      if (out.tokens[0]) real = [out.tokens[0] + out.tokens[1], m.price ? ((out.tokens[0] - hit * (1 - (m.hit ?? 1)) + (u.cache_creation_input_tokens || 0) * .25) * m.price[0] + out.tokens[1] * m.price[1]) / 1e6 : 0];
       const end = cl ? b?.stop_reason : c?.finish_reason; out.text = cl ? (b?.content || []).filter(x => x.type === 'text').map(x => x.text).join(' ') : typeof c?.message?.content === 'string' ? c.message.content.replace(/<think>[\s\S]*?<\/think>/g, '') : '';
       if (cl ? end !== 'end_turn' && end !== 'max_tokens' : end === 'content_filter' || c?.message?.refusal) { out.text = ''; out.why = end || 'refused'; return out; }
       out.ok = !!out.text.trim(); if (!out.ok) out.why = 'empty'; return out;
