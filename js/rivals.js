@@ -51,7 +51,7 @@ export function create(G) {
   /** What lies on the spillway, looked up once a second for everybody. */
   let spillL = [], spillAt = -9; R.spillLoot = () => { if (R.now - spillAt > 1 || R.now < spillAt) { spillAt = R.now; spillL = [...X.itemsNear(R.spill, 90)]; } return spillL; };
   R.takeItem = (r, it) => { const id = X.take(r, it); if (!id) return false; r.mind.haul++; R.arm(r); wear(r, id); R.shared(r, id); return true; };
-  const wear = (r, id) => { const d = X.def(id); if (d?.type === 'wear') { r.wearing = id; G.survival?.use?.(r, id); } };
+  const wear = (r, id) => { const d = X.def(id); if (d?.guard && d.wears !== 'coat') { G.combat?.armor?.don?.(r, id); return; } if (d?.type === 'wear') { r.wearing = id; G.survival?.use?.(r, id); } };
   R.lootBody = (r, a) => { a.looted = true; let n = 0; for (const id of Object.keys(a.inv)) { while (a.inv[id] > 0 && n < 12) { X.spend(a, id); X.stash(r, id, 1); n++; } } r.mind.haul += n; r.mind.body = null; R.arm(r); };
   /** Late on, the bridges nearest the middle are where everybody ends up. */
   /** The place someone stands on is about to be lost. */ R.due = a => R.need > a.pos.y || a.pos.y > Math.min(R.below, X.top());

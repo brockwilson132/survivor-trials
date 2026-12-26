@@ -1,5 +1,5 @@
 // The stand-in for every AI service, used by minds-sim.mjs, minds-page.mjs: it reads only the note, like a real model, and each model has a character of its own [hard, warm].
-export const SLOW = { gemini: [.7, 1.8], groq: [.3, .6], openrouter: [1.5, 6], claude: [.7, 1.2] }; // seconds an answer takes, least and most
+export const SLOW = { gemini: [.7, 1.8], groq: [.3, .6], openrouter: [1.5, 6], claude: [.7, 1.2], gemma: [2, 7] /* a guess: nobody says */ }; // seconds an answer takes, least and most
 const CHAR = { 'gemini-3.5-flash-lite': [.5, .5], 'gemini-3.6-flash': [.3, .8], 'gemini-3.8-flash': [.4, .6], 'openai/gpt-oss-120b': [.6, .4], 'openai/gpt-oss-20b': [.8, .2], 'qwen/qwen3.8-27b': [.5, .7], 'claude-haiku-5-5': [.35, .7], 'claude-sonnet-5-6': [.45, .65] };
 const ALLY = ['I don’t want to do this on my own. Do you?', 'You look as tired as I am. Stick with me for a bit.', 'Two of us can sleep in turns. Think about it.'], NO = ['No. I’ve seen how that ends.', 'Not today.'], YES = ['All right. But I walk behind you.', 'Fine. Don’t make me sorry.'];
 /** What a model might say to this note. Only the text is used. */
