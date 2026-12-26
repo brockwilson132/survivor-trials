@@ -13,7 +13,8 @@ ok(a.none, 'nothing to go on with at first'); ok(a.saved, 'saves', `${Math.round
 await g.page.reload(); await g.page.waitForFunction('window.ready', null, { timeout: 180000 });
 const m = await g.js(`${LOOK} G.events.emit('start'); G.step(.05); return { screen:G.ui.menu.screen, info:G.save.info() };`); console.log(JSON.stringify(m)); if (dir) await g.shot(dir + '/menu.jpg');
 const b = await g.js(`const pressed=G.ui.ptr.press('continue'); const B=look(); return { pressed, err:G.save.error?.message, state:G.state, B };`); ok(b.pressed && b.state === 'play', 'Go on opens the match', b.err || '');
-for (const k in a.A) ok(JSON.stringify(a.A[k]) === JSON.stringify(b.B[k]), 'same ' + k, JSON.stringify(a.A[k]) === JSON.stringify(b.B[k]) ? '' : `\n     ${JSON.stringify(a.A[k])}\n     ${JSON.stringify(b.B[k])}`);
+const same = (x, y) => { x = JSON.stringify(x).split(/([/ ,])/); y = JSON.stringify(y).split(/([/ ,])/); return x.length === y.length && x.every((v, i) => v === y[i] || Math.abs(v - y[i]) <= .041); }; // two roundings may fall either side
+for (const k in a.A) ok(same(a.A[k], b.B[k]), 'same ' + k, JSON.stringify(a.A[k]) === JSON.stringify(b.B[k]) ? '' : `\n     ${JSON.stringify(a.A[k])}\n     ${JSON.stringify(b.B[k])}`);
 if (dir) await g.shot(dir + '/after.jpg');
 const c = await g.js(`${run(60)} const live=G.rivals.list.filter(r=>r.alive); const L=look(), busy=live.filter(r=>r.mind.goal||r.mind.act).length; G.combat.kill(G.player.actor,'cut',live[0]); for(let i=0;i<30;i++) G.step(1/15); return { clock:L.clock, busy, n:live.length, gone:!G.save.info() };`);
 ok(c.clock > a.A.clock + 55 && c.busy > c.n * .6, 'the match goes on', JSON.stringify(c)); ok(c.gone, 'dying removes the saved match'); ok(!g.log.length, 'no errors in the console', g.log.slice(0, 5).join('\n')); await g.close(); done();
