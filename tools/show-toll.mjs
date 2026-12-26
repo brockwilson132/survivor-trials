@@ -2,7 +2,7 @@
 import { THREE } from './rivals-stubs.mjs';
 const { createToll, HOLD, BETWEEN } = await import('../js/show-toll.js');
 const L = {}, said = [], horns = []; let bad = 0; const ok = (n, c) => { console.log((c ? 'ok   ' : 'FAIL ') + n); if (!c) bad++; };
-const P = (id, x, o = {}) => ({ id, name: 'N ' + id, short: id, trade: id, alive: true, pos: new THREE.Vector3(x, 0, 0), allies: new Set(), ...o });
+const P = (id, x, o = {}) => ({ id, name: 'N ' + id, short: id, alive: true, pos: new THREE.Vector3(x, 0, 0), allies: new Set(), ...o });
 const you = P('you', 0, { isPlayer: true }), A = [you, P('near', 10), P('far', 90), P('friend', 95), P('mine', 80), P('late', 100)]; you.allies.add(A[3]);
 const parts = {}, G = { state: 'play', time: 0, player: { actor: you }, match: { actors: A, clock: 0, locked: false }, world: { sight: () => true }, audio: { play: n => { if (n === 'horn') horns.push(G.match.clock); } }, events: { on(n, f) { (L[n] ||= []).push(f); }, emit(n, d = {}) { for (const f of L[n] || []) f(d); } }, save: { register: (n, p) => { parts[n] = p; } } };
 const T = createToll(G, { say: s => said.push(s) }), run = s => { for (let t = 0; t < s; t += .1) { G.match.clock += .1; T.update(.1); } }, die = (a, by) => { a.alive = false; G.events.emit('death', { actor: a, by }); };

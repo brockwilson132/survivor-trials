@@ -31,6 +31,19 @@ Sources: study guides and fan pages, not the novels themselves ([districts](http
 | Your partner dies | Your mentor tells you what they did at home |
 | You kill your partner | The crowd turns, and your mentor stops talking to you |
 
+**Nobody is a type.** A person is a name, an age, a district and how they grew up (`grew` in `js/rivals-roster.js`). There are no jobs and no classes anywhere, on screen or in the rules. A rule that needs to know what somebody can do asks their skills, or their district, in `js/knacks.js`. Everybody has a few things they are good at and real gaps, and whoever learns enough in training gets the same help as whoever grew up with it.
+
+| Rule | Who |
+|---|---|
+| Finds food that grows | can follow a track, or is from one of the four hungriest districts (9 to 12) |
+| At home in water, finds fish | swims well |
+| Ties a net without being shown | Sallowmere |
+| Calm among wasps | Harrowmead |
+| Calm near animals | Culverby, or tracks very well |
+| Sends a sponsor’s drum down another line | good with their hands and with locks |
+| Gets by on less food | the four hungriest districts (9 to 12) |
+| Holds together when hurt | steady |
+
 **Fairness.** What a district is good at and what it lacks add up to nothing for every district, and one of the two has less of both than the other, so they are two people and not two copies. Standing moves the odds and prices a little and never touches a fight.
 
 ## At a glance
@@ -54,7 +67,7 @@ Sources: study guides and fan pages, not the novels themselves ([districts](http
 
 They make everything the city wears, and they know what it costs. “Everything’s polished and everyone’s smiling. You learn to do it by five. The smiling, I mean.”
 
-- **From here:** Clive Rademaker (21, con artist) and Imogen Crewe (19, burglar)
+- **From here:** Clive Rademaker (21) and Imogen Crewe (19)
 - **Knows:** how to be looked at, and how to hurt somebody politely. **Lacks:** has never been cold, hungry or without a light
 - **The grudge:** Tarn Rigg. A hall roof came down on a party in Vantry. The cable was from Tarn Rigg.
 - **About the Games:** “At home it’s an honour. They give your mother a better street. I used to think that was the same thing.”
@@ -70,7 +83,7 @@ They make everything the city wears, and they know what it costs. “Everything�
 
 They cut the stone the dam is made of, and they guard it. “Stone dust and soldiers. We drill before school. You learn to keep your chin down.”
 
-- **From here:** Tobias Achterberg (21, fencer) and Thandeka Mabuza (23, soldier)
+- **From here:** Tobias Achterberg (21) and Thandeka Mabuza (23)
 - **Knows:** how to stand in a line and hold it. **Lacks:** never learned to swim well, or to work without orders
 - **The grudge:** Greenhallow. Four of the garrison never came back from Greenhallow. Nobody there will say who did it.
 - **About the Games:** “You train for it and then you’re picked, and everybody’s proud. Nobody at home asks what it’s for. I’ve started asking.”
@@ -86,7 +99,7 @@ They cut the stone the dam is made of, and they guard it. “Stone dust and sold
 
 Every lamp in the city is theirs. Their own go off at nine. “It hums. The whole place hums, day and night. I can’t sleep in here, it’s too quiet.”
 
-- **From here:** Kenji Murata (20, electrician) and Selam Tesfaye (21, welder)
+- **From here:** Kenji Murata (20) and Selam Tesfaye (21)
 - **Knows:** what a wire does and where it goes. **Lacks:** indoor lungs. Runs short, climbs badly
 - **The grudge:** Vantry. The lamps in Voss Halt go off at nine, so the gaming rooms in Vantry need never close.
 - **About the Games:** “We built the screens you watch it on. My father soldered one. He turns it to the wall.”
@@ -102,7 +115,7 @@ Every lamp in the city is theirs. Their own go off at nine. “It hums. The whol
 
 Half the district is under the lake already. “Boats and nets. Everything smells of fish, and you stop noticing.”
 
-- **From here:** Bao Truong (19, fisherman) and Yasmin Haddou (20, free diver)
+- **From here:** Bao Truong (19) and Yasmin Haddou (20)
 - **Knows:** water, nets, and what the sky will do. **Lacks:** no heights, no forest. Wet wood beats them
 - **The grudge:** Voss Halt. The dam was raised a metre to turn the wheels in Voss Halt. The lower streets are still down there, with the doors shut.
 - **About the Games:** “They train the strong ones, on the quay, before school. The lake takes some every year anyway. You learn not to be surprised.”
@@ -118,7 +131,7 @@ Half the district is under the lake already. “Boats and nets. Everything smell
 
 They patch up everybody else and queue for their own medicine. “Sirens and ferries. It’s loud, and it never gets dark. I can’t sleep without the noise.”
 
-- **From here:** Fiifi Ansong (23, paramedic) and Renata Ochoa (23, firefighter)
+- **From here:** Fiifi Ansong (23) and Renata Ochoa (23)
 - **Knows:** wounds, crowds, and who is lying about where it hurts. **Lacks:** has never slept outdoors or followed a track
 - **The grudge:** Vantry. Half of Lowgate owes money in the gaming rooms. The other half stitches up the ones who could not pay.
 - **About the Games:** “We get them back, the ones who win. Nobody films that part. I’ve changed the sheets.”
@@ -134,7 +147,7 @@ They patch up everybody else and queue for their own medicine. “Sirens and fer
 
 Everything anybody owns has been on one of their backs. “Barges. You load, you haul, you sleep on the sacks. My back hurts just talking about it.”
 
-- **From here:** Darnell Whitlock (22, river guide) and Dorota Wielgosz (22, wrestler)
+- **From here:** Darnell Whitlock (22) and Dorota Wielgosz (22)
 - **Knows:** how to carry, and how to keep going after that. **Lacks:** loud on their feet, and nobody at home owns a bow
 - **The grudge:** Stavemoor. Stavemoor sold them green hulls and swore they were seasoned. Nine people were asleep below.
 - **About the Games:** “We bring the crates for it. Every year. You don’t ask what’s in them and then one year it’s you.”
@@ -150,7 +163,7 @@ Everything anybody owns has been on one of their backs. “Barges. You load, you
 
 They hung the lines the drums come in on. “Cable and wind. You get used to looking down. You never get used to looking up.”
 
-- **From here:** Edilberto Colque (22, theatre rigger) and Nadezhda Petkova (21, cableway mechanic)
+- **From here:** Edilberto Colque (22) and Nadezhda Petkova (21)
 - **Knows:** rope, height, and what a load does before it falls. **Lacks:** heavy in water, and slow to hit anybody
 - **The grudge:** Vantry. They were blamed for a roof in Vantry. The cable was sound. Somebody had hung a chandelier on it.
 - **About the Games:** “I’ve hung the line the drums come in on. You’re up there, and it’s beautiful, and you know what it’s for.”
@@ -166,7 +179,7 @@ They hung the lines the drums come in on. “Cable and wind. You get used to loo
 
 Count their fingers. Then ask who owns the saw. “Timber. You can hear the saws in your sleep. My uncle’s got seven fingers and he’s one of the lucky ones.”
 
-- **From here:** Henrik Solvang (21, boatbuilder) and Charlene Boudreaux (20, logger)
+- **From here:** Henrik Solvang (21) and Charlene Boudreaux (20)
 - **Knows:** an axe, and which way things will fall. **Lacks:** heard coming from a long way off
 - **The grudge:** Barrow Locks. The barges stopped calling one winter, over a story about bad hulls. Stavemoor ate its own seed.
 - **About the Games:** “It’s one more thing that takes people. The saw, the river, this. At least the saw doesn’t clap.”
@@ -182,7 +195,7 @@ Count their fingers. Then ask who owns the saw. “Timber. You can hear the saws
 
 They grow the bread. They are weighed when they leave the field. “Wheat, as far as you can see. We’re not allowed to eat it. People always think that’s a joke.”
 
-- **From here:** Eamon Gilchrist (19, harvest hand) and Marisol Arroyo (18, beekeeper)
+- **From here:** Eamon Gilchrist (19) and Marisol Arroyo (18)
 - **Knows:** work, hunger, and what can be made to burn. **Lacks:** flat country. No climbing, no deep water
 - **The grudge:** Hask. The soldiers at the field gate are from Hask. They hold the scales.
 - **About the Games:** “You put your name in again for a sack of flour. So it isn’t luck. It’s only who was hungriest.”
@@ -198,7 +211,7 @@ They grow the bread. They are weighed when they leave the field. “Wheat, as fa
 
 They raise it by hand and they kill it by hand. “Animals. You give them names, and then in autumn you stop using the names.”
 
-- **From here:** Iker Zabaleta (18, shepherd) and Graça Monteiro (20, butcher)
+- **From here:** Iker Zabaleta (18) and Graça Monteiro (20)
 - **Knows:** animals, where they go, and where to put the knife. **Lacks:** open country people. No locks, no ladders
 - **The grudge:** Hask. When a flock is late for the count, Hask shoots it on the road.
 - **About the Games:** “They’re fed, they’re brushed, they’re told how pretty they are. I know what day it is when you do that to something.”
@@ -214,7 +227,7 @@ They raise it by hand and they kill it by hand. “Animals. You give them names,
 
 They are flogged for eating what falls off the trees. “Trees. Really old ones. There’s fruit everywhere and a man with a whip under it.”
 
-- **From here:** Ishaan Varghese (22, wildlife tracker) and Josie Quarrington (18, tree surgeon)
+- **From here:** Ishaan Varghese (22) and Josie Quarrington (18)
 - **Knows:** trees, birds, and how to be somewhere without being seen. **Lacks:** beaten for touching a blade. Has never held one well
 - **The grudge:** Hask. The whip under the trees belongs to Hask.
 - **About the Games:** “They make us all stand in the square and watch. If you look away they count that too.”
@@ -230,7 +243,7 @@ They are flogged for eating what falls off the trees. “Trees. Really old ones.
 
 Nobody bets on them. They walk for a living and say little about it. “Hills, dogs, and nobody for miles. We’re always hungry. I didn’t know I liked it till I left.”
 
-- **From here:** Lyle Brandvold (21, bowhunter) and Maureen Kowalchuk (19, fur trapper)
+- **From here:** Lyle Brandvold (21) and Maureen Kowalchuk (19)
 - **Knows:** cold, distance, and following what does not want to be followed. **Lacks:** not used to people. Easy to lie to
 - **The grudge:** Hask. The high pasture was theirs until the garrison wanted a range.
 - **About the Games:** “Two go down the road every year and we stand there. Nobody claps. It’s the one thing they can’t make us do.”

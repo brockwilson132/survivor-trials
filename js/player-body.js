@@ -17,7 +17,7 @@ export function createBody(G, P) {
   function dress() { // follows whoever the player has become
     if (cloth !== uniformOf(G)) { cloth = uniformOf(G); P.hands.look(A.looks); } // sleeves
     if (looks === A.looks && B.body) { if (fitted !== B.body.S) fit(B.body.S); return; } looks = A.looks; if (B.body) { B.body.dispose(); B.body = null; } A.body = null; if (!looks || !G.bodies?.self) return;
-    const b = B.body = G.bodies.self({ ...looks, id: A.rosterId || A.spec?.id || A.trade }); b.root.matrixAutoUpdate = false; b.root.name = 'own body'; b.mesh.renderOrder = -1; G.scene.add(b.root); b.nodes = b.nodes.filter(([o]) => /^(chest|belly|leg|foot)/.test(o.name)); for (const [s, k] of [['L', 'shinL'], ['R', 'shinR']]) { b.parts['shin' + s] = b[k]; b.nodes.push([b[k], I[k]]); }
+    const b = B.body = G.bodies.self({ ...looks, id: A.rosterId || A.spec?.id }); b.root.matrixAutoUpdate = false; b.root.name = 'own body'; b.mesh.renderOrder = -1; G.scene.add(b.root); b.nodes = b.nodes.filter(([o]) => /^(chest|belly|leg|foot)/.test(o.name)); for (const [s, k] of [['L', 'shinL'], ['R', 'shinR']]) { b.parts['shin' + s] = b[k]; b.nodes.push([b[k], I[k]]); }
     fit(b.S); first = true; A.body = face; }
   /** How wide the waist is, so that the belt goes round it. */
   function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
