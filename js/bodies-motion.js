@@ -21,19 +21,20 @@ export function seatOn(v, c, up) { const n = (up ? 'up_' : 'sit_') + (c.seed % 1
 
 /** Two feet that hold their place on the floor. While walking, a foot that is down stays down; standing, the body can turn and drift over them until one has to step. */
 export class Feet {
-  constructor() { this.f = [0, 1].map(() => ({ ex: 0, ez: 0, ey: 0, x: 0, z: 0, y: 0, held: false, t: -1, fx: 0, fz: 0, fy: 0, lift: 0 })); this.rest = 0; this.new = true; }
+  constructor() { this.f = [0, 1].map(() => ({ ex: 0, ez: 0, ey: 0, x: 0, z: 0, y: 0, held: false, t: -1, fx: 0, fz: 0, fy: 0, lift: 0, lx: 0, lz: 0, up: 0 })); this.rest = 0; this.new = true; }
   reset() { this.new = true; }
-  /** v: the pose, changed in place. x, z, yaw: where the body's root is. on: false lets go of the floor softly. */
-  step(v, leg, x, z, yaw, sp, dt, on) { const c = cos(yaw), s = sin(yaw), go = sp > .22, F = this.f; this.rest = go ? 0 : this.rest + dt; let worst = -1, wd = 0;
+  /** v: the pose, changed in place. x, z, yaw: where the body's root is. on: false lets go of the floor softly. step: pick up a foot that slides. */
+  step(v, leg, x, z, yaw, sp, dt, on, step = false) { const c = cos(yaw), s = sin(yaw), go = sp > .22, F = this.f; this.rest = go ? 0 : this.rest + dt; let worst = -1, wd = 0;
     for (let i = 0; i < 2; i++) { const f = F[i], k = i ? I.LF : I.RF, sd = i ? -1 : 1, lx = v[k] * sd, lz = -v[k + 2] * leg, wx = x + lx * c + lz * s, wz = z - lx * s + lz * c, wy = yaw - v[k + 4] * sd; f.wx = wx; f.wz = wz; f.wy = wy; f.lift = 0;
       if (this.new) { f.ex = f.ez = f.ey = 0; f.held = false; f.t = -1; }
       if (!on || this.new) { f.held = false; f.t = -1; const e = Math.exp(-dt * 8); f.ex *= e; f.ez *= e; f.ey *= e; continue; }
       if (go && f.t >= 0) f.t = -1, f.held = false;
-      if (go && v[k + 1] > .014) { f.held = false; const e = Math.exp(-dt * 9); f.ex *= e; f.ez *= e; f.ey *= e; continue; }
+      if (go && v[k + 1] > .014 || v[k + 1] > .06) { f.held = false; const e = Math.exp(-dt * 9); f.ex *= e; f.ez *= e; f.ey *= e; f.lift = min(.03, hypot(f.ex, f.ez) * .3); continue; }
       if (f.t >= 0) { f.t += dt / .36; const u = ss(f.t); f.ex = (f.fx - wx) * (1 - u); f.ez = (f.fz - wz) * (1 - u); f.ey = wrap(f.fy - wy) * (1 - u); f.lift = sin(PI * cl(f.t)) * f.h; if (f.t >= 1) { f.t = -1; f.held = false; } else continue; }
       if (!f.held) { f.held = true; f.x = wx + f.ex; f.z = wz + f.ez; f.y = wy + f.ey; }
       f.ex = f.x - wx; f.ez = f.z - wz; f.ey = wrap(f.y - wy); const d = hypot(f.ex, f.ez), top = go ? .15 : .24; if (d > top) { f.ex *= top / d; f.ez *= top / d; f.x = wx + f.ex; f.z = wz + f.ez; } if (abs(f.ey) > .8) { f.ey = Math.sign(f.ey) * .8; f.y = wy + f.ey; }
       if (!go) { const big = d / .11 + abs(f.ey) / .40, set = this.rest > .7 && (d > .04 || abs(f.ey) > .18); if ((big > 1 || set) && big > wd) { wd = big; worst = i; } } }
     if (worst >= 0 && F[1 - worst].t < 0) { const f = F[worst]; f.t = 0; f.fx = f.x; f.fz = f.z; f.fy = f.y; f.h = .018 + min(.045, hypot(f.ex, f.ez) * .22 + abs(f.ey) * .03); }
-    this.new = false; for (let i = 0; i < 2; i++) { const f = F[i], k = i ? I.LF : I.RF, sd = i ? -1 : 1; if (!f.ex && !f.ez && !f.ey && !f.lift) continue; const ax = f.wx + f.ex - x, az = f.wz + f.ez - z; v[k] = (ax * c - az * s) * sd; v[k + 2] = -(ax * s + az * c) / leg; v[k + 4] -= f.ey * sd; v[k + 1] += f.lift; } }
+    // Whatever still slides, in any pose, is picked up and put down like a step.
+    const first = this.new; this.new = false; for (let i = 0; i < 2; i++) { const f = F[i], k = i ? I.LF : I.RF, sd = i ? -1 : 1; if (f.ex || f.ez || f.ey || f.lift) { const ax = f.wx + f.ex - x, az = f.wz + f.ez - z; v[k] = (ax * c - az * s) * sd; v[k + 2] = -(ax * s + az * c) / leg; v[k + 4] -= f.ey * sd; v[k + 1] += f.lift; } const X = f.wx + f.ex, Z = f.wz + f.ez, slip = first || !step ? 0 : hypot(X - f.lx, Z - f.lz) / dt; f.lx = X; f.lz = Z; f.up += (cl((slip - .15) * .08, 0, .07) - f.up) * (1 - Math.exp(-dt * 26)); if (f.up > .002) v[k + 1] = max(v[k + 1], f.up); } }
 }
