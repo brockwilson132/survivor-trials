@@ -1,0 +1,69 @@
+// The voice on the towers. One of the five who sat behind the glass picks you out at the start of a match and keeps talking to you:
+// what you said in the interview, who you killed, who you ate with, what you are running out of. Text only, no scene access.
+import { PRODUCERS } from './show-judge.js';
+// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {trade} your trade, {rank} your place on the sheet.
+// any: all five may say it. The rest belong to one person, and are preferred when that person is yours.
+const L = {
+  sheet: { orla: ['{me}. I read your number twice. I have money on you, so stay upright until I sell.'], desmond: ['{me}. You have a good face for the end of things. I asked for you.'], ingrid: ['{me}. I have your door number and your water. I will be watching both.'], tariq: ['{me}! We are going to be such good friends. You will not enjoy it.'], wren: ['Eat something, {me}. The last one I looked after did not, and I had to write to his mother.'] },
+  aired: { any: ['That was good, {me}. I have kept a copy, for later.'], orla: ['Lovely, {me}. Every word of that has a price now.'], desmond: ['I will cut that together with the other thing, {me}. The thing that has not happened yet.'], wren: ['They always talk about afterwards, {me}. I never correct them.'] },
+  hello: { orla: ['{me}. Orla Fennimore. I run the money. You are a cost until I say otherwise.'], desmond: ['{me}. Desmond. I cut the pictures. Look up now and then, would you? I lose your eyes in the dark.'], ingrid: ['{me}. Ingrid Maes. I built the gates behind you. I know exactly how long you have.'], tariq: ['{me}! Tariq. I sell the bits between the dying. You are on in nine countries. Wave.'], wren: ['{me}, love. Pauline. I have buried two seasons of people like you. I will try to be quick.'] },
+  low: { any: ['{rank} out of twenty, {me}. I voted for lower.', 'We did argue about you, {me}. It took a minute.'], orla: ['{rank} on the sheet. Do you know what I paid for the one above you?'] },
+  high: { any: ['We put you near the top, {me}. So they would all come for you first. Did nobody say?', 'Everyone out there has read that sheet, {me}. They know who to be afraid of. They know who to wake up early for.'] },
+  family: { any: ['You talked about home, {me}. They are watching. We sent a car for them. They have the good seats.', 'Somebody from your house rang the line, {me}. They asked if you were cold. I said I would check.'], tariq: ['Your people are in the studio, {me}! They get a sandwich. You do not.'], wren: ['I spoke to your family, {me}. I told them it does not hurt. I always tell them that.'] },
+  vow: { any: ['You told nine countries you would not kill, {me}. I have had it printed. I want to see your face when I hang it up.', 'Remember your promise, {me}? I do. I am building the whole evening round it.'] },
+  lied: { any: ['You told them a story in that chair, {me}. I have the tape and I have the truth. I am deciding which one to play.'] },
+  alone: { any: ['Listen to that, {me}. Nobody. That is what it will sound like for them, after you.', 'It is very quiet where you are. It is not quiet where they are. They are talking about you.', 'You keep looking behind you, {me}. It is never behind.', 'I went and had my supper, {me}. You were in the same place when I got back.'], desmond: ['Hold still like that, {me}. Lonely plays beautifully.'], ingrid: ['I can hear the water through you, {me}. You are standing on nothing.'], wren: ['It is all right to be frightened, {me}. The last one said it helped.'] },
+  ally: { any: ['{x} counts your food when you sleep, {me}. I only mention it.', 'Two of you. How nice. You do both know how this ends?', '{x} asked us something about you, {me}. I said I would not tell.', 'I like you and {x} together. I am going to miss it.'], orla: ['There is a line open on which of you does it first, {me}. {x} is the favourite.'], wren: ['Do it while {he} is asleep, {me}. It is kinder. I have seen it done the other way.'] },
+  hungry: { any: ['I can hear your stomach from here, {me}. We turned the microphone up.', 'We had lamb tonight, {me}. I left most of it.', 'Your hands are shaking, {me}. That is the hunger. The next part is your legs.'], tariq: ['You have not eaten, {me}! Marvellous. The food people pay double for that.'], ingrid: ['A body like yours lasts about three weeks without food, {me}. I am not going to give you three weeks.'] },
+  hurt: { any: ['That is a lot of blood, {me}. Do not put your hand over it. We cannot see.', 'You are leaving a trail, {me}. Even I could follow it.'], desmond: ['Can you limp towards the light, {me}? Thank you.'], wren: ['Press on it, love. Harder. It will not be enough, but press on it.'] },
+  killed: { any: ['That was {x}, {me}. {He} rang home last night. You should have heard it.', 'There. Now you are one of ours, {me}.', '{x} was going to let you go, {me}. I could see it. You could not, from where you were.'], orla: ['{x} was carrying a great deal of my money, {me}. You owe me a better death than that.'], desmond: ['Beautiful, {me}. I will need it again from the other side.'], tariq: ['We went to the adverts on {x}, {me}! Nobody turned over.'], wren: ['Close {his} eyes if you have a moment, {me}. No? No. They never do.'] },
+  killedfriend: { any: ['You shared a table with {x}, {me}. I have the picture up now. {He} is laughing at something you said.', '{x} trusted you, {me}. I want you to know {he} was still saying your name.', 'I told {x} you would, {me}. {He} would not have it. {He} stuck up for you.'], wren: ['{x} saved you half {his} bread that night, {me}. You did not know that. Now you do.'] },
+  allydead: { any: ['That was {x}, {me}. {He} was calling for you. We could all hear it.', '{x} is dead, {me}. You were {n} metres away. I measured.', 'Just you now, {me}. I did say I would miss it.'] },
+  still: { any: ['You have made yourself comfortable, {me}. You have until I finish this coffee.', 'Nobody pays to watch you sit, {me}. Get up. I am counting to twenty.', 'I know which tree, {me}. Move, or I will make you.'], orla: ['Sitting still costs me four thousand a minute, {me}. I am about to stop paying.'], ingrid: ['I am going to turn something on behind you, {me}. It takes me about twenty seconds.'], wren: ['Up you get, love. If you sit there I have to send something, and I do not like what they send.'] },
+  moved: { any: ['Good. You do listen.', 'See? That was not hard. You will do harder things for me.', 'Good dog.'] },
+  push: { any: ['Run {way}, {me}. {x} is that way. So is everything that is not on fire.', 'You and {x} have not spoken, {me}. I am going to introduce you.', 'It is behind you, {me}. {x} is in front of you. I would choose quickly.'], orla: ['I am moving you {way}, {me}. {x} is waiting there and does not know it yet.'], desmond: ['Both of you in one picture, please. {way}, {me}. Quick as you can.'] },
+  pushother: { any: ['Leave them a minute. Those two have been avoiding each other.', 'Somebody is about to have company. It is not you, {me}. Not yet.'] },
+  bridge: { any: ['I am taking one of the bridges, {me}. I will not say which.', 'You were not using that bridge, were you?'] },
+  animals: { any: ['Something is hungry over there, {me}. You will have that in common.', 'We have not fed them since Tuesday.'] },
+  table: { any: ['There is a table, {me}. {place}, {n} metres {way}. {need} is on it, with your name. I have told the others there is something for them too.', 'I have laid you a place, {me}. {place}, {way}. {need}. You are not the only one I asked.'], orla: ['{need}, {me}. {place}, {n} metres {way}. I paid for it, so somebody is going to bleed on it.'], tariq: ['Dinner time! {place}, {way}, {n} metres. {need} for {me}, and a little something for everyone who hates {me}.'], wren: ['There is {need} on the table for you, love. {place}, {way}. Do not go. I have to tell you to go, but do not go.'] },
+  tablenow: { any: ['The table is open. Two minutes. Then I burn what is left.', 'It is there now, {me}. Nobody has touched it. Isn\u2019t that strange?'] },
+  tablegot: { any: ['You came for it. I had that at five to one, {me}. Thank you.', 'Eat slowly, {me}. They are watching you do it.'] },
+  tablelost: { any: ['{x} has yours, {me}. {He} read your name and took it anyway.', 'That was yours in {x}\u2019s hand, {me}. I thought you should know who.'] },
+  tableburn: { any: ['It is burning now, {me}. Can you smell it? That was {need}.', 'You stayed away. Very sensible, {me}. Very hungry and very sensible.'] },
+  bait: { any: ['{need}, {me}. {n} metres {way}. It is yours. When you pick it up I tell everybody where you are. That is the whole arrangement.', 'I left you {need}. {n} metres {way}. Nobody is near it. The moment you touch it, everybody will be.'], wren: ['There is {need} for you {way}, love. If you take it I have to say your name out loud. I am sorry. I will still do it.'] },
+  baittook: { any: ['{me} is {place}. Go and say hello.', 'Here is {me}, everybody. {place}. Hands full.'] },
+  baitleft: { any: ['You left it. I will have it taken away. You can think about it tonight.', 'Too frightened to eat, {me}. That is a new one for the reel.'] },
+  sell: { any: ['Tell me where {x} is sleeping, {me}, and there is {need} at your feet in a minute. {He} will never know who said it.'], orla: ['I will buy {x} from you, {me}. {need}, and all you do is say yes.'], wren: ['They want {x}, love. If you tell me where, I can get you {need}. You would be surprised how many say yes.'] },
+  sold: { any: ['Thank you, {me}. That was quicker than I expected.', 'There. It weighs nothing at all, does it?'] },
+  soldtold: { any: ['{x}. It was {me} who told us where you are. I thought you would want to know.'] },
+  unsold: { any: ['Loyal. I will tell {x} you said so, right at the end.', 'No? Then go hungry for {him}, {me}. We will see if {he} would.'] },
+  solddead: { any: ['They found {x} where you said, {me}. I hope it was a good meal.', '{x} is dead. That was {need}, {me}. That was the price.'] },
+  halves: { any: ['{need}. One. And two of you. {me}, you decide, and {x} watches you do it.', 'I have {need} here for you and {x}. I was going to send two. I would rather see this.'] },
+  halvestake: { any: ['{x} saw that, {me}. {He} did not say anything. Did you notice {he} did not say anything?'] },
+  halvesgive: { any: ['How lovely. {x} gets to be strong when it happens, then.'] },
+  halvesleave: { any: ['Neither. Fine. I will eat it.'] },
+  few: { any: ['{left} left, {me}. I know all your names now. I will only need to remember one.', '{left} of you. I have started on the letters, {me}. I have done yours.'] },
+  last: { any: ['Come to the lit bridge, {me}. I have waited all this time to see your face when you get there.'], wren: ['Nearly done, {me}. The lit bridge, love. One way or the other, you can stop after that.'] },
+  day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
+};
+export const LINES = L;
+const cap = s => s && s[0].toUpperCase() + s.slice(1), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+export const number = n => NUM[n] || String(n);
+/** Fills the gaps. {need} at the start of a sentence gets its capital. */
+export function fill(line, v = {}) {
+  const x = v.x, f = x?.sex === 'f', w = { me: v.me, x: x?.short || x?.name || 'somebody', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', He: f ? 'She' : 'He', need: v.need, n: v.n, way: v.way, place: v.place, trade: v.trade, rank: v.rank, left: v.left };
+  return line.replace(/\{(\w+)\}/g, (_, k) => w[k] ?? '').replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\s+/g, ' ').trim();
+}
+
+export function createVoice(G) {
+  let who = null, used = new Set(), last = -1e9, count = 0; const COL = '#d98a7a';
+  const V = { LINES: L, get who() { return who ||= PRODUCERS[Math.abs((G.matchSeed | 0) >> 2) % PRODUCERS.length]; }, get since() { return G.time - last; }, get count() { return count; }, last: '',
+    /** The words for a situation: something this person has not said yet if there is one, their own lines before the shared ones. */
+    pick(key, vars) { const s = L[key]; if (!s) return null; const id = V.who.id, fresh = l => (l || []).filter(x => !used.has(x)), own = fresh(s[id]), any = fresh(s.any); let l = own.length && (!any.length || Math.random() < .6) ? own : any.length ? any : own; if (!l.length) { const all = [...s[id] || [], ...s.any || []]; if (!all.length) return null; for (const x of all) used.delete(x); l = all; } const raw = l[Math.random() * l.length | 0]; used.add(raw); return fill(raw, { me: G.player?.actor?.short || 'You', ...vars }); },
+    /** Says it, on the speakers and as text. Returns the line. */
+    say(key, vars, o = {}) { const line = V.pick(key, vars); if (!line) return null; const p = V.who; G.ui?.subtitle?.(p.name, line, { col: COL, urgent: o.urgent !== false, seconds: Math.max(3.4, line.length * .068) }); if (!G.show?.voice?.say?.(line, { sex: p.sex, seed: p.age, rate: .92 })) G.audio?.play?.('announcer', { gain: .75 }); last = G.time; count++; V.last = line; G.events.emit('organizer', { who: p, key, line }); return line; },
+    save: () => ({ who: V.who.id, used: [...used] }), load(d) { who = PRODUCERS.find(p => p.id === d?.who) || null; used = new Set(d?.used || []); last = G.time; },
+    reset() { who = null; used = new Set(); last = -1e9; count = 0; V.last = ''; } };
+  return V;
+}
