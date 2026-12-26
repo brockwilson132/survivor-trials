@@ -1,6 +1,6 @@
 # Giving people AI minds
 
-You do this on your computer. In the headset you only open one page and tap in a 10-sign code. One free key is enough to start, and more keys make people think less alike.
+You do this on your computer. In the headset you press one button and type nothing. One free key is enough to start, and more keys make people think less alike.
 
 **Never put a key in a chat, an email or a file. Paste it only into the game.**
 
@@ -22,14 +22,13 @@ Do step 2 straight after copying each key, because some are shown only once.
 
 ## 3. Send them to the headset
 
-1. On the computer, choose **Send to my headset**. A 10-sign code appears. Write it on paper, then choose **I have written it down**.
-2. Turn the headset on and make sure it is on Wi-Fi.
-3. Choose **Send with Meta**. Meta's page opens. Sign in if it asks, pick your headset, and choose **Open**.
-4. Put the headset on. The game should be open in its browser. Tap in the code. When it says the keys work, you are done. They stay in the headset.
+1. **On the headset,** open the game in the browser and choose **Get keys from my computer**. It shows a code of 12 letters and numbers. Leave it showing.
+2. **On the computer,** in the game, choose **Send to my headset**. Type the code and choose **Send keys**. You can take the headset off to type. The code works for ten minutes, once.
+3. **Put the headset back on.** It names the companies whose keys arrived, and the computer says so too. The keys stay in the headset, so you only do this once.
 
-**If it does not ask for the code,** go back to the game on the computer and choose **Copy a link instead**. Email the link to yourself, without the code, and open that email in the headset's browser.
+**If the computer gets no answer,** put the headset on so that its page wakes up, and check that the code there is still the same.
 
-**If you lose the code, or it is the next day,** choose **Send to my headset** again. You get a new code and a new link.
+**If it says the service cannot be reached,** choose **Use a link instead** on the computer. It gives you a short code to write down and a link to open in the headset. Email yourself the link, never the code.
 
 ## 4. Claude (optional)
 
@@ -48,7 +47,7 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 - **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits.
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
-- **The link** holds your keys scrambled. Meta, or your mail service, carries it but cannot read it without the code. The game refuses it after a day. That is the game's own rule, so if somebody ever gets both the link and the code, delete the keys on the pages where you made them.
+- **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ntfy.sh, a free message service that is told not to keep them and never gets the code.
 - **To turn it off:** choose **AI minds on**, then **Remove all keys**. Do it on the computer as well if you do not play there.
 
-Companies change their pages. Checked on 26 December 2026: Google's, OpenRouter's and Claude's own help pages, and Meta's page about sending an address to a headset. Groq's help only links to its keys page. Nobody has tried the sending with a real headset yet.
+Companies change their pages. Checked on 26 December 2026 in the help pages of Google, OpenRouter, Claude and ntfy.sh. Groq's help only links to its keys page. Sending was tested between two browsers on one machine with made-up keys, not yet through the real ntfy.sh or on a real headset.
