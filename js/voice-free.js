@@ -3,6 +3,7 @@
 // handed in as `w` (rivals-talk.js in the game, a pretend one in tools/voice-free.mjs), so a promise in words is a promise in the match.
 import { tidy, names } from './voice-sense.js';
 import { heard } from './voice-host.js';
+import { OWN, ownAsked } from './voice-own.js';
 
 // --- what kinds of things people ask for
 export const THINGS = [
@@ -176,6 +177,10 @@ const L = {
   trustno: { any: ['Everybody says that.', 'I’d like to believe you.', 'Then show me. Don’t tell me.'], hard: ['Your word’s worth nothing out here.', 'We’ll see.'] },
   age: { any: ['{a}. Too young for this. So’s everyone.', 'I’m {a}. I had a birthday not long ago. It was a good one, too.', '{a}. How old are you?'], quiet: ['{a}.'] },
   name: { any: ['{me}. I’m from {town}. And you’re {you}. I know. I’ve been learning everybody’s name.', '{me}. We have met, you know.', 'I’m {me}. You can call me that. Most people here just point.'] },
+  grewdone: { any: ['That’s about all of it. What about you?', 'I’ll run out of childhood if you keep asking. Tell me about yours.', 'I’ve told you the good bits. Your turn.'] },
+  notalone: { any: ['I’m not. I’ve got you, haven’t I?', 'You’re standing right there. That counts.'] }, alonewith: { any: ['I’m not. {x} is about somewhere.', 'What makes you think I am? {x} is with me.'], hard: ['I’m not. {x} can see you from there.'] },
+  alonepre: { any: ['There’s {x}, from home. It’s not the same as having somebody, though.', 'I know {x}, and that’s it. I’m not good at rooms.'] }, tellalone: { any: ['I don’t know who to sit with. Is that stupid?', 'I haven’t worked out who’s being nice and who’s only counting.'] },
+  aloneone: { any: ['{x} and me came from the same place. Now it’s only me.', 'I had {x}, from home. Not any more.'] }, alonedone: { any: ['I told you why. It hasn’t changed.', 'Because nobody better has turned up. Yet.', 'It’s only lonely when somebody mentions it.'] },
   townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}', '{town}. {games}'] },
   homethink: { any: ['{town}? {games}'] },
   nopeople: { any: ['There’s nobody else from {town} left, as far as I know.', 'It’s just me now, from {town}.'] },
@@ -280,7 +285,7 @@ const SK = { melee: 'good in a fight', ranged: 'deadly with a bow', throw: 'very
 const SKIP = new Set('the a an it that this them him her you me us your my any some much many really very being going about with for to of in on at is are be do did does ever even still like love hate enjoy want not no yes more most other others things thing stuff anything something one here there now then people'.split(' '));
 
 export function createFree({ rng = Math.random, chat = null } = {}) {
-  const said = new Map(), F = {}; let clock = 0; const low = s => s;
+  const said = new Map(), told = new Map(), F = {}; let clock = 0; const low = s => s;
   const pick = l => { let b = l[0], bu = 1e9; const o = rng() * l.length | 0; for (let i = 0; i < l.length; i++) { const x = l[(i + o) % l.length], u = said.get(x) || 0; if (u < bu) { bu = u; b = x; } } said.set(b, ++clock); return b; };
   const pro = (x, s = {}) => x ? { ...s, x: x.short, xhim: x.sex === 'f' ? 'her' : 'him', xhe: x.sex === 'f' ? 'she' : 'he', Xhe: x.sex === 'f' ? 'She' : 'He', xself: x.sex === 'f' ? 'herself' : 'himself' } : s;
   /** One line of a kind, in this person's manner. */
@@ -304,7 +309,11 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
     const fin = s => { out.say = s; if (s) conv.last = s; return out; }, warmth = r.temper?.warmth ?? .5, tr = () => w.trust(), foe = () => w.foe?.() || false;
     if (o.id === 'silent') return fin(S('still')); if (rd && !rd.clear && o.words < 7 && !o.id) { conv.asked = asked; return fin(S('huh')); }
     // somebody fighting you hears only a few things
-    if (w.fighting?.()) { if (/^(giveup|truce|sorry|ally|trustme)$/.test(o.id)) { const d = w.deal(o.id === 'giveup' ? 'surrender' : 'truce'); return fin(d.ok ? S('truceyes') : S('truceno')); } if (o.id === 'here') { const d = w.gift?.(); if (d?.ok) return fin(S('gotit')); } if (o.id === 'rob' || rd?.threats?.length) { const d = w.deal('threat'); return fin(d.line || ''); } return fin(rng() < .5 ? S('busy') : S('truceno')); }
+    if (w.fighting?.()) { if (/^(giveup|truce|sorry|ally|trustme)$/.test(o.id)) { const d = w.deal(o.id === 'giveup' ? 'surrender' : 'truce'); return fin(d.ok ? S('truceyes') : S('truceno')); } if (o.id === 'here') { const d = w.gift?.(); if (d?.ok) return fin(S('gotit')); } if (o.id === 'rob' || rd?.threats?.length) { const d = w.deal('threat'); return fin(d.line || S('truceno')); } return fin(rng() < .5 ? S('busy') : S('truceno')); }
+    // where they grew up and why they are alone: nobody gives anybody else's answer
+    const own = !/^(split|warn|wait|here|imhurt)$/.test(o.id) && OWN[r.id] && ownAsked(o.t), n = own ? told.get(r.id + own) || 0 : 0; if (own) { told.set(r.id + own, n + 1); w.trustBy(n ? 0 : .04, 'asked about them'); out.id = own; }
+    if (own === 'grew') return fin(OWN[r.id].grew[n] || n === 2 && tr() > .1 && w.chat?.story?.('home') || S('grewdone'));
+    if (own === 'alone') { const pal = w.with?.(), m = w.home2?.(); if (w.ally()) return fin(S(live ? 'notalone' : 'allied')); if (pal) return fin(S('alonewith', pro(pal))); if (!live) return fin(m ? S('alonepre', pro(m)) : S('tellalone')); return fin(n ? S('alonedone') : (m && w.dead(m.id) ? S('aloneone', pro(m)) + ' ' : '') + OWN[r.id].alone); }
     // answering what they asked you
     if (asked && (!o.id || o.soft || o.id === 'person') && !o.q) { const h = HEARD[asked.subj], yn = rd?.said || (/\b(no|not|never|nothing|nobody)\b/.test(o.t) ? 'no' : /\b(yes|yeah|yep|sure|a bit|little)\b/.test(o.t) ? 'yes' : ''); w.trustBy(rd?.top === 'cold' || rd?.top === 'evasive' ? -.02 : .05, 'talked'); if (asked.subj === 'rival' && x && live && w.dead(o.x)) return fin(S('xdead')); if (h && yn) return fin(h[yn]); if (chat && rd) { const m = chat.more?.(rd, asked), said_ = chat.react(rd, asked, r); if (m && (conv.asks || 0) < 6) { out.ask = m; conv.asks = (conv.asks || 0) + 1; } return fin(said_); } }
     const order = (kind, k) => { if (!live) return S('orderpre'); if (!w.ally()) return S(kind === 'run' || kind === 'hide' ? 'behind' : 'notyours'); w.order(kind, o); return S(k); };
@@ -314,7 +323,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'quiet': w.hush?.(); return fin(S('quiet'));
       case 'giveup': { if (!live) return fin(S('nofight')); if (!foe()) return fin(S('noneed')); const d = w.deal('surrender'); return fin(d.ok ? S('truceyes') : S('truceno')); }
       case 'truce': { if (!live) return fin(S('nofight')); if (w.ally()) return fin(S('noneed')); const d = w.deal('truce'); return fin(d.ok ? S('truceyes') : S('truceno')); }
-      case 'rob': { if (!live) { w.trustBy(-.2, 'threat'); return fin(S('nofight')); } const d = w.deal('threat'); out.end = true; return fin(d.line || ''); }
+      case 'rob': { if (!live) { w.trustBy(-.2, 'threat'); return fin(S('nofight')); } const d = w.deal('threat'); out.end = true; return fin(d.line || S('truceno')); }
       case 'warn': { w.trustBy(-.05, 'warned'); out.end = true; if (live) w.deal('warn'); return fin(S('warnok')); }
       case 'split': { if (!w.ally()) return fin(S('splitnone')); w.deal('split'); out.end = true; return fin(S('splitally')); }
       case 'hunt': { if (!x) return fin(S('huntwho')); if (o.x === r.id) return fin(S('xself')); if (live && w.dead(o.x)) return fin(S('huntdead')); if (w.likes(o.x) > .25) { w.trustBy(-.15, 'spoke against a friend'); return fin(S('huntfriend')); } if (!live) return fin(S('huntpre')); if (w.ally() && (w.likes(o.x) < -.1 || (r.temper?.risk ?? .4) + (r.temper?.nerve ?? .5) > 1)) { w.order('hunt', o); return fin(S('huntyes')); } return fin(S('huntno')); }

@@ -44,7 +44,7 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 ## Good to know
 
 - **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 10 cents by estimate. Beside the free companies it is about a cent.
-- **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits.
+- **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits. It spreads what is left over the whole match and keeps the last part for talking with you, and your wrist tells you once when it is low or gone.
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
 - **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ntfy.sh, a free message service that is told not to keep them and never gets the code.

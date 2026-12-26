@@ -26,7 +26,8 @@ export function judge(text, o = {}) {
   if (o.faint && !(named && known)) return 'ignore';
   if (o.asked) return n > (o.stage ? 60 : 18) && !own && !toYou ? 'ignore' : 'take';
   if (o.engaged) return toYou || own || n < 14 ? 'take' : 'ignore'; // a long speech with nobody in it is somebody else's
-  return toYou || known || own && n > 2 ? 'take' : 'ignore';
+  if (toYou || known || own && n > 2) return 'take';
+  return o.front && n > 1 ? conf >= .6 && !o.guess && n > 2 ? 'take' : 'what' : 'ignore'; // said to somebody's face from a step or two away: it is meant for them even with no "you" in it
 }
 /** Somebody called by name at the start: "Clive, come here", "hey Dorota". Not "Clive is dead" and not "have you seen Clive". */
 export function called(text, self) { const t = tidy(text).t.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/^((hey|hi|hello|oi|listen|okay|ok|so|well|right|sorry|excuse me|psst|good (morning|evening)) )*/)[0], p = ' ' + t.slice(m.length) + ' ', x = names(p, { self })[0]; if (!x || x.at > 1) return null; const rest = p.trim().split(' ').slice(1).join(' '); return /^((\w+ )?(is|was|are|were|has|had|died|said|says|told|wants?|went|did|does|will|would|can not|and (i|me)|looks?|seems?|killed|hates?|likes?)\b)/.test(rest) && !/^(is|was|are|did|does|will|would) (it|that|this|there|he|she|they|you|the)\b/.test(rest) ? null : x.id; }

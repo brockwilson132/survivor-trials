@@ -1,0 +1,6 @@
+// node tools/motion-cost.mjs : what 23 people walking close by cost each frame, in script time on this computer.
+import { THREE, boot } from './rivals-stubs.mjs'; globalThis.location ||= { hostname: 'localhost' };
+const G = await boot({ skip: ['world', 'items', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'water', 'frost', 'weather', 'fx'] }); G.world = { ground: () => 0, height: () => 0 }; G.scene ||= new THREE.Scene(); G.camera.position.set(0, 1.6, 6); G.camera.updateMatrixWorld(true);
+const bodies = (await import('../js/bodies.js')).create(G), L = Array.from({ length: 23 }, (_, i) => { const b = bodies.create({ id: 'p' + i, sex: i % 2 ? 'f' : 'm', age: 20, looks: { height: 1.7 } }); G.scene.add(b.root); b.pose('walk'); return b; }), T = [];
+for (let f = 0; f < 1500; f++) { L.forEach((b, i) => { b.root.position.set(i % 6 - 3, 0, 4 - (f * .018 + i * .7) % 9); b.root.updateMatrixWorld(true); }); const t = performance.now(); bodies.update?.(1 / 72); for (const b of L) b.update(1 / 72); if (f > 300) T.push(performance.now() - t); }
+T.sort((a, b) => a - b); console.log(`23 people walking: ${T[T.length >> 1].toFixed(2)} ms a frame, ${T[T.length * .99 | 0].toFixed(2)} at worst (99 of 100)`); process.exit(0);
