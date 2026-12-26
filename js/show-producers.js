@@ -77,7 +77,7 @@ export function createProducers(G) {
     if (G.match?.closing) return close(a); if (!G.match || G.match.clock < 150 || siren()) return; const k = pace(), press = G.match.pressure || 0;
     // Sitting in one place: told once, given twenty-five seconds, then moved.
     if (a && told <= 0 && fair(a) && still > 125 && G.time - warned > 230 * k && !offers.now && !live.length && !near(a.pos, 18).length) { told = 25; warned = G.time; voice.say('still'); hush = 0; G.ui?.toast?.('Move. 25 seconds', { icon: 'clock', col: '#e2503a', seconds: 8 }); G.audio?.play('buzzer', { pos: a.pos, gain: .5 }); return; }
-    if (cool > 0 || told > 0 || dull < (150 - press * 70 - (G.settings.difficulty ?? 1) * 12) * k) return;
+    if (cool > 0 || told > 0 || dull < (125 - press * 60 - (G.settings.difficulty ?? 1) * 12) * k) return;
     // Leave people alone who are hurt, already fighting, choosing, or trying to rest after a wound.
     const onMe = fair(a) && !offers.now && !G.ui?.choosing && G.rng() < .55 && !near(a.pos, 18).length; if (onMe ? pushMe(a) : pushPair(a)) { cool = (105 - press * 35) * k; dull *= .35; } }
   // --- what is said to you, and when. Long silences are left alone.
