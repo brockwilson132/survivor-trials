@@ -3,7 +3,7 @@
 ## The game
 It should feel as close to the Hunger Games as it can: hungry, hunted, watched, unsure who to trust. The names, places and characters are the game's own. It is a private game for one player.
 
-A modern televised survival contest in a flooded old-growth forest below a failing dam. Twenty adults enter alone and empty-handed. One leaves. A short match lasts 30 to 45 minutes; a long one runs over 3 to 5 days and nights, with saving between sessions.
+A modern televised survival contest in a flooded old-growth forest below a failing dam. Twenty-four adults enter alone and empty-handed. One leaves. A short match lasts 30 to 45 minutes; a long one runs over 3 to 5 days and nights, with saving between sessions.
 
 - 24 contestants including the player, one boy and one girl from each of twelve districts (`docs/DISTRICTS.md`), all aged 18 to 23 and clearly adults. Nobody under 18 appears anywhere. They are strangers defined by their district and how they grew up. There are no jobs, classes or types: a rule that needs to know what somebody can do asks `js/knacks.js`, which reads skills and the district.
 - Anyone can attempt anything. A skill makes it faster, quieter or steadier. Nobody starts with gear.
