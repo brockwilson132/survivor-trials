@@ -1,5 +1,5 @@
 {
- "version": "adb1d4df2462ab3d",
+ "version": "df02a28b48cded4f",
  "files": {
   "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
@@ -34,7 +34,7 @@
   "js/items-models.js": "2c7f06832d07b2e97a347fe0e80fda6ce988d9b125d73b6d2b6c7c083ae4ac3b",
   "js/items-physics.js": "1bbd23501834ff27d209910aee30d7790b554a20da63a8b2ce6e37e2814a5f6e",
   "js/items-props.js": "93754439a7d6ec6f462949e8bbd68c3ba6d5e812f72131f37c0a21968c66e715",
-  "js/items-react.js": "e88543d64582989898f13e2a50eccdb933e3f277d3eb6c22cca0a51a2b540ff6",
+  "js/items-react.js": "b0b2583dfec7849c8caa8d017f7dafe46647f3bc5bbdcee762a299ca003a5404",
   "js/items-rooms.js": "ba6953e4e2efaae826962e728baa1ee5828d8d08021450185c145d6ff78c12e4",
   "js/items.js": "eac9f351a081767fc8ca930a290827ae293b0d4d560853f8523ef38721904413",
   "js/look-bake.js": "dc20ef7970925d72f48f72637440fa151ee33e874ebbb5b859896693dc57a149",
@@ -108,7 +108,7 @@
   "js/show-screens.js": "f6d51ff6392ad5ed2fc2dd75bf9d0aacc0f9ec5ea08f7581c91a7d700cc4f790",
   "js/show-social.js": "d21a8909e1eb0f96eb6d74d4e2f7e7d1cf8febecf10305ccf05697321826c563",
   "js/show-sponsors.js": "06c0d533f341588d5776c7337e3544d9a9a1f0835d8d9ccf4749d1dd86eddb40",
-  "js/show-supper.js": "e768e806627b0eb235ef30ae045d8b003790923eb2e6affac091d2c581f1a432",
+  "js/show-supper.js": "6f8ad9406061482c1c93da53c90e1d42b02ebc6c55d1f4e9a9c460fd2d1fead4",
   "js/show-talk.js": "d3893536ea1d0d69431a29c8d8b546670efe7e52df1dfc1861aeb1005888dd12",
   "js/show-toll.js": "684a8559192fc3de51d415fcc09ed0304d05563d66796c6996a806cb078dbcda",
   "js/show-trial.js": "57a50082b8655f397e4441bcb65f332746f9b1688f10b4bc5b694cc8390bf330",
