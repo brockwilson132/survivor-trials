@@ -1,5 +1,6 @@
 // The player's own weapons in motion: swept contact with bodies, rival weapons, ropes, wood and stone.
 // Damage comes from what the weapon was really doing: speed of the point that touched, how well the edge led, how far the swing had travelled, how fresh the arm is.
+import { blow } from './show-learn.js';
 import * as THREE from 'three';
 import { shapeOf, dmg } from './combat-shape.js';
 const V = () => new THREE.Vector3(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, SIDES = ['left', 'right'], N = 5;
@@ -21,7 +22,7 @@ export function createBlades(G, C) {
 
   function clear(s, a) { const T = s.hits.get(a); return !T || G.time - T.t > .24 && G.time - T.touch > .1; }
   function strike(side, st, h, a, hit, vel, u, dt) {
-    const P = G.player, sh = h.shape, def = h.item.def, hot = st.hits.get(a), I = G.input.hands[side], o = P.hands.H[side === 'left' ? 'right' : 'left'], two = o.support === side; const atTip = u > .93, onHaft = u < 0; const power = (.86 + .26 * P.skill('melee')) * fresh() * (.35 + .65 * P.arm(side)) * (two ? 1.12 : sh.use.both ? .72 : 1);
+    const P = G.player, sh = h.shape, def = h.item.def, hot = st.hits.get(a), I = G.input.hands[side], o = P.hands.H[side === 'left' ? 'right' : 'left'], two = o.support === side; const atTip = u > .93, onHaft = u < 0; const power = (.86 + .26 * P.skill('melee')) * blow(G.build?.steps('blade') || 0) * fresh() * (.35 + .65 * P.arm(side)) * (two ? 1.12 : sh.use.both ? .72 : 1);
     const R = W.judge(sh, def, vel, st.b.axis, st.b.edge, atTip, st.travel * (.55 + .45 * ss(.03, .22, st.arm)), power); // a wagging wrist covers ground at the tip but has little arm behind it
     if (onHaft && R.kind !== 'blunt') { R.kind = 'blunt'; R.amount *= .3; } if (sh.use.cutK && R.kind === 'cut') R.amount *= sh.use.cutK; if (hot && G.time - hot.t < .36) R.amount *= .5; // hacking at the same spot without drawing back
     st.hits.set(a, { t: G.time, touch: G.time }); W.last = { ...R, actor: a, part: hit.part, travel: st.travel }; if (R.amount < .012 || G.time < (st.hitT ?? -9) + .5 && st.travel < .1) /* pulling the blade back out is not another blow */ { I.pulse(.2, 20); P.hands.check(side, .5); return; }

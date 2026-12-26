@@ -11,6 +11,8 @@ export function createMove(G, P) {
   let vy = 0, lastYaw = 0, turnReady = true, fallFrom = 0, stepAcc = 0, sprint = false, spin = 0, bal = 0, balV = 0, warned = 0, side = 1, airT = 0, gasp = 0, jump = 0, wasUnder = { left: false, right: false }, hung = 0;
   const lift = () => (G.settings.height || 0) + (G.settings.seated ? .45 : 0) - M.sit.drop, yes = o => { for (const k in o) if (o[k]) return true; return false; };
   const groundAt = (x, y, z) => { const g = G.world?.ground ? G.world.ground(x, y, z) : 0; return g === undefined || Number.isNaN(g) ? 0 : g; };
+  /** Height of the open ground here. Nothing in the game lies under it, so feet below it are always wrong. -Infinity where there is none. */
+  const soil = (x, z) => { const h = G.world?.height ? G.world.height(x, z) : -Infinity; return h > -1e8 ? h : -Infinity; };
   const tall = () => Math.max(.4, cam.position.y + lift() + .1);
   const head = () => { rig.updateMatrixWorld(true); return cam.getWorldPosition(H); };
   M.sit = createSit(G, P, head);
@@ -40,7 +42,7 @@ export function createMove(G, P) {
   function carry(dx, dz) {
     const L = Math.hypot(dx, dz), N = Math.max(1, Math.ceil(L / .18)); let gone = 0; M.blocked = false;
     for (let i = 0; i < N; i++) { old.copy(pos); let mx = dx / N, mz = dz / N; const l = L / N || 1e-6;
-      if (G.world?.height && P.mode === 'ground') { const ax = pos.x + mx / l * .35, az = pos.z + mz / l * .35, h = G.world.height(ax, az); if (h - pos.y > .56 && groundAt(ax, pos.y, az) < pos.y + .3) { const gx = G.world.height(pos.x + .3, pos.z) - G.world.height(pos.x - .3, pos.z), gz = G.world.height(pos.x, pos.z + .3) - G.world.height(pos.x, pos.z - .3), gl = gx * gx + gz * gz; if (gl > .01) { const k = Math.max(0, (mx * gx + mz * gz) / gl); mx -= gx * k; mz -= gz * k; } else { mx = mz = 0; } M.blocked = true; } }
+      if (G.world?.height && (P.mode === 'ground' || P.mode === 'air')) { /* a hillside stops a jump just as it stops a walk */ const ax = pos.x + mx / l * .35, az = pos.z + mz / l * .35, h = G.world.height(ax, az); if (h - pos.y > .56 && groundAt(ax, pos.y, az) < pos.y + .3) { const gx = G.world.height(pos.x + .3, pos.z) - G.world.height(pos.x - .3, pos.z), gz = G.world.height(pos.x, pos.z + .3) - G.world.height(pos.x, pos.z - .3), gl = gx * gx + gz * gz; if (gl > .01) { const k = Math.max(0, (mx * gx + mz * gz) / gl); mx -= gx * k; mz -= gz * k; } else { mx = mz = 0; } M.blocked = true; } }
       pos.x += mx; pos.z += mz; if (G.world?.collide?.(pos, R, tall())) M.blocked = true; const ex = pos.x - old.x, ez = pos.z - old.z; if (P.mode !== 'air') pos.y = Math.max(old.y, Math.min(pos.y, old.y + .5));
       // a collision may stop or slide a step, never add to it
       const el = Math.hypot(ex, ez), k = el > l * 1.05 ? l * 1.05 / el : 1; rig.position.x += ex * k; rig.position.z += ez * k; gone += el * k; }
@@ -112,6 +114,13 @@ export function createMove(G, P) {
     else A.breath = Math.min(1, A.breath + dt * .22);
   }
 
+  /** Whatever put the feet under the ground (a push, a pull while climbing, an old save), they are back on it in the same frame. */
+  function rescue() {
+    let h = soil(pos.x, pos.z); if (h - pos.y <= .6 && pos.y > -60) return;
+    if (h === -Infinity) { if (pos.y > -60) return; const x = pos.x, z = pos.z; G.world?.collide?.(pos, R, 1.7); rig.position.x += pos.x - x; rig.position.z += pos.z - z; h = Math.max(0, soil(pos.x, pos.z)); }
+    M.releaseAll(); pos.y = h; vy = 0; hv.set(0, 0, 0); fallFrom = h; if (P.mode !== 'swim') P.mode = 'ground'; setRigY();
+  }
+
   P.lookDir = V();
   // Speed changes at an even rate, so a start has weight and a stop is a stop.
   const pick = (x, z, most) => { const ax = x - hv.x, az = z - hv.z, l = Math.hypot(ax, az); if (l <= most) { hv.x = x; hv.z = z; } else { hv.x += ax / l * most; hv.z += az / l * most; } };
@@ -150,12 +159,13 @@ export function createMove(G, P) {
       }
       g = groundAt(pos.x, pos.y, pos.z);
       if (P.mode === 'swim') swim(dt, wl, g);
-      else if (P.mode === 'air') { airT += dt; vy -= 9.81 * dt; M.slip = Math.max(0, (M.slip || 0) - dt); if (hv.x || hv.z) carry(hv.x * dt, hv.z * dt); if (m > 0) { hv.x += P.lookDir.x * -sy * 1.2 * dt; hv.z += P.lookDir.z * -sy * 1.2 * dt; } const y0 = pos.y; pos.y += vy * dt; g = groundAt(pos.x, Math.max(pos.y, y0 - .55), pos.z); if (vy <= 0 && pos.y <= g && !M.slip) { pos.y = g; land(-vy); } setRigY(); M.vel.set(hv.x, vy, hv.z); if (pos.y < -60) M.place({ x: 0, y: 40, z: 0 }); }
+      else if (P.mode === 'air') { airT += dt; vy -= 9.81 * dt; M.slip = Math.max(0, (M.slip || 0) - dt); if (hv.x || hv.z) carry(hv.x * dt, hv.z * dt); if (m > 0) { hv.x += P.lookDir.x * -sy * 1.2 * dt; hv.z += P.lookDir.z * -sy * 1.2 * dt; } const y0 = pos.y; pos.y += vy * dt; g = groundAt(pos.x, Math.max(pos.y, y0 - .55), pos.z); const hill = soil(pos.x, pos.z); if (vy <= 0 && (pos.y <= g && !M.slip || pos.y <= hill)) { pos.y = Math.max(M.slip ? hill : g, hill); land(-vy); } else if (pos.y < hill) pos.y = hill; /* still rising: the slope carries the feet up */ setRigY(); M.vel.set(hv.x, vy, hv.z); }
       else if (P.mode === 'ground') {
         if (g < pos.y - .5) { P.mode = 'air'; airT = 0; vy = 0; fallFrom = pos.y; } else { const dy = g - pos.y; pos.y = Math.abs(dy) < .004 ? g : pos.y + dy * Math.min(1, dt * 16); if (pos.y < g - .45) pos.y = g - .45; } setRigY();
         const speed = Math.max(sp, step / dt); footfall(step + sp * dt, speed, dt); balance(dt, speed); P.speed = speed; M.vel.set(hv.x, 0, hv.z);
       }
     }
+    if (P.mode !== 'mantle' && !M.sit.on) rescue();
     if (P.mode !== 'ground') P.unsteady *= .9; if (P.mode !== 'ground' && P.mode !== 'climb') P.bridge = null;
     P.onGround = P.mode === 'ground'; P.climbing = P.mode === 'climb'; A.vel.copy(M.vel); A.mode = P.mode; breathe(dt, wl);
     if (!G.survival) A.vitals.stamina = cl((A.vitals.stamina ?? 1) + (P.exertion < .4 ? .07 : 0) * dt);
@@ -163,6 +173,6 @@ export function createMove(G, P) {
     if (M.moving > .02) rig.updateMatrixWorld(true); M.inSolid = M.lean > .3 && P.mode === 'ground';
     if (A.down > 0) A.down = Math.max(0, A.down - dt); if (A.stunned > 0) A.stunned -= dt; last.copy(rig.position); lastYaw = rig.rotation.y;
   };
-  function dead(dt) { M.releaseAll(); M.moving = 0; const g = groundAt(pos.x, pos.y, pos.z), want = Math.max(g, -40) - Math.max(0, cam.position.y - .28); rig.position.y += (want - rig.position.y) * Math.min(1, dt * 2.2); pos.y = g > -1e8 ? g : pos.y; head(); A.eye.copy(H); }
+  function dead(dt) { M.releaseAll(); M.moving = 0; const g = Math.max(groundAt(pos.x, pos.y, pos.z), soil(pos.x, pos.z)), want = Math.max(g, -40) - Math.max(0, cam.position.y - .28); rig.position.y += (want - rig.position.y) * Math.min(1, dt * 2.2); pos.y = g > -1e8 ? g : pos.y; head(); A.eye.copy(H); }
   return M;
 }
