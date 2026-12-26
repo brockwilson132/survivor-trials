@@ -192,7 +192,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 ## What is new
 - **Build your own contestant.** Choose looks, a home town and six attributes, then raise them in quick tests before the match.
 - **A second arena.** The Frozen Valley has snow, a lake you can walk on and cold that closes in from above. Each arena favours some attributes a little. None is needed to win.
-- **Uniforms.** Everyone trains in the same dark suit and goes out in the same clothes, made for that arena, with a number on them.
+- **Uniforms.** Everyone trains in the same dark suit and goes out in the same clothes, made for that arena, with the number of their district on them. Only backstage and in the interview are people dressed in their district's colors.
 - **The pack's store.** The strongest group piles up its supplies and guards them. Raid it, or watch who does.
 - **Footprints.** People leave tracks in mud and snow. Follow them, read how old they are, or sweep yours away. Rivals follow yours and search where they lost you.
 - **Cameras in the trees.** Look for the small lenses. You can cover one or break it, and somebody will notice.

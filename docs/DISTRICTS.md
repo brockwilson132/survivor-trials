@@ -20,7 +20,8 @@ Sources: study guides and fan pages, not the novels themselves ([districts](http
 | Making a contestant | Shows what you know, what you lack, who goes with you, your mentor, who watches your people and who you do not forgive |
 | The draw | Your partner starts out trusting you, less if the district voted for them. The friendly district trusts you a little. The district with the grudge does not |
 | Supper | Each table is two friendly districts. Your mentor gives you their one piece of advice, and your keepsake |
-| Interview night | Everybody is dressed in their district's colors. The interviewer asks about your home |
+| Everywhere else | The same uniform as everyone, with your district's number on it |
+| Interview night | Backstage and on stage only: everybody is dressed in their district's colors. The interviewer asks about your home |
 | The odds and sponsors | The well liked start ahead and pay less. The poor pay more, and win the crowd faster |
 | The opening | The trained districts are the likeliest pack |
 | Meeting people | Your partner says something only a partner would. Old enemies say the old thing, once |
