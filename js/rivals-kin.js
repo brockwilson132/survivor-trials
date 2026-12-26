@@ -3,14 +3,14 @@
 // Everything is keyed by roster id, so save()/load() can carry it across a break in play.
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
-import { LIVES, TALK } from './rivals-lives.js';
+import { LIVES, TALK, breaths } from './rivals-lives.js';
 const STORY = ['first', 'home', 'secret', 'ask'], WEIGHT = { sparedme: 9, helpedme: 8, killedfriend: 10, killedmate: 7, killedmany: 6, killed: 5, gaveme: 5, betrayed: 4, closed: 4, spared: 3, helped: 2 };
 export function createKin(G, R, X, V, M) {
   const E = G.events, rnd = () => G.rng(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), used = new Map(), hold = { left: 0, right: 0, gaze: 0 };
   let kin = new Map(), close = new Map(), queue = [], tick = 0, slow = 0, beat = 0, quietT = 0, echoT = 0, recallT = 0, hush = 0, doorT = 0, kills = 0, shown = 0, night = 0, dream = null, dreamAt = 0;
   const K = { table: [], deeds: [], grief: 0, guilt: 0, LIVES, TALK }, P = () => R.player, byId = id => R.list.find(r => r.id === id), S = () => G.show?.social;
   const line = (k, info = {}) => { const L = TALK[k]; let b = L[0], bu = 1e9; const o = Math.random() * L.length | 0; for (let i = 0; i < L.length; i++) { const l = L[(i + o) % L.length], u = used.get(l) || 0; if (u < bu) { bu = u; b = l; } } used.set(b, bu + 1); return b.replaceAll('{n}', P()?.short || 'you').replaceAll('{x}', info.x || 'somebody').replaceAll('{me}', info.me || 'me'); };
-  const later = (s, f) => queue.push([R.now + s, f]), speak = (r, text, pri = 1) => { if (!r?.mind) return null; r.mind.sayT = -9; return R.say(r, 'talk', null, pri, text); };
+  const later = (s, f) => queue.push([R.now + s, f]), speak = (r, text, pri = 1) => { if (!r?.mind || !text) return null; const [a, ...more] = breaths(text); r.mind.sayT = -9; let w = .9 + a.length * .06; for (const b of more) { const t = w; w += .9 + b.length * .06; later(t, () => { if (r.alive && !r.mind.fight) { r.mind.sayT = -9; R.say(r, 'talk', null, pri, b); } }); } return R.say(r, 'talk', null, pri, a); };
   K.line = line;
   // --- bonds
   const get = r => { let o = kin.get(r.id); if (!o) kin.set(r.id, o = { bond: 0, ate: 0, gave: 0, heard: [], promise: false, said: {}, echoes: 0 }); return o; };
