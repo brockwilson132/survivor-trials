@@ -4,7 +4,9 @@ const seed = +(process.argv[2] || 3); let bad = 0; const ok = (c, n, x = '') => 
 const G = await boot({ skip: ['bodies'], player: miniPlayer('idle', byId) }), said = [], toasts = []; G.events.on('organizer', e => said.push(e.key + ': ' + e.line));
 G.ui = { choosing: null, choose(o) { this.choosing = o; return {}; }, pick(id) { const o = this.choosing; this.choosing = null; o?.onPick(id); }, answer(id) { this.pick(id); }, toast: s => toasts.push(s), subtitle() {}, reset() { this.choosing = null; } };
 for (const k of ['blades', 'bows', 'grip']) if (G.combat[k]) G.combat[k].update = () => {}; // they expect hands
-const S = G.show, X = S.producers, O = X.offers, A = () => G.player.actor, step = (s, f) => { for (let t = 0; t < s; t += .1) { if (A()) Object.assign(A().health, { blood: 5 }); G.step(.1); if (f?.()) return true; } return false; };
+for (const k of ['damage', 'kill']) { const f = G.combat[k]; G.combat[k] = (a, ...x) => a?.isPlayer ? null : f(a, ...x); } // nobody ends the test by killing the one it is about
+G.events.on('match-end', e => console.log('match over at', (G.match.clock / 60).toFixed(1), JSON.stringify(e?.result?.cause ?? e?.result?.place ?? '')));
+const S = G.show, X = S.producers, O = X.offers, A = () => G.player.actor, step = (s, f) => { for (let t = 0; t < s; t += .1) { if (A()) { Object.assign(A().health, { blood: 5 }); A().health.wounds.length = 0; Object.assign(A().vitals, { water: Math.max(.5, A().vitals.water ?? 1), warmth: Math.max(.5, A().vitals.warmth ?? 1), food: Math.max(.2, A().vitals.food ?? 1) }); A().mortal = 0; A().breath = 1; } G.step(.1); if (f?.()) return true; } return false; };
 const fresh = sd => { G.ui.choosing = null; G.match.start({ quick: true, seed: sd, mode: 'short' }); while (G.match.locked) G.step(.1); step(20); const p = G.world.nav.random(3); G.player.place(p); O.cool = 1e9; X.boredom; };
 const others = () => G.rivals.list.filter(r => r.alive);
 fresh(seed); ok(!!X.handler, 'somebody picked you', X.handler.name); step(15); ok(said.some(s => s.startsWith('hello')), 'and said so', said[0]);

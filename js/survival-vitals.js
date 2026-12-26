@@ -29,7 +29,7 @@ export function normalise(w) {
 }
 export function addWound(a, part, kind, severity, extra) { ensure(a); const w = normalise({ part, kind, severity, ...extra }); a.health.wounds.push(w); return w; }
 
-/** env: { temp 0..1, rain, wind, inWater metres, cover 0..1, fire 0..1, sleeping, exertion 0..1, clothing 0..1, wading } */
+/** env: { temp 0..1, rain, wind, inWater metres, cover 0..1, fire 0..1, sleeping, rest (1, or less over several days: sleep fills and wounds fester more slowly), exertion 0..1, clothing 0..1, wading } */
 export function stepVitals(a, dt, env) {
   ensure(a); const v = a.vitals, h = a.health, ws = h.wounds, ex = env.exertion || 0, swim = a.area === 'Water' || a.area === 'water', tough = a.area === 'Fight' || a.area === 'fight';
   // wetness and warmth
@@ -49,7 +49,7 @@ export function stepVitals(a, dt, env) {
     let f = w.flow * (1 - w.dressed * .82) * (w.pressed ? .22 : 1) * (1 - w.tourniquet * .97) * (w.closed ? .04 : 1) * (tough ? .85 : 1) * (.75 + ex * .5) * (LIMB[w.part] && env.wading ? 1.1 : 1); if (f < 1e-5) f = 0; w.bleeding = f; loss += f;
     if (w.tourniquet > .5) { w.bound = (w.bound || 0) + dt; if (w.bound > 720) w.max = w.severity = Math.min(1, w.severity + dt * .0006); } else if (w.bound) w.bound = Math.max(0, w.bound - dt * 2);
     // infection starts after about three minutes in a dirty wound
-    if (w.infection > 0 || w.age > 170 && !w.clean) { const g = v.antibiotic > 0 ? -1 / 110 : w.clean ? -1 / 420 : k.infect * (.35 + s * .75) * (1 + soak * .7) * (w.dressed ? .55 : 1) * w.dirty / 900; w.infection = clamp(w.infection + g * dt, 0, Math.min(1, w.max * 1.5 + k.infect * .15)); }
+    if (w.infection > 0 || w.age > 170 && !w.clean) { const g = v.antibiotic > 0 ? -1 / 110 : w.clean ? -1 / 420 : k.infect * (.35 + s * .75) * (1 + soak * .7) * (w.dressed ? .55 : 1) * w.dirty * (env.rest ?? 1) / 900; w.infection = clamp(w.infection + g * dt, 0, Math.min(1, w.max * 1.5 + k.infect * .15)); }
     fever = Math.max(fever, w.infection);
     if (f < .0004 && w.infection < .35) { const heal = (.00016 + .0002 * w.dressed + .0001 * (w.closed ? 1 : 0)) * (env.sleeping ? 2.5 : 1) * (.4 + .6 * Math.min(v.food, v.water)); w.severity = Math.max(w.broken ? .25 : 0, w.severity - heal * dt); }
     const p = w.severity * k.pain * (w.dressed ? .75 : 1) * (w.splinted ? .55 : 1) + w.infection * .25; pain += p;
@@ -84,7 +84,7 @@ export function stepVitals(a, dt, env) {
   e.speed = clamp((1 - legs * .75) * (.55 + .45 * bl) * (.75 + .25 * clamp(v.water * 4)) * (1 - weak * .3) * (1 - e.shiver * .18) * (1 - v.daze * .4), e.crawl ? .14 : .22, 1); if (e.crawl) e.speed = Math.min(e.speed, .2);
   e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - faint - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && a._dry < 330;
   v.stamina = clamp(Math.min(v.stamina, e.staminaMax));
-  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._dry > 420 ? 'thirst' : a._fever > 420 ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
+  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._dry > 420 ? 'thirst' : a._fever > 420 / (env.rest ?? 1) ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
 }
 /** Rest recovery. Whoever moves an actor spends stamina; this gives it back. */
 export function recover(a, dt, exertion) { const v = a.vitals, m = a.fx.staminaMax; if (exertion < .55) v.stamina = Math.min(m, v.stamina + dt * .075 * (1 - exertion) * (.4 + .6 * m) * (1 - (a.fx.hunger || 0) * .5)); }

@@ -2,6 +2,7 @@
 // Many single frames from one page load in the studio of tools/props-look-view.js, saved to shots/look/props-<tag><name>.jpg.
 // --connect serves js/bodies*.js with the people materials joined up in memory (see tools/props-look-connect.mjs); nothing on disk changes.
 // --root    serves another copy of the game, for "before" pictures.
+import { quiet } from './quiet.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { connect } from './props-look-connect.mjs';
 const req = createRequire(import.meta.url); let pw; for (const p of ['playwright', 'playwright-core', '/tmp/pw/node_modules/playwright-core']) try { pw = req(p); break; } catch {}
 const here = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), av = process.argv.slice(2), flag = (n, d) => { const a = av.find(a => a === '--' + n || a.startsWith('--' + n + '=')); return a ? a.split('=').slice(1).join('=') || true : d; }, args = av.filter(a => !a.startsWith('--'));
@@ -9,7 +10,7 @@ const root = path.resolve(flag('root', here)), join = flag('connect', false), ta
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'), f = path.join(/^\/tools\/props-look/.test(u) ? here : root, u); fs.readFile(f, (e, b) => { if (!e && join) b = connect(u.slice(1), b); r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 await new Promise(r => srv.once('listening', r)); const jobs = JSON.parse(args[0].trim().startsWith('[') ? args[0] : fs.readFileSync(args[0], 'utf8')), out = path.join(here, 'shots/look'); fs.mkdirSync(out, { recursive: true });
 const b = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), seen = new Set(); let bad = 0;
-try { const p = await b.newPage({ viewport: { width: W, height: H } });
+try { const p = await quiet(await b.newPage({ viewport: { width: W, height: H } }));
   p.on('console', m => { const t = m.text().slice(0, 1800); if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|404/i.test(t) && !seen.has(t)) { seen.add(t); if (m.type() === 'error') bad++; console.log('[' + m.type() + ']', t); } }); p.on('pageerror', e => { bad++; console.log('[pageerror]', e.stack || e.message); });
   const t0 = Date.now(); await p.goto(`http://127.0.0.1:${srv.address().port}/?still=1&seed=3&quality=${flag('quality', 'high')}&only=${flag('only', 'fx,items,bodies')}`); await p.waitForFunction('window.ready', null, { timeout: 180000 }).catch(e => console.log(e.message)); console.log('ready in', Date.now() - t0, 'ms');
   await p.evaluate(async () => { const i = document.getElementById('intro'); if (i) i.hidden = true; window.V = await (await import('/tools/props-look-view.js')).studio(window.G); });
