@@ -1,5 +1,5 @@
 {
- "version": "ca945e160a28d243",
+ "version": "ea400a750b1bccd9",
  "files": {
   "index.html": "b2df67c34fac5e90917439e08cde8b6e1199831d69ee9bdfeb09d84ff0bfe91e",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
@@ -63,7 +63,7 @@
   "js/rivals-fight.js": "92cc547bc343079ce778d930e1a8d344f18822373aca3a58c444a04cde1a7853",
   "js/rivals-kin.js": "cd3bff0102f90ed131f26558e6aaf6d2141885eb6a6c4d9ed798170f0bd3b6bc",
   "js/rivals-lives.js": "ea17f15f368921999e52135bb2898ccbbccc2585efa3871c7161035a9ee1d9c8",
-  "js/rivals-mind.js": "b5e305e44e5a8c1b98003674ddc1af3fc19641ca9c47ff93eb7e199b50cbee1b",
+  "js/rivals-mind.js": "2f8251a89abe55e566ef585f2f2c2ca27044ef89c21f844793686ed0c2198195",
   "js/rivals-move.js": "298398b88f156f5cd2f282b25cdb1d7cc23993b4a7f5a17b4a20aa64e570d708",
   "js/rivals-pact.js": "88afe443fda2800202cf01f0444c254e88e426d39038a9b2b119c70605b5ea8c",
   "js/rivals-roster.js": "a07cec026926096cf3b185fa15f8a9ad9329c82e9e82fa8a4e2e3caa29f23243",
@@ -81,7 +81,7 @@
   "js/show-producers-offer.js": "14d51b8ab8c64ee5ca1428994c57b3829d03323f410ff5b502f30b59dc53ffad",
   "js/show-producers-props.js": "f36ff0bbe62e904dcf5b7469978e39cef28f55130c44d0a762dee78a0aace9f0",
   "js/show-producers-voice.js": "67026ff89bcabd0fa863ab95b05866add09c95345f29ce91cee415be59c5e6c5",
-  "js/show-producers.js": "47e2c78f75d865c3e08085b16219c79f46d1b050889aa285c528ef4e1dd683b8",
+  "js/show-producers.js": "cabfa254540f4fb560bd358fff69854d6b248ec7d266f1869288a10ccad63951",
   "js/show-rooms.js": "f54fe1d0a1a00f5056be2a0434897a4619cc0b0f7fc7422a37eda78324e2f0bf",
   "js/show-scenes.js": "6462291774fb73bdb1f8f06067f748d27b9576b717af055edbd2caca21a37ade",
   "js/show-social.js": "d21a8909e1eb0f96eb6d74d4e2f7e7d1cf8febecf10305ccf05697321826c563",

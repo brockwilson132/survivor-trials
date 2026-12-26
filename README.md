@@ -19,7 +19,7 @@ Play: https://brockwilson132.github.io/survivor-trials/
 2. Wait for the title page to finish loading, then choose **Enter VR** and allow it if the browser asks.
 3. If the title page shows a microphone button and you want to answer out loud, press it before you enter VR. It is optional. See **Microphone and speech**.
 4. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger.
-5. Choose **Practice first** to play the days before the match (about 15 minutes), or **Straight to release** to start at the doors.
+5. Choose **Practice first** to play the days before the match (about 15 minutes), or **Straight to release** to start at the doors. The clock button on the card sets the length: half an hour, or 3, 4 or 5 days. A day lasts about 40 minutes, so leave whenever you like and choose **Go on** next time.
 
 After the first complete visit the game is kept on the device and also opens without a connection. When you are online it checks for a new version each time it opens and downloads only the files that changed.
 
@@ -122,7 +122,8 @@ The game is made for hands. On a screen you can answer people who approach you, 
 **Practice first** plays these in order. Each part can be skipped from the pause menu.
 
 1. **Arrival.** The twenty of you meet.
-2. **Practice.** Three sessions in the hall. Rivals train too, and some come over to talk. What you show, others see.
+2. **Practice.** Three sessions in the hall, with a supper after some of them where you sit with the same three people. What you tell them, promise them and share with them is remembered in the forest.
+    Rivals train too, and some come over to talk. What you show, others see.
 3. **The wait.** You sit outside while others are called in.
 4. **The trial.** You are alone in the hall with producers behind the glass. Nobody tells you what they want, and no marks appear. Do anything, or nothing, and leave when you like.
 5. **The canteen.** One sheet hangs there: twenty names in order, with no reasons. The same turn can land a few places higher or lower in another match. The top six each earn one drum to call during the match. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
@@ -136,7 +137,7 @@ You can answer in your own words in the hall, the canteen and the interview, or 
 - **To speak**, hold the button on the desk, or point at the bar on the card and hold the trigger. On a keyboard, hold T. The microphone is used only while you hold.
 - **Turning speech into words** is done by the browser. Depending on the browser, it may send your voice to its maker's speech service. The game cannot control that. Choose the written answers if you do not want it.
 - **Reading the words** is done on your device with simple rules. The game itself sends your words nowhere, records no sound, and keeps no text after the match.
-- **It often misses the point of everyday speech.** On 40 test answers it had never seen, it named the intended tone in 13 and picked a wrong one in 2. It treated the rest as neutral, which costs you nothing. Short, direct answers work best, and you can say an answer again once. It is a game rule, not a judgement of your real feelings or honesty.
+- **Rambling answers are fine.** It reads the whole answer and looks for what you keep coming back to. It can still miss the point, and you can say an answer again once. It is a game rule, not a judgement of your real feelings or honesty.
 
 ## Settings
 
@@ -177,6 +178,11 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **Several days.** A match can last 3, 4 or 5 days and nights, saved as you go. The half-hour match is still there.
+- **Hunger.** Food is scarce. Going without makes you weak, shaky and slow. Hunt, fish, snare, forage, or steal. Not every berry is safe.
+- **The Organizers** pick on you by name. They push people together when it gets dull, lay a table with what you need on it, and ask you to sell a friend for a meal.
+- **Sponsors** send help by parachute when you are close to dying, if you made them care in training, the trial and the interview.
+- **People.** You eat with three rivals before the match. They have last words, you can close their eyes, and those still alive remember what you did.
 - A different forest each match: old forest, narrow channels, island lake, ravine or drowned village.
 - The days before the match: training, a judged trial, the canteen and a spoken interview.
 - A deadlier opening, betrayals with a motive, and a last fight around the lit bridge.
