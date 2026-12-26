@@ -1,5 +1,5 @@
 {
- "version": "923785a7e33fdc98",
+ "version": "69f0a76870426e49",
  "files": {
   "index.html": "520a4fcfb0cab3f0bc00c70b6a7b0e6206739461554d33d9750074ff24a17f5e",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -99,7 +99,7 @@
   "js/show-coach.js": "3b45448da4aa29a14ea66033553433a0f8035788cc16e1612d564355cf7fde67",
   "js/show-draw.js": "ef215dbef76b0a931a30c7136bc96cae116abc029af05dc278ee151d918bec88",
   "js/show-drums.js": "e220e46e8917d7287c2e311d420b396a6278ea2a0c12d02b94a765b7948a1156",
-  "js/show-facility.js": "8eebab4eba631cae61f41d6f8c911121edc89ae3ade7df0b12e8573d3360baff",
+  "js/show-facility.js": "c104b16a0454d8f6762326046c7127f67489f1e03b10ce8ddd8b358d7658aa85",
   "js/show-holo.js": "2470751f299060eb4b2b455871efc66706613682dbe69fcb028f7465a5926552",
   "js/show-home.js": "600ed7eb3e90985dca18705d26fa65af2efce5688dffb3709d750150a66674d2",
   "js/show-judge.js": "0565492e63431712c61296e0f6083269e1d33e9e69bb22b29c6ba42fde5c2291",
