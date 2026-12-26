@@ -2,5 +2,5 @@
 import { execFileSync } from 'child_process'; const id = process.argv[2] || 'berries', seed = +(process.argv[3] || 3);
 const o = execFileSync('node', ['tools/shot.mjs', 'seed=' + seed, `shots/survival-wild-${id}.jpg`, `
 G.match.start({quick:true,seed:${seed}});for(let i=0;i<90;i++)G.step(1/30);const L=[...G.items.all].filter(i=>i.id==='${id}'&&i.def.wild&&i.placed);if(!L.length)return 'none grow with this seed';const p=L[0].pos.clone(),d=1.5;
-G.rig.position.set(p.x+d*.6,0,p.z+d);G.rig.rotation.set(0,0,0);G.camera.position.set(0,G.world.height(p.x+d*.6,p.z+d)+1.6,0);G.camera.lookAt(p.x,p.y+.15,p.z);G.rig.updateMatrixWorld(true);for(const s of ['world','water','weather'])for(let i=0;i<3;i++)G[s]?.update?.(.02);G.step=()=>{};
+G.rig.position.set(p.x+d*.6,0,p.z+d);G.rig.rotation.set(0,0,0);G.camera.position.set(0,G.world.height(p.x+d*.6,p.z+d)+1.6,0);G.camera.lookAt(p.x,p.y+.15,p.z);G.rig.updateMatrixWorld(true);for(const s of ['world','water','weather'])for(let i=0;i<3;i++)G[s]?.update?.(.02);for(let i=0;i<26;i++)G.items.update(.02);G.step=()=>{};
 return {id:'${id}',here:L.length,standing:G.survival.forage.standing,at:p.toArray().map(v=>+v.toFixed(1)),cost:{survival:G.cost.survival,items:G.cost.items}};`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26, timeout: 400000 }); console.log(o.trim().slice(0, 4000));
