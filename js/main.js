@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { create as createInput } from './input.js';
 import { create as createDays } from './days.js';
 import { create as createArena } from './arena.js';
+import { create as createUniform } from './uniform.js';
 import { create as createSave } from './save.js';
 import { registerParts } from './save-parts.js';
 const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
@@ -15,10 +16,10 @@ export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, 
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
 G.seed.now = () => seed;
-G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G);
+G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.uniform = createUniform(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
 export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
-const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena]];
+const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 registerParts(G); live.push(['save', G.save]);
 for (const [, s] of live) await s.init?.();

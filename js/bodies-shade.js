@@ -74,6 +74,8 @@ export function bodyMaterial(S, self = false) {
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', '#include <common>' + FP + (self ? SELF_P : '')).replace('#include <color_fragment>', self ? SELF_0 + FC + SELF_1 : FC).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;').replace('#include <normal_fragment_maps>', SKIN_NORMAL).replace('#include <aomap_fragment>', SKIN_LATE)); };
   return m;
 }
+/** The numbers that follow the cut of the clothes, for a body that changes into another uniform. */
+export function recut(u, S) { const { P } = S; u.uGeo.value.set(S.hem, S.sleeveEnd, S.hp[1], S.H); u.uSt.value.set(TOP[P.top] || 2, LAY[P.layer] || 0, S.open, S.layerSleeve ? 1 : 0); u.uFeat.value.z = P.top === 'rashguard' ? 0 : P.f ? 2 : 1; }
 export function hairMaterial(S, body) {
   const { P } = S, st = P.hair.style, u = { uN: { value: noiseTex() }, uHairC: { value: col(P.hair.color) }, uCurl: { value: { curly: 1, 'locs-short': .3, wavy: .4, fade: .8 }[st] || .05 }, uGrey: { value: P.age > 44 ? .16 : .04 }, uHatC: { value: col(P.layerColor) }, uCond: body.userData.u.uCond, uSoak: { value: 0 } };
   const m = std('st-hair' + quality(), { side: THREE.DoubleSide, alphaToCoverage: true }); return hairHooks(m, u);

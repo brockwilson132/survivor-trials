@@ -19,12 +19,24 @@ function whole(u) {
     number: n ? { at: places(n.at, F.number.at), color: hex(n.color, F.number.color) } : null };
   w.shape = w.cut.top + '/' + (w.cut.layer || '') + (w.cut.closed ? '/closed' : ''); w.key = JSON.stringify(w); return w;
 }
-/** The uniform in force now, with every field filled in. shape changes when bodies must be rebuilt, key when anything changes. Do not edit an arena's uniform in place: give it a new object. */
-export function uniformOf(G) { const u = G?.arena?.uniform || FOREST; let w = seen.get(u); if (!w) seen.set(u, w = whole(u)); return w; }
+/** What everyone wears before the match, the same whatever the arena, so that it gives nothing away: close-fitting, with the number. */
+export const TRAINING = { cut: { top: 'rashguard', layer: null }, material: 'canvas', colors: { top: 0x26292f, layer: 0x26292f, legs: 0x1b1d22, boots: 0x15161a, trim: 0x9c2f2b }, badge: null, number: { at: ['chest', 'back', 'sleeve'], color: 0xd9d6ce } };
+const full = u => { let w = seen.get(u); if (!w) seen.set(u, w = whole(u)); return w; };
+/** With every field filled in. shape is the cut (another shape needs other meshes), key is everything. Do not edit an arena's uniform in place: give it a new object. */
+export const trainingOf = () => full(TRAINING), arenaKit = G => full(G?.arena?.uniform || FOREST);
+/** The uniform in force now. */
+export const uniformOf = G => G?.uniform?.which === 'training' ? trainingOf() : arenaKit(G);
+/** G.uniform. Every reset puts the training uniform on; wear('arena') changes everyone, a body a frame as soon as its new shape is there. Calling it again does no harm. */
+export function create(G) {
+  const U = { which: 'training', always: true, /** 'training' or 'arena' */ wear(k = 'arena') { U.which = k === 'training' ? 'training' : 'arena'; }, get now() { return uniformOf(G); },
+    /** True when everyone could change this moment. The shapes are made in the background from the reset on. */ get ready() { return G.bodies?.prepared !== false; },
+    reset() { U.which = 'training'; } };
+  return U;
+}
 /** What is worn at a place ('chest', 'back' or 'sleeve') as a cell of the picture strip: 0 nothing, -1 the number, else the badge's cell. */
 export function markAt(w, at) { return w.number?.at.includes(at) ? -1 : w.badge?.at.includes(at) ? 10 + BADGES.indexOf(w.badge.shape) : 0; }
 const NUM = Object.fromEntries(ROSTER.map((r, i) => [r.id, i + 1]));
 /** The number someone wears, 1 to 99: their own if they were given one, else their place in the roster. */
 export function numberOf(s) { const n = s?.number ?? s?.looks?.number; if (n > 0) return n % 100 | 0; if (NUM[s?.id]) return NUM[s.id]; let h = 7; for (const c of String(s?.id ?? '')) h = h * 31 + c.charCodeAt(0) >>> 0; return 21 + h % 79; }
 /** The cloth at the wrist, for the player's own hands. */
-export function sleeveOf(G) { const u = uniformOf(G), out = u.cut.layer && u.cut.layer !== 'vest'; return { color: out ? u.colors.layer : u.colors.top, cut: u.cut }; }
+export function sleeveOf(G, u = uniformOf(G)) { const out = u.cut.layer && u.cut.layer !== 'vest'; return { color: out ? u.colors.layer : u.colors.top, cut: u.cut }; }

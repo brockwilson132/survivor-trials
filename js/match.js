@@ -38,6 +38,7 @@ export function create(G) {
   function toShowcase() { t = PLAN.showcase; put(G.world?.hall?.stage || M.home()); set('showcase', 'showcase'); G.show?.showcase?.begin?.(); G.audio?.play('chime'); }
   function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); t = PLAN.board; const b = anchor(G.world?.hall?.viewing) || M.home(); put(b); set('board', 'board'); G.show?.reveal?.(); }
   function toDoors() {
+    G.uniform?.wear('arena'); // the last moment: the launch room may already have done it
     if (G.player && me()) { G.player.hands?.reset?.(); G.player.gear?.reset?.(); me().inv = {}; } // everyone enters empty-handed, whatever went into a pocket at practice
     const D = G.world?.spots?.doors || [], A = M.actors, order = A.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = G.rng() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
     A.forEach((a, i) => { a.door = order[i]; const d = anchor(D[order[i]]); if (d && !a.isPlayer) { a.pos?.copy?.(d.pos); a.yaw = d.yaw; } }); held = anchor(D[me()?.door ?? 0]); if (held) { held = { pos: new THREE.Vector3().copy(held.pos), yaw: held.yaw }; put(held); } G.items?.scatter?.(); display(); M.clock = -PLAN.count; M.locked = true; last.copy(me()?.pos || G.rig.position); set('release', 'play'); M.stats = fresh(); G.audio?.play('chime');
