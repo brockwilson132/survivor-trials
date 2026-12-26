@@ -21,6 +21,7 @@ export function create(G) {
   const pick = (e, l) => e.lod[l] ? l : e.pend ? (e.lod[1] && l < 1 ? 1 : (build(e, 2), 2)) : (build(e, l), l);
   // Shapes are made by a few workers side by side: more while nobody is playing, two at most during play so the frame rate holds.
   const pool = [], todo = [], cores = navigator.hardwareConcurrency || 4, MOST = cores >= 8 ? 4 : cores >= 6 ? 3 : cores >= 4 ? 2 : 1, keep = !/^(localhost|127\.|\[::1\])/.test(location.hostname) || !!G.params?.has('shapes');
+  let rest = 0; // idle workers stay a few seconds, long enough to finish storing what they made
   const most = () => G.state === 'menu' ? MOST : Math.min(2, MOST);
   function fail() { for (const w of pool) w.terminate(); pool.length = todo.length = 0; jobs = 0; for (const e of cache.values()) e.pend = e.busy = e.selfT = false; }
   function hire() { if (typeof Worker === 'undefined' || G.params?.has('still')) return false; if (pool.length) return true; try { add(); return true; } catch { return false; } }
@@ -30,7 +31,7 @@ export function create(G) {
     for (const s of list) { const e = entry(s); if (e.pend || e.lod[0]) continue; e.pend = true; jobs++; todo.push({ e, spec: plain(s), lods: [2, 1] }, { e, spec: plain(s), lods: [0] }); } next(); }
   // The most useful job next: rough shapes for all, then close-up detail, nearest person first.
   function best() { let b = -1, bs = 1e9; for (let i = 0; i < todo.length; i++) { const t = todo[i]; if (t.e.busy) continue; if (t.lods[0] === 'self') return i; let d = 500; for (const o of live) if (o.e === t.e && o.root.parent && o.root.visible) d = Math.min(d, o.dist ?? 400); const s = d + (t.lods[0] ? 0 : d < 8 ? 8 : 1000); if (s < bs) { bs = s; b = i; } } return b; }
-  function next() { for (;;) { let busy = 0, w = null; for (const x of pool) if (x.free) w ||= x; else busy++; if (busy >= most()) return; const b = best(); if (b < 0) { if (!todo.length && !busy) { for (const x of pool) x.terminate(); pool.length = 0; } return; }
+  function next() { for (;;) { let busy = 0, w = null; for (const x of pool) if (x.free) w ||= x; else busy++; if (busy >= most()) return; const b = best(); if (b < 0) { if (!todo.length && !busy) { clearTimeout(rest); rest = setTimeout(() => { if (!todo.length && pool.every(x => x.free)) { for (const x of pool) x.terminate(); pool.length = 0; } }, 5000); } return; }
     if (!w) { try { add(); } catch { if (!busy) fail(); return; } w = pool[pool.length - 1]; } const t = todo.splice(b, 1)[0]; t.e.busy = true; w.free = false; w.postMessage({ key: t.e.key, spec: t.spec, lods: t.lods, keep }); } }
 
   class Body {
