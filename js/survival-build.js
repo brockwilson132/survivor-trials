@@ -22,7 +22,7 @@ export function createBuild(G, S, props) {
     else if (kind === 'shelter') { x.stage = o.stage ?? 2; tilt(x); }
     else if (kind === 'crate') { x.lock = o.lock ?? 2 + Math.floor(G.rng() * 2); x.pins = 0; x.sweet = Array.from({ length: 4 }, () => (G.rng() - .5) * 2); x.hp = 6; x.loot = o.loot || null; x.open = 0; x.opened = false; x.lid = props.add('lid', x.pos, yaw); x.padlock = props.add('padlock', x.pos, yaw); x.lockPos = V(); m.makeRotationY(yaw).setPosition(x.pos.x, x.pos.y + .2, x.pos.z); x.solid = solid('box', m, .48, .21, .27, { kind: 'metal', walk: true, climb: false }); crates.push(x); crate(x); }
     else if (kind === 'raft') { x.vel = V(); x.solid = null; x.last = V().copy(x.pos).setY(1e9); rafts.push(x); float(x, .016); }
-    else if (kind === 'anchor') { anchor(x, o); }
+    else if (kind === 'anchor') { const v = p => p && [p.x, p.y, p.z]; x.rope = { radius: o.radius, y: o.y, center: v(o.center), normal: v(o.normal) }; anchor(x, o); }
     if (by) { say('craft', x.pos, .7); G.events.emit('placed', { kind, pos: x.pos, by, object: x }); } return x; }
   function remove(x) { if (!x || x.gone) return; x.gone = true; x.dead = true; douse(x, true); props.remove(x.p); props.remove(x.lid); props.remove(x.padlock); props.remove(x.line); props.remove(x.knot); unsolid(x.solid); for (const l of [placed, fires, rafts, crates]) { const i = l.indexOf(x); if (i >= 0) l.splice(i, 1); } }
 

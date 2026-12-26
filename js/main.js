@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { create as createInput } from './input.js';
 import { create as createDays } from './days.js';
 import { create as createSave } from './save.js';
+import { registerParts } from './save-parts.js';
 const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -18,6 +19,7 @@ G.input = createInput(G); G.save = createSave(G); G.days = createDays(G);
 export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
+registerParts(G); live.push(['save', G.save]);
 for (const [, s] of live) await s.init?.();
 G.reset = (sd = Date.now()) => { G.matchSeed = sd | 0; G.seed(sd); G.time = 0; for (const [, s] of live) s.reset?.(sd); };
 G.reset(+(params.get('seed') || 7));

@@ -86,13 +86,15 @@ G.save?.register('hunger', { version: 1, save(io) { return { ate: 3, from: io.re
 ```
 - Register once, inside `create`. A name can be used once; a system may register several parts. Raise `version` when the data changes shape and handle the old one in `load`.
 - `save` returns plain data. Infinity is fine; no Map, Set, Vector3, functions or objects of the game. It must not change anything or call `G.rng`.
-- `load` runs after `G.reset(seed)` in the same forest, so put back only what differs from a fresh match. `match-start` is not sent again. Order: match, water, weather, world, items, then the order of creation.
+- `load` runs after `G.reset(seed)` in the same forest, so put back only what differs from a fresh match. `match-start` is not sent again. Order: match, water, weather, world, items, people, places, animals, public, then the order of creation.
 - People: `io.ref(actor)` gives a stable id ('player' or the roster id), `io.actor(id)` finds them; `io.refs`, `io.actors` for lists. Never store `ix` or a place in a list.
 - Items: `io.uid(item)` and `io.item(uid)`. Every item is already lying in the world when `load` runs; whoever held it takes it back.
 - Places: `io.v(vec)`, `io.to(vec, data)`, `io.q(quat)`. `io.take(object, ['a', 'b'])` copies plain fields.
 - Timers: `G.time`, `G.match.clock` and `G.rivals.now` return exactly as they were, so stored absolute times stay right. Never store `Date.now()` or `performance.now()`.
 - Paths, targets being walked to, open cards and sounds are not saved. People think again after a load.
 - The random generator's state is saved and put back last. `G.seed.now()` reads it.
+- `js/save-parts.js` holds the parts for people and minds, places (fires, traps, shelters, crates), animals and the public. Plain fields added to a person or a mind are saved without any work; a field that points at a person, thing or Vector3 must be named there.
+- The match saves itself every 120 s outside fights, at nightfall and dawn (copied in one frame, written over the next), and at once on leaving or when the page is hidden. Death and the end of the match remove it. Tests set `G.save.auto = false`.
 - `G.save.write()`, `resume()`, `info()` (for the menu), `clear()`, `can`, and `capture()`/`apply(d)` for tests.
 
 ## Events
