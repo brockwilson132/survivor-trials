@@ -22,7 +22,7 @@ export function createToll(G, S) {
   function line() {
     const r = roll; r.i++; r.t = 3.4;
     if (r.i === 0) { S.say(r.L.length ? 'The roll. These people will not be coming back.' : 'The roll. Nobody today.', true); if (!r.L.length) roll = null; return; }
-    const a = r.L[r.i - 1]; if (a) { a.counted = true; S.say(`${a.name}. ${S.draw?.from(a) || a.tradeName || ''}.`, true); E.emit('roll', { actor: a, n: r.i, of: r.L.length }); return; }
+    const a = r.L[r.i - 1]; if (a) { a.counted = true; S.say(`${a.name}. ${S.draw?.from(a) || ''}.`, true); E.emit('roll', { actor: a, n: r.i, of: r.L.length }); return; }
     roll = null; S.say(`${left()} of you are still out there.`, true); }
   E.on('death', ({ actor: a, by }) => { if (G.state !== 'play' || !a || a.isCreature || a.isPlayer || !actors().includes(a) || unread.includes(a) || a.counted) return; owed++; quiet = 0; if (!opening && owed === 1) next = 2.5; a.counted = T.witness(a, by); unread.push(a); });
   E.on('match-start', () => { opening = true; quiet = 0; }); E.on('nightfall', () => T.read()); E.on('dawn', () => T.read());

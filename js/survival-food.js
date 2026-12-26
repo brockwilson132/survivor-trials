@@ -4,6 +4,7 @@
 //   provide(rival)     one attempt by a rival to find something to eat; takes real plants, birds, fish and hares, true if it worked
 //   lift(thief, sleeper) one thing out of a sleeping person's pack; smell(pos, by, dt) cooking or blood carries to people and wolves
 import * as THREE from 'three';
+import { knowsWild, knowsWater } from './knacks.js';
 import { is, idOf } from './survival-recipes.js';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, hyp = Math.hypot, SIDES = ['left', 'right'];
 // [short match, match of several days]. high: patches on ground that stays dry after the first and after the second rise. limbs: mushrooms on the big branches, which only the last water reaches.
@@ -34,10 +35,10 @@ export function createFood(G, S, props) {
   // ---- rivals live off the same supply ----
   const far = p => { const a = me(); return !a?.pos || hyp(a.pos.x - p.x, a.pos.z - p.z) > 22; };
   function game(kind, r, reach) { for (const g of G.creatures?.groups || []) if (g.kind === kind && hyp(g.pos.x - r.pos.x, g.pos.z - r.pos.z) < reach && far(g.pos)) { const m = g.m.find(m => m.alive); if (m) { m.alive = false; m.hidden = true; m.meat = 0; return true; } } return false; }
-  F.provide = r => { const sk = r.skill || {}, wise = r.area === 'hunt' || r.area === 'Hunt' || r.trade === 'harvester' /* he knows what grass is for */; let got = 0;
+  F.provide = r => { const sk = r.skill || {}, wise = knowsWild(r); let got = 0;
     for (const it of plants.filter(i => Math.abs(i.pos.y - r.pos.y) < 2.5 && hyp(i.pos.x - r.pos.x, i.pos.z - r.pos.z) < 7).sort((a, b) => (a.def.toxin ? 1 : 0) - (b.def.toxin ? 1 : 0))) { if (it.gone || it.holder || got >= 2) continue; if (it.def.toxin) { if (wise || got || r.vitals.food > .2 || G.rng() > .04) continue; } const id = it.id; pull(it); S.gain(r, id, 1); got++; if (S.use(r, id)) say('eat', r.pos, .5); }
     if (got) return true; const p = .14 + (sk.track ?? sk.snare ?? .3) * .3 + (wise ? .2 : 0);
-    if (G.rng() < (r.trade === 'fisher' || r.area === 'water' ? p + .25 : p * .6) && game('fish', r, 60)) { S.gain(r, 'rawfish', 1); return true; }
+    if (G.rng() < (knowsWater(r) ? p + .25 : p * .6) && game('fish', r, 60)) { S.gain(r, 'rawfish', 1); return true; }
     if (G.rng() < p && (game('bird', r, 55) || F.hares > 0 && far(r.pos) && F.hares-- > 0)) { S.gain(r, 'rawmeat', 1); return true; } return false; };
 
   /** A hungry rival picks what grows beside the way it is going. */
@@ -78,7 +79,7 @@ export function createFood(G, S, props) {
   G.save?.register('forage', { version: 1,
     save: io => ({ hares: F.hares, sites: F.sites.map(io.v), told: { ...told }, people: S.actors().map(a => [io.ref(a), a._starve || 0, a._tox || 0, a._faint || 0]) }),
     load(d, io) { F.hares = d.hares; F.sites = d.sites.map(p => new THREE.Vector3(p[0], p[1], p[2])); Object.assign(told, d.told); for (const [id, s, x, f] of d.people) { const a = io.actor(id); if (a) { a._starve = s; a._tox = x; a._faint = f; } } scan(false); } }); // the next update takes the ones the water has reached since
-  F.init = () => { G.events.on('harvest', ({ creature, actor }) => { if (creature?.pos && creature.kind !== 'fish') F.smell(creature.pos, actor, 9, .45); }); G.events.on('dawn', () => { if (G.days?.long) F.regrow(); }); G.events.on('surge', () => G.creatures?.restock?.('fish')); G.events.on('pickup', ({ item, actor }) => { if (actor?.isPlayer && item?.def?.toxin && (actor.area === 'hunt' || actor.area === 'Hunt')) G.ui?.toast?.('Nightberries. Poison', { icon: 'food', seconds: 4 }); }); };
+  F.init = () => { G.events.on('harvest', ({ creature, actor }) => { if (creature?.pos && creature.kind !== 'fish') F.smell(creature.pos, actor, 9, .45); }); G.events.on('dawn', () => { if (G.days?.long) F.regrow(); }); G.events.on('surge', () => G.creatures?.restock?.('fish')); G.events.on('pickup', ({ item, actor }) => { if (actor?.isPlayer && item?.def?.toxin && knowsWild(actor)) G.ui?.toast?.('Nightberries. Poison', { icon: 'food', seconds: 4 }); }); };
   F.reset = () => { plants.length = 0; F.standing = 0; F.sites = []; F.hares = by(SUPPLY.hares); S.pace.food = by(SUPPLY.pace); S.pace.starve = by(SUPPLY.starve); look = trapT = smellT = 0; told.hungry = told.starving = false; for (const s of SIDES) reel(s); for (const a of S.actors()) { a._growl = undefined; a._starve = a._tox = a._faint = 0; } };
   F.update = dt => { if (G.state !== 'play') { for (const s of SIDES) reel(s); return; } fishing(dt); smellT -= dt; if ((look += dt) > 2) { look = 0; scan(); tell(); } if ((trapT += dt) > 4) { snares(trapT); for (const a of S.actors()) if (a.alive !== false && a.pos) { growl(a, trapT); passing(a); } trapT = 0; } };
   return F;

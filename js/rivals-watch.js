@@ -1,9 +1,10 @@
 // Keeping watch for a friend. An ally who is worn out asks you to sit up. They put their things down beside them and sleep. Somewhere in that minute
 // something moves, and it may be nothing. Wake them with a hand, or let them sleep. They find out what you did with the time, and they remember it.
 import * as THREE from 'three';
+import { label } from './districts.js';
 export const NEAR = 9, SECS = 75, GONE = 22, LONGAWAY = 12; // metres to be asked; how long they sleep; metres that count as walking off; seconds of that before it counts
 /** A short card from a rival, in the same place as every other deal. */
-export function card(G, R, r, title, options, done) { if (R.dealing || G.ui?.choosing) return false; const D = R.dealing = { rival: r, kind: 'own', who: r.name, title, sub: r.tradeName, seconds: 14, left: 14, pos: r.pos, icon: 'ally', options, onPick: id => { if (R.dealing === D) R.dealing = null; done(id); } }; r.mind.wait = R.now + 14; if (G.ui?.choose) D.card = G.ui.choose(D); G.events.emit('deal', { rival: r, deal: D }); return true; }
+export function card(G, R, r, title, options, done) { if (R.dealing || G.ui?.choosing) return false; const D = R.dealing = { rival: r, kind: 'own', who: r.name, title, sub: label(r.district), seconds: 14, left: 14, pos: r.pos, icon: 'ally', options, onPick: id => { if (R.dealing === D) R.dealing = null; done(id); } }; r.mind.wait = R.now + 14; if (G.ui?.choose) D.card = G.ui.choose(D); G.events.emit('deal', { rival: r, deal: D }); return true; }
 export function createWatch(G, R, X, M) {
   const rnd = () => G.rng(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, at = new THREE.Vector3(); let now = null, next = 0, tick = 0, asking = null, owe = new Set();
   const P = () => R.player, tell = (r, s) => { r.mind.sayT = -99; R.say(r, 'watch', null, 1, s); }, flat = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);

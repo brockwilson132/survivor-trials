@@ -8,7 +8,7 @@ const flat = v => typeof v === 'number' && !Number.isNaN(v) || typeof v === 'str
 /** The plain fields of an object. */
 export function plain(o, skip) { const r = {}; for (const k in o) { if (skip?.has(k)) continue; const v = o[k]; if (flat(v)) r[k] = r4(v); else if (Array.isArray(v) && v.length < 65 && v.every(flat)) r[k] = v.map(r4); } return r; }
 const words = s => new Set(s.split(' '));
-// who they are never changes; _starve, _tox and _faint belong to the 'forage' part
+// who they are never changes (area, trade and tradeName are only in old saves); _starve, _tox and _faint belong to the 'forage' part
 const PERSON = words('id district name short sex age area trade tradeName isPlayer ix height wants reason weakness style alive finish cause hidden speaking poseNow heldShown swing climbing swimming falling yielding sleeping _starve _tox _faint _d fumble fresh wep');
 const MIND = words('goal goalT goalUntil pi hasDest arrived failed failMark noPath lostN been queued jam prog progT stepD gT direct swimF fails gait hidden hinted dice nSee');
 const KNOW = words('see d'), VECS = ['heard', 'spot', 'home', 'lastPrint'], LISTS = ['trust', 'grudge', 'debt', 'turn', 'hinted', 'dice', 'allyT'], CREATURE = words('id name kind isCreature group settled hidden shadow');
