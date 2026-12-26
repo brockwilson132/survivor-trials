@@ -102,6 +102,18 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - **Asking the coach** (`show-ask.js`, `G.show.ask`): one empty hand held overhead for 1.5 s, alone. Far off: told the direction. Within 45 m: nothing is said, then three quiet sounds from that way.
 - **After** (`show-after.js`): `S.talk.ask` needs `pos` and `look`, or its card stays at the middle of the map.
 
+## Attributes and your own contestant
+`js/build.js`, as `G.build`. Everybody in a match has `actor.attributes`: strength, endurance, agility, stealth, survival, charm, 0 to 1 with .5 ordinary (screens show it times ten). How a person behaves is judged in `show-judge.js` and is not an attribute.
+- Attributes work through the finer skills (`MADE`), so systems go on reading `actor.skill`. What no skill touches is in `actor.fit` `{need, chill, load, price}`, multipliers with 1 for an ordinary person. Do not test an attribute to allow or forbid something.
+- Change one only with `G.build.raise(actor, name, n)`, which carries the skills and costs along. The player's training goes through `G.build.train(name, quality, size)`: `AGAIN` makes repeats worth less, `TRAINED` is the most training can add.
+- Roster people get theirs from their skills (`derive`). Your own contestant is made of plain choices (`G.build.choice`, kept in the browser, always passed through `tidy`), and `person(choice)` turns them into the shape of a roster entry.
+- `G.match.start({pick: 'own'})` plays it. It takes the place of the roster person of the same town and sex (`slot`, also `actor.rosterId`), so there are still four from each town and ten of each sex. Its trade is `'own'`. Turn a pick into a person with `G.build.who(pick)`, never with `ROSTER.find`.
+- When the doors open, `lift()` lets the attributes in `G.arena.favours` count for more in everybody's skills (`LIFT`), and `fit` starts to use `G.arena.ease`. Before that nothing depends on the arena.
+- Saved: the choices with the match itself (`own`), attributes, training and results in the part `build`.
+
+### Quick tests
+`js/show-tests.js`, as `G.show.hall.tests`: six games of about twenty seconds, one for each attribute, open while people train. They need only a clear floor of about 2 x 3.5 m: `place({pos, yaw})`, feet on `pos`, looking along `yaw`. A hall can name the spot with `G.world.hall.tests = {pos, yaw}`. One panel and two instanced meshes. Each of the six stations trains one attribute as well (`TRAINS`), at half the size.
+
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
 - `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.
@@ -138,6 +150,7 @@ G.save?.register('hunger', { version: 1, save(io) { return { ate: 3, from: io.re
 `start, leave, phase {phase}, match-start, match-end {result}, siren {surge}, surge {surge, level}, hit {target, by, part, kind, amount, point}, parry {point}, death {actor, by, cause}, noise {pos, loudness, by}, craft {id}, pickup {item, actor}, wound {actor, wound}, treat {actor, by}, step {actor, surface}, ally {a, b}, betray {a, b}, yield {actor, to}, drum {drum, actor}, odds {actor}, toast {text}, time {phase, day, hour}, nightfall {day, hour}, dawn {day, hour}, saved {size}, loaded {day}, pre {stage}, sheet {order}, pact {a, b, plan}, vow|vow-kept|vow-broken {actor, vow}, threat {from, to, answer:'hunt'|'avoid'}, trust {rival, value, delta, why}, favour {actor, delta, value, why}, exposed {by, claim}`.
 
 ## Testing
+- `node tools/build-test.mjs` (attributes, own contestant, saving), `node tools/build-training.mjs` (the six tests played by pretend hands), `node tools/build-sim.mjs` (win rate of every build in every arena over whole matches), `node tools/build-screen.mjs` (browser: the maker, the tests, draw calls).
 From the repo root: `node tools/shot.mjs "seed=3&only=world,water" shots/x.jpg "<js with G in scope>"`. No GPU: step logic with `G.step(1/30)` and draw once. Read your screenshots at eye height and fix what looks wrong. `node tools/days-test.mjs` checks the clock and saving without a browser. One browser at a time, no idle loops. Test scripts go in `tools/`, prefixed with your system name. Do not run git; the lead commits.
 - `show.character` (`show-character.js`, words and arithmetic in `show-character-read.js`, reasons in `docs/CHARACTER.md`): judges what you do in the match. `deed(kind, weight, {x, extra, crowd, why})`, `deeds[]` (`kind` what it was, `pub` how it looked, `saw` who watched), `lean(sponsorId)` (added to `backers.regard`), `note`, `alone`, `shares`, `recap()`, `forsake()`. Events `character {kind, pub, weight, about}`, `character-said {rival, kind, text}`. Saved as `character`. Never show any of it as a number. `backers.forsake()` also calls `character.forsake()`.
 - `show.cameras` (`show-cameras.js`): the lenses in the trees. `film` 0..1 (how well they have the player now), `sees(lens, actor)`, `blind(pos)`, `cover(lens)`, `smash(lens, by)`, `segment(a, b, by)`, `list`. Event `lens {state: 'covered'|'broken'|'met'|'answered', pos, by}`. One draw call. Saved as `lenses`. `character.deeds[].reach` 0..1 is how much of a deed got out.

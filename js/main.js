@@ -4,6 +4,7 @@ import { create as createInput } from './input.js';
 import { create as createDays } from './days.js';
 import { create as createArena } from './arena.js';
 import { create as createSave } from './save.js';
+import { createBuild } from './build.js';
 import { registerParts } from './save-parts.js';
 const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -15,7 +16,7 @@ export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, 
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
 G.seed.now = () => seed;
-G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G);
+G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.build = createBuild(G);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
 export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena]];

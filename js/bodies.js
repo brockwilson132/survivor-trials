@@ -140,6 +140,7 @@ export function create(G) {
     list: live, get pending() { return jobs; }, /** How many shapes came ready-made from this device. */ kept: 0,
     /** False while the close-up shape is still being made in the background. */
     ready(spec) { const e = cache.get(keyOf(spec)); return !e || !e.pend || !!e.lod[0]; }, warm, portrait, sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
+    /** Lets go of a shape nobody wears any more. */ drop(spec) { const e = cache.get(keyOf(spec)); if (!e || e.pend || e.busy || e.selfT) return; for (const o of live) if (o.e === e) return; for (const l of e.lod) { l?.body?.dispose(); l?.hair?.dispose(); } e.self?.dispose?.(); cache.delete(e.key); for (const k of ports.keys()) if (k.startsWith(e.key)) ports.delete(k); },
     async init() { try { warm((await import('./rivals-roster.js')).ROSTER); } catch {} },
     // spec: an id plus looks (see rivals-roster.js), or an actor carrying the same. Anything missing is made up from the id.
     create(spec = {}) { const e = entry(spec); for (const o of live) if (o.key === e.key && o.epoch !== epoch) { o.epoch = epoch; return o; } const o = new Body(spec, e); o.epoch = epoch; live.add(o); return o; },

@@ -31,10 +31,11 @@ export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFi
 // --- Portraits. The body system paints the real ones; these stand in until it does.
 const faces = new Map();
 /** Whatever picture we have now: the painted stand-in until the real one is ready. */
-export function portrait(G, a) { const id = a.trade || a.id, got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a); faces.set(id, { cv, real: false, tries: 0 }); return cv; }
+const faceOf = a => a.trade !== 'own' ? a.trade || a.id : 'own' + JSON.stringify([a.looks, a.age]); // your own contestant can change between two looks at the screen
+export function portrait(G, a) { const id = faceOf(a), got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a); if (a.trade === 'own') { const old = [...faces.keys()].filter(k => k.startsWith('own')); if (old.length > 2) faces.delete(old[0]); } faces.set(id, { cv, real: false, tries: 0 }); return cv; }
 /** Renders one real portrait. Called now and then while nothing is happening; returns true if a picture changed. */
 export function pumpPortrait(G, list) {
-  if (!G.bodies?.portrait) return false; for (const a of list) { const id = a.trade, g = faces.get(id) || { tries: 0 }; if (g.real || g.tries > 1 || G.input.xr && G.bodies.ready && !G.bodies.ready({ ...a, ...a.looks })) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a);
+  if (!G.bodies?.portrait) return false; for (const a of list) { const id = faceOf(a), g = faces.get(id) || { tries: 0 }; if (g.real || g.tries > 1 || (G.input.xr || a.trade === 'own') && G.bodies.ready && !G.bodies.ready({ ...a, ...a.looks })) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a);
     try { const src = G.bodies.portrait({ ...a, ...a.looks }); if (src?.width) { g.cv = grade(src); g.real = true; return true; } } catch (e) { console.warn('portrait', e.message); } return false; } return false; }
 // Crop to the head, put everyone on the same mid backdrop and bring every face to a similar brightness. Highlights roll off, so pale skin keeps its shape and dark skin comes up out of the shadow.
 function grade(src) {
