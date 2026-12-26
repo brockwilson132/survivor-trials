@@ -12,7 +12,7 @@ const seat = (x, z, yaw, table, side, out) => ({ pos: V(x, 0, z), yaw, table, si
 export const STAGE = { x: G, hx: 4.6, hz: 3.4, stand: { pos: V(G, 0, .62), yaw: 0 }, button: V(G + .3, 1.035, -.02), panel: V(G, 1.86, -1.18), speakers: [V(G - 1.9, 2.55, -2.9), V(G + 1.9, 2.55, -2.9)], road: V(G, 1.5, -14) };
 // The dining table runs along x. You sit at the end with your back to the sofa, your partner and your friends on both sides of the corner, your coach further up.
 const DX = -3.7, DZ = -1.0, HALF = 1.7;
-export const FLOOR = { x: F, hx: 9, hz: 6.2, table: V(F + DX, 0, DZ), head: { pos: V(F + DX + HALF + .72, 0, DZ), yaw: PI / 2 }, plate: V(F + DX + HALF - .32, .86, DZ + .02),
+export const FLOOR = { x: F, hx: 9, hz: 6.2, table: V(F + DX, 0, DZ), head: { pos: V(F + DX + HALF + .72, 0, DZ), yaw: PI / 2, out: V(1, 0, 0) }, rest: [-1, 1].map(s => seat(F - .05 + s * .85, -4.75, 0, 2, s, V(0, 0, -1))), plate: V(F + DX + HALF - .32, .86, DZ + .02),
   seats: [[1.35, 1], [.40, 1], [1.35, -1], [.40, -1], [-.55, 1], [-.55, -1]].map(([dx, s]) => seat(F + DX + dx, DZ + s * .90, s > 0 ? 0 : PI, 0, s, V(0, 0, s))),
   sofa: [[4.3, 1.9], [5.3, 1.9], [6.3, 1.9]].map(([x, z]) => seat(F + x, z, -.6, 1, 1, V(0, 0, -1))), watch: { pos: V(F + 4.4, 0, .5), yaw: -PI / 2 }, coach: { pos: V(F + 6.9, 0, -2.3), yaw: 1.25 }, screen: { pos: V(F + 8.86, 2.02, -.4), yaw: -PI / 2, w: 4.6, h: 2.5 }, window: { pos: V(F, 1.95, -6.32), w: 18, h: 3.7 } };
 export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 24 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 4.4 - (i >> 1) * .86, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };

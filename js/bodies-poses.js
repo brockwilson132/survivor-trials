@@ -1,3 +1,4 @@
+import { walkOn, standOn, talkOn, seatOn } from './bodies-motion.js';
 // Poses as flat vectors. Side values mirror: x is outward, f is forward, units are arm or leg lengths.
 export const I = { hx: 0, hy: 1, hf: 2, hp: 3, hw: 4, hr: 5, sp: 6, sw: 7, sr: 8, dp: 9, dw: 10, dr: 11, RH: 12, LH: 15, RE: 18, LE: 21, RT: 24, LT: 27, RF: 30, LF: 35, RK: 40, LK: 43, RG: 46, LG: 47, gnd: 48, aim: 49, two: 50, shr: 51, bow: 52, N: 53 };
 const { sin, cos, PI, max, min, abs, exp } = Math, TAU = PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
@@ -20,8 +21,11 @@ function gait(v, c, run) {
 }
 const kneel = (v, c, one) => { v[I.gnd] = 1; if (one) { v[I.hy] = -.50; foot(v, I.LF, .11, 0, .33, 0, .1); foot(v, I.RF, .07, .05, -.44, 1.15, .05); v[I.RK] = .15; v[I.RK + 1] = -.6; v[I.hf] = -.04; } else { v[I.hy] = -.545; foot(v, I.RF, .10, .045, -.47, 1.45, .05); foot(v, I.LF, .10, .045, -.44, 1.45, .05); set3(v, I.RK, .2, -.8, 1); set3(v, I.LK, .2, -.8, 1); v[I.hf] = -.05; } };
 export const BASE = {
-  idle: stand,
-  walk(v, c) { stand(v, c); gait(v, c, 0); },
+  idle(v, c) { stand(v, c); if (c.way) standOn(v, c); },
+  walk(v, c) { stand(v, c); gait(v, c, 0); if (c.way) walkOn(v, c); },
+  // Used with body.seat, 0 standing to 1 down. Without recorded motion they only bend the knees.
+  sitdown(v, c) { stand(v, c); v[I.hy] = -.45 * cl(c.seat ?? 1); if (c.way) seatOn(v, c, false); },
+  getup(v, c) { stand(v, c); v[I.hy] = -.45 * cl(c.seat ?? 1); if (c.way) seatOn(v, c, true); },
   run(v, c) { stand(v, c); gait(v, c, ss(1.4, 3.2, c.sp)); },
   limp(v, c) { stand(v, c); if (!c.limp) { c.limp = .7; } gait(v, c, 0); },
   guard(v, c) { stand(v, c); const m = cl(c.sp / .5), b = sin(c.t * 2.3 + c.seed); if (m > .05) gait(v, c, 0); v[I.hy] = -.085 + b * .006; v[I.sp] = .16; v[I.sw] = .12; v[I.dp] = -.12; v[I.dw] = -.1; if (m < .4) { foot(v, I.RF, .13, 0, -.17, .06, .5); foot(v, I.LF, .11, 0, .20, 0, .05); } set3(v, I.RH, .02, -.42 + b * .01, .52); set3(v, I.RE, .55, -1, -.4); set3(v, I.RT, -.18, .75, .65); set3(v, I.LH, -.04, -.18 - b * .01, .56); set3(v, I.LE, .5, -1, -.2); set3(v, I.LT, -.5, .85, .2); v[I.RG] = .9; v[I.LG] = .35; },
@@ -61,7 +65,7 @@ export const ACT = {
   chop: { dur: 1.15, hit: .67, loop: 1, f(v, c, t) { ACT.heavy.f(v, c, t); } },
   grapple: { dur: 0, f(v, c) { const w = sin(c.t * 6) * .02; v[I.sp] += .26; v[I.hy] -= .12; v[I.dp] -= .1; set3(v, I.RH, -.10, .02 + w, .78); set3(v, I.LH, -.06, -.10 - w, .80); set3(v, I.RE, .8, -.7, 0); set3(v, I.LE, .8, -.7, 0); set3(v, I.RT, -.5, .8, 0); set3(v, I.LT, -.5, .8, 0); v[I.RG] = v[I.LG] = .6; } },
   work: { dur: 0, f(v, c) { const w = sin(c.t * 4.3), k = cos(c.t * 2.9); v[I.sp] += .16; v[I.dp] += .22; set3(v, I.RH, -.14 + w * .03, -.28 + k * .05, .56); set3(v, I.LH, -.12 - k * .02, -.32, .55); set3(v, I.RE, .7, -.9, -.2); set3(v, I.LE, .7, -.9, -.2); set3(v, I.RT, -.7, .5, .5); set3(v, I.LT, -.7, .5, .5); v[I.RG] = v[I.LG] = .6; } },
-  talk: { dur: 0, f(v, c) { const w = sin(c.t * 1.9 + c.seed), k = sin(c.t * 2.7); v[I.dp] += .03 * k; set3(v, I.RH, .10 + .05 * w, -.52 + .10 * max(0, w), .42 + .05 * k); set3(v, I.RE, .4, -1, -.6); set3(v, I.RT, -.25 + .5 * max(0, k), .5, .8); v[I.RG] = .2; } },
+  talk: { dur: 0, f(v, c) { const w = sin(c.t * 1.9 + c.seed), k = sin(c.t * 2.7); v[I.dp] += .03 * k; set3(v, I.RH, .10 + .05 * w, -.52 + .10 * max(0, w), .42 + .05 * k); set3(v, I.RE, .4, -1, -.6); set3(v, I.RT, -.25 + .5 * max(0, k), .5, .8); v[I.RG] = .2; if (c.way && !c.full) talkOn(v, c); } },
   drink: { dur: 0, f(v, c) { const u = ss(-.4, .3, sin(c.t * 1.1)); v[I.dp] = lerp(.05, -.34, u); set3(v, I.RH, lerp(-.10, -.32, u), lerp(-.45, .16, u), lerp(.44, .36, u)); set3(v, I.RE, .8, -.8, -.1); set3(v, I.RT, -.4, lerp(1, .3, u), lerp(.3, 1, u)); v[I.RG] = .75; } },
   throw: { dur: .82, hit: .60, f(v, c, t) { tos(v, c, t); set3(v, I.LH, .12, .02 - .5 * ss(.45, .7, t), .72 - .5 * ss(.45, .7, t)); set3(v, I.LE, .6, -.8, -.2); lunge(v, ss(.3, .55, t) - ss(.8, 1, t)); v[I.RG] = t > .58 ? .1 : .9; } },
   stagger: { dur: .85, hit: 0, f(v, c, t) { const a = ss(0, .16, t) - ss(.45, 1, t), s = c.kick; v[I.hp] -= .24 * a * s[1]; v[I.sp] -= .30 * a * s[1]; v[I.sr] += .30 * a * s[0]; v[I.sw] += .35 * a * s[0]; v[I.dp] += .5 * a * s[1]; v[I.hy] -= .09 * a; v[I.hf] -= .12 * a * s[1]; v[I.RF + 2] -= .30 * a * s[1]; v[I.RF + 1] += .05 * ss(0, .1, t) * ss(.25, .12, t); set3(v, I.RH, .45, -.30, .40); set3(v, I.LH, .50, -.18, .42); set3(v, I.RE, .5, -.6, -.6); set3(v, I.LE, .5, -.6, -.6); } },
