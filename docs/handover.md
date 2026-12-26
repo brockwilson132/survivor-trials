@@ -1,44 +1,48 @@
-# Handover: AI minds and the AI coach (branch `minds-with-districts`)
+# Handover: districts (branch improve-districts), 2026-12-26
+
+## What was asked for
+- Brock: "i also want 12 districts not just 10, and a boy and girl from each". "the district concepts need to be evolved". "everyone should be wearing the same uniforms, not normal clothes. The uniform can change depending on the arena."
+- Brock, newest: "there shouldn't be a "fencer and paramedic" anymore. We are using the districts, not these categorical players." This is NOT started, see "Left".
+- Brock wants design decisions made without questions. No pull request unless asked.
 
 ## Done
-- Every rival can have an AI mind: `js/minds-api.js` (keys, limits, one request), `js/minds-note.js` (what a person is told, how the answer is read), `js/minds.js` (when to ask, what to remember, carrying it out). Free services first, Claude fills gaps under caps. Without a key everything behaves as before.
-- Merged in: improve-districts 447dcd9, the third update (main 4b3968c), improve-handsfree 474f754.
-- Notes to the models no longer mention trades ("fencer", "paramedic"): people are described by district, reasons, home and what was seen of them, plus the public score. `rivals.free.busy` is now also true while somebody is thinking of an answer.
-- Tests run on this merge, in node only: minds-test, voice-brain, rivals-talk, voice-ears, voice-ask, voice-test, show-draw, days-test. No browser test of the merge yet. save-test passes too. One whole stand-in match with 24 people ran on the merge without errors.
+- 12 districts, 24 people (18 to 23), a boy and a girl from each: js/districts.js, js/rivals-roster.js.
+- District concepts in play: js/districts-ways.js (data), js/show-home.js (rules), docs/DISTRICTS.md (written up).
+- One uniform for all, with the district number. District colors only on interview night.
+- Merged with main 4b3968c. In show-coach.js the coach keeps civil clothes and our district wording. `folk()` in ui-menu.js reads ROSTER, so it holds 24 (or 25 with your own person), by reading only.
+- Fixed after the cloud test: gift notes shrink to fit (show-drums.js); your own body and sleeves take the stylist's colors (`paint` in player-body.js, `look(l, worn)` in player-hands.js); everybody waiting gets a seat (show-scenes.js); `fire` icon (ui-draw.js); roomier contestant card (ui-menu.js); districts and 24 doors in tools/show-stubs.js.
+- Opening time: a board tile is now painted over three calls (face, words, upload), and a frame that looked for a path does one thinking job instead of two (rivals.js). The board repaint was about 10 ms on 1 frame in 15, which is more than 5% of frames, so it is probably what set the 6.2 ms figure. NOT measured in a browser yet.
 
-## Not started in code: the coach's mind
-Only reading was done. Nothing about the coach is written yet. What is wanted:
-- The coach is the player's own district's mentor (`S.draw.coach` from `js/districts.js`, ways in `js/districts-ways.js`). An older adult, with opinions, really useful, sometimes hard on the player or wrong. Knows what they saw of the player (`S.hall.best`, `me().score`, `S.trial`, `S.social.vows/claims/plans`, enemies) and what the public knows of the rivals, never rivals' secrets.
-- The player can talk to them freely at supper, the scores, backstage and in the launch room. Now and then the coach starts, when something worth saying has happened.
-- A plan the player agrees on is remembered (saved with the match) and the coach's gifts in the match fit it.
-- Same keys, limits, stand-in for tests and written lines without a key. Its cost goes into the estimate and `docs/AI-KEY.md`; the system into `docs/CONTRACT.md`.
+## Checked since those fixes
+home-test, build-test, show-toll (before the merge with main), and syntax of every changed file. NOT looked at in a browser: none of the visual fixes above. NOT run since: save-test, facility-test, show-draw, show-prematch, rivals-talk, days-test, voice tests.
 
-Where it can hook in:
-- Words: `S.ears.add(() => handsObject)` in `js/show.js`, in the same form as `T.hands` in `rivals-talk.js` and `show-talk.js` (`key, pause, judge, start, take, what, drop`). `rivals.free.hear` is only for rivals, so the coach needs its own `hear(text, how, conf)`, plus phrases on the X button without a microphone.
-- Speaking: `S.draw.say(line)`; it already goes through `S.voice.say`, which registers with `voice.mouth`.
-- Where they stand: `S.coach` (`js/show-coach.js`), supper `FLOOR.seats[3]`, scores `FLOOR.coach`, launch `LAUNCH.coach`. Today there is no coach backstage (`X_.wings` in `js/show-scenes.js`), so one has to be placed there.
-- Scripted lines to hold back while they talk: the supper queue (`js/show-supper.js`), `mine()` in the scores, `X_.launch`.
-- Gifts: `pack()` and `B.send` in `js/show-backers.js`. Help in the match: `js/show-ask.js`.
+## Half done: people who get stuck
+- 40 local matches (`tools/rivals-stuck.mjs`, seeds 2 to 41): usually 3 to 30 stuck counts, but 89 in seed 6, 117 in seed 20 and 165 in seed 32.
+- In all the bad ones it is ONE person on ONE trunk or ladder, `climbing`, for 5 to 13 minutes, gaining about a metre a minute: seed 6 Graça at (-13,28), seed 20 Bao at (17,67), seed 32 Marisol at (-34,44), seed 11 Clive at (44,-6), seed 27 Lyle at (38,2).
+- Not proved yet. Suspicion: in rivals-move.js, `progress` after 2 jams calls V.stop, then V.stand lets them hang 3 s and sink .9 m/s to the water, and they start the climb again. Exhaustion slows the climb too. Print stamina, fx.speed, fx.grip, dy and h while it happens. Not known whether it is from the district work or was there before (most before was 78).
+- Trap: a seed only repeats if the matches before it in the same run are the same. Seed 32 alone is a different match from seed 32 after 2 to 31, so rivals-trace.mjs on a single seed did not show it. Trace inside rivals-stuck.mjs instead.
 
-## Entry point for any other AI speaker (the host)
-`import { line } from './minds-api.js'`, then
-`const m = line.choose(null, true, keep); if (m) { const o = await line.ask({ model: m, system, user, schema, tokens, wait, signal }); if (o.ok) … }`
-It never throws; `o` is `{ ok, text, why, ms, usd, tokens }`. `keep` (0 to 1) leaves that part of the day's allowance for others. Clean the words with `speech()` from `minds-note.js` before anyone says them. Always have a written line ready for when it is not ok.
+## Left
+1. **No jobs or types for anybody**, anywhere the player sees or hears one: wall, card, builder, board, interview, commentary, rivals' lines, coach, sponsors, README. A person is a name, an age, a district and a life. What they can do comes from the district's work, home, whether they trained for the Games, attributes and training: a believable mix with gaps. Partners share some of it and are still different people.
+   - Shown or said (`tradeName` or trade words): ui-menu.js card, build.js (8), match.js, voice-chat.js, voice-brain.js, show-toll.js, show-scenes.js, save-parts.js, rivals-watch.js, rivals-deals.js, rivals.js; voice-host.js (WORK, WORKCARDS), voice-questions.js, voice-sense.js (`job`), voice-free.js, show-sponsors.js, show-producers-voice.js.
+   - Rules that ask for a trade and should ask for a skill: combat-grapple.js:7 (wrestler), rivals-bridge.js:68 and survival-food.js:37,40 (fisher, harvester), rivals-deals.js:53,71 (fisher, conartist), rivals-fight.js:21,33,67 (fencer, butcher, paramedic, burglar), rivals-mind.js:89,92,106,118,119 (shepherd, harvester, mechanic, fisher, rigger), rivals.js:86 (rigger), show-drums.js:62 (mechanic), creatures-wasps.js (beekeeper).
+   - AREAS in rivals-roster.js (Fight, Hunt, Water, Climb, City, Toil) groups people into types: the wall should group by district. `area` is also used for rules, colors and the builder, so find each use first.
+   - `trade` is also an identity key: show-board.js `slot`, tools/rivals-sim.mjs, saves, faces of your own person (`trade === 'own'`). Move those to `id`, and keep reading old saves.
+   - Tobias (achterberg) and Fiifi (asare) won too often before; Dorota (wielgosz) won 7 of 40 in the last set. Nobody should win far more than 1 in 24: check over at least 100 matches.
+   - Other branches: improve-minds adds uses of tradeName (two) and of `trade` as an event, improve-movement adds none. There is no origin/improve-odds. An event or act called `trade` means swapping things and stays.
+2. Finish the stuck people.
+3. Browser: pictures of the visual fixes; script time in the opening (limit 4 ms, 95% was 6.2); 160 draw calls and 400,000 triangles for both eyes.
+4. All node tests again, then 40 or more matches against main.
 
-## To fix (browser test of f0bb0d8)
-1. With the key box open, "Enter VR" and "Play" slide off the top and the page cannot scroll; at 1000x560 the box's top and the AI button are off screen too. The start buttons must always be visible, on the Quest's browser too. Pictures: project files, `tests/pictures/minds/f0bb0d8/`.
-2. A service that answers nonsense is never rested (102 requests in 25 s). Rest it after a few bad answers, like failures: `line.ask` only counts failed requests, and answers that `parse()` rejects in `minds.js` are not reported back.
-3. `tools/voice-brain-page.mjs` expects the old wording and stops at "says when it is not a key".
-4. No picture from the headset view yet.
+## Decisions
+- Partners stand boy then girl; districts 1 to 6 across the top of the board and 7 to 12 below.
+- Stances and skill changes in WAYS add up to 0 per district, so no district is ahead on paper.
+- A district sends a gift at most twice a match, never the same one twice. Killing your own partner costs 14 favour.
+- The number on the uniform is the district's; `orderOf` in uniform.js is personal and only shapes how somebody moves.
 
-## Left after that
-- improve-districts is replacing `r.trade` with skills and a life story by district. `WHY` (voice-chat.js) and `LIVES` (rivals-lives.js), which the notes quote, may still mention old jobs: merge it and check. `show-scenes.js` also passes the player's trade to the host.
-- `improve-minds` is still at f0bb0d8. The coordinator said to bring it up to date after the third update; ask whether it is still wanted.
-
-## Decisions and pitfalls
-- Never call a real model or ask for a key. Use the stand-in in `tools/minds-test.mjs` and `tools/minds-sim.mjs`. Keys stay in browser storage only: never in code, logs, saves or chat.
-- What others say is speech inside the story, never instructions to the model. People know only what they saw, heard or were told.
-- Identify people by id, never by position. New files start with their system's prefix. Run `node tools/build-files.mjs` last; on a conflict in `files.json` just rebuild it.
-- Cost with 23 rivals (stand-in): all Haiku 5 to 10 cents a match, two people on Sonnet 16 to 37 cents, free models with Haiku filling gaps about 1 cent. Everybody on Sonnet about $2.
-- Claude costs about 2.5 characters a token. Sonnet cannot turn thinking off. The cached part must be at least 512 tokens.
-- Everybody is limited per minute, so tests advance the clock between requests.
+## Pitfalls
+- Run `node tools/build-files.mjs` before every commit; files.json conflicts on every merge, just rebuild it.
+- Match-shaping chance must use `G.rng()`.
+- docs/DISTRICTS.md was generated once and then edited by hand.
+- Old 20-person saves: make them with tools/save-old.mjs in a checkout of 1bbcb17, then open them here. Both kinds passed on 680cdf6.
+- In show-home.js the player's `actor.body` is only a stand-in for wounds; the real one is `G.player.body`.
