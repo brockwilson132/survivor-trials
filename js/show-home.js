@@ -16,8 +16,8 @@ export function createHome(G, S) {
     /** Your own district and whoever watches it: said once, over the gate. */
     seed() { for (const a of all()) { const w = waysOf(a.district); if (w) S.score(a, w.sponsor, 4, 'Home'); } },
     /** The stylists' one evening: everybody in their district's colors, before the crowd. */
-    dressUp() { painted = true; for (const a of all()) (a.body || (a.isPlayer && G.player?.body))?.paint?.(waysOf(a.district)?.look); const w = waysOf(me()?.district); if (w) wait(3, () => G.ui?.toast?.(`They have dressed you as ${byN(w.n).name}: ${w.look.words[0].toLowerCase() + w.look.words.slice(1)}`, { icon: 'person', col: '#f0a636', seconds: 7 })); },
-    undress() { if (!painted) return; painted = false; for (const a of all()) (a.body || (a.isPlayer && G.player?.body))?.paint?.(null); },
+    dressUp() { painted = true; for (const a of all()) (a.isPlayer ? G.player?.body : a.body)?.paint?.(waysOf(a.district)?.look); const w = waysOf(me()?.district); if (w) wait(3, () => G.ui?.toast?.(`They have dressed you as ${byN(w.n).name}: ${w.look.words[0].toLowerCase() + w.look.words.slice(1)}`, { icon: 'person', col: '#f0a636', seconds: 7 })); },
+    undress() { if (!painted) return; painted = false; for (const a of all()) (a.isPlayer ? G.player?.body : a.body)?.paint?.(null); },
     reset() { F = fresh(); later.length = 0; clock = 0; },
     update(dt) { if (G.paused) return; clock += dt; for (let i = later.length - 1; i >= 0; i--) if (later[i] && later[i][0] <= clock) later.splice(i, 1)[0][1](); if (clock > near && live()) { near = clock + 1; const a = me(), p = partner(a); if (p?.mind && p.alive !== false && a.alive && !p.mind.fight && !p.sleeping && !p.lastWords && (p.mind.grudge[a.ix] || 0) < .4 && p.mind.know?.[a.ix]?.see && p.pos.distanceToSquared(a.pos) < 120) { const l = H.meets(p, a); if (l) { p.mind.lookAt = a; speak(p, l); } } } } };
 
