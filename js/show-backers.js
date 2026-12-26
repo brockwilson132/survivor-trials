@@ -11,11 +11,11 @@ export const RESCUE = {
 export const TRADE = { halvexa: { bleeding: 1, infection: 1, venom: 1, weak: .8, cold: .4, thirst: .4, hunger: .2 }, tarnfell: { cold: 1, thirst: 1, hunger: .5, bleeding: .5, weak: .4, infection: .3, venom: .3 }, glasshour: { hunger: 1, thirst: .7, weak: .9, cold: .6, bleeding: .4, infection: .3, venom: .3 }, punterra: { bleeding: .6, weak: .6, infection: .4, venom: .4, cold: .4, thirst: .3, hunger: .3 } };
 const LIMB = /^(arm|hand|leg|foot)/;
 /** How close somebody is to dying, 0..1, and of what. One in ten of a second's work, no allocation: the answer is written into out. */
-export function crisis(a, out = {}) {
+export function crisis(a, out = {}, starve = 1080) { // starve: seconds a body lasts on nothing
   const h = a.health || {}, v = a.vitals || {}, blood = h.blood ?? 5; let k = null, u = 0, loss = 0, inf = 0, worst = null; const t = (n, x) => { if (x > u) { u = x; k = n; } };
   for (const w of h.wounds || []) { const f = w.closed ? 0 : +w.bleeding || 0; loss += f; if (f > (worst?.bleeding || .0004)) worst = w; if (w.infection > inf) inf = w.infection; }
   if (loss > .0012) { const left = (blood - 2) / loss; t('bleeding', cl(1.12 - left / 330) * cl((4.8 - blood) / .7)); if (blood < 3.5) t('bleeding', cl((4.1 - blood) / 1.4)); } else if (blood < 3.1) t('weak', cl((3.75 - blood) / 1.25));
-  if (inf > .5) t('infection', cl(.45 + (inf - .5) * 1.15)); if (v.venom > .15) t('venom', cl(.4 + v.venom * .8)); if ((v.warmth ?? 1) < .2) t('cold', cl(.5 + (.2 - v.warmth) * 2 + (a._cold || 0) / 140)); if ((v.water ?? 1) < .05) t('thirst', cl(.45 + (.05 - v.water) + (a._dry || 0) / 700)); if ((v.food ?? 1) < .04) t('hunger', cl(.45 + (.04 - v.food) + (a._starve || 0) / 1500)); // an empty stomach is not dying yet; a long one is
+  if (inf > .5) t('infection', cl(.45 + (inf - .5) * 1.15)); if (v.venom > .15) t('venom', cl(.4 + v.venom * .8)); if ((v.warmth ?? 1) < .2) t('cold', cl(.5 + (.2 - v.warmth) * 2 + (a._cold || 0) / 140)); if ((v.water ?? 1) < .05) t('thirst', cl(.45 + (.05 - v.water) + (a._dry || 0) / 700)); if ((v.food ?? 1) < .04) t('hunger', cl(.45 + (.04 - v.food) + (a._starve || 0) / starve * .72)); // an empty stomach is not dying yet; a long one is
   out.kind = k; out.urgency = u; out.wound = worst; return out;
 }
 /** How near death a sponsor lets you come before answering. The devoted cannot watch; the lukewarm wait until it is nearly over; below LEAST nobody answers. */
@@ -33,8 +33,9 @@ const partOf = s => s === 'interview' ? 'talk' : s === 'trial' || s === 'after' 
 export function createBackers(G, S) {
   const E = G.events, me = () => G.player?.actor, live = () => G.state === 'play' && !G.match?.locked, C = {}; let F, tick, quiet, alone, told, waited;
   const pick = (a, b) => G.days?.pick ? G.days.pick(a, b) : a;
+  const limit = () => G.survival?.pace?.starve || 1080;
   const fresh = () => ({ warm: 0, nerve: 0, crowd: 0, said: each(() => 0), live: each(() => 0), debt: each(() => 0), memory: [], ready: false, felt: null, sent: 0, last: -1e9, broken: null, used: [], best: null, moment: null });
-  const B = { crisis: () => crisis(me() || {}, C), get feelings() { return settle(); }, get sent() { return F.sent; } };
+  const B = { crisis: () => crisis(me() || {}, C, limit()), get feelings() { return settle(); }, get sent() { return F.sent; } };
   const recall = (part, w, text, who) => { F.memory.push({ part, w, text, who: who || null }); };
 
   // --- watching the days before, and the match itself
@@ -66,7 +67,7 @@ export function createBackers(G, S) {
 
   B.update = dt => { if (!live() || (tick -= dt) > 0) return; const step = .4 - tick; tick = .4; const a = me(); if (!a?.alive) return; for (const id of ids) F.debt[id] = Math.max(0, F.debt[id] - step / pick(9000, 16000)); // it takes a day or so for people to dig into their pockets again
     if (!told && G.match.clock > 25) { told = true; let b = SPONSORS[0]; for (const s of SPONSORS) if (B.regard(s.id) > B.regard(b.id)) b = s; const r = B.regard(b.id); G.ui?.toast?.(r > .66 ? b.name + ' wants you alive' : r >= .47 ? b.name + ' is watching you' : 'No sponsor is behind you', { icon: r >= .47 ? b.icon : 'no', col: r >= .47 ? '#' + b.color.toString(16).padStart(6, '0') : '#a9b3a4', seconds: 5 }); }
-    if (G.match.clock < 60) return; crisis(a, C); if (!C.kind || C.urgency < .5) { waited = 0; return; } if (G.time < F.last + (C.urgency > .85 ? pick(110, 240) : pick(200, 480)) || S.giftNear?.()) return; const w = B.who(C.kind);
+    if (G.match.clock < 60) return; crisis(a, C, limit()); if (!C.kind || C.urgency < .5) { waited = 0; return; } if (G.time < F.last + (C.urgency > .85 ? pick(110, 240) : pick(200, 480)) || S.giftNear?.()) return; const w = B.who(C.kind);
     if (C.urgency >= waitFor(w.will)) { waited += step; if (waited > (w.will > .66 ? .5 : 3)) { waited = 0; B.send(C.kind, w.sponsor, w.will, C.wound); } return; }
     if (C.urgency > .82 && w.will < LEAST && G.time > quiet) { alone += step; if (alone > 6) { alone = 0; quiet = G.time + 600; G.audio?.play?.('crowd_murmur', { gain: .7 }); G.ui?.toast?.(F.broken || (F.sent ? 'They have nothing left to send' : 'Nobody is sending help'), { icon: 'no', col: '#e2503a', seconds: 5 }); } } };
   B.reset = () => { F = fresh(); tick = 0; quiet = 0; alone = 0; told = false; waited = 0; if (S.social) S.social.wait = -1e9; /* the crowd's hat in show-social.js is folded into this */ };
