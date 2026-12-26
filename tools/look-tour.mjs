@@ -9,7 +9,7 @@ const HELP = `const V=(x,y,z)=>new G.THREE.Vector3(x,y,z); const run=(s,f)=>{for
 const to=async st=>{let n=0;while(G.show.pre.active&&G.show.pre.stage!==st&&n++<30){G.match.skip();run(1)}await nap(600);run(6)};
 const still=()=>{for(const r of G.rivals.list){r.pos.set(0,-60,0);r.hidden=true} G.rivals.update=()=>{};G.creatures&&(G.creatures.update=()=>{});G.weather.auto=false;G.match.update=()=>{};G.survival&&(G.survival.update=()=>{});G.player.actor.health.blood=5;};
 const sky=(c,rain=null)=>{G.weather.clock=c;run(.5)};
-const at=(x,z,yaw,pitch=0)=>{const y=G.world.ground(x,G.world.height(x,z)+1,z);G.player.place(V(x,Math.max(y,G.world.height(x,z)),z),yaw);G.input.look(0,pitch);run(1.2)}; /* long enough for the fine ground to be laid */
+const at=(x,z,yaw,pitch=0)=>{const y=G.world.ground(x,G.world.height(x,z)+1,z);G.player.place(V(x,Math.max(y,G.world.height(x,z)),z),yaw);G.input.look(0,pitch);run(3)}; /* long enough for the ground and its plants to be laid */
 const people=(ids,spots)=>{for(const b of window.crew||[])b.dispose();window.crew=ids.map((id,k)=>{const r=R.find(r=>r.id===id),b=G.bodies.create({...r.looks,id:'tour-'+id});const p=G.rig.position,a=G.rig.rotation.y,[d,s]=spots[k];const x=p.x-Math.sin(a)*d+Math.cos(a)*s,z=p.z-Math.cos(a)*d-Math.sin(a)*s;b.root.position.set(x,G.world.ground(x,G.world.height(x,z)+1,z),z);b.root.rotation.y=a+Math.PI+(k%3-1)*.3;b.near=k;G.scene.add(b.root);b.pose(['idle','guard','walk'][k%3]);return b});run(.6)};
 const R=(await import('/js/rivals-roster.js')).ROSTER;`;
 const W = [-22, 18], jobs = [
@@ -17,7 +17,7 @@ const W = [-22, 18], jobs = [
   ['arrival', `G.events.emit('start');G.match.start({pick:'crewe',seed:3});run(3);G.show.talk.on&&G.show.talk.close();run(1)`],
   ['hall', `await to('train');G.show.talk.on&&G.show.talk.close();run(1)`], ['hallbow', `const s=G.show.hall.stations.find(s=>s.id==='blade');G.player.place(s.pos,s.yaw);run(1)`],
   ['hallside', `G.player.place(V(1000,0,2),1.57);run(.5)`], ['hallside2', `G.player.place(V(1000,0,2),-1.57);run(.5)`], ['hallback', `G.player.place(V(1000,0,-3),3.14);run(.5)`], ['supper', `await to('supper');G.input.look(0,-.1);run(6)`], ['city', `G.player.place(V(1297,0,2.5),0);run(.5)`], ['sofa', `G.player.place(V(1299.5,0,-2.6),-2.1);run(.5)`], ['holding', `await to('wait');run(2)`], ['trial', `await to('trial');G.input.look(0,.1);run(1)`], ['scores', `await to('scores');run(24)`], ['wings', `await to('wings');run(19);G.show.talk.on&&G.show.talk.close();G.input.look(.3,0);run(.5)`], ['interview', `await to('interview');run(1)`],
-  ['launch', `await to('launch')`], ['doors', `G.match.start({pick:'crewe',seed:3,quick:true});run(2)`], ['release', `run(16);const p=G.player.actor.pos;G.player.place(V(p.x,p.y,-112),Math.PI);G.input.look(0,-.05);run(.3)`],
+  ['launch', `await to('launch')`], ['doors', `G.match.start({pick:'crewe',seed:3,quick:true});run(2)`], ['release', `run(16);const p=G.player.actor.pos;G.player.place(V(p.x,p.y,-112),Math.PI);G.input.look(0,-.05);run(3)`],
   ['dam', `still();at(8,-72,0,.12)`],
   ['forest', `still();sky(.1);at(${W},.6)`], ['forest2', `sky(.1);at(34,30,2.4,.05)`], ['forest3', `at(-50,60,-1.9)`], ['ground', `at(${W},.6,-.6)`], ['up', `at(${W},1.8,.6)`],
   ['near', `at(${W},.6);people(['varghese','petkova','solvang'],[[1.6,-.5],[2.4,.7],[4.5,-.2]])`], ['far', `people(['varghese','petkova','solvang','asare','crewe'],[[9,-2],[14,1.5],[18,-4],[22,4],[30,0]])`],
