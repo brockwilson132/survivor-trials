@@ -1,0 +1,19 @@
+# Where the landscape's surfaces come from
+
+Every photograph is from Poly Haven (polyhaven.com) and is CC0: free for any use, no credit needed. They were taken from two npm packages that carry the original files.
+
+| Layer | Surface | Photograph | Package |
+| --- | --- | --- | --- |
+| 0, 9 | bark | bark_brown_02 | aframe-enviropacks 0.10.0 |
+| 1 | moss | the green parts of aerial_grass_rock | aframe-enviropacks |
+| 2 | fallen needles | forrest_ground_03 | aframe-enviropacks |
+| 3, 12 | mud, bare earth | the bare parts of aerial_grass_rock | aframe-enviropacks |
+| 4 | concrete | smooth_concrete_floor, over the drawn pits | fitout-assets 1.2.0 |
+| 5 | boards | brown_planks_04 | aframe-enviropacks |
+| 7 | rock | mossy_rock | aframe-enviropacks |
+| 8 | old walls | blocks cut from rock_05 and mossy_rock | aframe-enviropacks |
+| 6 | rusty steel | drawn, with the grain of rock_05 | aframe-enviropacks |
+| 10, 11 | rope, panels | drawn in js/look-tex.js | |
+
+To make them again: put the package's 2k pictures and the concrete's colour picture (as `concrete.webp`) in one folder, then
+`node tools/look-bake.mjs /tmp/bake` and `python3 tools/look-photo.py <pictures> /tmp/bake`.

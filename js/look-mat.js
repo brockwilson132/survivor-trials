@@ -8,6 +8,7 @@ import { FOG, U, patchFog } from './world-mat.js';
 import { decalAtlas } from './world-tex.js';
 import { quality as shared } from './look-props.js';
 import { rings } from './look-cull.js';
+import { land } from './look-land.js';
 import { surfaces, macroMap, leafArray, rippleMap, treeline } from './look-tex.js';
 export const LOOK = { hi: { value: new Float32Array([.2, .35, .5, 1]) }, lo: { value: new Float32Array([.4, .45, .45, 1]) }, side: { value: new Float32Array([.25, 0, -1, 1]) }, rain: { value: new Float32Array([0, 0, 0, 0]) },
   sun: { value: new Float32Array([4, 3.6, 3, 1]) }, amb: { value: new Float32Array([.5, .7, .9, 1]) }, gnd: { value: new Float32Array([.2, .2, .1, 1]) }, dir: { value: new Float32Array([0, 1, 0, 0]) }, patch: { value: new Float32Array([1e6, 0, 0, 0]) }, clip: { value: -999 }, fog: { value: new THREE.Color() }, dens: { value: .01 },
@@ -18,7 +19,7 @@ export const SKY_GLSL = /* glsl */`uniform vec4 lookHi, lookLo;
   vec3 lookSky(vec3 r){ float az = atan(r.x, r.z), tl = .30 + .07 * sin(az * 23.) + .05 * sin(az * 61. + 1.) + .09 * sin(az * 5.); float k = smoothstep(tl - .06, tl + .06, r.y); return mix(lookLo.rgb * vec3(.10, .12, .10), mix(lookLo.rgb, lookHi.rgb, smoothstep(.2, .9, r.y)), k); }`;
 const RAIN_GLSL = /* glsl */`vec2 rainRings(vec2 q, float t, float k){ vec2 s = vec2(0.); for (int i = 0; i < 2; i++) { vec2 g = q * (i == 0 ? 3.1 : 4.7) + float(i) * 7.3, id = floor(g), f = fract(g) - .5; float h = fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5), age = fract(t * 1.3 + h); vec2 d = f - (vec2(fract(h * 17.), fract(h * 31.)) - .5) * .5; float r = length(d), w = (r - age * .42) * 26.; s += d / max(r, .01) * sin(w) * exp(-w * w * .16) * (1. - age) * step(fract(h * 7. + floor(t * 1.3 + h) * .37), k); } return s; }`;
 export function materials(renderer, { quality = shared(), packed = true } = {}) {
-  patchFog(); const high = quality !== 'low'; const arr = surfaces(renderer, 512), macro = macroMap(renderer), leaf = leafArray(renderer), decal = decalAtlas(renderer);
+  patchFog(); const high = quality !== 'low'; const arr = land() || surfaces(renderer, 512), macro = macroMap(renderer), leaf = leafArray(renderer), decal = decalAtlas(renderer);
   const own = { snow: U.snow, tMap: { value: arr.map }, tNor: { value: arr.normal }, tMac: { value: macro }, env: U.env, skyC: U.sky, lookHi: LOOK.hi, lookLo: LOOK.lo, lookSide: LOOK.side, lookRain: LOOK.rain, lookPatch: LOOK.patch, lookRoom: LOOK.room, lookRoomB: LOOK.roomB, surfK: { value: packed ? 1 / 64 : 1 } }, DEF = high ? '#define LOOK_HIGH\n' : '';
   const PARS = DEF + SKY_GLSL + (high ? RAIN_GLSL : '') + /* glsl */`uniform sampler2DArray tMap, tNor; uniform sampler2D tMac; uniform vec4 env, skyC, lookSide, lookRain, lookRoom, lookRoomB, snow; varying vec3 vWp; varying vec2 vTuv; varying vec3 vWn; float gWet = 0., gRough = .9, gAO = 1., gMirror = 0.; vec2 gN = vec2(0.);
     // What a polished surface sees indoors: long lights in the ceiling, set half a step apart, and dark walls. lookRoom: ceiling height, step, half width and strength of the lights. lookRoomB: centre x, half length x and z, warmth
