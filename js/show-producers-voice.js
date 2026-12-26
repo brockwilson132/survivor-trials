@@ -1,7 +1,7 @@
 // The voice on the towers. One of the five who sat behind the glass picks you out at the start of a match and keeps talking to you:
 // what you said in the interview, who you killed, who you ate with, what you are running out of. Text only, no scene access.
 import { PRODUCERS } from './show-judge.js';
-// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {trade} your trade, {rank} your place among the twenty-four scores.
+// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {rank} your place among the twenty-four scores.
 // any: all five may say it. The rest belong to one person, and are preferred when that person is yours.
 const L = {
   sheet: { orla: ['{me}. I read your number twice. I have money on you, so stay upright until I sell.'], desmond: ['{me}. You have a good face for the end of things. I asked for you.'], ingrid: ['{me}. I have your door number and your water. I will be watching both.'], tariq: ['{me}! We are going to be such good friends. You will not enjoy it.'], wren: ['Eat something, {me}. The last one I looked after did not, and I had to write to his mother.'] },
@@ -53,7 +53,7 @@ export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 's
 export const number = n => NUM[n] || String(n);
 /** Fills the gaps. {need} at the start of a sentence gets its capital. */
 export function fill(line, v = {}) {
-  const x = v.x, f = x?.sex === 'f', w = { me: v.me, x: x?.short || x?.name || 'somebody', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', He: f ? 'She' : 'He', need: v.need, n: v.n, way: v.way, place: v.place, trade: v.trade, rank: v.rank, left: v.left };
+  const x = v.x, f = x?.sex === 'f', w = { me: v.me, x: x?.short || x?.name || 'somebody', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', He: f ? 'She' : 'He', need: v.need, n: v.n, way: v.way, place: v.place, rank: v.rank, left: v.left };
   return line.replace(/\{(\w+)\}/g, (_, k) => w[k] ?? '').replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\s+/g, ' ').trim();
 }
 

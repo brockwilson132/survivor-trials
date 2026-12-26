@@ -32,15 +32,7 @@ Two minutes alone at the practice stations, laid out in a fan, in front of four 
 
 ## People
 
-Data for all twenty-four is in `rivals-roster.js`: looks, voice, temperament, weakness, skills. Areas are occupations. Where people are from is in `districts.js`, what that does to them in `districts-ways.js`, and why in `DISTRICTS.md`.
-
-| Area | Trades | Advantage |
-|---|---|---|
-| Fight | wrestler, fencer, soldier, butcher | Steady when hurt |
-| Hunt | bowhunter, trapper, tracker, shepherd | Reads tracks and blood |
-| Water | free diver, river guide, fisher, boatbuilder | Quiet swimmer, resists cold |
-| Height | tree climber, rigger, logger, cable mechanic | Climbs without tiring |
-| City | paramedic, firefighter, burglar, con artist | Reads people, opens locks |
+Data for all twenty-four is in `rivals-roster.js`: looks, voice, temperament, how they grew up, weakness, skills. A person is a name, an age, a district and a story. There are no jobs, classes or types, on screen or in the rules. Where people are from is in `districts.js`, what that does to them in `districts-ways.js`, and why in `DISTRICTS.md`. Rules that depend on what somebody can do ask their skills or their district through `knacks.js`.
 
 Rivals use the same health, vitals, items and damage as the player. They act on what they have seen and heard, keep trust, debt, grudge and fear for each person, and may ally, trade, lie, steal, surrender or betray. A betrayal is hinted at first. One random rival has a past with the player.
 

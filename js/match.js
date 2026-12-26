@@ -30,7 +30,7 @@ export function create(G) {
   function choose(id, saved) { G.build?.play(id, saved); const r = who(id); M.pick = r.id; G.player?.become?.(r); if (me()) me().rosterId = r.slot || r.id; return r; }
   /** {pick: roster id, or 'own' for the contestant you made, quick: true to skip straight to the doors, seed} */
   M.start = (o = {}) => { G.paused = false; const r = choose(o.pick || M.pick); opts = { quick: !!o.quick }; G.days?.set(o.mode ?? G.settings.mode ?? 'short', o.days ?? G.settings.days ?? 4); const seed = o.seed ?? ((o.quick && G.world?.readySeed) || (Date.now() ^ Math.random() * 1e9)); if (!o.quick) G.arena?.set(G.arena.of(seed)); G.reset(seed); wear(r); G.build?.setup(); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); G.build?.quick(); toDoors(); } else { put(M.home()); session = 0; if (!G.show?.pre?.start?.()) nextSession(); } };
-  function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.slot || r.id; a.short = r.short; a.tradeName = r.tradeName; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
+  function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.slot || r.id; a.short = r.short; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
   M.become = (id, saved) => { choose(id, saved); };
   M.toMenu = () => { G.paused = false; opts = {}; G.reset(Date.now()); G.ui?.menu?.show('choose'); };
   M.skip = () => { if (G.show?.pre?.active) return G.show.pre.skip(); if (phase === 'practice' || phase === 'showcase') t = 0; };

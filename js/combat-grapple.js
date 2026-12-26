@@ -4,7 +4,7 @@ const V = () => new THREE.Vector3(), cl = (v, a = 0, b = 1) => v < a ? a : v > b
 const GRABS = [['handL', .15], ['handR', .15], ['armL', .19], ['armR', .19], ['neck', .17], ['chest', .27], ['head', .17], ['legL', .2], ['legR', .2]];
 export function createGrapple(G, C) {
   const W = { mine: { left: null, right: null }, on: null, wire: null }, p = V(), h = V(), t = V(), u = V(), inv = new THREE.Matrix4();
-  const strong = a => .35 + .45 * C.skill(a, 'melee') + .35 * (a.looks?.muscle ?? .5) + .25 * (a.vitals?.stamina ?? 1) - .5 * (a.shock || 0) + (a.trade === 'wrestler' ? .25 : 0) - (a.down > 0 ? .3 : 0);
+  const strong = a => .35 + .45 * C.skill(a, 'melee') + .35 * (a.looks?.muscle ?? .5) + .25 * (a.vitals?.stamina ?? 1) - .5 * (a.shock || 0) + .35 * Math.max(0, C.skill(a, 'steady') - .3) - (a.down > 0 ? .3 : 0);
   Object.defineProperty(C, 'grappling', { configurable: true, get: () => !!W.on });
   W.reset = () => { W.mine.left = W.mine.right = null; W.on = null; W.wire = null; };
   const mindHold = (b, on) => { if (!b.mind) return; if (on) { b.mind.held = G.player.actor; if (b.mind.fight) b.mind.fight.phase = 'held'; } else if (b.mind.held === G.player.actor) { b.mind.held = null; if (b.mind.fight) { b.mind.fight.phase = 'recover'; b.mind.fight.t = .5; } } };
