@@ -1,5 +1,5 @@
 {
- "version": "e6c39391f80c79fe",
+ "version": "19d8a1abd0b2410b",
  "files": {
   "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -78,7 +78,7 @@
   "js/rivals-pact.js": "8d6ebc28077c6ed866680c58d561bb86574dda55331ad288e673d6eafa2297c7",
   "js/rivals-roster.js": "075aa1df9d5897e39f626d02d507196cf55141867a6eb4d551fa1ee90bb44ab7",
   "js/rivals-speech.js": "698741371c61d4ef6bca159a4b605e3cdfcbf75dd20b4cb7ee554be56eefe7f9",
-  "js/rivals-store.js": "abdc3b11bf8e491fa6f5c4de838d2f92074da0df4d62bc59bc1fa15216cd8d1e",
+  "js/rivals-store.js": "8985eb860d2684430b5054739d17aa0e32dd0ad0ff26e8b55e2c10a014d4f082",
   "js/rivals-talk.js": "c090886611c48cdce1ca0d4db919e7142823db828c8aa43e02ec3c51ef13fbea",
   "js/rivals-until.js": "b0c43f2ee68745a9bf71402dbb6cd6072646a77ddf3471971aa405e54256c468",
   "js/rivals-watch.js": "3fa1c634e67a9362232e4af005f16b9e4f01205a8bc4acecdf8784fc1b4f1f80",
