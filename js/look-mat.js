@@ -35,8 +35,8 @@ export function materials(renderer, { quality = shared(), packed = true } = {}) 
     if (lay >= 20.) { // The facility: clean made surfaces, no texture reads. 20 polished slabs, 21 satin panels, 22 brushed metal, 23 cloth
       vec2 pf = fract(uv), e2 = min(pf, 1. - pf), fw = max(fwidth(uv), vec2(1e-4)); float fade = 1. - smoothstep(.02, .12, max(fw.x, fw.y)), h = h22(floor(uv) + 9.).x; a = vec4(1.); nr = vec4(.5, .5, .4, 1.); mc = vec4(.5);
       if (lay < 21.5) { vec2 k = smoothstep(vec2(.0025) + fw, vec2(.0025), e2) * .0025 / (vec2(.0025) + fw * .5); a.rgb = vec3((.94 + .12 * h) * (1. - .75 * max(k.x, k.y))); gMirror = lay < 20.5 ? .8 : .14; gRough = lay < 20.5 ? .1 : .42; }
-      else if (lay < 22.5) { float g = h22(vec2(floor(uv.y * 160.), floor(uv.x * 3.))).x; a.rgb = vec3(1. + (g - .5) * .22 * fade); gMirror = .42; gRough = .3; }
-      else { vec2 w = sin(uv * 420.); a.rgb = vec3(.92 + .16 * (w.x * w.y) * fade); gRough = .96; }
+      else if (lay < 22.5) { float g = h22(vec2(floor(uv.y * 160.), 3.)).x; a.rgb = vec3(1. + (g - .5) * .16 * (1. - smoothstep(.002, .006, max(fw.x, fw.y)))); gMirror = .42; gRough = .3; }
+      else { vec2 w = sin(uv * 420.); a.rgb = vec3(.94 + .10 * (w.x * w.y) * (1. - smoothstep(.002, .005, max(fw.x, fw.y))) + .05 * (h22(floor(uv * 9.)).x - .5) * fade); gRough = .96; }
       pud = -1.;
     } else if (lay == 4.) { // Concrete: each poured panel takes its own piece of the texture, so nothing lines up twice
       vec2 pn = uv / vec2(1.25, 1.), id = floor(pn), pf = fract(pn), r1 = h22(id + 3.), r2 = h22(id + 57.), dx = dFdx(uv), dy = dFdy(uv), off = r1 * 5., mu = uv * vec2(r2.x > .5 ? .23 : -.23, .23) + r2 * 3.;
