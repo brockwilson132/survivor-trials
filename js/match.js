@@ -1,0 +1,87 @@
+// The match from first choice to last person standing: phases, the water clock, pacing, results and saved records.
+import * as THREE from 'three';
+import { ROSTER } from './rivals-roster.js';
+import { merge } from './ui-geo.js';
+export const MIN = 60;
+export const PLAN = {
+  sessions: 3, session: 75, gap: 7, showcase: 120, board: 40, count: 15,
+  surges: [{ at: 9 * MIN, level: 4 }, { at: 19 * MIN, level: 9 }, { at: 29 * MIN, level: 15 }], warn: 75, rise: 110,
+  // How many people should still be alive, by minute. The producers lean on the match when it drifts away from this.
+  // The last rise stops half a metre under the lowest canopy bridge; from there the producers do the forcing.
+  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 37 * MIN, creepTo: 16.8, creepFor: 6 * MIN, hardEnd: 44 * MIN,
+};
+const CAUSE = { cut: 'Bled out', pierce: 'Bled out', blunt: 'Beaten down', bleed: 'Bled out', blood: 'Bled out', bite: 'Taken by animals', burn: 'Burned', cold: 'Froze', drown: 'Drowned', fall: 'Fell', thirst: 'Died of thirst', water: 'Died of thirst', hunger: 'Starved', food: 'Starved', venom: 'Snakebite', infection: 'Infection', sick: 'Infection', garrote: 'Strangled', strangle: 'Strangled', strangled: 'Strangled', 'blood loss': 'Bled out', exposure: 'Froze' };
+const KEY = 'survivortrials.records', lerp = (a, b, t) => a + (b - a) * t;
+export function anchor(s) { if (!s) return null; const p = s.isVector3 ? s : s.pos || s.position || (s.x !== undefined ? s : null); if (!p) return null; let yaw = s.yaw ?? 0; const q = s.quat || s.quaternion; if (s.yaw === undefined && q?.isQuaternion) { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); yaw = e.y; } if (s.yaw === undefined && s.dir) yaw = Math.atan2(-s.dir.x, -s.dir.z); return { pos: p, yaw }; }
+
+export function create(G) {
+  const _all = []; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  let phase = 'menu', t = 0, session = 0, resting = false, opts = {}, surge = 0, warned = false, dead = new Set(), endT = -1, poll = 0, attrition = 0, creeping = false, last = new THREE.Vector3(), held = null, openAt = 0; const ns = { index: 0, level: 4, at: PLAN.surges[0].at, in: Infinity, of: PLAN.surges[0].at, valueOf() { return this.in; } };
+  const M = { always: false, pick: ROSTER[13].id, PLAN, clock: 0, length: 40 * MIN, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
+    get phase() { return phase; }, get session() { return session; }, get left() { return Math.max(0, t); }, get resting() { return resting; }, get nextSurge() { return ns; }, get surge() { return surge; },
+    get actors() { const l = _all, R = G.rivals?.list, p = G.player?.actor, n = (p ? 1 : 0) + (R?.length || 0); if (l.length !== n || l[0] !== (p || R?.[0]) || l[n - 1] !== (R?.length ? R[R.length - 1] : p)) { l.length = 0; if (p) l.push(p); if (R) for (const r of R) l.push(r); } return l; }, get alive() { let n = 0; for (const a of M.actors) if (a.alive !== false) n++; return n; } };
+  const E = G.events, me = () => G.player?.actor;
+  const fresh = () => ({ kills: 0, walked: 0, highest: 0, drums: 0, treated: 0, allies: 0, bestOdds: 999, hits: 0, parries: 0, wounds: 0 });
+  function set(p, state) { phase = p; if (state) G.state = state; E.emit('phase', { phase: p }); }
+  const put = (s, yaw) => { const a = anchor(s); if (!a) return; const y = yaw ?? a.yaw; if (G.player?.place) G.player.place(a.pos, y); else { G.rig.position.set(a.pos.x, a.pos.y, a.pos.z); G.rig.rotation.set(0, y, 0); } if (!G.input.xr) G.input.look?.(0, 0); };
+  M.put = put; M.home = () => anchor(G.world?.hall?.spawn || G.world?.hall?.start) || anchor(G.show?.hallSpawn) || { pos: new THREE.Vector3(), yaw: 0 };
+
+  /** {pick: roster id, quick: true to skip straight to the doors, seed} */
+  M.start = (o = {}) => { G.paused = false; const r = ROSTER.find(x => x.id === (o.pick || M.pick)) || ROSTER[13]; M.pick = r.id; opts = { quick: !!o.quick }; G.player?.become?.(r); G.reset(o.seed ?? (Date.now() ^ Math.random() * 1e9)); wear(r); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); toDoors(); } else { put(M.home()); session = 0; nextSession(); } };
+  function wear(r) { const a = me(); if (!a) return; G.player.become?.(r); a.rosterId = r.id; a.short = r.short; a.tradeName = r.tradeName; a.looks ||= r.looks; a.spec = r; if (!Object.keys(a.skill || {}).length) a.skill = { ...r.skill }; }
+  M.toMenu = () => { G.paused = false; opts = {}; G.reset(Date.now()); G.ui?.menu?.show('choose'); };
+  M.skip = () => { if (phase === 'practice' || phase === 'showcase' || phase === 'board') t = 0; };
+
+  function nextSession() { session++; resting = false; if (session > PLAN.sessions) { G.show?.practice?.end?.(); return toShowcase(); } t = PLAN.session; set('practice', 'practice'); G.show?.practice?.begin?.(session); G.audio?.play('bell'); }
+  function toShowcase() { t = PLAN.showcase; put(G.world?.hall?.stage || M.home()); set('showcase', 'showcase'); G.show?.showcase?.begin?.(); G.audio?.play('chime'); }
+  function toBoard() { G.show?.showcase?.end?.(); G.show?.simulate?.(false); t = PLAN.board; const b = anchor(G.world?.hall?.viewing) || M.home(); put(b); set('board', 'board'); G.show?.reveal?.(); }
+  function toDoors() {
+    if (G.player && me()) { G.player.hands?.reset?.(); G.player.gear?.reset?.(); me().inv = {}; } // everyone enters empty-handed, whatever went into a pocket at practice
+    const D = G.world?.spots?.doors || [], A = M.actors, order = A.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = G.rng() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+    A.forEach((a, i) => { a.door = order[i]; const d = anchor(D[order[i]]); if (d && !a.isPlayer) { a.pos?.copy?.(d.pos); a.yaw = d.yaw; } }); held = anchor(D[me()?.door ?? 0]); if (held) { held = { pos: new THREE.Vector3().copy(held.pos), yaw: held.yaw }; put(held); } G.items?.scatter?.(); display(); M.clock = -PLAN.count; M.locked = true; last.copy(me()?.pos || G.rig.position); set('release', 'play'); M.stats = fresh(); G.audio?.play('chime');
+  }
+  // Gear lying flat on forty metres of concrete cannot be seen from the doors. The good pieces are stood up against the baffle blocks instead, where the outline shows.
+  let flags = null; const GOOD = /^(sword|spear|trident|recurve|compound|fellingaxe|mace|machete|hatchet|combatknife|paddle|sickle)$/;
+  function display() {
+    const I = G.items, W = G.world; if (!I?.all || !I.geometry || !W?.ground || !W.doors) return; const edge = [], used = []; for (let x = -48; x <= 48; x += .5) for (let z = -111; z < -68; z += .5) { const h = W.ground(x, 2, z), f = W.ground(x, 2, z - .5); if (h - f > .4 && h < 3) edge.push([x, f, z - .5]); }
+    for (const it of [...I.all]) { const p = it.pos; if (it.holder || !GOOD.test(it.id) || p.z > -66 || p.z < -116 || Math.abs(p.x) > 50) continue; let b = null, bd = 160; for (const e of edge) { if (e[2] < p.z - 1.5) continue; const d = (e[0] - p.x) ** 2 + (e[2] - p.z) ** 2; if (d < bd && used.every(u => (u[0] - e[0]) ** 2 + (u[2] - e[2]) ** 2 > 2)) { bd = d; b = e; } } if (!b) continue; used.push(b);
+      const g = I.geometry(it.id); g.boundingBox || g.computeBoundingBox(); let face = b[2]; while (face < b[2] + .6 && W.ground(b[0], 2, face) - b[1] < .4) face += .03; const len = g.boundingBox.max.z, tilt = .12, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 + tilt, (G.rng() - .5) * .8, 0, 'YXZ')); I.remove(it); I.spawn(it.id, new THREE.Vector3(b[0], b[1] + len * .99 + .01, face - .06 - Math.max(0, .85 - len) * tilt), q); } M.displayed = used.length; if (!used.length) return;
+    // One orange marker flag per piece: a single instanced draw, gone at the first surge.
+    if (!flags) { const g = merge([new THREE.CylinderGeometry(.012, .012, 2.3, 5).translate(0, 1.15, 0), new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 2.28, 0, .62, 2.08, .05, 0, 1.86, 0], 3))].map(x => { x.deleteAttribute('normal'); x.deleteAttribute('uv'); return x; })); flags = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xf06a1c, emissive: 0x5a1c00, side: THREE.DoubleSide }), 40); flags.frustumCulled = false; G.scene.add(flags); }
+    const m = new THREE.Matrix4(); flags.count = Math.min(40, used.length); used.slice(0, 40).forEach((b, i) => flags.setMatrixAt(i, m.makeRotationY(i * 1.7 % .9 - .45).setPosition(b[0] + .22, b[1], b[2] + .2))); flags.instanceMatrix.needsUpdate = true; flags.visible = true; }
+  function open() { M.locked = false; M.clock = 0; openAt = G.time; G.world?.openDoors?.(); G.audio?.play('door', { pos: held?.pos }); G.audio?.play('horn'); E.emit('match-start', {}); set('hunt'); ns.at = PLAN.surges[0].at; ns.of = ns.at; }
+
+  function water(dt) {
+    const s = PLAN.surges[surge]; M.rising = Math.max(0, M.rising - dt); if (!s) { ns.in = Infinity; ns.level = undefined; } else {
+      // With almost nobody left there is no reason to wait: bring the next rise forward, but never without the full warning.
+      if (!warned && M.clock > 4 * MIN && M.alive <= (surge === 2 ? 4 : surge === 1 ? 5 : 6)) ns.at = Math.min(ns.at, M.clock + (M.alive <= 3 ? 100 : 180)); ns.in = ns.at - M.clock; ns.level = s.level; ns.index = surge;
+      if (!warned && ns.in <= PLAN.warn) { warned = true; E.emit('siren', { surge: surge + 1, level: s.level, in: ns.in }); G.ui?.toast('Water rising to ' + s.level + ' m', { icon: 'siren', col: '#5cc0d6', seconds: 5 }); }
+      if (ns.in <= 0) { const l = s.level; surge++; warned = false; M.rising = PLAN.rise; if (flags) flags.visible = false; G.water?.raise?.(l, PLAN.rise); E.emit('surge', { surge, level: l }); const n = PLAN.surges[surge], base = ns.at; if (n) { ns.at = Math.max(n.at - (PLAN.surges[surge - 1].at - base), base + 4.5 * MIN); ns.of = ns.at - base; } if (surge === 3) set('finale'); } }
+    if (surge >= 3 && !creeping && M.clock > Math.max(PLAN.creepAt, ns.at + 5 * MIN)) { creeping = M.closing = true; G.water?.raise?.(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast('Last call. Come to the lit bridge', { icon: 'siren', col: '#e2503a', seconds: 5 }); }
+  }
+  M.target = c => { const m = c / 60, A = PLAN.alive; for (let i = 1; i < A.length; i++) if (m < A[i][0]) return lerp(A[i - 1][1], A[i][1], (m - A[i - 1][0]) / (A[i][0] - A[i - 1][0])); return A[A.length - 1][1]; };
+  function judge(dt) { // Past the hard end the cold takes the weakest, a little faster each time, so a match always closes.
+    if (M.clock < PLAN.hardEnd) return; attrition -= dt; if (attrition > 0) return; attrition = 6; let w = null, wv = 9; for (const a of M.actors) if (a.alive) { const v = (a.health?.blood ?? 5) + (a.vitals?.warmth ?? 1) + (a.isPlayer ? .4 : 0); if (v < wv) { wv = v; w = a; } } if (!w) return; const over = (M.clock - PLAN.hardEnd) / 60;
+    if (G.combat?.damage && over < 2) G.combat.damage(w, { part: 'chest', kind: 'cold', amount: .25 + over * .4, by: null }); else if (G.combat?.kill) G.combat.kill(w, 'cold', null); else { w.alive = false; E.emit('death', { actor: w, by: null, cause: 'cold' }); } }
+
+  function fallen({ actor, by, cause }) {
+    if (!actor || dead.has(actor) || G.state !== 'play') return; dead.add(actor); actor.alive = false; const A = M.alive; actor.finish = A + 1; if (by?.isPlayer && !actor.isPlayer) M.stats.kills++; E.emit('left', { alive: A });
+    if (actor.isPlayer) M.end({ won: false, place: A + 1, by, cause }); else if (A === 1 && me()?.alive) M.end({ won: true, place: 1 }); }
+  M.end = r => { if (M.result) return; const a = me() || {}, s = M.stats ||= fresh(), time = Math.max(0, M.clock); M.result = { won: !!r.won, place: r.place || (r.won ? 1 : M.alive + 1), by: r.by && !r.by.isPlayer && !r.by.isCreature && r.by.name ? r.by : null, cause: r.cause, causeText: r.by?.isCreature ? CAUSE.bite : CAUSE[r.cause] || 'Killed', time, stats: s, newRecords: [] };
+    const N = M.result.newRecords, top = (k, v) => { if (v > (rec[k] || 0)) { if (v > .5 && rec.matches > 1) N.push(k); rec[k] = v; } }; top('longest', time); top('kills', s.kills); top('walked', s.walked); top('highest', s.highest); top('drums', s.drums); top('treated', s.treated); rec.best = Math.min(rec.best || 20, M.result.place); if (r.won) { rec.wins = (rec.wins || 0) + 1; rec.streak = (rec.streak || 0) + 1; rec.fastest = Math.min(rec.fastest || 1e9, time); } else rec.streak = 0; save();
+    G.state = r.won ? 'won' : 'dead'; phase = 'over'; endT = r.won ? 5 : 6; E.emit('phase', { phase: 'over' }); E.emit('match-end', { result: M.result }); if (r.won) { G.audio?.play('horn'); G.audio?.play('crowd_cheer'); } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {} };
+
+  E.on('death', fallen); E.on('treat', ({ actor, by }) => { if (by?.isPlayer && actor && !actor.isPlayer && M.stats) M.stats.treated++; }); E.on('ally', ({ a, b }) => { if (M.stats && (a?.isPlayer || b?.isPlayer)) M.stats.allies++; }); E.on('hit', ({ by, target }) => { if (!M.stats) return; if (by?.isPlayer) M.stats.hits++; if (target?.isPlayer) M.stats.wounds++; });
+  M.reset = () => { if (flags) flags.visible = false; phase = 'menu'; G.state = 'menu'; t = 0; session = 0; surge = 0; warned = false; creeping = M.closing = false; endT = -1; attrition = 0; dead = new Set(); held = null; M.clock = 0; M.rising = 0; M.pressure = 0; M.locked = false; M.result = null; M.stats = fresh(); ns.index = 0; ns.level = 4; ns.at = ns.of = PLAN.surges[0].at; ns.in = Infinity; const h = M.home(); M.menuYaw = h.yaw; put(h); };
+  M.update = dt => {
+    if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
+    if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; } if (phase === 'board') { t -= dt; if (t <= 0) toDoors(); return; }
+    if (G.state === 'dead' || G.state === 'won') { if (endT > 0 && (endT -= dt) <= 0) G.ui?.menu?.show('results'); return; } if (G.state !== 'play') return;
+    const c0 = M.clock; M.clock += dt; const a = me();
+    if (M.locked) { const n = Math.ceil(-M.clock); if (n < Math.ceil(-c0) && n <= 10 && n > 0) { G.audio?.play('tick', { gain: 2, rate: n <= 3 ? 1.5 : 1 }); G.input.hands.left.pulse(.2, 20); G.input.hands.right.pulse(.2, 20); } if (held && a?.pos && Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z) > .9) { const k = .85 / Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z); G.rig.position.x += (held.pos.x + (a.pos.x - held.pos.x) * k) - a.pos.x; G.rig.position.z += (held.pos.z + (a.pos.z - held.pos.z) * k) - a.pos.z; } if (M.clock >= 0) open(); return; }
+    water(dt); judge(dt); if (a?.pos) { const d = Math.hypot(a.pos.x - last.x, a.pos.z - last.z); if (d > .4) { if (d < 6) M.stats.walked += d; last.copy(a.pos); } if (a.pos.y > M.stats.highest) M.stats.highest = a.pos.y; if (a.odds < M.stats.bestOdds) M.stats.bestOdds = a.odds; }
+    if ((poll -= dt) <= 0) { poll = .5; M.pressure = Math.max(-1, Math.min(1, (M.alive - M.target(M.clock)) / 4)); for (const x of M.actors) if (x.alive === false && !dead.has(x)) fallen({ actor: x, by: x.killer, cause: x.cause }); }
+  };
+  return M;
+}

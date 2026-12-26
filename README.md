@@ -1,1 +1,155 @@
-# survivor-trials
+# Survivor Trials
+
+A survival game for Quest 3 that runs in the headset's browser. Twenty adults enter a flooded forest below a failing dam, alone and with nothing in their hands. The water rises three times. One person leaves. You are one of the twenty; the other nineteen think, talk, make deals and fight for themselves.
+
+Play: https://brockwilson132.github.io/survivor-trials/
+
+**This game contains graphic violence.** Wounds, blood, dying people and bodies that stay where they fall are shown realistically. It is for adults. The Blood setting can remove blood spray and stains, but wounds and deaths remain.
+
+## Safety
+
+- Clear at least **2 x 2 metres** and set a room-scale boundary in the headset. You will swing, duck, reach overhead and reach to the floor with your real body.
+- Keep people, pets, furniture, ceiling lamps and screens out of reach. Wear the controller straps.
+- Turn back when the boundary appears. Use the left stick for distance, not your feet.
+- Stop if you feel sick. Tunnel view, snap turning and seated play are in the settings.
+
+## Opening it on a Quest 3
+
+1. Open the Browser app in the headset and go to the address above.
+2. Wait for the title page to finish loading, then choose **Enter VR** and allow it if the browser asks.
+3. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger.
+4. Choose **Practice first** or **Straight to release**.
+
+After the first complete visit the game is kept on the device and also opens without a connection. When you are online it checks for a new version each time it opens and downloads only the files that changed.
+
+On a computer, open the same address in a current browser and choose **Play on this screen**. Click once in the picture to capture the mouse.
+
+## Controls in the headset
+
+Hands do the work. Buttons are few.
+
+| Action | Control |
+|---|---|
+| Walk | Left stick, in the direction you look, or real steps |
+| Sprint on or off | Press the left stick |
+| Turn | Right stick left or right |
+| Jump | A |
+| Crouch, dodge, lean | Move your body |
+| Pick up, hold | Hold the grip button. For things on the floor, point your knuckles down at them and grip |
+| Let go, throw | Release grip. Swing the arm as you release to throw |
+| Hold a long weapon with both hands | Grip the shaft with the empty hand |
+| Turn a knife, shard or stake over in the hand | Trigger |
+| Flashlight, lighter | Trigger |
+| Put away or take from the back | Reach over the right shoulder. Holds one long item |
+| Open the pack | Grip over the left shoulder with an empty hand, keep holding and bring it forward, then take or place things with the other hand |
+| Hip and belt | Reach to the left hip for one long item, or the front and right side of the belt for four small ones |
+| Shoot a bow | Hold the bow, take an arrow from over the right shoulder, set it on the string, hold grip or trigger, pull back, let go |
+| Shoot a slingshot | Grip the pouch, pull back, let go |
+| Shoot a blowgun | Bring the near end to your mouth and pull the trigger |
+| Strike and stab | Swing with the edge leading, or thrust. Speed and distance decide the damage |
+| Block and parry | Put the weapon in the way of the blow |
+| Punch, push | Swing a closed fist, or an open hand |
+| Grab a person | Grip an arm, neck, chest or leg. Jerk or twist a wrist to take a weapon; pull hard down or sideways to throw them down |
+| Break out of a grab | Shake the held arm hard |
+| Climb | Grip bark, ladders, ropes or ledges and pull yourself hand over hand |
+| Swim | Push the water back with flat palms. The left stick also swims, slowly |
+| Drink | Hold the trigger under water to cup it, then lift it to your mouth. Dip a bottle to fill it, then tip it at your mouth |
+| Eat | Hold food at your mouth |
+| Stop bleeding | Press an empty hand on the wound with grip or trigger, then circle it with a bandage or cloth |
+| Make something | One part in each hand, then do the motion: scrape, wrap, twist, strike or press. A ring shows progress |
+| Build a fire, shelter, trap or raft | Hold the main part close to the ground or water and hold the trigger. For a rope anchor, hold rope against a tree |
+| Open a crate | Lockpick at the lock: turn your wrist until the buzz is strongest, then hold the trigger. Or break the lock with heavy blows, or pry it with a blade and the trigger |
+| Search a body | Empty hand on it, hold the trigger |
+| Open a landed drum | Grip its latches for about a second |
+| Turn a drum on the lines toward you | Hold grip at a cable control box while a drum is passing |
+| Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch |
+| Call the drum you earned | Look at the wrist display and hold X, or touch the drum symbol with the right hand |
+| Menus and offers | Point and pull the trigger |
+| Pause and settings | Y |
+
+People respond to gestures:
+
+| Gesture | Meaning |
+|---|---|
+| Stand still facing someone within 6 m, both hands low | Talk. Opens a card: walk together, trade, ask or threaten. In a fight it asks for a truce |
+| Hold an item out to someone close | Offer it |
+| Empty hand held out and gripped | Point an ally toward a place. The direction is the line out of the thumb side of your fist |
+| Both empty hands above your eyes for a second | Give up |
+
+## Controls with keyboard and mouse
+
+| Action | Control |
+|---|---|
+| Look | Mouse |
+| Walk | W A S D |
+| Sprint | Hold left Shift |
+| Jump | Space |
+| Crouch | Hold C |
+| Pick up, take hold, put down | E for the right hand, Q for the left. Press once; it stays held |
+| Swing, or punch with an empty hand | Left click |
+| Stab | Hold V (or left Alt) and left click |
+| Guard | Hold right click |
+| Throw what you hold | F |
+| Shoot a bow | Pick it up **with Q**. Hold left click to draw, release to shoot. Arrows come from your pack |
+| Climb | Empty hands, face the tree, ladder or rope, press E or Q. Then W up, S down, Space to let go |
+| Swim | W A S D, in the direction you look |
+| Eat, drink, treat, make, build, pick a lock, search | Hold G. It uses what is in your hands or in front of you |
+| Flashlight, lighter | Left click |
+| Back, hip, four belt loops | 1, 2, 3 to 6. The same key puts away what is in the right hand |
+| First four things in the pack | 7, 8, 9, 0. With something small in the right hand, these put it in the pack |
+| Open a landed drum, use a cable box | Stand at it and hold E |
+| Wrist display | Hold Tab |
+| Call the drum you earned | Hold Tab and G |
+| Menus and offers | Aim the centre of the view, left click |
+| Pause and settings | P, or Esc |
+
+The game is made for hands. On a screen you can answer people who approach you, but the lowered-hands gesture that starts a talk needs the headset.
+
+## First things to try
+
+1. Choose **Practice first**. There are three sessions of 75 seconds. Try the bow and the climbing wall, and look steadily at a rival to see how good they are. The amber button on the hall sign skips ahead.
+2. Reach over each shoulder and to your belt until it is automatic. You will need it in the dark.
+3. When the doors open, decide quickly: run for the gear marked with orange flags, farthest out and best, or take what is near and get into the trees.
+4. Drink early, but river water can make you sick. Boil it in a bottle at a fire, or filter it.
+5. Carry cloth or a bandage. A bleeding wound is more urgent than anything else.
+6. Put warm clothes in your pack. They count as worn from there.
+7. Look at the wrist display for the time to the next rise, and climb before the siren, not after it.
+8. Stand still with your hands low when someone comes near. Not everyone wants a fight.
+
+## Showcase
+
+After practice you have two minutes alone at the same stations in front of four sponsors. Each one values different work. If any sponsor's bar reaches 60, you earn one drum to call during the match.
+
+## Settings
+
+Open them from the gear button beside the contestant card, or pause during a match.
+
+| Setting | Choices | What it does |
+|---|---|---|
+| Turning | Snap, Smooth | 30 degree steps, or continuous |
+| Tunnel view | On, Off | Darkens the edges of the view during fast movement you did not make yourself |
+| Play | Standing, Seated | Seated raises your view by 45 cm and turns off crouch tracking |
+| Stick walking | On, Off | Off leaves only real steps on land |
+| Grip | Auto, Press, Hold | Press takes and lets go with one press each. Auto means Hold in the headset and Press on a keyboard |
+| Height | -30 to +30 cm | Raises or lowers your view |
+| Blood | Low, Full, Heavy | Low removes blood spray and stains. Wounds stay visible |
+| Rivals | Easier, Fair, Hard | Changes how well they fight, how much their hits hurt you and how soon the producers interfere |
+| Volume | 0 to 100 | All sound |
+
+Settings and records are saved in the browser on your device. Every match starts fresh; nothing else carries over.
+
+## Known limits
+
+- **It has not been tested on a real headset.** It has been run in a desktop browser and an emulated Quest 3. Speed, comfort, hand angles and reach distances still need checking on the device.
+- Frame rate at 72 Hz with all twenty people on the map has not been measured on the device.
+- Controllers only. Hand tracking without controllers does not work.
+- Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
+- There is no online play and no saving in the middle of a match.
+- To sleep when tired, crouch low, let both hands hang and stay still until the ring fills. Shelter, a fire or an ally nearby makes it safer. Noise, danger or moving wakes you.
+- The map is the same every match. Gear, people and events change.
+
+## Credits and licence
+
+- 3D engine: [three.js](https://threejs.org), release 188, copyright 2010-2026 three.js authors, used under the MIT License. The full text is in `vendor/three.LICENSE`.
+- The world, people, models, textures, text and sounds are original and are generated by the game's own code. Nothing was downloaded for them.
+- No licence has been chosen yet for the game's own code and content.

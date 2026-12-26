@@ -1,0 +1,14 @@
+// Runs a function body inside the game page with small stand-ins for unfinished systems. import { page } from './survival-page.mjs'
+import { execFileSync } from 'child_process';
+export const STUB = `const T=G.THREE;G.input.update=()=>{};
+const hill=(x,z)=>Math.sin(x*.045)*3+Math.cos(z*.05)*3+Math.sin((x+z)*.13)*.5+2.2;
+G.world={height:hill,ground:(x,y,z)=>hill(x,z),collide:()=>false,ray:(o,d,m)=>null,sight:()=>true,cover:()=>0,nav:{path:(a,b)=>[b.clone?b.clone():b],random:()=>new T.Vector3()},spots:{},bridges:[],decal:()=>{G.decals=(G.decals||0)+1}};
+G.water={level:0,at:()=>G.water.level,depth:(x,y,z)=>Math.max(0,G.water.level-y),flow:()=>({x:0,z:0}),splash(){},stain(){}};G.weather={dark:0,rain:0,wind:.3,cold:.3,clock:.4};
+const mk=(id,x,z,o={})=>({id,name:id,alive:true,pos:new T.Vector3(x,hill(x,z),z),eye:new T.Vector3(x,hill(x,z)+1.6,z),vel:new T.Vector3(),yaw:0,crouch:0,health:{blood:5,parts:{},wounds:[]},vitals:{},inv:{},held:{left:null,right:null},skill:{},allies:new Set(),...o});
+const res=[],ok=(n,c,x='')=>{res.push((c?'ok   ':'FAIL ')+n+' '+(typeof x==='number'?+x.toFixed(2):x))};
+const run=(s,f,dt=1/30)=>{for(let t=0;t<s;t+=dt){G.dt=dt;G.time+=dt;f?.(t,dt);G.creatures?.update(dt);G.survival?.update?.(dt);}};
+const light=()=>{G.scene.background=new T.Color('#9aa7a2');const s=new T.DirectionalLight('#fff1dc',2.6);s.position.set(-3,5,2);G.scene.add(s,new T.HemisphereLight('#c9d8df','#4a4436',1.5));const g=new T.PlaneGeometry(240,240,160,160).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hill(p.getX(i),p.getZ(i)));g.computeVertexNormals();G.scene.add(new T.Mesh(g,new T.MeshStandardMaterial({color:'#5a5644',roughness:1})));const w=new T.Mesh(new T.PlaneGeometry(240,240).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#22302c',roughness:.1,transparent:true,opacity:.8}));w.position.y=G.water.level;G.scene.add(w);};
+const cam=(p,t)=>{G.rig.position.set(0,0,0);G.camera.position.copy(p);G.camera.lookAt(t);G.rig.updateMatrixWorld(true);};
+`;
+export function page(query, out, body) { const o = execFileSync('node', ['tools/shot.mjs', query, out, STUB + body], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).trim(); const lines = o.split('\n').filter(l => !/404/.test(l) && !/no system yet/.test(l)); const j = lines.findLast(l => l.startsWith('{')); let r = null; try { r = JSON.parse(j); } catch {} const other = lines.filter(l => l !== j); if (other.length) console.log(other.join('\n').slice(0, 3000)); return r; }
+export function report(r) { if (!r) { console.log('NO RESULT'); return 1; } const a = Array.isArray(r.result) ? r.result : [r.result]; console.log(a.join('\n')); console.log('calls', r.calls, 'tris', r.tris, 'cost', JSON.stringify(r.cost)); return a.filter(x => String(x).startsWith('FAIL')).length; }

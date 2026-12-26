@@ -1,0 +1,37 @@
+// Starts the game, loads each system and runs the frame. See docs/CONTRACT.md.
+import * as THREE from 'three';
+import { create as createInput } from './input.js';
+const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(75, 1, .05, 600), rig = new THREE.Group(); rig.add(camera); scene.add(rig);
+const L = {}, events = { on(n, f) { (L[n] ||= []).push(f); return () => { L[n] = L[n].filter(x => x !== f); }; }, emit(n, d = {}) { for (const f of L[n] || []) try { f(d); } catch (e) { console.error('event ' + n, e); } } };
+let seed = 1; const rng = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const G = { THREE, renderer, scene, camera, rig, canvas, params, events, rng, time: 0, dt: 0, paused: false, state: 'menu', settings: { snapTurn: true, vignette: true, seated: false, gore: 1, volume: .9, difficulty: 1, height: 0 }, tmp: { v: new THREE.Vector3(), s: new THREE.Vector3() }, seed: v => { seed = v | 0; } };
+try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.settings') || '{}')); } catch {}
+G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
+G.input = createInput(G);
+// Order matters: later systems may read earlier ones in init(); everything may talk through events.
+export const ORDER = ['audio', 'world', 'water', 'weather', 'fx', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
+const only = params.get('only')?.split(','), live = [];
+for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
+for (const [, s] of live) await s.init?.();
+G.reset = (sd = Date.now()) => { G.matchSeed = sd | 0; G.seed(sd); G.time = 0; for (const [, s] of live) s.reset?.(sd); };
+G.reset(+(params.get('seed') || 7));
+// Draw everything once behind the title, map and hall, with and without shadows, so nothing compiles or uploads in the middle of a match.
+const warm = () => {
+  const sun = G.weather?.sun, cast = sun?.castShadow, was = [], extra = []; try {
+    const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name, trade: r.trade, area: r.area }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
+    scene.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); for (const on of sun ? [true, false] : [false]) { if (sun) { sun.castShadow = on; renderer.shadowMap.needsUpdate = on; } renderer.render(scene, camera); }
+  } catch (e) { console.warn('warm', e.message); } finally { for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const o of extra) o.removeFromParent(); if (sun) sun.castShadow = cast; renderer.shadowMap.needsUpdate = true; } };
+if (!params.has('still')) warm();
+const cost = G.cost = {};
+G.step = dt => { G.dt = dt; G.input.update(dt); if (!G.paused) G.time += dt; for (const [n, s] of live) if (s.update && (!G.paused || s.always)) { const t = performance.now(); s.update(dt); cost[n] = (cost[n] || 0) * .95 + (performance.now() - t) * .05; } };
+G.draw = () => renderer.render(scene, camera);
+const size = () => { if (renderer.xr.isPresenting) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+let last = 0; if (!params.has('still')) renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; G.step(dt); G.draw(); });
+const begin = () => { $('intro').hidden = true; G.audio?.unlock?.(); events.emit('start', { xr: G.input.xr }); };
+$('play').onclick = begin;
+$('vr').onclick = async () => { try { G.audio?.unlock?.(); const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'layers'] }); await renderer.xr.setSession(s); try { await s.updateTargetFrameRate?.(72); } catch {} begin(); s.addEventListener('end', () => { size(); $('intro').hidden = false; events.emit('leave'); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState === 'visible') G.audio?.unlock?.(); else events.emit('leave'); }); /* headset off or system menu up: pause */ } catch (e) { $('err').textContent = 'VR did not start: ' + e.message; } };
+navigator.xr?.isSessionSupported?.('immersive-vr').then(y => { $('vr').hidden = !y; }).catch(() => {});
+window.G = G; window.ready = true;

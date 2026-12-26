@@ -1,0 +1,102 @@
+# Survivor Trials: design and system overview
+
+Start here before changing the game. `CONTRACT.md` holds the exact interfaces between systems. If the two disagree with the code, the code is right; correct the document.
+
+## Aim
+
+A match of 30 to 45 minutes in which every action is done with the hands, the other nineteen people are worth reading, and the water keeps forcing everyone upward and together. Skills make actions faster, quieter or steadier. They never lock an action.
+
+## Match
+
+`match.js` runs the phases. Times are in `PLAN`.
+
+| Phase | Length | What happens |
+|---|---|---|
+| Choose | open | Wall of twenty contestants, five skill areas of four |
+| Practice | 3 x 75 s | Six stations; rivals train in the same hall and some hide their skill |
+| Showcase | 120 s | See below |
+| Betting board | 40 s | Twenty faces with live odds |
+| Release | 15 s countdown | Twenty steel doors at the foot of the dam open onto a concrete spillway with gear |
+| Hunt | from 0:00 | Water, food, wounds, cold, deals, traps, fights |
+| Rises | 9, 19 and 29 min | Water goes to 4, 9 and 15 m. Siren 75 s before, 110 s to rise. Crates wash in. They come sooner when few are left |
+| Finale | after the third rise | From 37 min water creeps to 16.8 m. One canopy bridge is lit and other bridges are cut |
+| Hard end | 44 min | Cold takes the weakest until one is left |
+
+"Straight to release" skips practice, showcase and board.
+
+`PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, cut bridges or real animals, always after a warning.
+
+### Showcase
+
+Two minutes alone at the practice stations, laid out in a fan, in front of four sponsors. Each good attempt raises the sponsors' bars by their own tastes, with less for repeating a station. A bar at 60 or more earns one drum, called later from the wrist display. Code: `X.show`, `X.credit` and `X.points` in `show-practice.js`, `toShowcase` and `PLAN.showcase` in `match.js`, `S.earned` in `show.js`.
+
+## People
+
+Data for all twenty is in `rivals-roster.js`: looks, voice, temperament, weakness, skills. Areas are occupations, not places or teams.
+
+| Area | Trades | Advantage |
+|---|---|---|
+| Fight | wrestler, fencer, soldier, butcher | Steady when hurt |
+| Hunt | bowhunter, trapper, tracker, shepherd | Reads tracks and blood |
+| Water | free diver, river guide, fisher, boatbuilder | Quiet swimmer, resists cold |
+| Height | tree climber, rigger, logger, cable mechanic | Climbs without tiring |
+| City | paramedic, firefighter, burglar, con artist | Reads people, opens locks |
+
+Rivals use the same health, vitals, items and damage as the player. They act on what they have seen and heard, keep trust, debt, grudge and fear for each person, and may ally, trade, lie, steal, surrender or betray. A betrayal is hinted at first. One random rival has a past with the player.
+
+## Sponsors and drums
+
+Four invented sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting), Halvexa (medicine), Glasshour (streaming). They reward different behaviour during the match. Enough support pays for a sealed drum on a loud cable line, which anyone can hear, cut down, redirect or open first.
+
+## World
+
+A 260 m square, the same every match, defined as data in `world-layout.js`: dam on the north edge, spillway, river, hills, sixteen platform trees, four towers, seven ruins, rope bridges at about 6, 11 and 18 m, cable lines. Lowest canopy decks are at 18 m, so the final water must stay under about 17 m.
+
+## Systems
+
+`main.js` loads them in this order and calls `init`, `reset` and `update` on each. They talk through `G` and `G.events`.
+
+| System | Files | Does |
+|---|---|---|
+| audio | `audio*.js` | Synthesised sounds, positional voices, score |
+| world | `world*.js` | Ground, trees, collision, routes, bridges, practice hall |
+| water, weather, fx | `water.js`, `weather.js`, `fx.js` | Level and flow; day to dawn, rain, light; blood, fire, smoke |
+| items | `items*.js` | Definitions, models, loose items in one batch |
+| bodies | `bodies*.js` | People: shape, faces, poses, wounds, falling |
+| player | `player*.js` | Movement, hands, storage, view effects |
+| combat | `combat*.js` | Blades, bows, thrown things, grabbing, damage |
+| survival | `survival*.js` | Needs, wounds, recipes, hand work, fires, traps, crates |
+| creatures | `creatures*.js` | Boar, wolves, snakes, leeches |
+| rivals | `rivals*.js` | Perception, decisions, fighting, deals, speech |
+| show | `show*.js` | Practice, showcase, odds, sponsors, drums, producers, board |
+| match | `match.js` | Phases, water clock, results, records |
+| ui | `ui*.js` | Panels, pointer, wrist display, menus |
+
+`input.js` gives hands the same shape in the headset and on a keyboard, so other systems rarely need to know which is in use.
+
+## Rules worth keeping
+
+- The view moves only by an amount the player asked for. Walls stop the body, never push the view.
+- Held things are sprung bodies. Mass and balance decide how fast they follow the hand.
+- Damage comes from the real speed, edge angle and travel of the weapon.
+- Nothing essential needs more than 2 x 2 m of floor.
+- Information sits on the wrist, the boards and the world, not on the edge of the view.
+- Nothing carries over between matches except records and settings.
+
+## Publishing and offline copy
+
+GitHub Pages serves the repository as it is. There is no build step except the file list.
+
+- `tools/build-files.mjs` writes `files.json`: every game file with its hash, and a version made from all of them. `tools`, `shots`, `docs` and hidden files are left out.
+- `sw.js` stores files by hash. On opening it checks `files.json`, downloads only missing hashes, verifies each one, and switches version only when all are present. An open page and its workers stay on the version they started with.
+- If the list and the files do not match, for example halfway through a publish, the device keeps its old complete version and tries again next time.
+- If `files.json` is not rebuilt before a publish, devices that already have the game will not see the change.
+- The worker is not registered on localhost, so development always uses the files on disk.
+
+## Open work
+
+1. Play on a real Quest 3: frame rate, comfort, grip angle, reach zones, text size.
+2. Measure a full match against the budget in `CONTRACT.md`.
+3. Give the player a way to sleep, or remove tiredness for the player.
+4. On a keyboard, a bow in the right hand (including one taken from the back with 1) cannot be drawn with left click alone. It should move to the left hand by itself.
+5. Unresolved items in `INTEGRATION.md`.

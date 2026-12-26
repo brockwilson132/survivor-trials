@@ -1,0 +1,42 @@
+// The wrist band: body map, blood, needs, the water clock. It wakes when you turn it toward your face and sleeps otherwise.
+import * as THREE from 'three';
+import { merge } from './ui-geo.js';
+import { C, Panel, icon, text, box, ring, level, mmss, oddsText, NARROW } from './ui-draw.js';
+// Body map in a 200 x 420 box: [part, x, y, w, h, corner]. Drawn as if you were looking at yourself in a mirror.
+const MAP = [['head', 76, 0, 48, 56, 22], ['neck', 88, 58, 24, 16, 5], ['chest', 58, 76, 84, 74, 16], ['belly', 64, 153, 72, 62, 14], ['armL', 28, 80, 26, 100, 12], ['armR', 146, 80, 26, 100, 12], ['handL', 24, 183, 28, 34, 11], ['handR', 148, 183, 28, 34, 11], ['legL', 62, 219, 34, 134, 14], ['legR', 104, 219, 34, 134, 14], ['footL', 48, 357, 48, 24, 10], ['footR', 104, 357, 48, 24, 10]];
+const partCol = v => v > .85 ? '#5f7d70' : v > .6 ? C.moss : v > .35 ? C.amber : v > .05 ? C.blood : '#5a1a12';
+export function createWrist(G) {
+  const group = new THREE.Group(), panel = new Panel(G, .156, .104, 768, draw, { parent: group, interactive: false, transparent: true, order: 12 }); panel.mesh.position.z = .009; panel.mesh.visible = true;
+  const strap = new THREE.CylinderGeometry(.037, .034, .058, 14, 1, true).rotateZ(Math.PI / 2).translate(0, 0, -.03), slab = new THREE.BoxGeometry(.166, .114, .016), cloth = new THREE.MeshLambertMaterial({ color: 0x20282a, side: THREE.DoubleSide }), body = new THREE.Mesh(strap, cloth), back = new THREE.Mesh(slab, cloth); let open = .36; group.add(body, back); G.scene.add(group); group.visible = false;
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), eye = new THREE.Vector3(), to = new THREE.Vector3(), look = new THREE.Vector3(), M = new THREE.Matrix4(), wp = new THREE.Vector3(), q = new THREE.Quaternion();
+  const W = { group, panel, awake: false, glow: 0, hold: 0, force: false, get draws() { return panel.draws; } }; let key = '', poll = 0, S = {};
+  function read() { const a = G.player?.actor || {}, h = a.health || {}, v = a.vitals || {}, m = G.match || {}, ns = m.nextSurge; let rate = 0; const bl = []; for (const w of h.wounds || []) { const b = w.bleeding ?? w.bleed ?? 0; if (b > .00005 && !w.closed) { rate += +b; bl.push(w.part); } }
+    S = { parts: h.parts || {}, wounds: h.wounds || [], bleeding: bl, rate: rate * 60, blood: h.blood ?? 5, water: v.water ?? 1, food: v.food ?? 1, warmth: v.warmth ?? 1, stamina: v.stamina ?? 1, surge: ns ? ns.in : null, total: ns?.of || 600, lift: ns?.level, alive: m.alive ?? 20, odds: a.odds ?? 20, trend: a.trend || 0, drum: !!G.show?.earned, hold: W.hold, rising: (m.rising || 0) > 0, watched: G.show?.watched || 0, allies: a.allies?.size || 0 };
+    return [MAP.map(p => ((S.parts[p[0]] ?? 1) * 20 | 0)).join(), bl.join(), (S.rate * 20 | 0), (S.blood * 20 | 0), (S.water * 50 | 0), (S.food * 50 | 0), (S.warmth * 50 | 0), (S.stamina * 20 | 0), S.surge === null || S.surge === Infinity ? 'x' : (S.surge < 60 ? S.surge | 0 : S.surge / 5 | 0), S.alive, oddsText(S.odds), S.trend, S.drum, (S.hold * 12 | 0), S.rising, S.allies].join('|'); }
+  function draw(c, w, h) {
+    box(c, 0, 0, w, h, 44, C.ink); const s = 1.02, ox = 18, oy = 26; // body
+    for (const [p, x, y, bw, bh, r] of MAP) { const v = S.parts[p] ?? 1; box(c, ox + x * s, oy + y * s, bw * s, bh * s, r, partCol(v), v < .35 ? C.bone : null, 3); if (v < .8 && bw * bh > 2200) text(c, String(Math.round(v * 100)), ox + (x + bw / 2) * s, oy + (y + bh / 2) * s, p.startsWith('arm') || p.startsWith('leg') ? 23 : 32, v < .35 ? C.bone : C.ink, 'center', 800, NARROW); }
+    const seen = {}; for (const p of S.bleeding) { const m = MAP.find(k => k[0] === p); if (!m) continue; const n = seen[p] = (seen[p] || 0) + 1; if (n > 2) continue; const x = ox + (m[1] + m[3] / 2) * s + (n * 20 - 10) * (m[3] > 40 ? 1 : .4), y = oy + (m[2] + m[4] * .82) * s; icon(c, 'drop', x, y + 2, 40, C.ink); icon(c, 'drop', x, y, 30, '#ff5a45'); }
+    // blood, as a tube with its litres on it
+    const tx = 236, ty = 30, th = 376, bv = Math.max(0, Math.min(1, (S.blood - 2) / 3)); box(c, tx, ty, 58, th, 26, '#2a1512'); c.save(); c.beginPath(); c.roundRect(tx, ty, 58, th, 26); c.clip(); c.fillStyle = bv > .5 ? '#c43d2b' : '#f0503a'; c.fillRect(tx, ty + th * (1 - bv), 58, th * bv); c.restore(); icon(c, 'heart', tx + 29, ty + 34, 34, C.bone); text(c, S.blood.toFixed(1), tx + 29, ty + th - 48, 34, C.bone, 'center', 800, NARROW); text(c, 'L', tx + 29, ty + th - 18, 22, C.bone, 'center', 700);
+    if (S.rate > .004) { icon(c, 'down', 34, h - 42, 30, '#ff6a52'); icon(c, 'drop', 72, h - 44, 40, '#ff6a52'); text(c, S.rate.toFixed(S.rate < 1 ? 2 : 1), 100, h - 42, 40, C.bone, 'left', 800, NARROW); text(c, 'L/min', 182, h - 40, 27, C.dim, 'left', 600); }
+    // the water clock
+    const none = S.surge === null || S.surge === Infinity, soon = !none && S.surge < 60, col = S.rising || soon ? C.blood : S.surge < 180 ? C.amber : C.water; ring(c, 424, 142, 98, none ? 1 : 1 - S.surge / S.total, col, null, null, 20); icon(c, S.rising ? 'siren' : 'wave', 424, 92, 56, col); text(c, none ? (G.match?.phase === 'finale' ? 'LAST' : '--') : mmss(S.surge), 424, 146, 60, C.bone, 'center', 800, NARROW); if (S.lift) { icon(c, 'up', 396, 196, 22, col); text(c, S.lift + ' m', 412, 197, 31, C.bone, 'left', 700, NARROW); }
+    // people left, your odds, the drum you earned
+    icon(c, 'person', 576, 62, 50, C.bone); text(c, String(S.alive), 612, 64, 62, C.bone, 'left', 800, NARROW); if (S.allies) { icon(c, 'ally', 704, 60, 40, C.moss); text(c, String(S.allies), 732, 62, 34, C.moss, 'left', 800, NARROW); }
+    icon(c, 'chip', 576, 142, 44, C.amber); text(c, oddsText(S.odds), 612, 144, 50, C.bone, 'left', 800, NARROW); if (S.trend) icon(c, S.trend > 0 ? 'up' : 'down', 716, 142, 32, S.trend > 0 ? C.moss : C.blood);
+    if (S.drum) { ring(c, 576, 220, 32, S.hold, C.amber, 'drum', null, 8); icon(c, 'hand', 640, 220, 36, C.dim); icon(c, 'down', 676, 222, 22, C.amber); }
+    [['water', 'drop', C.water], ['food', 'food', '#d9a566'], ['warmth', S.warmth < .3 ? 'cold' : 'warm', C.warm], ['stamina', 'bolt', C.moss]].forEach(([k, ic, cl], i) => { const v = S[k], x = 376 + i * 109; ring(c, x, 372, 49, v, v < .25 ? C.blood : cl, null, null, 12); icon(c, ic, x, 360, 40, v < .25 ? C.blood : cl); text(c, String(Math.round(v * 100)), x, 395, 29, C.bone, 'center', 800, NARROW); if (v < .25) icon(c, 'down', x, 450, 30, C.blood); });
+  }
+  W.update = dt => {
+    const on = (G.state === 'play') && !G.paused; group.visible = on; if (!on) { W.awake = false; return; } const h = G.input.hands.left, xr = G.input.xr; G.camera.getWorldPosition(eye); G.camera.getWorldQuaternion(q); look.set(0, 0, -1).applyQuaternion(q);
+    if (!xr && (h.down.a || W.force)) { wp.set(-.03, -.03, -.2).applyQuaternion(q).add(eye); group.position.copy(wp); group.quaternion.copy(q); }
+    else { const w = G.player?.hands?.wrist?.('left') || h.pos; X.set(0, -1, 0).applyQuaternion(h.quat); Y.set(0, 0, 1).applyQuaternion(h.quat); Z.set(-1, 0, 0).applyQuaternion(h.quat); M.makeBasis(X, Y, Z); group.quaternion.setFromRotationMatrix(M); group.position.copy(w).addScaledVector(X, -.05).addScaledVector(Z, .036); }
+    to.copy(eye).sub(group.position); const d = to.length(); to.divideScalar(d || 1); Z.set(0, 0, 1).applyQuaternion(group.quaternion); W.awake = d < .8 && Z.dot(to) > (W.awake ? .45 : .6) && look.dot(to) < -.72; W.glow += ((W.awake ? 1 : .1) - W.glow) * Math.min(1, dt * 9); panel.mesh.material.color.setScalar(W.glow); open += ((W.awake ? 1 : .36) - open) * Math.min(1, dt * 11); back.scale.set(open, open, 1); panel.mesh.scale.set(open, open, 1); /* a small watch until you look at it */ panel.mesh.visible = W.glow > .14;
+    // hold to call the drum you earned: touch it with the other hand, or hold X (G on a keyboard)
+    if (W.awake && G.show?.earned) { const r = G.input.hands.right; wp.set(576 / 768 * .156 - .078, .052 - 220 / 512 * .104, 0).applyQuaternion(group.quaternion).add(group.position); const touch = xr && r.pos.distanceTo(wp) < .085, press = xr ? h.down.a : G.input.keys.has('KeyG'); if (touch || press) { W.hold += dt / 1.1; if (W.hold >= 1) { W.hold = 0; G.show.callDrum(); h.pulse(.9, 160); } else h.pulse(.12, 20); } else W.hold = Math.max(0, W.hold - dt * 3); } else W.hold = 0;
+    if (W.awake && (poll -= dt) <= 0) { poll = W.hold ? .05 : .25; const k = read(); if (k !== key) { key = k; panel.redraw(); } } panel.update();
+  };
+  W.reset = () => { key = ''; W.hold = 0; W.glow = 0; }; W.refresh = () => { read(); panel.redraw(); };
+  return W;
+}
