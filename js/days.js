@@ -15,7 +15,7 @@ export function longPlan(n) {
   // Many die at the doors, a few every day, and nobody much at night unless somebody goes looking.
   const alive = [[0, 20], [3, 15.5], [m(1, 20), 14]]; for (let d = 2; d < n; d++) { const k = (d - 1) / (n - 1); alive.push([m(d, 7), 14 - 10 * k + 1.6], [m(d, 20), 14 - 10 * k]); } alive.push([m(n, 7), 3.4], [m(n, 11), 2], [end / MIN, 1.3]);
   const span = end - at(1, 20), rise = f => at(1, 20) + span * f;
-  return { surges: [{ at: rise(.22), level: 4 }, { at: rise(.5), level: 9 }, { at: rise(.78), level: 15 }], warn: 150, rise: 240, alive, creepAt: at(n, 7), creepTo: 16.8, creepFor: 9 * MIN, light: 4 * MIN, hardEnd: end, flood: end + 1.1 * MIN, last: end + 1.7 * MIN, length: end };
+  return { surges: [{ at: rise(.32), level: 4 }, { at: rise(.58), level: 9 }, { at: rise(.8), level: 15 }], warn: 150, rise: 240, alive, creepAt: at(n, 7), creepTo: 16.8, creepFor: 9 * MIN, light: 4 * MIN, hardEnd: end, flood: end + 1.1 * MIN, last: end + 1.7 * MIN, length: end };
 }
 // Where the sky table in look-light.js stands at each hour. Past 1 it goes on from morning to the next midday.
 const SKY = [[0, 11], [.2, 13], [.33, 17], [.42, 19], [.5, 20.5], [.58, 22], [.76, 28], [.85, 29.5], [.93, 31], [1, 32], [1.15, 35]];
