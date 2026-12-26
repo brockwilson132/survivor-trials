@@ -157,7 +157,7 @@ Open them from the gear button beside the contestant card, or pause during a mat
 | Graphics | High, Low | Low is easier on the headset |
 | Microphone | On, Off | Off always uses the written answers. It shows Cards when speech is not available |
 
-Settings and records are saved in the browser on your device. Every match starts fresh; nothing else carries over.
+Settings and records are saved in the browser on your device. So is the match you are in: it is saved every two minutes when nobody is fighting, at nightfall and dawn, when you leave, and when the headset comes off. **Go on** in the menu takes you back to it. Dying or winning removes it.
 
 ## Known limits
 
@@ -166,7 +166,7 @@ Settings and records are saved in the browser on your device. Every match starts
 - Speaking has only been tested with typed text and a stand-in for the browser's speech service, not with a real voice or headset. If it does not work, the written answers do.
 - Controllers only. Hand tracking without controllers does not work.
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
-- There is no online play and no saving in the middle of a match.
+- There is no online play. One match is kept at a time. A fight, a climb or a talk that was under way when it was saved is not picked up: people start from where they stood.
 - To sleep when tired, crouch low, let both hands hang and stay still until the ring fills. Shelter, a fire or an ally nearby makes it safer. Noise, danger or moving wakes you.
 - The forest changes each match, but the dam, doors, spillway and practice hall stay the same. If you restart very quickly you can get the last forest again.
 

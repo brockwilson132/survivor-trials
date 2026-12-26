@@ -65,7 +65,7 @@ export function stepVitals(a, dt, env) {
   const hot = clamp((v.warmth - .92) * 5), chill = clamp((.45 - v.warmth) * 2.4);
   v.water = clamp(v.water - dt * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
   v.food = clamp(v.food - dt * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
-  v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
+  v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.rest ?? 1) * (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
   if (loss < .0006 && h.blood < BLOOD.full) h.blood = Math.min(BLOOD.full, h.blood + dt * .0007 * clamp(v.water * 1.6) * (.5 + v.food * .5) * (env.sleeping ? 2 : 1));
   // poisoned: a taste makes you ill, a handful kills within two minutes of the first cramp
   if (v.toxin > 0) { a._tox = (a._tox || 0) + dt; if (a._tox > 18) { v.sick = Math.max(v.sick, Math.min(1, v.toxin * .9)); v.daze = Math.max(v.daze, Math.min(.9, v.toxin * .8)); if (v.toxin < .6) v.toxin = Math.max(0, v.toxin - dt / 260); } } else a._tox = 0;

@@ -56,6 +56,6 @@ export function create(G) {
   const LIVE = new Set(['uid', 'id', 'slot', 'vis', 'gone', '_d', 'state', 'holder']);
   G.save?.register('items', { version: 1,
     save: io => [...all].map(it => { const x = {}; for (const k in it) if (!LIVE.has(k) && it[k] !== null && ['number', 'string', 'boolean'].includes(typeof it[k])) x[k] = it[k]; it.mesh.getWorldPosition(a); it.mesh.getWorldQuaternion(q); return [it.uid, it.id, io.v(a), io.q(q), it.state === 'float' || it.state === 'falling' ? it.state : 'ground', x]; }),
-    load(d, io) { for (const [u, id, p, r, st, x] of d) { const it = api.spawn(id, a.set(p[0], p[1], p[2]), q.set(r[0], r[1], r[2], r[3]).normalize()); if (!it) continue; Object.assign(it, x); it.state = st; if (st === 'ground') it.floor ??= p[1]; if (it.blood) { const b = it.blood; it.blood = 0; api.stain(it, b); } if (it.on) api.toggle(it, true); io.items.set(u, it); } } });
+    load(d, io) { for (const [u, id, p, r, st, x] of d) { const it = api.spawn(id, a.set(p[0], p[1], p[2]), q.set(r[0], r[1], r[2], r[3]).normalize()); if (!it) continue; it.placed = false; Object.assign(it, x); it.state = st; if (st === 'ground') it.floor ??= p[1]; if (it.blood) { const b = it.blood; it.blood = 0; api.stain(it, b); } if (it.on) api.toggle(it, true); io.items.set(u, it); } } });
   return api;
 }
