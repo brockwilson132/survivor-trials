@@ -57,7 +57,7 @@ Brock's words: "the odds/betting board should be persistent throughout the entir
 - Limits: 72 frames a second, 160 draw calls and 400,000 triangles for both eyes, 4 ms of script a frame. Keep painting one tile at a time.
 - Take the number of people from `COUNT`, and find people by id.
 - `S.reveal()` sets `a.buzz` from favour. If favour becomes a term of its own, take that out or it counts twice.
-- `improve-interview` is rebuilding the interview: hook on to events (`pre`, `favour`, `pact`), not its functions. At the time of writing its tip already contains improve-districts.
+- `improve-interview` is rebuilding the interview: hook on to events (`pre`, `favour`, `pact`), not its functions. It has merged an earlier improve-districts, not the newest one.
 - Merge the newest `improve-districts` and `integrate` again before finishing, then run `node tools/build-files.mjs` last.
 - Push only `improve-odds`, never `main` or `integrate`. Never touch the pounce app.
 
