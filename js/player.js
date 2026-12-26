@@ -12,7 +12,7 @@ const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 
 export function create(G) {
   G.settings.toggleGrip ??= null; G.settings.smoothTurn ??= false; G.settings.reachAssist ??= true; G.settings.stickMove ??= true; G.settings.body ??= true;
-  const actor = { id: 'player', name: 'You', sex: 'm', age: 30, area: 'height', trade: 'rigger', isPlayer: true, alive: true, pos: new THREE.Vector3(), eye: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0,
+  const actor = { id: 'player', name: 'You', sex: 'm', age: 20, isPlayer: true, alive: true, pos: new THREE.Vector3(), eye: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0,
     health: { blood: 5, parts: {}, wounds: [] }, vitals: {}, skill: {}, inv: {}, held: { left: null, right: null }, allies: new Set(), odds: 20, crouch: 0, shock: 0, breath: 1 };
   const P = { always: false, actor, pos: actor.pos, yaw: 0, height: 1.65, crouch: 0, mode: 'ground', onGround: true, climbing: false, swimming: false, submerged: false, unsteady: 0, bridge: null, speed: 0, exertion: 0, caps: [], fwd: new THREE.Vector3(0, 0, -1) };
 
@@ -24,8 +24,8 @@ export function create(G) {
   P.spend = n => { actor.vitals.stamina = cl((actor.vitals.stamina ?? 1) - n * (1.35 - .7 * P.skill('stamina'))); };
   P.noise = (loudness, pos = actor.pos) => { if (loudness > .02) G.events.emit('noise', { pos, loudness: Math.min(1, loudness), by: actor }); };
 
-  /** Who the player is: a roster entry, or a trade name with a skill table. */
-  P.become = o => { for (const k of ['area', 'trade', 'name', 'sex', 'age', 'looks']) if (o[k] !== undefined) actor[k] = o[k]; if (o.skill) actor.skill = { ...o.skill }; hands.look(o.looks); };
+  /** Who the player is: a roster entry, or a name with a skill table. */
+  P.become = o => { for (const k of ['district', 'name', 'sex', 'age', 'looks']) if (o[k] !== undefined) actor[k] = o[k]; if (o.skill) actor.skill = { ...o.skill }; hands.look(o.looks); };
   /** Puts the player's feet somewhere and forgets all motion. yaw 0 looks along -z. */
   P.place = (pos, yaw) => move.place(pos, yaw);
   P.shove = v => move.shove(v);

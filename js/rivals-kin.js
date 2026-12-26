@@ -3,6 +3,7 @@
 // Everything is keyed by roster id, so save()/load() can carry it across a break in play.
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
+import { DISTRICTS } from './districts.js';
 import { LIVES, TALK, breaths } from './rivals-lives.js';
 const STORY = ['first', 'home', 'secret', 'ask'], WEIGHT = { sparedme: 9, helpedme: 8, killedfriend: 10, killedmate: 7, killedmany: 6, killed: 5, gaveme: 5, betrayed: 4, closed: 4, spared: 3, helped: 2 };
 export function createKin(G, R, X, V, M) {
@@ -22,7 +23,7 @@ export function createKin(G, R, X, V, M) {
   K.heard = (r, k) => !!kin.get(r?.id)?.heard.includes(k);
   // --- who sits with whom. Rivals make friends too, whether or not you are there.
   K.friends = (a, b) => !!(a && b && close.get(a.id)?.has(b.id)); const tie = (a, b) => { for (const [p, q] of [[a, b], [b, a]]) { if (!close.has(p.id)) close.set(p.id, new Set()); close.get(p.id).add(q.id); } };
-  K.mingle = (yours = []) => { close.clear(); K.table = yours.map(r => r.id); const L = R.list.filter(r => r.alive && !yours.includes(r)); for (let i = L.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } const sets = yours.length ? [yours] : []; while (L.length) sets.push(L.splice(0, 3)); for (const g of sets) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { tie(g[i], g[j]); for (const [a, b] of [[g[i], g[j]], [g[j], g[i]]]) a.mind.trust[b.ix] = Math.max(a.mind.trust[b.ix], .12); } return sets; };
+  K.mingle = (yours = []) => { close.clear(); K.table = yours.map(r => r.id); const L = R.list.filter(r => r.alive && !yours.includes(r)); for (let i = L.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } const sets = yours.length ? [yours] : []; for (const d of DISTRICTS) if (d.n < d.friend) { const at = L.filter(r => r.district === d.n || r.district === d.friend); if (at.length) sets.push(at); } /* each table is two districts */ for (const g of sets) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { tie(g[i], g[j]); for (const [a, b] of [[g[i], g[j]], [g[j], g[i]]]) a.mind.trust[b.ix] = Math.max(a.mind.trust[b.ix], .12); } return sets; };
   /** How much less someone wants to fight you. Being attacked, or a grudge, wears it away. */
   K.soft = (r, a, hunted) => { if (!a.isPlayer) return K.friends(r, a) ? hunted ? .05 : .22 : 0; const b = K.bond(r); return b ? b * .75 * (1 - cl(r.mind.grudge[a.ix])) * (hunted ? .35 : 1) : 0; };
   /** They have decided to come for you. Someone who ate with you says something first, and is slower to begin. */

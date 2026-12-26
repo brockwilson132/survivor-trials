@@ -6,14 +6,14 @@ export const SHORT = {
   surges: [{ at: 9 * MIN, level: 4 }, { at: 19 * MIN, level: 9 }, { at: 29 * MIN, level: 15 }], warn: 75, rise: 110,
   // How many people should still be alive, by minute. The producers lean on the match when it drifts away from this.
   // The last rise stops half a metre under the lowest canopy bridge; from there the producers do the forcing.
-  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 3.5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN, length: 40 * MIN,
+  alive: [[0, 24], [2, 20], [9, 15.5], [19, 10.5], [29, 5.5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 3.5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN, length: 40 * MIN,
 };
 export const HOUR = 100, DAY = 24 * HOUR, OPEN = 11, MODES = ['short', 'long'], COUNTS = [3, 4, 5]; // a long match: 100 s to the hour, 40 min to the day, doors open at 11
 /** The plan of a match that ends at midday on the last of n days. */
 export function longPlan(n) {
   const at = (d, h) => ((d - 1) * 24 + h - OPEN) * HOUR, m = (d, h) => at(d, h) / MIN, end = at(n, 13);
   // Many die at the doors, a few every day, and nobody much at night unless somebody goes looking.
-  const alive = [[0, 20], [3, 15.5], [m(1, 20), 14]]; for (let d = 2; d < n; d++) { const k = (d - 1) / (n - 1); alive.push([m(d, 7), 14 - 10 * k + 1.6], [m(d, 20), 14 - 10 * k]); } alive.push([m(n, 7), 3.4], [m(n, 11), 2], [end / MIN, 1.3]);
+  const alive = [[0, 24], [3, 18.5], [m(1, 20), 16.5]]; for (let d = 2; d < n; d++) { const k = (d - 1) / (n - 1); alive.push([m(d, 7), 16.5 - 12.5 * k + 1.9], [m(d, 20), 16.5 - 12.5 * k]); } alive.push([m(n, 7), 3.4], [m(n, 11), 2], [end / MIN, 1.3]);
   const span = end - at(1, 20), rise = f => at(1, 20) + span * f;
   return { surges: [{ at: rise(.32), level: 4 }, { at: rise(.58), level: 9 }, { at: rise(.8), level: 15 }], warn: 150, rise: 240, alive, creepAt: at(n, 7), creepTo: 16.8, creepFor: 9 * MIN, light: 4 * MIN, hardEnd: end, flood: end + 1.1 * MIN, last: end + 1.7 * MIN, length: end };
 }

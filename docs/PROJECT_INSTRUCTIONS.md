@@ -27,6 +27,8 @@ You are working on Survivor Trials, my survival game for Quest 3 that runs in th
 - `node tools/player-test.mjs` : movement, hands and combat; add `--real` to use every system
 - `node tools/survival-work.mjs` : recipes, treatment and traps
 - `node tools/world-test.mjs` : routes and collision at every water level
+- `node tools/home-test.mjs` : what a district changes in play
+- `node tools/save-old.mjs` : a match saved before the districts still opens (see its first lines)
 - `node tools/show-flow.mjs` : a full match flow and restarts
 - `node tools/rivals-sim.mjs 20` : twenty matches without a player, with statistics
 - `node tools/lead-xr.mjs` : emulated Quest 3 with every system

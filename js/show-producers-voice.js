@@ -1,13 +1,13 @@
 // The voice on the towers. One of the five who sat behind the glass picks you out at the start of a match and keeps talking to you:
 // what you said in the interview, who you killed, who you ate with, what you are running out of. Text only, no scene access.
 import { PRODUCERS } from './show-judge.js';
-// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {trade} your trade, {rank} your place among the twenty scores.
+// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {rank} your place among the twenty-four scores.
 // any: all five may say it. The rest belong to one person, and are preferred when that person is yours.
 const L = {
   sheet: { orla: ['{me}. I read your number twice. I have money on you, so stay upright until I sell.'], desmond: ['{me}. You have a good face for the end of things. I asked for you.'], ingrid: ['{me}. I have your door number and your water. I will be watching both.'], tariq: ['{me}! We are going to be such good friends. You will not enjoy it.'], wren: ['Eat something, {me}. The last one I looked after did not, and I had to write to his mother.'] },
   aired: { any: ['That was good, {me}. I have kept a copy, for later.'], orla: ['Lovely, {me}. Every word of that has a price now.'], desmond: ['I will cut that together with the other thing, {me}. The thing that has not happened yet.'], wren: ['They always talk about afterwards, {me}. I never correct them.'] },
   hello: { orla: ['{me}. Orla Fennimore. I run the money. You are a cost until I say otherwise.'], desmond: ['{me}. Desmond. I cut the pictures. Look up now and then, would you? I lose your eyes in the dark.'], ingrid: ['{me}. Ingrid Maes. I built the gates behind you. I know exactly how long you have.'], tariq: ['{me}! Tariq. I sell the bits between the dying. You are on in nine countries. Wave.'], wren: ['{me}, love. Pauline. I have buried two seasons of people like you. I will try to be quick.'] },
-  low: { any: ['{rank} out of twenty, {me}. I voted for lower.', 'We did argue about you, {me}. It took a minute.'], orla: ['{rank} out of twenty. Do you know what I paid for the one above you?'] },
+  low: { any: ['{rank} out of twenty-four, {me}. I voted for lower.', 'We did argue about you, {me}. It took a minute.'], orla: ['{rank} out of twenty-four. Do you know what I paid for the one above you?'] },
   high: { any: ['We put you near the top, {me}. So they would all come for you first. Did nobody say?', 'Everyone out there saw that number, {me}. They know who to be afraid of. They know who to wake up early for.'] },
   family: { any: ['You talked about home, {me}. They are watching. We sent a car for them. They have the good seats.', 'Somebody from your house rang the line, {me}. They asked if you were cold. I said I would check.'], tariq: ['Your people are in the studio, {me}! They get a sandwich. You do not.'], wren: ['I spoke to your family, {me}. I told them it does not hurt. I always tell them that.'] },
   vow: { any: ['You told nine countries you would not kill, {me}. I have had it printed. I want to see your face when I hang it up.', 'Remember your promise, {me}? I do. I am building the whole evening round it.'] },
@@ -48,12 +48,12 @@ const L = {
   day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
 };
 export const LINES = L;
-const cap = s => s && s[0].toUpperCase() + s.slice(1), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const cap = s => s && s[0].toUpperCase() + s.slice(1), NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
 export const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 export const number = n => NUM[n] || String(n);
 /** Fills the gaps. {need} at the start of a sentence gets its capital. */
 export function fill(line, v = {}) {
-  const x = v.x, f = x?.sex === 'f', w = { me: v.me, x: x?.short || x?.name || 'somebody', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', He: f ? 'She' : 'He', need: v.need, n: v.n, way: v.way, place: v.place, trade: v.trade, rank: v.rank, left: v.left };
+  const x = v.x, f = x?.sex === 'f', w = { me: v.me, x: x?.short || x?.name || 'somebody', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', He: f ? 'She' : 'He', need: v.need, n: v.n, way: v.way, place: v.place, rank: v.rank, left: v.left };
   return line.replace(/\{(\w+)\}/g, (_, k) => w[k] ?? '').replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\s+/g, ' ').trim();
 }
 

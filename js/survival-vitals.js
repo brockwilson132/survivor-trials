@@ -1,4 +1,5 @@
 // Body simulation shared by the player and every rival: needs, wounds, infection, healing. No scene access, so it can be tested alone.
+import { knowsWater, isLean, toughness } from './knacks.js';
 export const PARTS = ['head', 'neck', 'chest', 'belly', 'armL', 'armR', 'handL', 'handR', 'legL', 'legR', 'footL', 'footR'];
 export const LIMB = { armL: 1, armR: 1, handL: 1, handR: 1, legL: 1, legR: 1, footL: 1, footR: 1 };
 // bleed is litres a second for the worst possible wound of that kind; clot is seconds for a middling one to stop by itself; infect scales infection speed.
@@ -31,7 +32,7 @@ export function addWound(a, part, kind, severity, extra) { ensure(a); const w = 
 
 /** env: { temp 0..1, rain, wind, inWater metres, cover 0..1, fire 0..1, sleeping, rest (1, or less over several days: sleep fills and wounds fester more slowly), exertion 0..1, clothing 0..1, wading, chill 0..1 in the killing cold } */
 export function stepVitals(a, dt, env) {
-  ensure(a); const v = a.vitals, h = a.health, ws = h.wounds, ex = env.exertion || 0, swim = a.area === 'Water' || a.area === 'water', tough = a.area === 'Fight' || a.area === 'fight';
+  ensure(a); const v = a.vitals, h = a.health, ws = h.wounds, ex = env.exertion || 0, swim = knowsWater(a), tough = toughness(a);
   // wetness and warmth
   const soak = clamp(env.inWater / 1.3); if (soak > v.wet) v.wet = near(v.wet, soak, dt / 1.5);
   v.wet = clamp(v.wet + (env.rain * (1 - env.cover) / 110 - (soak > .1 ? 0 : env.fire / 55 + (1 - env.rain) * (1 + env.wind) / 460)) * dt);
@@ -46,7 +47,7 @@ export function stepVitals(a, dt, env) {
     // clotting: small wounds close alone, deep ones do not
     const s = w.max, clot = s > .72 && !w.dressed && !w.closed ? 0 : 1 / (k.clot * (.25 + s * 1.6)); w.flow *= Math.exp(-dt * clot * (1 + w.dressed * 3 + (w.pressed ? 3 : 0)));
     if (w.dressed && !w.closed && s > .6 && ex > .75) w.dressed = Math.max(0, w.dressed - dt * .004); // hard running loosens a dressing
-    let f = w.flow * (1 - w.dressed * .82) * (w.pressed ? .22 : 1) * (1 - w.tourniquet * .97) * (w.closed ? .04 : 1) * (tough ? .85 : 1) * (.75 + ex * .5) * (LIMB[w.part] && env.wading ? 1.1 : 1); if (f < 1e-5) f = 0; w.bleeding = f; loss += f;
+    let f = w.flow * (1 - w.dressed * .82) * (w.pressed ? .22 : 1) * (1 - w.tourniquet * .97) * (w.closed ? .04 : 1) * (1 - .15 * tough) * (.75 + ex * .5) * (LIMB[w.part] && env.wading ? 1.1 : 1); if (f < 1e-5) f = 0; w.bleeding = f; loss += f;
     if (w.tourniquet > .5) { w.bound = (w.bound || 0) + dt; if (w.bound > 720) w.max = w.severity = Math.min(1, w.severity + dt * .0006); } else if (w.bound) w.bound = Math.max(0, w.bound - dt * 2);
     // infection starts after about three minutes in a dirty wound
     if (w.infection > 0 || w.age > 170 && !w.clean) { const g = v.antibiotic > 0 ? -1 / 110 : w.clean ? -1 / 420 : k.infect * (.35 + s * .75) * (1 + soak * .7) * (w.dressed ? .55 : 1) * w.dirty * (env.rest ?? 1) / 900; w.infection = clamp(w.infection + g * dt, 0, Math.min(1, w.max * 1.5 + k.infect * .15)); }
@@ -63,9 +64,9 @@ export function stepVitals(a, dt, env) {
   v.antibiotic = Math.max(0, v.antibiotic - dt); v.painkiller = Math.max(0, v.painkiller - dt); v.daze = Math.max(0, v.daze - dt / 90);
   // needs
   const hot = clamp((v.warmth - .92) * 5), chill = clamp((.45 - v.warmth) * 2.4);
-  const need = a.fit?.need ?? 1; // endurance, see build.js
+  const need = a.fit?.need ?? 1, spare = isLean(a) ? .88 : 1, hollow = a.weak?.kind === 'hungry'; if (v.venom > 0 && a.weak?.kind === 'venom') { h.blood -= v.venom * .0016 * dt; v.stamina = Math.min(v.stamina, 1 - v.venom * .7); } // endurance, see build.js
   v.water = clamp(v.water - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * 1.1 + v.sick * 1.3 + fever * .8 + hot * .3 + (h.blood < 4 ? .25 : 0)) / 1620);
-  v.food = clamp(v.food - dt * need * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
+  v.food = clamp(v.food - dt * need * spare * (env.sleeping ? .6 : 1) * (1 + ex * .8 + chill * .4 + v.sick * .5) * PACE.food / 1950);
   v.sleep = clamp(v.sleep + dt * (env.sleeping ? (env.rest ?? 1) * (env.cover > .4 || env.fire > .1 ? 1 / 130 : 1 / 200) : -(1 + (env.dark || 0) * .45 + fever * .5 + ex * .3) / 4100));
   if (loss < .0006 && h.blood < BLOOD.full) h.blood = Math.min(BLOOD.full, h.blood + dt * .0007 * clamp(v.water * 1.6) * (.5 + v.food * .5) * (env.sleeping ? 2 : 1));
   // poisoned: a taste makes you ill, a handful kills within two minutes of the first cramp
@@ -75,9 +76,9 @@ export function stepVitals(a, dt, env) {
   a._dry = v.water <= 0 ? (a._dry || 0) + dt : Math.max(0, (a._dry || 0) - dt * 4); a._cold = v.warmth < .05 ? (a._cold || 0) + dt * (1 + (env.chill || 0) * 1.5) : Math.max(0, (a._cold || 0) - dt * 3); a._fever = fever > .97 ? (a._fever || 0) + dt : Math.max(0, (a._fever || 0) - dt);
   // effects other systems read
   // Hunger is felt from under half: first the hands, then the legs, then spells of greying out that come faster with effort.
-  const hg = clamp((.46 - v.food) / .46), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
+  const hg = clamp(((hollow ? .6 : .46) - v.food) / (hollow ? .6 : .46)), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
   if (v.food < .14) { a._faint = (a._faint || 0) + dt * (1 + ex * 1.6) / 46; const f = a._faint % 1; if (f > .88) faint = Math.sin((f - .88) / .12 * Math.PI) * (.35 + .4 * gone); }
-  const e = a.fx, bl = clamp((h.blood - BLOOD.out) / (BLOOD.weak + .5 - BLOOD.out)), numb = v.painkiller > 0 ? .35 : 1; pain = clamp(pain * numb * (tough ? .7 : 1));
+  const e = a.fx, bl = clamp((h.blood - BLOOD.out) / (BLOOD.weak + .5 - BLOOD.out)), numb = v.painkiller > 0 ? .35 : 1; pain = clamp(pain * numb * (1 - .3 * tough));
   e.pain = pain; e.fever = fever; e.shiver = clamp((.42 - v.warmth) * 3); e.steady = clamp(1 - pain * .45 - e.shiver * .45 - weak * .42 - clamp(.3 - v.sleep) * 1.2 - v.sick * .3 - (1 - bl) * .3 - v.daze * .5, .08, 1);
   e.hunger = weak; e.grip.left = clamp(1 - armL * numb * 1.05 - weak * .3 - e.shiver * .3, .05, 1); e.grip.right = clamp(1 - armR * numb * 1.05 - weak * .3 - e.shiver * .3, .05, 1);
   legs *= numb; e.limp = clamp(legs); e.crawl = legs > 1.05 || h.blood < BLOOD.out + .25;

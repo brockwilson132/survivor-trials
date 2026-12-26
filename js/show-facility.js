@@ -1,7 +1,7 @@
 // The rooms of the days before the match, apart from the training floor: where things stand, how they look and what is solid.
 //   stage    x 1200  the live interview, in front of an audience
 //   floor    x 1300  your own floor: a dining table, a sunken sofa, a wall screen, and the city outside
-//   holding  x 1400  where the twenty sit until their names are called
+//   holding  x 1400  where the contestants sit until their names are called
 //   wings    x 1500  behind the stage: mirrors, clothes, a screen with everybody's score
 //   launch   x 1600  the bare room under the arena, with the tube that takes you up
 // Shapes only, so tests can read it without a page. js/show-rooms.js draws them, js/items-rooms.js lays the loose things and answers for floors and walls.
@@ -10,15 +10,15 @@ const { PI, cos, sin } = Math;
 export const X = { stage: 1200, floor: 1300, holding: 1400, wings: 1500, launch: 1600 }, TOP = .7775;
 const seat = (x, z, yaw, table, side, out) => ({ pos: V(x, 0, z), yaw, table, side, out }), G = X.stage, F = X.floor, H = X.holding, W = X.wings, U = X.launch;
 export const STAGE = { x: G, hx: 4.6, hz: 3.4, stand: { pos: V(G, 0, .62), yaw: 0 }, button: V(G + .3, 1.035, -.02), panel: V(G, 1.86, -1.18), speakers: [V(G - 1.9, 2.55, -2.9), V(G + 1.9, 2.55, -2.9)], road: V(G, 1.5, -14) };
-// The dining table runs along x. You sit at the end with your back to the sofa, your town on both sides of the corner, your coach further up.
+// The dining table runs along x. You sit at the end with your back to the sofa, your partner and your friends on both sides of the corner, your coach further up.
 const DX = -3.7, DZ = -1.0, HALF = 1.7;
 export const FLOOR = { x: F, hx: 9, hz: 6.2, table: V(F + DX, 0, DZ), head: { pos: V(F + DX + HALF + .72, 0, DZ), yaw: PI / 2 }, plate: V(F + DX + HALF - .32, .86, DZ + .02),
   seats: [[1.35, 1], [.40, 1], [1.35, -1], [.40, -1], [-.55, 1], [-.55, -1]].map(([dx, s]) => seat(F + DX + dx, DZ + s * .90, s > 0 ? 0 : PI, 0, s, V(0, 0, s))),
   sofa: [[4.3, 1.9], [5.3, 1.9], [6.3, 1.9]].map(([x, z]) => seat(F + x, z, -.6, 1, 1, V(0, 0, -1))), watch: { pos: V(F + 4.4, 0, .5), yaw: -PI / 2 }, coach: { pos: V(F + 6.9, 0, -2.3), yaw: 1.25 }, screen: { pos: V(F + 8.86, 2.02, -.4), yaw: -PI / 2, w: 4.6, h: 2.5 }, window: { pos: V(F, 1.95, -6.32), w: 18, h: 3.7 } };
-export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 18 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 3.6 - (i >> 1) * 1.0, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };
+export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 24 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 4.4 - (i >> 1) * .86, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };
 const LONG = [[-4.6, -2.5], [4.6, -2.5], [-5.3, 2.3], [5.3, 2.3]]; // mirror tables: centre x and z
 export const WINGS = { x: W, hx: 9, hz: 6.2, stand: { pos: V(W, 0, 3.9), yaw: 0 }, long: LONG.map(([x, z]) => V(W + x, 0, z)), seats: LONG.flatMap(([x, z], t) => [[-1.75, 1], [-1.75, -1], [-.85, 1], [-.85, -1], [1.3, 1], [1.3, -1], [.4, -1], [2.1, 1]].map(([dx, s]) => seat(W + x + dx * (x < 0 ? 1 : -1), z + s * .74, s > 0 ? 0 : PI, t, s, V(0, 0, s)))), queue: [V(W - 1.3, 0, -4.5), V(W + .1, 0, -4.2), V(W + 1.4, 0, -4.6)], curtain: V(W, 0, -6), screen: { pos: V(W, 1.86, 1.36), yaw: 0 }, rails: [[-8.55, -4.2, 13], [8.55, -3.6, 11]] };
-export const LAUNCH = { x: U, hx: 2.9, hz: 2.9, stand: { pos: V(U + .2, 0, 1.7), yaw: 0 }, tube: V(U, 0, -1.55), r: .68, coach: { pos: V(U + 1.25, 0, -.25), yaw: 2.4 }, clock: V(U - 1.95, 2.0, -2.78) };
+export const LAUNCH = { x: U, hx: 2.9, hz: 2.9, stand: { pos: V(U + .2, 0, 1.7), yaw: 0 }, tube: V(U, 0, -1.55), r: .68, coach: { pos: V(U + 1.25, 0, -.25), yaw: 2.4 }, clock: V(U - 1.95, 1.72, -2.78) };
 /** How the air and the lights are in each room, for weather.js; and the ceiling lights that polished surfaces see: height, step, half width, strength, half x, half z, warmth. */
 export const AIR = {
   hall: { sun: [.92, .98, 1.08], k: .8, sky: [.84, .93, 1.06], ground: [.34, .38, .44], hemi: 2.05, fog: [.105, .13, .155], dens: .0075, room: [9.2, 6, .11, 2.6, 22, 15.3, 0] },
@@ -27,6 +27,20 @@ export const AIR = {
   holding: { sun: [.90, .98, 1.08], k: .5, sky: [.82, .92, 1.04], ground: [.36, .40, .46], hemi: 1.7, fog: [.09, .11, .13], dens: .006, room: [3.2, 13, .16, 2.6, 6.5, 3, 0] },
   wings: { sun: [1.1, .95, .8], k: .6, sky: [.92, .84, .80], ground: [.34, .28, .28], hemi: 1.6, fog: [.06, .05, .065], dens: .008, room: [4.2, 4.6, .05, 1.8, 9, 6, .7] },
   launch: { sun: [.82, .95, 1.05], k: .5, sky: [.74, .86, .94], ground: [.26, .32, .36], hemi: 1.35, fog: [.06, .08, .09], dens: .01, room: [3.1, 5.8, .10, 1.8, 2.9, 2.9, 0] } };
+/**
+ * Where the odds hang in each room. All of them show the one picture that js/show-board.js paints, so a room costs one draw more.
+ * at: the middle, from the middle of the room. yaw 0 faces +z. cut: which part of the picture [left, right, bottom, top], all of it if left out.
+ */
+const HEADLINE = 1 - 96 / 1024; // where the strip along the top of the picture begins
+export const BOARDS = {
+  floor: [{ at: [-8.90, 2.24, -1.0], yaw: PI / 2, w: 3.5, h: 1.867 }],
+  holding: [{ at: [6.42, 1.92, -2.02], yaw: -PI / 2, w: 1.68, h: 1.62, cut: [0, .5, 0, HEADLINE] }, { at: [6.42, 1.92, 2.02], yaw: -PI / 2, w: 1.68, h: 1.62, cut: [.5, 1, 0, HEADLINE] }, { at: [6.42, 2.94, 0], yaw: -PI / 2, w: 5.4, h: .27, cut: [0, 1, HEADLINE, 1] }, 
+    // and the same round the door you came in by, for those who sit at that end
+    { at: [-6.55, 1.84, 1.72], yaw: PI / 2, w: 1.86, h: 1.79, cut: [0, .5, 0, HEADLINE] }, { at: [-6.55, 1.84, -1.72], yaw: PI / 2, w: 1.86, h: 1.79, cut: [.5, 1, 0, HEADLINE] }, { at: [-6.55, 2.93, 0], yaw: PI / 2, w: 5.4, h: .27, cut: [0, 1, HEADLINE, 1] }],
+  wings: [{ at: [-8.96, 3.02, 0], yaw: PI / 2, w: 3.8, h: 2.027 }, { at: [8.96, 3.02, 0], yaw: -PI / 2, w: 3.8, h: 2.027 }, { at: [0, 1.86, 1.225], yaw: PI, w: 2.42, h: 1.29 }],
+  stage: [-1, 1].map(s => ({ at: [s * 13.4, 6.4, -17], yaw: -s * .65, w: 9.6, h: 5.12 })), // clear of the question, which hangs in the middle
+  launch: [{ at: [-1.95, 2.46, -2.96], yaw: 0, w: 1.66, h: .885 }],
+};
 const ICE = [.90, .98, 1.08], WARM = [1.15, .90, .60], CYAN = [.18, .78, 1.05], on = (col, glow = 2) => ({ col, glow, uv: .01 });
 const dark = { col: [.10, .11, .125] }, mid = { col: [.25, .275, .30] }, white = { col: [.80, .80, .78] }, metal = { l: 'BRUSH', col: [.52, .55, .58] }, gilt = { l: 'BRUSH', col: [.92, .68, .38] };
 
@@ -55,7 +69,7 @@ const make = {
     B(DX, TOP - .025, DZ, HALF * 2, .05, 1.06, { l: 'GLOSS', col: [.10, .085, .08], uv: .2, div: 5 }, 'wood'); B(DX, TOP - .06, DZ, HALF * 2 - .1, .02, .96, gilt); for (const s of [-1, 1]) B(DX + s * .95, .36, DZ, .10, .70, .62, gilt, 'fixed'); B(DX, .02, DZ, 2.7, .04, .72, gilt);
     for (const s of [-1, 1]) { B(DX + .15, .42, DZ + s * .92, 2.9, .08, .40, { l: 'NONE' }, 'seat', true); for (const dx of [1.35, .40, -.55]) { soft(DX + dx, .405, DZ + s * .92, .62, .11, .46, .05, hide); B(DX + dx, .335, DZ + s * .92, .56, .025, .40, gilt); T([DX + dx, .02, DZ + s * .92, .20, DX + dx, .035, DZ + s * .92, .20, DX + dx, .05, DZ + s * .92, .03, DX + dx, .33, DZ + s * .92, .03], 18, gilt); } } B(DX + HALF + .74, .42, DZ, .50, .08, .52, { l: 'NONE' }, 'seat', true); soft(DX + HALF + .74, .405, DZ, .54, .11, .60, .05, hide); B(DX + HALF + .74, .335, DZ, .46, .025, .52, gilt); T([DX + HALF + .74, .02, DZ, .22, DX + HALF + .74, .035, DZ, .22, DX + HALF + .74, .05, DZ, .03, DX + HALF + .74, .33, DZ, .03], 18, gilt);
     B(DX + .1, .008, DZ, 5.6, .016, 3.9, { l: 'GLOSS', col: [.12, .10, .095], uv: .36, div: 6 }); for (const s of [-1, 1]) { B(DX + .1, .012, DZ + s * 1.95, 5.62, .018, .025, gilt); B(DX + .1 + s * 2.8, .012, DZ, .025, .018, 3.92, gilt); }
-    for (const e of [-1, 0, 1]) { T([DX + e, 3.9, DZ, .008, DX + e, 2.42, DZ, .008], 5, gilt); turn(DX + e, DZ, [[2.10, .16], [2.18, .19], [2.30, .15], [2.42, .03]], on(WARM, 1.5)); disc(DX + e, 2.10, DZ, .16, { ...on(WARM, 2.4), down: true, seg: 18 }); }
+    for (const e of [-1, 0, 1]) { T([DX + e, 3.9, DZ, .008, DX + e, 2.82, DZ, .008], 5, gilt); turn(DX + e, DZ, [[2.50, .16], [2.58, .19], [2.70, .15], [2.82, .03]], on(WARM, 1.5)); disc(DX + e, 2.50, DZ, .16, { ...on(WARM, 2.4), down: true, seg: 18 }); }
     // a lit sideboard with room for dishes, along the walnut wall
     B(-8.55, .46, -1.0, .80, .92, 4.6, { l: 'GLOSS', col: [.12, .10, .095], uv: .25 }, 'wood'); B(-8.13, .10, -1.0, .02, .03, 4.4, on(WARM, 1.8)); for (let i = 0; i < 4; i++) B(-8.14, .52, -2.6 + i * 1.1, .012, .5, .012, gilt);
     // the sofa: three sides of deep red round a low table, one step of light round the rug, and the screen
@@ -99,9 +113,11 @@ const make = {
     turn(0, tz, [[0, .92], [.05, .92], [.07, .86]], { ...metal, seg: 40 }, { kind: 'metal', climb: false, walk: true }); ring(0, .076, tz, .74, .05, { ...on(CYAN, 2.4), seg: 48 }); disc(0, .078, tz, .56, { ...dark, seg: 32 }); T([0, 2.62, tz, .92, 0, 3.2, tz, .92], 40, metal); ring(0, 2.615, tz, .80, .22, { ...on(ICE, 2.6), face: 'down', seg: 48 }); disc(0, 3.1, tz, .74, { ...on([.75, .90, 1.0], 1.4), down: true, seg: 32 });
     // the only comforts: a steel shelf, a hook, a slab to sit on
     B(-2.62, .44, .3, .62, .07, 2.2, metal, 'wood', true); B(-2.74, .22, .3, .34, .38, 2.1, dark, 'fixed'); B(2.72, .98, 1.1, .5, .05, 1.3, metal, 'metal'); for (const z of [.6, 1.6]) B(2.84, .5, z, .2, .94, .05, metal, 'fixed'); T([2.98, 1.78, 1.1, .012, 2.84, 1.76, 1.1, .012, 2.82, 1.84, 1.1, .012], 6, metal);
-    B(-1.95, 2.0, -2.92, 1.7, .56, .14, dark); return K; },
+    B(-1.95, 1.72, -2.92, 1.7, .56, .14, dark); return K; },
 };
 /** Everything about one room: its shape to draw, what is solid, and what only feet and things feel. */
-export const buildRoom = name => { const K = make[name](); K.name = name; return K; };
+export const buildRoom = name => { const K = make[name](); K.name = name; for (const b of BOARDS[name] || []) K.B(b.at[0] - sin(b.yaw) * .035, b.at[1], b.at[2] - cos(b.yaw) * .035, b.w + .07, b.h + .07, .05, { l: 'GLOSS', col: [.03, .032, .036], uv: .01, div: 1, yaw: b.yaw }); return K; };
+/** Corners, picture places and triangles of a room's boards, as plain arrays (so a test can read them without a page). */
+export function boardsOf(name) { const P = [], Uv = [], I = []; for (const b of BOARDS[name] || []) { const f = P.length / 3, c = cos(b.yaw), s = sin(b.yaw), [l, r, d, u] = b.cut || [0, 1, 0, 1]; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = (i - .5) * b.w; P.push(X[name] + b.at[0] + x * c, b.at[1] + (j - .5) * b.h, b.at[2] - x * s); Uv.push(i ? r : l, j ? u : d); } I.push(f, f + 1, f + 2, f, f + 2, f + 3); } return { P, Uv, I }; }
 export const ROOMS = { stage: STAGE, floor: FLOOR, holding: HOLDING, wings: WINGS, launch: LAUNCH };
 export const roomAt = x => { let b = null; for (const k in X) if (Math.abs(x - X[k]) < 50) b = k; return b; };
