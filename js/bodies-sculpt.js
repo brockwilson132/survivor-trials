@@ -254,12 +254,12 @@ export function meshBody(S, lod) {
   nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, (x, y, z) => {
     const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
   // Head
-  const R = L.rows, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
+  const crown = lod > 1 ? 1 : 0 /* one ring more near the top, or a plain head comes to a point */, R = L.rows + crown, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
   for (let i = 0; i <= R; i++) for (let j = 0; j < (i ? C : 1); j++) {
-    const u = j / C * 2 - 1, a = PI * (.42 * u + .58 * u * u * u), t = warp(i / R), q = headRay(S, t, a); const sm = scalp(S, q[0], q[1], q[2]), bm = beard(S, q[0], q[1], q[2]); if (i === R) { q[0] *= .84; q[2] = (q[2] - .034) * .84 + .034; }
+    const u = j / C * 2 - 1, a = PI * (.42 * u + .58 * u * u * u), t = crown ? i === 1 ? warp(1 / L.rows) * .45 : warp(max(0, i - 1) / L.rows) : warp(i / R), q = headRay(S, t, a); const sm = scalp(S, q[0], q[1], q[2]), bm = beard(S, q[0], q[1], q[2]); if (i === R) { q[0] *= .84; q[2] = (q[2] - .034) * .84 + .034; }
     grad(hd, q[0], q[1], q[2], lod ? .004 : .0013); const n = [...nrm], ao = occ(hd, q[0], q[1], q[2], n, .0075), k = ss(-.155, -.075, q[1] + max(0, q[2]) * .35);
     if (lod > 1) { q[0] *= 1.035; q[1] *= 1.02; q[2] *= 1.035; } if (lod > 1 && sm > 0) { const st = styleOf(S), c = st?.[5]?.curtain, th = thick(S, q[0], q[1], q[2], sm) + (c && q[1] < .03 ? .018 : 0); q[0] += q[3] * th; q[1] += q[4] * th; q[2] += q[5] * th; }
-    hv.push(vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], ...n, [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, q[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, q[1]))]], .5 + sm * 12, bm, ao, 1)); }
+    hv.push(vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], ...n, [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, q[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, q[1]))]], .5 + sm * 12, bm, ao, lod > 1 && styleOf(S) ? 1.1 /* look-skin.js: nothing lies over this hair, so it is painted solid */ : 1)); }
   const hi = (i, j) => i ? base + 1 + (i - 1) * C + (j % C + C) % C : base; for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) { if (i) o.i.push(hi(i, j), hi(i, j + 1), hi(i + 1, j + 1), hi(i, j), hi(i + 1, j + 1), hi(i + 1, j)); else o.i.push(base, hi(1, j + 1), hi(1, j)); }
   collars(o, S, lod); ears(o, S, lod); for (const k of [1, -1]) { hands(o, S, L, k, lod); } boots(o, S, L.boot);
   return pack(o);

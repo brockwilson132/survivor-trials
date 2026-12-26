@@ -1,6 +1,6 @@
 // Animal behaviour tests with stand-in people. node tools/survival-creatures.mjs
 import { page, report } from './survival-page.mjs';
-const r = page('only=creatures', 'shots/survival-pack.jpg', `const C=G.creatures;const P=(x,z)=>new T.Vector3(x,hill(x,z),z);const A=C.standIns;let hits=[];G.events.on('hit',e=>hits.push(e));
+const r = page('arena=flood&only=creatures', 'shots/survival-pack.jpg', `const C=G.creatures;const P=(x,z)=>new T.Vector3(x,hill(x,z),z);const A=C.standIns;let hits=[];G.events.on('hit',e=>hits.push(e));
 const fresh=()=>{C.clear();A.length=0;hits=[];G.water.level=-20;G.weather.dark=0;G.survival=null;};
 // population
 G.water.level=0;C.reset(5);ok('12 live groups at most',C.count()===12,C.count());const kinds=[...new Set(C.list.map(c=>c.kind))];ok('all species present',kinds.length===6&&C.groups.some(g=>g.kind==='leech'),kinds.join());
