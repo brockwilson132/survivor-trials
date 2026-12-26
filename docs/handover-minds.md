@@ -23,12 +23,18 @@ Where it can hook in:
 ## Entry point for any other AI speaker (the host)
 `import { line } from './minds-api.js'`, then
 `const m = line.choose(null, true, keep); if (m) { const o = await line.ask({ model: m, system, user, schema, tokens, wait, signal, read: s => speech(s) || null }); if (o.ok) … }`
-It never throws; `o` is `{ ok, text, why, ms, usd, tokens }`. `keep` (0 to 1) leaves that part of the day's allowance for others. Clean the words with `speech()` from `minds-note.js` before anyone says them. Always have a written line ready for when it is not ok.
+It never throws; `o` is `{ ok, text, value, why, ms, usd, tokens }`. `keep` (0 to 1) leaves that part of the day's allowance for others. Clean the words with `speech()` from `minds-note.js` before anyone says them. Always have a written line ready for when it is not ok.
 
 ## Fixed after the browser test of f0bb0d8
 - Start buttons stay in view with the key box open (`tools/keys-page.mjs`, eight window sizes). The rest of the page scrolls inside `#more`.
 - `line.ask` takes `read`, which turns the text into something usable or null. Three bad answers or failures in a row and that model rests for 1, 2, 4 ... up to 15 minutes.
 - Whole matches in a real browser with every system: `tools/minds-page.mjs [seed=] [mode=ok|off|junk|down|slow] [arena=frost]`. AI minds add nothing measurable to a frame.
+
+## Keys from a computer to the headset (js/minds-send.js)
+- **Send to my headset** on the title page packs the saved keys with AES-GCM under a random 10-sign code (50 bits, PBKDF2 with a million rounds), shows the code first and the link only after the code is gone. The link is `#keys=...`: the page cleans the address at once and asks for the code on its own keypad. A link pasted into the key box works too.
+- Two ways to carry it: Meta's Web Launch page (`oculus.com/open_url/?url=`, in Meta's developer documentation) or a copied link. Meta's documentation does not say whether it keeps the part after the #, and it could not be tried from the cloud. The copied link does not depend on that.
+- The one-day limit is checked by the page, with the date sealed in. It does not bind somebody who has the code and their own program.
+- Test: `node tools/keys-send.mjs [folder for pictures]`, two browser profiles, made-up keys.
 
 ## Left after that
 - improve-districts is replacing `r.trade` with skills and a life story by district. `WHY` (voice-chat.js) and `LIVES` (rivals-lives.js), which the notes quote, may still mention old jobs: merge it and check. `show-scenes.js` also passes the player's trade to the host.

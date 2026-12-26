@@ -1,45 +1,54 @@
 # Giving people AI minds
 
-With a key, the other contestants decide for themselves: what they want, whom they trust, when they lie, help, rob or turn on somebody, and what they say. The game still does the running, fighting and swimming. Without a key, or when the free use runs out, everyone goes back to playing the way the game plays them without AI. The game never waits.
+You do this on your computer. In the headset you only open one page and tap in a 10-sign code. One free key is enough to start, and more keys make people think less alike.
 
-One free key is enough to start. Add more than one and different people think with different models, so they behave less alike. Limits below were checked on 26 December 2026 and companies change them.
+**Never put a key in a chat, an email or a file. Paste it only into the game.**
 
-| Company | Cost | What to expect |
-| --- | --- | --- |
-| Google Gemini | free | Three models. Google shows your own limits at aistudio.google.com/rate-limit. |
-| Groq | free | GPT-OSS (OpenAI's open models) and Qwen. At most about 570 decisions a day in all, one match or a little more. Groq's own pages disagree about the daily number, so it may be fewer. |
-| OpenRouter | free | Nemotron and GLM. 50 requests a day, so it only adds variety. |
-| Claude | your credit | Fills the gaps. By estimate, a whole match on Haiku is 5 to 10 cents, or about 30 cents with Sonnet for two people. Beside the free companies it is about a cent. |
+## 1. Make the free keys (on your computer)
 
-A match takes about 300 to 400 decisions, by tests with a stand-in. The game stops asking a company when its limit is reached and shares people among whatever is left.
+Do not add a card or any payment to these.
 
-## Make the free keys
+1. **Gemini:** open [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in and accept the terms. Choose **Create API key** and copy it. If Google has already made one for you, copy that.
+2. **Groq:** open [console.groq.com/keys](https://console.groq.com/keys), sign in, create an API key and copy it.
+3. **OpenRouter** (optional, only 50 answers a day): open [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys), sign in, create a key and copy it. You do not need to buy credits.
 
-Do this in the headset browser, so there is nothing to type. Do not add a payment method to any of these.
+Do step 2 straight after copying each key, because some are shown only once.
 
-1. **Gemini:** open aistudio.google.com/apikey, sign in, create an API key, and copy it. Google says this service is for people over 18.
-2. **Groq:** open console.groq.com/keys, sign in, create an API key named Quest, and copy it.
-3. **OpenRouter (optional):** open openrouter.ai/settings/keys, sign in, create a key, and copy it.
-4. After each one, open the game in another tab, before entering VR. Choose **Give people AI minds**, then **Paste key**. If the browser will not paste from the button, hold the trigger on the box, choose Paste, then **Save**. Wait until it says the key works.
+## 2. Paste them into the game (on your computer)
 
-## Add Claude (optional)
+1. Open the game in your computer's browser.
+2. Choose **Give people AI minds**, then **Paste key**. Wait until it says the key works.
+3. Do the same for the next key.
 
-Claude Max includes $100 of API credit a month, and Ultra $200. It is separate from the 5-hour limit, so the game does not use that up. New subscribers can claim it after 7 days, and unused credit does not roll over.
+## 3. Send them to the headset
 
-1. On claude.ai, open **Settings > Billing** and find **API credits**. Link a Claude Console organization. You cannot change it later without support. If API credits are not listed, the plan does not include them.
-2. At platform.claude.com/settings/workspaces, create a workspace named Survivor Trials.
-3. At platform.claude.com/spending/spend-limits, set a limit for that workspace, such as $20 a month. Leave auto-reload off, so nothing can be charged when the credit runs out.
-4. At platform.claude.com/keys/api-keys, choose **Create key** and set its scope to Survivor Trials. Copy it and paste it into the game as above.
+1. On the computer, choose **Send to my headset**. A 10-sign code appears. Write it on paper, then choose **I have written it down**.
+2. Turn the headset on and make sure it is on Wi-Fi.
+3. Choose **Send with Meta**. Meta's page opens. Sign in if it asks, pick your headset, and choose **Open**.
+4. Put the headset on. The game should be open in its browser. Tap in the code. When it says the keys work, you are done. They stay in the headset.
 
-The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a month, by its own count. The title page shows that count. The true figure is at platform.claude.com/spending/cost. **Claude decides too** turns it off without removing the key.
+**If it does not ask for the code,** go back to the game on the computer and choose **Copy a link instead**. Email the link to yourself, without the code, and open that email in the headset's browser.
 
-## Who sees what
+**If you lose the code, or it is the next day,** choose **Send to my headset** again. You get a new code and a new link.
 
-- What you say to people, and what the characters see and feel, goes as text to whichever company answers.
-- On Google's free plan, people at Google may read what is sent and use it to improve their products. Keep real names and private things out of it.
-- Keys stay in this browser's storage. They are not in the code, saved matches or logs. Every page on the same github.io address shares that storage, so use keys made only for this game, and delete them if you stop playing.
-- Never put a key in a chat, a file or the code.
+## 4. Claude (optional)
 
-## Turning it off
+The free companies are enough. Claude fills the gaps when they run out. A Claude Max plan includes $100 of API credit a month, separate from your normal Claude limits, once you have had the plan for 7 days.
 
-Choose **AI minds on**, then **Remove all keys**. To cancel a key for good, delete it on the page where you made it.
+1. On claude.ai, open **Settings > Billing**. Under **API credits**, choose **Link organization** and create or pick one. You cannot change it later without support.
+2. At [platform.claude.com/settings/workspaces](https://platform.claude.com/settings/workspaces), create a workspace named Survivor Trials.
+3. At [platform.claude.com/spending/spend-limits](https://platform.claude.com/spending/spend-limits), give that workspace a limit, such as $20 a month. Leave auto-reload off.
+4. At [platform.claude.com/keys/api-keys](https://platform.claude.com/keys/api-keys), choose **Create key** for the Survivor Trials workspace. Copy it, and paste it into the game like the others.
+
+The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a month, by its own count.
+
+## Good to know
+
+- **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 10 cents by estimate. Beside the free companies it is about a cent.
+- **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits.
+- **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
+- **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
+- **The link** holds your keys scrambled. Meta, or your mail service, carries it but cannot read it without the code. The game refuses it after a day. That is the game's own rule, so if somebody ever gets both the link and the code, delete the keys on the pages where you made them.
+- **To turn it off:** choose **AI minds on**, then **Remove all keys**. Do it on the computer as well if you do not play there.
+
+Companies change their pages. Checked on 26 December 2026: Google's, OpenRouter's and Claude's own help pages, and Meta's page about sending an address to a headset. Groq's help only links to its keys page. Nobody has tried the sending with a real headset yet.

@@ -1,7 +1,7 @@
 {
- "version": "bc852f822b999da6",
+ "version": "45adf453ec92f693",
  "files": {
-  "index.html": "5e532f5cc4fb71c0d1cfc456bbb6c5a4a91cf264e66d20054044f9972fbac940",
+  "index.html": "c1d93059313a615f4c77eb9b362b646e8f3e1a2e109b73338dc52c12c7ce0451",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
   "js/audio-synth.js": "cd599c9096aef1a51ca273b5f59a5f5d6987b680b577071f50fa07b9cb86aae5",
@@ -63,8 +63,9 @@
   "js/look.js": "c55803fb48d3ae067739532e6e69c9f1a97e2756119b9cca701696f65b4dbe8a",
   "js/main.js": "dc410ee5de871176965d68dd8800370f3c26b9536f881911d24a786c6ebdde83",
   "js/match.js": "417934638f0e9783da2736f5654a977b6aaa95d463872cb8c768c606ec4c64bf",
-  "js/minds-api.js": "9d96c0241e191b888ccf8e9ecdd2d3ac968af6e3a3c0d18fe82acd18ace8f596",
+  "js/minds-api.js": "02f3f181a52dd1ac5554b0f91a1473110cdf520b971ef0fb6d1ed95a9124da81",
   "js/minds-note.js": "1d4e9ae9b300a1ec66e01bd93326ebef444277ffe01afb39329f8799394b65bf",
+  "js/minds-send.js": "1e6082bc87737cc9f624df8fae3f7ee44cc2f604b5e9b97ab167cf7b7c9d080c",
   "js/minds.js": "712206d148e6dba3fa4f90186958a853eccb28599b4ac02d8bcc523cd02e2262",
   "js/player-body.js": "7387493b9d456d2d5bdffcd29556938c5796099153a9a4673f4f13e766d1a78d",
   "js/player-gear.js": "c1e88a8a70532603b6c470e47dd084e5e51f0ff057098aba87fb971f60c0f59e",
