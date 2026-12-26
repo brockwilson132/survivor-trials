@@ -46,13 +46,13 @@ export function createMove(G, R, X) {
       sp = Math.max(sp, G.match?.closing ? .75 : .32); const tired = st < .03 || r.weak?.kind === 'swim' || r.fx?.crawl; r.breath = cl((r.breath ?? 1) + (tired ? -dt / (G.match?.closing ? 160 : r.weak?.kind === 'smoke' ? 24 : 42) : dt / 8)); if (r.breath < .5 && rnd() < dt * .25) R.say(r, 'drown'); if (r.breath <= 0) { X.kill(r, 'drown', null); return; } }
     else { if (bed > p.y) p.y = bed; r.swimming = false; r.breath = Math.min(1, (r.breath ?? 1) + dt / 4); if (dep > .25) sp *= 1 - Math.min(.55, dep * .5) * (1 - r.skill.swim * .5); r.exertion = sp > 3.4 ? .95 : sp > 2.2 ? .6 : sp > .3 ? .28 : .05; if (sp > 2.2) cost(r, dt * (sp > 3.4 ? .042 : .012)); }
     // Weight, for those close enough to see: speed builds and drops at a human rate, and a sharp corner is taken slower.
-    if (near && !r.swimming) { const was = Math.hypot(r.vel.x, r.vel.z), a = m.direct ? 16 : 6; if (!m.direct) { const fw = -(Math.sin(r.yaw) * d.x + Math.cos(r.yaw) * d.z); if (!m.lookAt) sp *= .45 + .55 * cl((fw + .2) / 1); if (m.pi >= m.path.length - 1) sp = Math.min(sp, Math.sqrt(1 + 9 * Math.max(0, h - Math.max(.4, m.near)))); } sp = Math.min(sp, was + a * dt + .04); }
+    if (near && !r.swimming) { const was = Math.hypot(r.vel.x, r.vel.z), a = m.direct ? 16 : 6; if (!m.direct) { const fw = -(Math.sin(r.yaw) * d.x + Math.cos(r.yaw) * d.z); if (!m.lookAt) sp *= .75 + .25 * cl((fw + .2) / 1); if (m.pi >= m.path.length - 1) sp = Math.min(sp, Math.sqrt(1 + 9 * Math.max(0, h - Math.max(.4, m.near)))); } sp = Math.min(sp, was + a * dt + .04); }
     let go = Math.min(h, sp * dt); if (m.direct && !r.swimming && dep < .3 && go > .001) { // close work near an edge: nobody steps off a deck by choice
       if (!footing(p, d.x, d.z)) { if (m.fight) m.fight.side *= -1; if (footing(p, -d.z, d.x)) d.set(-d.z, 0, d.x); else if (footing(p, d.z, -d.x)) d.set(d.z, 0, -d.x); else go = 0; } } d.multiplyScalar(go); p.x += d.x; p.z += d.z; const lim = X.half; p.x = cl(p.x, -lim, lim); p.z = cl(p.z, -119, lim);
     if (r.swimming) p.y += (y - p.y) * Math.min(1, dt * 4);
     else if (near) { X.collide(p); const g = foot(p, ty); if (g !== null && g > p.y - 1.4) { p.y += (g - p.y) * Math.min(1, dt * 14); r.fall = 0; } else if (g !== null) fall(r, g, dt); else if (ty !== null) p.y += dy * Math.min(1, go / Math.max(.2, h)); }
     else { if ((m.gT -= dt) < 0 || m.direct) { m.gT = .35 + rnd() * .2; const g = foot(p, ty); m.gy = g === null ? p.y : g; } if (ty !== null && Math.abs(m.gy - p.y) > 1.6) p.y += dy * Math.min(1, go / Math.max(.2, h)); else if (m.gy < p.y - 2.5) fall(r, m.gy, dt); else p.y += (m.gy - p.y) * Math.min(1, dt * 6); }
-    if (dt > 0) r.vel.set(d.x / dt, 0, d.z / dt); if (go > .001 && !m.lookAt) V.face(r, d.x, d.z, dt, near ? 4.5 : 0);
+    if (dt > 0) r.vel.set(d.x / dt, 0, d.z / dt); if (go > .001 && !m.lookAt) V.face(r, d.x, d.z, dt, near ? 6.5 : 0);
     if (!m.direct) progress(r, h + Math.abs(dy)); else m.progT = R.now;
     if (sp > .2) steps(r, sp, dt, near); };
   const footing = (p, x, z) => { const g = X.ground(p.x + x * .45, p.y + .3, p.z + z * .45); return g !== null && g > p.y - 1.7; };

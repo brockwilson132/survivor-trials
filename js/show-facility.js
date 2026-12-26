@@ -8,16 +8,16 @@
 import { kit, lamps, V } from './facility-kit.js';
 const { PI, cos, sin } = Math;
 export const X = { stage: 1200, floor: 1300, holding: 1400, wings: 1500, launch: 1600 }, TOP = .7775;
-const seat = (x, z, yaw, table, side, out) => ({ pos: V(x, 0, z), yaw, table, side, out }), G = X.stage, F = X.floor, H = X.holding, W = X.wings, U = X.launch;
+const seat = (x, z, yaw, table, side, out, desk) => ({ pos: V(x, 0, z), yaw, table, side, out, desk, over: -out.x * sin(yaw) - out.z * cos(yaw) < -.5 /* you come from behind and step over it */ }), G = X.stage, F = X.floor, H = X.holding, W = X.wings, U = X.launch;
 export const STAGE = { x: G, hx: 4.6, hz: 3.4, stand: { pos: V(G, 0, .62), yaw: 0 }, button: V(G + .3, 1.035, -.02), panel: V(G, 1.86, -1.18), speakers: [V(G - 1.9, 2.55, -2.9), V(G + 1.9, 2.55, -2.9)], road: V(G, 1.5, -14) };
 // The dining table runs along x. You sit at the end with your back to the sofa, your partner and your friends on both sides of the corner, your coach further up.
 const DX = -3.7, DZ = -1.0, HALF = 1.7;
 export const FLOOR = { x: F, hx: 9, hz: 6.2, table: V(F + DX, 0, DZ), head: { pos: V(F + DX + HALF + .72, 0, DZ), yaw: PI / 2, out: V(1, 0, 0) }, rest: [-1, 1].map(s => seat(F - .05 + s * .85, -4.75, 0, 2, s, V(0, 0, -1))), plate: V(F + DX + HALF - .32, .86, DZ + .02),
-  seats: [[1.35, 1], [.40, 1], [1.35, -1], [.40, -1], [-.55, 1], [-.55, -1]].map(([dx, s]) => seat(F + DX + dx, DZ + s * .90, s > 0 ? 0 : PI, 0, s, V(0, 0, s))),
+  seats: [[1.35, 1], [.40, 1], [1.35, -1], [.40, -1], [-.55, 1], [-.55, -1]].map(([dx, s]) => seat(F + DX + dx, DZ + s * .90, s > 0 ? 0 : PI, 0, s, V(0, 0, s), true)),
   sofa: [[4.3, 1.9], [5.3, 1.9], [6.3, 1.9]].map(([x, z]) => seat(F + x, z, -.6, 1, 1, V(0, 0, -1))), watch: { pos: V(F + 4.4, 0, .5), yaw: -PI / 2 }, coach: { pos: V(F + 6.9, 0, -2.3), yaw: 1.25 }, screen: { pos: V(F + 8.86, 2.02, -.4), yaw: -PI / 2, w: 4.6, h: 2.5 }, window: { pos: V(F, 1.95, -6.32), w: 18, h: 3.7 } };
 export const HOLDING = { x: H, hx: 6.5, hz: 2.9, stand: { pos: V(H - 5.3, 0, 0), yaw: -PI / 2 }, seats: Array.from({ length: 24 }, (_, i) => { const s = i % 2 ? 1 : -1; return seat(H + 4.4 - (i >> 1) * .86, s * 2.36, s > 0 ? 0 : PI, 0, s, V(0, 0, -s)); }), door: V(H + 6.4, 1.2, 0) };
 const LONG = [[-4.6, -2.5], [4.6, -2.5], [-5.3, 2.3], [5.3, 2.3]]; // mirror tables: centre x and z
-export const WINGS = { x: W, hx: 9, hz: 6.2, stand: { pos: V(W, 0, 3.9), yaw: 0 }, long: LONG.map(([x, z]) => V(W + x, 0, z)), seats: LONG.flatMap(([x, z], t) => [[-1.75, 1], [-1.75, -1], [-.85, 1], [-.85, -1], [1.3, 1], [1.3, -1], [.4, -1], [2.1, 1]].map(([dx, s]) => seat(W + x + dx * (x < 0 ? 1 : -1), z + s * .74, s > 0 ? 0 : PI, t, s, V(0, 0, s)))), queue: [V(W - 1.3, 0, -4.5), V(W + .1, 0, -4.2), V(W + 1.4, 0, -4.6)], curtain: V(W, 0, -6), screen: { pos: V(W, 1.86, 1.36), yaw: 0 }, rails: [[-8.55, -4.2, 13], [8.55, -3.6, 11]] };
+export const WINGS = { x: W, hx: 9, hz: 6.2, stand: { pos: V(W, 0, 3.9), yaw: 0 }, long: LONG.map(([x, z]) => V(W + x, 0, z)), seats: LONG.flatMap(([x, z], t) => [[-1.75, 1], [-1.75, -1], [-.85, 1], [-.85, -1], [1.3, 1], [1.3, -1], [.4, -1], [2.1, 1]].map(([dx, s]) => seat(W + x + dx * (x < 0 ? 1 : -1), z + s * .74, s > 0 ? 0 : PI, t, s, V(0, 0, s), true))), queue: [V(W - 1.3, 0, -4.5), V(W + .1, 0, -4.2), V(W + 1.4, 0, -4.6)], curtain: V(W, 0, -6), screen: { pos: V(W, 1.86, 1.36), yaw: 0 }, rails: [[-8.55, -4.2, 13], [8.55, -3.6, 11]] };
 export const LAUNCH = { x: U, hx: 2.9, hz: 2.9, stand: { pos: V(U + .2, 0, 1.7), yaw: 0 }, tube: V(U, 0, -1.55), r: .68, coach: { pos: V(U + 1.25, 0, -.25), yaw: 2.4 }, clock: V(U - 1.95, 2.0, -2.78) };
 /** How the air and the lights are in each room, for weather.js; and the ceiling lights that polished surfaces see: height, step, half width, strength, half x, half z, warmth. */
 export const AIR = {
@@ -76,7 +76,7 @@ const make = {
     B(0, 3.24, 0, 12.6, .10, .7, dark); B(0, 3.18, 0, 12.4, .03, .32, on(ICE, 2.6));
     for (const s of [-1, 1]) { B(-.4, .44, s * 2.62, 9.6, .07, .62, { ...white, uv: .52 }, 'wood', true); B(-.4, .22, s * 2.74, 9.4, .38, .34, dark, 'fixed'); B(-.4, .395, s * 2.36, 9.4, .02, .03, on(ICE, 1.6)); for (let i = -5; i <= 4; i++) { B(i + .1, 1.55, s * 2.985, .92, 1.5, .03, { l: 'WEAVE', col: [.20, .22, .245] }); } B(-.4, 2.42, s * 2.97, 9.6, .03, .05, on(ICE, 1.2)); }
     // the way in to the private session: two steel leaves, a red line above, a camera
-    B(6.56, 1.25, 0, .10, 2.5, 2.0, metal); B(6.50, 1.25, 0, .012, 2.44, .02, { ...dark, col: [.02, .02, .02] }); for (const s of [-1, 1]) B(6.55, 1.25, s * 1.05, .16, 2.6, .10, dark); B(6.52, 2.62, 0, .14, .12, 2.2, dark); B(6.44, 2.62, 0, .012, .03, 2.0, on([1.25, .16, .12], 2.2)); T([6.3, 3.02, 1.7, .06, 6.14, 2.96, 1.62, .06], 12, dark);
+    B(6.59, 1.25, 0, .03, 2.5, 2.0, { ...dark, col: [.012, .013, .016] }); /* the leaves slide: show-rooms.js */ for (const s of [-1, 1]) B(6.55, 1.25, s * 1.05, .16, 2.6, .10, dark); B(6.52, 2.62, 0, .14, .12, 2.2, dark); B(6.44, 2.62, 0, .012, .03, 2.0, on([1.25, .16, .12], 2.2)); T([6.3, 3.02, 1.7, .06, 6.14, 2.96, 1.62, .06], 12, dark);
     for (let i = 0; i < 6; i++) B(-5 + i * 2, .006, 0, .9, .008, .03, on(ICE, .9)); return K; },
 
   wings() { const list = [[0, 2, .5, 6], [0, -5, .7, 5]]; for (const [x, z] of LONG) list.push([x - 1.3, z, .7, 4], [x + 1.3, z, .7, 4]); const K = kit(W, 9.2, 6.4, lamps(.40, list, 9, 6.2), 14000), { B, T, disc, ring } = K;

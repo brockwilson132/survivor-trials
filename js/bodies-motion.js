@@ -14,10 +14,10 @@ export const strideOf = (way, sp, back, legL) => { const n = back ? 'walk_back' 
 export function walkOn(v, c) { const w = c.way, back = c.df < -.3, n = back ? 'walk_back' : w.walk, k = cl(c.sp / .4) * cl((abs(c.df) - .3) / .4) * (1 - cl(c.limp * 2.5)); if (k <= 0) return; const g = natural(n, c.sp), low = v[I.sp] - .03; mix(v, n, c.ph * CLIPS[n].n, k); const e = 1 + (g - 1) * k; v[I.RF + 2] *= e; v[I.LF + 2] *= e; v[I.hy] -= max(0, e - 1) * .05; const a = 1 + (min(g, 1.5) - 1) * .5 * k; v[I.sw] *= a; v[I.RH + 2] = .1 + (v[I.RH + 2] - .1) * a; v[I.LH + 2] = .1 + (v[I.LH + 2] - .1) * a; v[I.sp] += low * .6 * k; }
 /** Standing about. Now and then they change how they stand; not with something in their hands. */
 export function standOn(v, c) { const w = c.way, t = c.t + w.off, n = floor(t / w.every), u = t - n * w.every, e = n % 2 ? min(ss(u / 1.6), ss((w.every - u) / 1.6)) : 0, busy = c.full ? 0 : e, lean = v[I.sp] - .03; mix(v, w.idle, t * CLIPS[w.idle].fps, 1); if (busy > 0) mix(v, w.wait, t * CLIPS[w.wait].fps, busy, false, I.hx, I.RF); v[I.sp] += lean * .6; }
-/** Talking with their hands. */
-export function talkOn(v, c) { const w = c.way, C = CLIPS[w.talk]; mix(v, w.talk, (c.t + w.off) * C.fps, c.sit ? .55 : .85, false, I.RH, I.RF); if (!c.sit) mix(v, w.talk, (c.t + w.off) * C.fps, .6, false, I.sp, I.RH); }
+/** Talking with their hands: small gestures close to the body, larger for warm people, with pauses in between. */
+export function talkOn(v, c) { const w = c.way, C = CLIPS[w.talk]; const t = (c.t * .82 + w.off) * C.fps, big = (.26 + .34 * (c.warm ?? .5) + (w.off % 1.3) * .08) * (c.sit ? .8 : 1), say = .35 + .65 * ss((sin(c.t * .9 + w.off * 3) + sin(c.t * .37 + w.off) + .7) / 1.2), k = big * say; mix(v, w.talk, t, k, false, I.RH, I.RF); for (const i of [I.RH, I.LH]) { v[i] = min(v[i], .24); v[i + 1] = min(v[i + 1], -.12); } if (!c.sit) mix(v, w.talk, t, .45, false, I.sp, I.RH); }
 /** Sitting down or getting up; s is how far down they are, 0 to 1. */
-export function seatOn(v, c, up) { const n = (up ? 'up_' : 'sit_') + (c.seed % 1 > .5 ? 'a' : 'b'), C = CLIPS[n], s = cl(c.seat ?? 1); mix(v, n, (up ? 1 - s : s) * (C.n - 1), 1, true); }
+export function seatOn(v, c, up) { const n = (up ? 'up_' : 'sit_') + (c.seed % 1 > .5 ? 'a' : 'b'), C = CLIPS[n], s = cl(c.seat ?? 1); const sp = v[I.sp], dp = v[I.dp]; mix(v, n, (up ? 1 - s : s) * (C.n - 1), 1, true); /* the people recorded bowed deep over a low chair; at a table that puts a face in the soup */ v[I.sp] = sp + (v[I.sp] - sp) * .55; v[I.dp] = dp + (v[I.dp] - dp) * .6; }
 
 /** Two feet that hold their place on the floor. While walking, a foot that is down stays down; standing, the body can turn and drift over them until one has to step. */
 export class Feet {
