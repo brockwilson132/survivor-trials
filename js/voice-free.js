@@ -19,6 +19,9 @@ const where = t => DIR.find(([, re]) => re.test(t))?.[0] || null;
 const INTENT = [
   ['quiet', /\b(be quiet|keep (it|your voice) down|shut up|shush|shh+|whisper|quiet down|stop (talking|shouting))\b/],
   ['giveup', /\b(i (give up|surrender|yield)|spare me|please do not (kill|hurt|shoot|do (it|this))|do not (kill|hurt|shoot|stab) me|have mercy|mercy please|let me (go|live)|i am begging)\b/],
+  ['price', /\b((price|bounty|reward) (on|out)|(a|the|that|this) bounty|(price|bounty) still (on|up))\b/],
+  ['coach', /\b(your|my|a|the) coach(es)?\b/],
+  ['terms', /\b((is|was|about|during|until|break|broke|keep) (the|this|their) truce|(the|this) truce (is|end|over|last|still|for)|when does (the|this) truce|new (terms|rules?|ruling)|the rulings?)\b/],
   ['truce', /\b(truce|i do not want to (fight|hurt|kill)|i am not (going to|here to|gonna) (hurt|fight|kill|attack)|i will not (hurt|fight|kill|attack) you|come in peace|mean (you )?no harm|do not (shoot|attack|run)|(put|lower) (it|that|your \w+|the \w+) down|lower your \w+|(let us|can we|we) (just )?(talk|not fight)|calm down|take it easy|easy now|stop fighting|we do not have to (do this|fight))\b/],
   ['rob', /\b((drop|hand over|give me|leave) (everything|all|your (things|stuff|gear|pack|bag|weapons?|kni(fe|ves)|bow|sword|spear|axe|food|supplies))|hand it over|empty your (pack|bag|pockets)|drop (it|your weapon))\b/],
   ['warn', /\b(back off|stay (back|away)|get (away|back|lost|out of here)|leave me alone|go away|do not (come|move|follow)|(come|step|get) (any )?closer|i am warning you|keep your distance)\b/],
@@ -173,6 +176,19 @@ const L = {
   townlive: { any: ['{town}. It doesn’t feel real from in here.', '{town}. They’ll all be watching, in the square. That’s how they do it.', '{town}. {life}'] },
   nopeople: { any: ['There’s nobody else from {town} left, as far as I know.', 'It’s just me now, from {town}.'] },
   mates: { any: ['{x} is from {town} too. I used to see {xhim} around. It makes this harder.', '{x} and me, we’re both from {town}. We don’t talk about it.'] },
+  signed: { any: ['I signed for it. {why}', 'Nobody drew me. I put my name down against what we owed. {why}'] },
+  sent: { any: ['They voted. The whole town. I watched the hands go up.', 'My town picked me. I could tell you exactly who put their hand up.', 'I got sent. People I’ve known all my life, and they couldn’t look at me after.'], hard: ['They voted for me. If I get home, I’ve got a list.'] },
+  packnames: { any: ['{x} and {y} left the doors together. Stay out of their way.', '{x}’s lot. They were agreed before we ever came out here.'], scared: ['{x} and {y}. They’re hunting together. I heard them laughing.'] },
+  packme: { any: ['Yeah, I’m with {x}. So think about what you do next.', 'You’ve been counting us. That’s smart.'], sly: ['Me? With {x}? Who told you that?'] },
+  packover: { any: ['That group’s finished. They turned on each other.', 'They broke up. I wouldn’t relax, though. They’re just hunting one at a time now.'] },
+  priceyou: { any: ['There’s a price on you. I heard it. So did everyone.', 'You’re the one they’re paying for. You shouldn’t be standing in the open.'], sly: ['Everyone wants to be your friend now, I bet. I heard what you’re worth.'], scared: ['It’s you! They said your name! Don’t stand next to me!'] },
+  priceme: { any: ['It’s on me. You heard it too. So are we going to have a problem?', 'They put a price on me. I didn’t even do anything.'], scared: ['Please don’t. I know what they said. Please.'], hard: ['It’s on me. Come and get it, then.'] },
+  pricex: { any: ['It’s {x}. Whoever does it gets paid.', '{x}. I’d feel sorry for {xhim} if I had the time.'], hard: ['{x}. And I could use what they’re paying.'], warm: ['It’s on {x}. I’m not doing it. Not for a drum.'] },
+  priceno: { any: ['There’s no price on anybody right now. Not that they’ve told us.', 'Nobody I know of. Give them time.'] },
+  coachq: { any: ['Mine came back from this, years ago. Still checks the doors.', 'All I ever got told was water first, and don’t trust the quiet ones.', 'My coach couldn’t look at me for long. I worked out why.'], sly: ['My coach told me plenty. I’m not telling you.'], hard: ['Mine said, don’t make friends. Then you walked over.'] },
+  trucenow: { any: ['They said no fighting until they call it. I’m not going to be the one who tests it.', 'It’s still on. Nobody touches anybody. Then it ends, and we’d better not be standing here.'], hard: ['It’s on. Enjoy it.'], scared: ['It’s still on, isn’t it? Tell me it’s still on.'] },
+  drumsnow: { any: ['Drums are half price, and they’re telling everyone where they land. So everyone will be there.', 'Cheap drums. It’s bait. I still want one.'] },
+  termsno: { any: ['Nothing’s changed that I’ve heard.', 'They haven’t called anything. You’d know. It’s loud enough.'] },
   drawn: { any: ['They read my name out and I looked round to see who it was.', 'My name came out. My legs walked me up there. I don’t remember deciding to.', 'It got so quiet when they said it. I could hear a baby at the back.'] },
   stepped: { any: ['I stepped forward. {why}', 'Nobody pushed me. I put my hand up. {why}'] },
   packlive: { any: ['Some of the strong ones were eating together every night. I’d stay out of their way.', 'If you see a fire at night, that’s them. They don’t need to hide.', 'I keep off the open ground. That’s where a group finds you.'] },
@@ -327,8 +343,11 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'trustme': { const ok = tr() + warmth * .4 > .32; w.trustBy(ok ? .06 : .02, 'promised'); w.vow?.(rd); return fin(S(ok ? 'trustyes' : 'trustno')); }
       case 'howold': return fin(S('age')); case 'name': return fin(S('name'));
       case 'town': { const m = w.mates?.() || []; if (/\bwho else\b/.test(o.t)) return fin(m.length ? say('mates', c, pro(m[0], { town: w.town.name })) : S('nopeople')); return fin(S('townlive', { life: w.town?.life || '' })); }
-      case 'draw': return fin(w.why && rng() < .5 ? S('stepped', { why: w.why }) : S('drawn'));
-      case 'pack': return fin(S(live ? 'packlive' : 'packpre', { x: w.strong?.() || 'One of the strong ones' }));
+      case 'draw': return fin(w.how1 === 'sent' ? S('sent') : w.how1 === 'signed' ? S('signed', { why: w.why || '' }) : !w.how1 && w.why && rng() < .5 ? S('stepped', { why: w.why }) : S('drawn'));
+      case 'price': { const p = w.price?.(); return fin(!p ? S('priceno') : p.you ? S('priceyou') : p.me ? S('priceme') : S('pricex', { x: p.x, xhim: p.him })); }
+      case 'coach': return fin(S('coachq'));
+      case 'terms': { const k = w.terms?.(); return fin(k === 'truce' ? S('trucenow') : k === 'lines' ? S('drumsnow') : S('termsno')); }
+      case 'pack': { const p = w.pack?.(); if (p) return fin(p.me ? S('packme', { x: p.x }) : p.over ? S('packover') : S('packnames', { x: p.x, y: p.y })); return fin(S(live ? 'packlive' : 'packpre', { x: w.strong?.() || 'One of the strong ones' })); }
       case 'people': return fin(S('org')); case 'love': w.trustBy(tr() > .1 ? .06 : 0, 'liked'); return fin(S('love'));
       case 'nice': w.trustBy(conv.nice ? 0 : .06, 'was kind'); conv.nice = 1; return fin(S('nice'));
       case 'rude': w.trustBy(-.12, 'insulted'); return fin(S('rude'));

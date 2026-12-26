@@ -74,6 +74,12 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 **audio** `unlock(), play(name,{pos,gain,rate}), loop(name,{pos})` -> handle, `music(mood)`. Unknown names ignored.
 **ui** `toast(text), wrist, menu`.
 
+**what makes it feel like a contest** (order and reasons in `docs/HUNGER-GAMES.md`; all names here are the game's own)
+- `show.toll` (`show-toll.js`): one low note for each death, no name. Names are read at `nightfall` and `dawn`. Use `toll.known(actor)`, not `alive`, for anything the player sees or hears about who is living. Events `toll {owed, left}`, `roll {actor, n, of}`.
+- `rivals.pack` (`rivals-pack.js`): three who agreed before the doors; `has(r)`, `together(r)`. Event `pack {state: 'out'|'broken', list}`. New goals for rivals are added with `mind.addGoal(name, {want, run, hold})`.
+- `show.rulings` (`show-rulings.js`): `call('price'|'truce'|'lines', who?)`, `now`, `truce()`, `priced(actor)`. Events `ruling`, `ruling-end`, `truce-broken`.
+- `show.draw` (`show-draw.js`): `town(actor)`, `from(actor)`, `coach`, `actor.how` ('drawn'|'signed'|'sent').
+
 ## Day clock and match length
 `js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
 - `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.

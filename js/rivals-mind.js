@@ -153,7 +153,7 @@ export function createMind(G, R, X, V) {
   O.camp = { hold: 10, want: (r, m) => { if (!G.days?.long || R.gather || R.ease < .12 || m.threat && m.threat.d < 18) return 0; const L = R.leader(r); if (L && L !== r) return 0; if (m.act && m.goal === 'camp') return .85; const h = G.days.hour; if ((h > 19.5 || h < 6) && !prowls(r)) return .85; return R.now > (m.campT || 0) ? .25 + R.ease * .45 : 0; },
     run(r, m) { if (m.act) return; if (!m.camp || m.failed || m.camp.y < X.level() + .3) { m.failed = false; if (!M.camp(r)) { m.campT = R.now + 40; return; } } if (!at(r, m.camp, 3)) { move(r, m.camp, null, 1.5); return; } V.stop(r); const h = G.days.hour, late = h > 21 || h < 5; m.hidden = true; r.crouch = 1;
       if (late) { r.sleeping = true; m.asleepT = R.now; M.act(r, 'sleep', 170 + rnd() * 160, () => { r.sleeping = false; }); } else M.act(r, 'camp', 60 + rnd() * 110, () => { m.hidden = false; r.crouch = 0; m.campT = R.now + 45 + rnd() * 90; }); } };
-  const names = Object.keys(O), AFLOAT = { sleep: 1, camp: 1, warm: 1, lie: 1, treat: 1, special: r => 1, talk: 1 };
+  let names = Object.keys(O); M.addGoal = (n, g) => { O[n] = g; names = Object.keys(O); }; const AFLOAT = { sleep: 1, camp: 1, warm: 1, lie: 1, treat: 1, special: r => 1, talk: 1 };
   const URGENT = { fight: 1, flee: 1, beast: 1, climb: 1 }, GATHERED = { gather: 1, fight: 1, flee: 1, climb: 1, swim: 1, treat: 1, beast: 1, betray: 1, drink: 1 };
   M.think = r => { const m = r.mind, now = R.now; if (r.sleeping) { if (m.threat && m.threat.d < 4 && rnd() < .25) M.wake(r); return; }
     M.feel(r, .1);

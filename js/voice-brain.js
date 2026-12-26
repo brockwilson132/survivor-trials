@@ -30,7 +30,7 @@ export const aiKey = {
 };
 
 // Talk that changes nothing in the game may wander as far as you like. For everything else the note says what was decided, and that is what must be said.
-const OPEN = /^(hello|sleepq|hungryq|howold|name|town|draw|pack|people|love|nice|rude|joke|sing|tellme|dog|music|school|sport|weather|stars|food|birthday|dream|god|money|forest|death|afterlife|friend|tv|clothes|miss|unfair|scared|despair|tiredme|colour|work|sorry|thanks)$/;
+const OPEN = /^(hello|sleepq|hungryq|howold|name|town|draw|pack|people|love|nice|rude|joke|sing|tellme|coach|dog|music|school|sport|weather|stars|food|birthday|dream|god|money|forest|death|afterlife|friend|tv|clothes|miss|unfair|scared|despair|tiredme|colour|work|sorry|thanks)$/;
 const RULES = `You speak as one contestant in Survivor Trials, a story game. Twenty people aged 18 to 23 from five towns are put in a flooding forest and only one goes home. You are talking face to face with another contestant, out loud.
 
 How to speak:
@@ -54,6 +54,9 @@ export function brief(q, G) {
   if (why) L.push('Why you are here: ' + why, 'Family: ' + home);
   L.push(`The other one: ${w.ally() ? 'your ally' : w.foe() ? 'somebody you want dead or away' : tr > .35 ? 'somebody you like' : tr < -.2 ? 'somebody you do not trust' : 'somebody you hardly know'}${w.grudge() > .4 ? ', and they have wronged you' : ''}.`);
   if (me) { L.push(`Now: in the forest, ${w.night() ? 'night' : 'day'}, ${G?.rivals?.alive ?? 20} of 20 left.`); const s = some(4, [w.hurt() && `hurt in the ${w.hurt()}`, v.food < .4 && 'very hungry', v.water < .4 && 'thirsty', v.warmth < .45 && 'cold and wet', (v.sleep ?? 1) < .4 && 'worn out']); if (s.length) L.push('You are ' + s.join(', ') + '.'); const f = w.floodIn(); if (f > 0 && f < 240) L.push('The water rises again soon.'); const d = w.last(); if (d?.x) L.push(`You know ${d.x} is dead.`); else if (d) L.push('Somebody has died. You do not know who.'); } else L.push('Now: the evening before it starts, in the hall where everyone trains and eats. Nobody has died.');
+  if (r.how) L.push({ drawn: 'Your name was drawn by lot in your town.', signed: 'You signed up yourself, against a debt.', sent: 'Your own town voted to send you.' }[r.how]);
+  const bounty = w.price?.(), pk = w.pack?.(); if (bounty) L.push(bounty.you ? 'The Organizers have put a price on the one you are talking to, and everyone heard.' : bounty.me ? 'The Organizers have put a price on you.' : `The Organizers have put a price on ${bounty.x}.`);
+  if (w.terms?.() === 'truce') L.push('The Organizers have called a truce: nobody may fight until it ends.'); if (pk?.me) L.push(`You hunt with a pack; ${pk.x} is in it.`); else if (pk?.x) L.push(`${pk.x} and ${pk.y} hunt together as a pack.`);
   const log = (c.log || []).slice(-5); if (log.length) L.push('', 'Said so far:', ...log.flatMap(([a, b]) => ['Them: ' + a, 'You: ' + b]));
   L.push('', 'Them: ' + String(text).slice(0, 400), `Decided (${loose(id) ? 'LOOSE' : 'FIXED'}): ${line}`); if (ask) L.push('You could end by asking: ' + ask); return L.join('\n');
 }

@@ -1,0 +1,5 @@
+// node tools/show-draw.mjs : five towns of four, the coach speaks when they should, and says only true things.
+import { boot } from './rivals-stubs.mjs'; const G = await boot({ stub: [], skip: [], player: null }), D = G.show.draw, R = G.rivals; let bad = 0; const ok = (n, c) => { console.log((c ? 'ok   ' : 'FAIL ') + n); if (!c) bad++; };
+G.match.start({ quick: true, seed: 4 }); const A = G.match.actors, n = {}; for (const a of A) n[D.from(a)] = (n[D.from(a)] || 0) + 1; ok('everybody has a town', !n['']); ok('nobody more than four from one', Object.values(n).every(v => v <= 4)); ok('everybody came somehow', A.every(a => ['drawn', 'signed', 'sent'].includes(a.how)));
+const h = A.map(a => a.how).join(); G.match.start({ quick: true, seed: 4 }); ok('same seed, same draw', G.match.actors.map(a => a.how).join() === h);
+const t = D.tip(); console.log('     ' + t.line); ok('the tip names somebody real', R.list.includes(t.who) && t.who.known === true); ok('and another one next time', D.tip().who !== t.who); console.log('     ' + D.plan()); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
