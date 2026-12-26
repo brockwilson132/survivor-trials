@@ -2,7 +2,7 @@
 import { quiet } from './quiet.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const req = createRequire(import.meta.url); let pw; for (const p of ['playwright', 'playwright-core', '/tmp/pw/node_modules/playwright-core']) try { pw = req(p); break; } catch {}
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), T = { '.html': 'text/html', '.js': 'text/javascript' };
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
 export const ALL = ['world', 'water', 'weather', 'fx', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals'];
 /** stubs: which systems to replace. Returns {page, js(code), shot(file), log, close()}. */
 export async function open({ stubs = ALL, query = '', w = 960, h = 600, xr = false } = {}) {

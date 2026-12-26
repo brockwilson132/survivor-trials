@@ -86,7 +86,7 @@ export const meter = { match: { n: 0, usd: 0, by: {} }, get day() { return use.d
   count(m, tokens, usd) { const p = pool(m), a = meter.match; a.n++; a.usd += usd; a.by[m.id] = (a.by[m.id] || 0) + 1; const x = { t: now(), n: tokens }; minute(m).push(x); use.put(d => { const u = d.by[p] ||= [0, 0]; u[0]++; u[1] += tokens; d.usd += usd; d.spent += usd; }); return x; },
   fix(m, x, was, tokens, usd) { x.n = tokens; meter.match.usd += usd - was[1]; use.put(d => { const u = d.by[pool(m)] ||= [0, 0]; u[1] += tokens - was[0]; d.usd += usd - was[1]; d.spent += usd - was[1]; }); } };
 
-const JUNK = 3; // answers in a row that make no sense before a model is left alone
+const JUNK = 3; // failures, or answers that make no sense, in a row before a model is left alone
 export const line = {
   services: SERVICES, reset() { for (const h of health.values()) { h.bad = h.junk = h.sulk = 0; if (!h.day) h.until = 0; } },
   /** Models that could be asked with the keys there are. `talk`: a Claude key alone has always been enough for conversation. */
@@ -106,8 +106,8 @@ export const line = {
     // until the answer says what it used, count it as if it had used the most it can
     // (Claude: about 2.5 characters to a token, and the form of the answer is explained to it at our cost)
     const size = Math.ceil((system.length + user.length + (schema && m.price ? JSON.stringify(schema).length : 0)) / (m.price ? 2.5 : 4)), most = [size + tokens + m.think, m.price ? (size * m.price[0] + (tokens + m.think) * m.price[1]) / 1e6 : 0], entry = meter.count(m, ...most); let real = most;
-    const rest = (why, s) => { out.why = why; if (s) h.until = now() + s; else if (++h.bad >= 3) { h.bad = 0; h.until = now() + 60; } };
-    const junk = why => { out.ok = false; out.why = why; if (++h.junk >= JUNK) { h.junk = 0; h.until = now() + Math.min(900, 60 * 2 ** h.sulk++); } return out; };
+    const sulk = () => { h.until = now() + Math.min(900, 60 * 2 ** h.sulk++); }, rest = (why, s) => { out.why = why; if (s) h.until = now() + s; else if (++h.bad >= JUNK) { h.bad = 0; sulk(); } };
+    const junk = why => { out.ok = false; out.why = why; if (++h.junk >= JUNK) { h.junk = 0; sulk(); } return out; };
     try {
       const strict = schema && h.plain < 1 && !m.loose, body = m.on === 'claude' ? { model: m.id, max_tokens: tokens + m.think, ...(!m.think && { thinking: { type: 'disabled' } }), output_config: { effort: 'low', ...(schema && { format: { type: 'json_schema', schema } }) }, system: schema ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system, messages: [{ role: 'user', content: user }] }
         : { model: m.id, [m.on === 'groq' ? 'max_completion_tokens' : 'max_tokens']: tokens + m.think, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], ...(h.plain < 2 && (m.on === 'openrouter' ? { reasoning: { effort: m.effort, exclude: true } } : { reasoning_effort: m.effort })), ...(strict && { response_format: { type: 'json_schema', json_schema: { name: 'decision', strict: true, schema } } }) };
