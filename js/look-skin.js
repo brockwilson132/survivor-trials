@@ -23,7 +23,7 @@ export const WOUNDS = N => `
 
 // ---------------------------------------------------------------- skin. X is the one extra read a skin pixel may spend: hair, iris, lips or creases
 export const SKIN = `
-    gSkin=1.; cloth=0.; vec3 h=vH; float f=-h.z,hx=abs(h.x); bool face=vK<1.7&&vK>.5; float lum=dot(uSkin,vec3(.3,.6,.1)),pale=uCond.x,old=uEx.w,dk=smoothstep(.16,.04,lum); gAO=mix(.26,1.,pow(clamp(ao,0.,1.),1.25));
+    gSkin=1.; cloth=0.; vec3 h=vH; float f=-h.z,hx=abs(h.x); bool face=vK<1.7&&vK>.5; float lum=dot(uSkin,vec3(.3,.6,.1)),pale=uCond.x,old=uEx.w,dk=smoothstep(.16,.04,lum); gAO=mix(vK<1.7&&vK>.5?.46:.26,1.,pow(clamp(ao,0.,1.),vK<1.7&&vK>.5?1.:1.25));
     vec2 su=cu; if(face){ su=vec2(atan(h.x,f+.02)*.09,h.y); gDA=dFdx(su); gDB=dFdy(su); }
     vec3 red=mix(vec3(1.13,.76,.70),vec3(1.10,.88,.84),dk); col=uSkin*(.86+.20*nA.r+.10*nB.r); col*=mix(vec3(1.05,.95,.90),vec3(.96,1.01,1.03),nA.b); col=mix(col,col*vec3(.93,.98,1.05),smoothstep(.62,.80,nB.b)*.35*(1.-dk)); gRough=.70+.10*nB.g;
     float pores=.55; vec4 X;

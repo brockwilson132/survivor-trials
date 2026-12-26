@@ -25,6 +25,6 @@ const T = {
 };
 const KEYS = ['w', 'l', 'j', 'js', 'c', 'cp', 'cb', 'cf', 'nl', 'nw', 'nh', 'nt', 'np', 'br', 'bt', 'ba', 'by', 'es', 'ex', 'et', 'hd', 'lf', 'mw'];
 /** The twenty are 18 to 23: grown faces, but with slimmer jaws, lighter lids and softer bone than the numbers above were first drawn for. */
-const young = o => { o.ag = 0; o.hd *= .5; o.cf = Math.min(.15, o.cf * .5 - .05); o.w *= .85; o.j *= .85; o.js *= .8; o.c *= .85; o.br *= .8; o.lf = Math.min(1, o.lf + .1); o.by += .1; };
+const young = o => { o.ag = 0; o.hd *= .5; o.cf = Math.min(.15, o.cf * .5 - .05); o.js *= .9; o.br *= .85; o.lf = Math.min(1, o.lf + .1); o.by += .1; };
 /** Face numbers for a person: written ones for the roster, otherwise spread evenly from the random source r and any jaw, nose, cheek given. */
 export function faceOf(id, r, given = {}, dark = 0) { const o = {}; for (const k of KEYS) { const v = (r() + r()) - 1; o[k] = Math.sign(v) * Math.abs(v) ** .7; } o.ag = 0; o.nw = Math.max(-1, Math.min(1, o.nw * .7 + dark * .4)); o.lf = Math.max(-1, Math.min(1, o.lf * .7 + dark * .4)); if (given.jaw !== undefined) o.j = (given.jaw - .5) * 2; if (given.nose !== undefined) o.nl = (given.nose - .5) * 2; if (given.cheek !== undefined) o.cb = (given.cheek - .5) * 2; const t = T[id]; if (t) { for (const k in o) o[k] = t[k] || 0; young(o); } return o; }
