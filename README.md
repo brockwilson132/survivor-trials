@@ -1,6 +1,6 @@
 # Survivor Trials
 
-A survival game for Quest 3 that runs in the headset's browser. Twenty adults enter an arena, alone and with nothing in their hands. It is a flooding forest below a failing dam, or a frozen valley where the cold comes down the slopes. Nobody is told which before the doors open. It closes in three times. One person leaves. You are one of the twenty; the other nineteen think, talk, make deals and fight for themselves.
+A survival game for Quest 3 that runs in the headset's browser. Twenty-four adults enter an arena, alone and with nothing in their hands. It is a flooding forest below a failing dam, or a frozen valley where the cold comes down the slopes. Nobody is told which before the doors open. It closes in three times. One person leaves. You are one of the twenty; the other nineteen think, talk, make deals and fight for themselves.
 
 Play: https://brockwilson132.github.io/survivor-trials/
 
@@ -18,7 +18,7 @@ Play: https://brockwilson132.github.io/survivor-trials/
 1. Open the Browser app in the headset and go to the address above.
 2. Wait for the title page to finish loading, then choose **Enter VR** and allow it if the browser asks.
 3. If the title page shows a microphone button and you want to answer out loud, press it before you enter VR. It is optional. See **Microphone and speech**.
-4. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger. Or choose **Build your own**: name, looks, home town and where your points go.
+4. Point a controller at the wall of twenty-four faces, choose who you are, and pull the trigger. Or choose **Build your own**: name, looks, district and where your points go.
 5. Choose **Practice first** to play the days before the match (about 15 minutes), or **Straight to release** to start at the doors. The clock button on the card sets the length: half an hour, or 3, 4 or 5 days. A day lasts about 40 minutes, so leave whenever you like and choose **Go on** next time.
 
 After the first complete visit the game is kept on the device and also opens without a connection. When you are online it checks for a new version each time it opens and downloads only the files that changed.
@@ -129,14 +129,14 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 
 **Practice first** plays these in order. Each part can be skipped from the pause menu.
 
-1. **Arrival.** The twenty of you meet.
+1. **Arrival.** The twenty-four of you meet.
 2. **Practice.** Three sessions on the training floor, with a supper after some of them on your own floor above the city, with the three from your town and your coach. What you tell them, promise them and share with them is remembered in the forest.
     Six quick tests on the floor raise your attributes a little: strength, endurance, agility, stealth, survival and charm. A failed test costs nothing.
     Rivals train too, and some come over to talk. What you show, others see.
 3. **The wait.** You sit outside while others are called in.
 4. **The trial.** You are alone in the hall with producers behind the glass. Nobody tells you what they want, and no marks appear. Do anything, or nothing, and leave when you like.
 5. **The scores.** That evening every contestant's score, 1 to 12, is read out on the screen of your own floor, with no reasons. Sponsors start from that number. The same turn can land a few places higher or lower in another match. The top six each earn one drum to call during the match.
-6. **Backstage.** The last time all twenty of you are in one room. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
+6. **Backstage.** The last time all twenty-four of you are in one room. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
 7. **The interview.** On a stage, in front of an audience. Callers ask four or five questions while the crowd listens. Good answers win favour, and favour brings sponsors. The game may hold you to a promise you make here.
 8. **The launch room.** Your coach, a tube with the light on, and half a minute.
 
@@ -175,7 +175,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 ## Known limits
 
 - **It has not been tested on a real headset.** It has been run in a desktop browser and an emulated Quest 3. Speed, comfort, hand angles and reach distances still need checking on the device.
-- Frame rate at 72 Hz with all twenty people on the map has not been measured on the device.
+- Frame rate at 72 Hz with all twenty-four people on the map has not been measured on the device.
 - Speaking has only been tested with typed text and a stand-in for the browser's speech service, not with a real voice or headset. If it does not work, the written answers do.
 - Bare hands work without controllers, but this has only been tried in the emulator: a fist is the grip, thumb to forefinger is the trigger, and pinching with the left hand and pulling it walks that way. There is no turning, jumping or wrist button without controllers.
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
@@ -199,7 +199,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - **The facility.** A polished training floor with targets made of light, your own floor above the city, scores read live, a stage with an audience, and a last minute with your coach in the room under the arena.
 - **Talk freely.** Hold X and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
 - **Better questions.** The interview and the suppers ask open questions that fit what happened, and do not repeat within a match.
-- **Everyone is 18 to 23**, with twenty different faces.
+- **Everyone is 18 to 23**, with twenty-four different faces, a boy and a girl from each of twelve districts.
 - **Loose things.** Pick up, throw, break, eat from and hand over nearly everything on the tables and in the rooms.
 - **How you got there.** Some were sent by a vote and some signed for a debt. A coach who once won speaks to you, the others hunt in a pack, a note sounds for each death, and rules can change in the middle.
 - **Sponsors remember** what you were like, not only what you scored.

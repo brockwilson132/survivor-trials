@@ -4,6 +4,7 @@
 //   cards     four things a person might say to exactly this question, for anyone without a microphone: [stance, words]
 // Slots: {me} {trade} {place} {r} a rival, {ally} {past} {snub} {talked} rivals, {st} best station, {bad} worst, {skip} never tried, {part} where you are hurt,
 //        {who} somebody you mentioned ("your sister"), {they} {them} {their} for that person, {x} a rival you named, {he} {him} {his} for that rival.
+import { waysOf } from './districts-ways.js';
 export const HOST = { name: 'Lucius Fane', sex: 'm', col: '#f0a636' };
 const q = (id, subj, wants, text, cards, when = null) => ({ id, subj, wants, text, cards, when });
 
@@ -185,6 +186,9 @@ const TURNS = ['Let me ask you something else.', 'Let’s talk about something d
 const HELLO = ['Good evening, good evening! Please welcome {me}!', 'Don’t be shy, make some noise for {me}!', 'Here we go! The one you’ve been waiting for: {me}!', 'Come in, sit down, you’re among friends. This is {me}!'];
 const BYE = { honest: 'You gave us the truth tonight. Remember this one. {me}!', warm: 'Look after yourself out there, please. {me}!', funny: 'I’m going to miss that. {me}, everybody!', defiant: 'They won’t break this one easily. {me}!', cold: 'I’d stay out of the way tomorrow. {me}!', boastful: 'You heard it here first. {me}!', humble: 'Don’t count this one out. {me}!', evasive: 'Still a mystery. I like a mystery. {me}!', plain: 'Good luck tomorrow. {me}, everybody!', silent: 'Be kind to this one tomorrow. {me}!' }, BYEWHO = 'I hope {who} saw that. Good luck tomorrow. {me}, everybody!';
 
+const HOMECARDS = [['honest', 'I miss it. I didn’t think I would.'], ['defiant', 'Ask the people who own it.'], ['warm', 'They’re good people. Better than this.'], ['evasive', 'You’d have to live there.']];
+/** What the interviewer cannot resist asking somebody from that district. */
+export const placeOf = n => waysOf(n) ? q('place-' + n, 'place', 'open', waysOf(n).host, HOMECARDS) : null;
 /** facts: names and numbers for the slots. rng: 0..1. recent: ids of lines used in earlier games, oldest first. spent: subjects already talked about elsewhere. */
 export function createHost({ facts = {}, rng = Math.random, recent = [], spent = [], turns = 7 } = {}) {
   const used = new Set(), subj = new Set(spent), H = { log: [], used, n: 0, over: false, who: null, tops: {} }, mine = {}; let last = null, thread = 0, backs = 0, silent = 0, called = false, floor = false, floorGiven = false, echoed = false;
@@ -194,9 +198,9 @@ export function createHost({ facts = {}, rng = Math.random, recent = [], spent =
   const out = (x, lead, slots = {}) => { used.add(x.id); H.n++; last = { ...x, slots, text: fill(x.text, slots), lead: lead ? fill(lead, slots) : '', cards: x.cards.map(([s, w]) => [s, fill(w, slots)]), who: x.who ? fill(x.who, slots) : HOST.name, about: slots.xid || facts[x.about || /\{(ally|past|snub|mate|fed|r)\}/.exec(x.text)?.[1]]?.id }; H.log.push(last); return last; };
   const LINKS = { home: ['home', 'after', 'why'], why: ['home', 'win', 'after'], money: ['home', 'after', 'win'], fear: ['plan', 'ally', 'rival'], kill: ['rival', 'past', 'fear'], rival: ['ally', 'past', 'kill'], ally: ['rival', 'past', 'fear'], past: ['rival', 'ally', 'home'], win: ['plan', 'sheet', 'train'], plan: ['train', 'fear', 'win'], train: ['sheet', 'plan', 'win'], sheet: ['train', 'win', 'rival'], work: ['train', 'home', 'why'], show: ['fear', 'kill', 'after'] };
   /** A new subject, close to the last one if possible, about something that really happened if possible. */
-  function open() { const near = LINKS[last?.subj] || [], L = [...OPENERS, workOf(facts.tradeId)].filter(x => x && !subj.has(x.subj) && (!x.when || x.when(facts)) && !used.has(x.id)); if (!L.length) return null; const fresh = L.filter(x => age(x.id) < 0), P = fresh.length > 2 ? fresh : L; let t = 0; const w = P.map(x => { const v = (x.when ? 2.2 : 1) * (near.includes(x.subj) ? 2 : 1) * (age(x.id) < 0 ? 1 : .15); t += v; return v; }); t *= rng(); for (let i = 0; i < P.length; i++) if ((t -= w[i]) <= 0) return P[i]; return P[0]; }
+  function open() { const near = LINKS[last?.subj] || [], L = [...OPENERS, placeOf(facts.district), workOf(facts.tradeId)].filter(x => x && !subj.has(x.subj) && (!x.when || x.when(facts)) && !used.has(x.id)); if (!L.length) return null; const fresh = L.filter(x => age(x.id) < 0), P = fresh.length > 2 ? fresh : L; let t = 0; const w = P.map(x => { const v = (x.when ? 2.2 : 1) * (near.includes(x.subj) ? 2 : 1) * (age(x.id) < 0 ? 1 : .15); t += v; return v; }); t *= rng(); for (let i = 0; i < P.length; i++) if ((t -= w[i]) <= 0) return P[i]; return P[0]; }
   const rival = id => (facts.people || []).find(p => p.id === id), slotsOf = id => { const p = rival(id); return p ? { x: p.short, xid: p.id, he: p.sex === 'f' ? 'she' : 'he', him: p.sex === 'f' ? 'her' : 'him', his: p.sex === 'f' ? 'her' : 'his' } : null; };
-  H.start = () => { const personal = [workOf(facts.tradeId), ...OPENERS.filter(x => /^(why|fear)\d/.test(x.id))].filter(x => x && !subj.has(x.subj)); const x = take(personal) || open(); subj.add(x.subj); return out(x, line(HELLO)); };
+  H.start = () => { const personal = [placeOf(facts.district), workOf(facts.tradeId), ...OPENERS.filter(x => /^(why|fear)\d/.test(x.id))].filter(x => x && !subj.has(x.subj)); const x = take(personal) || open(); subj.add(x.subj); return out(x, line(HELLO)); };
   const close = (lead = '') => { H.closing = true; return out(take(CLOSERS), lead); };
   /** r: what voice-sense made of the answer. Returns the next thing to say, or null when it is over (then see H.bye). */
   H.next = r => {

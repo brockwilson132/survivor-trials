@@ -4,6 +4,7 @@
 import { Panel, C, text, box, hex, icon, FONT, NARROW } from './ui-draw.js';
 import { AREAS } from './rivals-roster.js';
 import { DISTRICTS, byN, label } from './districts.js';
+import { waysOf } from './districts-ways.js';
 import { RULE } from './show-ask.js';
 export const HOW = { drawn: 'drawn', signed: 'signed for a debt', sent: 'sent by vote' };
 export function createDraw(G, S) {
@@ -35,7 +36,7 @@ export function createDraw(G, S) {
   function match() { const c = G.match.clock, a = me(); if (!a?.alive) return; const once = k => !spoke.has(k) && spoke.add(k), quiet = !S.toll?.reading && !G.ui?.choosing;
     if (quiet && c > 150 && (a.vitals?.water ?? 1) < .55 && once('water')) return D.say('Water. Now, while you can still walk to it. Hold one empty hand up if you cannot find it. If I say nothing, you are close.');
     if (quiet && G.days?.phase === 'dusk' && once('dusk')) return D.say('It is getting dark. No fire where it can be seen, and do not sleep on the ground.'); }
-  E.on('roll', ({ actor: a }) => { if (a.district === me()?.district && !spoke.has('home')) { spoke.add('home'); wait(9, () => D.say(`${a.short} was one of ours. I will tell the family. You keep your head down.`)); } });
+  E.on('roll', ({ actor: a }) => { if (a.district === me()?.district && !spoke.has('home')) { spoke.add('home'); wait(9, () => D.say(`${a.short} was one of ours. ${waysOf(a.district)?.alone || 'You keep your head down.'}`)); } });
   G.save?.register?.('draw', { version: 1, save: io => ({ how: all().map(a => [io.ref(a), a.how]), spoke: [...spoke] }), load(d, io) { for (const [i, h] of d.how || []) { const a = io.actor(i); if (a) a.how = h; } spoke = new Set(d.spoke || []); } });
   return D;
 }
