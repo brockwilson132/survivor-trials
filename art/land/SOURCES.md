@@ -17,3 +17,8 @@ Every photograph is from Poly Haven (polyhaven.com) and is CC0: free for any use
 
 To make them again: put the package's 2k pictures and the concrete's colour picture (as `concrete.webp`) in one folder, then
 `node tools/look-bake.mjs /tmp/bake` and `python3 tools/look-photo.py <pictures> /tmp/bake`.
+
+# The skies in art/sky.bin
+
+Also Poly Haven, CC0, from aframe-enviropacks 0.10.0 (its `backstops` pictures): clear day abandoned_tank_farm_02, winter day and grey cloud winter_lake_01, red evening the_sky_is_on_fire.
+Houses, trees and wires are painted over. To make it again: `python3 tools/look-sky.py <folder with the backstops>`.

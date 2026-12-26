@@ -8,7 +8,7 @@ import { create as createUniform } from './uniform.js';
 import { create as createSave } from './save.js';
 import { createBuild } from './build.js';
 import { registerParts } from './save-parts.js';
-import { loadLand } from './look-land.js';
+import { loadLand, loadSky } from './look-land.js';
 const $ = i => document.getElementById(i), canvas = $('c'), params = new URLSearchParams(location.search);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -20,7 +20,7 @@ try { Object.assign(G.settings, JSON.parse(localStorage.getItem('survivortrials.
 G.saveSettings = () => { try { localStorage.setItem('survivortrials.settings', JSON.stringify(G.settings)); } catch {} };
 G.seed.now = () => seed;
 G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.uniform = createUniform(G); G.build = createBuild(G);
-await loadLand(renderer);
+await Promise.all([loadLand(renderer), loadSky(renderer)]);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
 export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
