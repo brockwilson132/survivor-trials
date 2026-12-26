@@ -1,5 +1,5 @@
 {
- "version": "d1cc6b961a794833",
+ "version": "048cdf23133deb2d",
  "files": {
   "index.html": "4fefb9b312f8426e28aca3d374b23c5cedd505339ba24e15536f2f2799202897",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -148,7 +148,7 @@
   "js/warm.js": "5f98cf7c8274166ba8dc27e0d0e56a58ffbd5f1a0c6ed7f51a37d95c89c75813",
   "js/water.js": "337bfe7e3b45a47fce2fd72f5363de75157dec6703b6dc73ccb59884e4d781cf",
   "js/weather.js": "60f91110d73262db541764f8f9c1ad66510461474323b74f9c261353ec8b8cac",
-  "js/world-build.js": "b68677e97308a4904d470bc2467e77313898c40765d7eec2d07f5c699ab81178",
+  "js/world-build.js": "7c67b610c62f7cd85cc30dd4967e46d520fc2c51934e59af6a048d896fb0bf00",
   "js/world-frost.js": "30717f86e5bea71198d80dc2c5047a19755d7b7153ef744ec6846a94e976e95d",
   "js/world-geo.js": "f5a642a967ea4255d8519405b9a38f86cf11e2906186d3bb58790426508c8422",
   "js/world-grid.js": "4d4285d10321ea6f6c2155d7a8e2ce4f88105a1f3a13fa5c719ef635f8c0cdd0",
@@ -156,7 +156,7 @@
   "js/world-layout.js": "c7c7acb087c5a7d340455650de9a53ca1df8067e7619c0937797b4298faf4acd",
   "js/world-make.js": "f439448a687efe61a7abfe39c327709d3319406d8de0a80d26efafd7ce7a5872",
   "js/world-mat.js": "08ddd94212af3189b17ec3dd6e83f51fb9464a8c0f29adffb527d83325b5cd1a",
-  "js/world-nav.js": "dc768bf0b75714f60b14e02b797637ff72de231380bc0442e81c5b69aa23534e",
+  "js/world-nav.js": "d374f914e10ab1cafe858eb1f19cbce588275f1e785f526d7b6403f5732e6d80",
   "js/world-tex.js": "eb476b38aa1237f0cce492f73a446322f8b4a9f785081efa90a766c1c70d5fe0",
   "js/world-util.js": "8b0a38d695782478a6584fda2c92a6f8f81b539860cf9c0dbf382204aeefc344",
   "js/world-worker.js": "4913fcb035a256bc59cc4c453b56d8faf19e2af9ce9dd761e8d69dcbc1535155",
