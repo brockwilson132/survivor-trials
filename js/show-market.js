@@ -33,7 +33,7 @@ export function createMarket(G, S) {
     /** How they looked when they came out of the private session. */
     face(a, mood) { const p = rec(a); p.face = { pleased: .14, shaken: -.13, hurt: -.10, flat: -.05, blank: -.02 }[mood] ?? 0; p.say.face = { pleased: 'Came out smiling', shaken: 'Came out shaking', hurt: 'Came out holding an arm' }[mood] || 'Came out saying nothing'; },
     /** Their score has just been read out. Returns the prices before and after. */
-    aired(a) { const p = rec(a), was = p.odds || a.odds; if (p.score || !a.score) return { from: was, to: was }; p.score = .02 + (a.showcase || 0) / 100 * .53; p.say.score = `Scored ${a.score}`; B.settle(0); p.odds = Math.exp(Math.log(was) + (Math.log(p.fair) - Math.log(was)) * .85); a.odds = p.odds; tell(a, p, now()); return { from: was, to: p.odds }; },
+    aired(a) { const p = rec(a), was = p.odds || a.odds; if (p.score || !a.score) return { from: was, to: was }; p.score = .02 + (a.showcase || 0) / 100 * .53; p.say.score = `Scored ${a.score}`; B.settle(0); p.odds = Math.exp(Math.log(was) + (Math.log(p.fair) - Math.log(was)) * .85); a.odds = p.odds; tell(a, p, now()); E.emit('aired', { actor: a, from: was, to: p.odds }); return { from: was, to: p.odds }; },
     /** Renews what is known and moves every price k of the way. */
     settle(k = 1) { const L = all(); if (!L.length) return []; if (k >= 1) for (const a of L) if (a.alive !== false && B.filmed(a)) B.see(a); clearKills(); C.live = live(); const n = G.match?.nextSurge; C.next = n?.level; C.in = n?.in; rows.length = 0; const moved = [], t = now();
       // Notes that nobody has put a name to: anybody not seen since one of them may be the one, living or dead.

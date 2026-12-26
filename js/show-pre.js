@@ -22,7 +22,7 @@ export function createPre(G, S) {
     if (k === 'wings') { enter('practice', s); Z().wings(); }
     if (k === 'interview') { enter('showcase', 0); t = 1e9; Z().interview(() => next()); } }
   const expected = () => { const a = G.player?.actor, L = G.match?.actors || []; return 1 + L.filter(x => x !== a && S.odds(x) < S.odds(a)).length; };
-  function done() { if (!G.build?.log.length) G.build?.quick(); P.active = false; i = -1; Z().clear(); S.rooms.leave(); G.events.emit('pre', { stage: 'done', session: n }); G.match.toBoard(); }
+  function done() { if (!G.build?.log.length) G.build?.quick(); else G.match.remember?.({ drill: S.hall.learn.drill }); P.active = false; i = -1; Z().clear(); S.rooms.leave(); G.events.emit('pre', { stage: 'done', session: n }); G.match.toBoard(); }
   /** The last morning, under the arena. match.js calls this when the board is over; f opens the doors. Returns false if there is nothing to show. */
   P.last = f => { if (P.active || !G.match?.enter || !n) return false; P.active = true; go = f; t = LAST; since = 0; G.events.emit('pre', { stage: 'launch', session: n }); enter('showcase', LAST); Z().launch(); return true; };
   function doors() { const f = go; go = null; P.active = false; n = 0; Z().clear(); S.rooms.leave(); G.events.emit('pre', { stage: 'doors', session: 0 }); f?.(); }
