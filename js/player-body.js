@@ -23,6 +23,8 @@ export function createBody(G, P) {
   function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
   /** A stylist's colors on your own clothes and sleeves, or null for the uniform again. */
   B.paint = l => { B.body?.paint?.(l); P.hands.look(A.looks, l); };
+  /** Clothes of your own for one evening (a whole uniform, see uniform.js), or null for the uniform again. */
+  B.wear = w => { B.body?.wear?.(w); P.hands.look(A.looks, w); };
   // What combat sees as actor.body: only marks, never hit tests or poses.
   const face = { get root() { return B.body?.root; }, wound(part, kind, sev, point, dir) { const b = B.body; if (!b || !(sev > .03) || /^(arm|hand|head|neck)/.test(part)) return null; const L = A.health.wounds, src = L[L.length - 1]; const w = b.wound(part, kind, sev, B.shown ? point : null, dir); if (w && src?.part === part && src.kind === kind) { w.src = src; if (src.stuck && src.stuck.kind !== 'stone') stick(w, dir, src.stuck.kind); const c = b.u.uW.value[w.i]; c.z = b.S.slim(c.y, c.z); w.rest.z = c.z; } return w; } };
   // An arrow or dart that has just gone in stays there until the wound is dressed.
@@ -73,7 +75,7 @@ export function createBody(G, P) {
     if (first) hipYaw = P.torsoYaw; const off = wrap(P.torsoYaw - hipYaw); if (speed > .35 || !P.onGround) hipYaw += off * Math.min(1, dt * 7); else { if (Math.abs(off) > .62) turn = true; if (Math.abs(off) < .06) turn = false; if (turn) hipYaw += off * Math.min(1, dt * 5.5); if (Math.abs(off) > 1.1) hipYaw += off - Math.sign(off) * 1.1; }
     // ---- frame: chest yaw, at floor height under the eyes ----
     eye.copy(A.eye); root.set(eye.x, P.pos.y, eye.z); hq.setFromAxisAngle(Y, P.torsoYaw); inv.copy(hq).invert(); const el = rooted(eye, V0), tall = eye.y - P.pos.y; if ((floorT -= dt) < 0 || first) { floorT = .12; const g = ground(eye.x, P.pos.y + .1, eye.z); floor = g === null ? -99 : (g - P.pos.y) / scale; }
-    const over = (eye.y - (P.pos.y + (floor > -90 ? floor * scale : 0))) / P.height, still = speed < .35 && P.mode !== 'swim' && P.mode !== 'climb', lie = still && over < .37 ? 1 : 0, sit = !lie && still && (A.sleeping || over < .50) ? 1 : 0, mode = lie ? 'lie' : sit ? 'sit' : P.mode === 'ground' ? 'ground' : P.mode;
+    const over = (eye.y - (P.pos.y + (floor > -90 ? floor * scale : 0))) / P.height, still = speed < .35 && P.mode !== 'swim' && P.mode !== 'climb', lie = still && over < .37 ? 1 : 0, sit = !lie && still && (A.sleeping || P.seated && !M.sit.busy || over < .50) ? 1 : 0, mode = lie ? 'lie' : sit ? 'sit' : P.mode === 'ground' ? 'ground' : P.mode;
     low += (lie - low) * (first ? 1 : Math.min(1, dt * 5)); wade += ((P.mode === 'swim' ? ss(.2, .75, Math.hypot(M.vel.x, M.vel.z)) : 0) - wade) * Math.min(1, dt * 2.5); gw += ((mode === 'ground' ? 1 : 0) - gw) * (first ? 1 : Math.min(1, dt * (mode === 'ground' ? 8 : 6)));
     // neck: hangs behind and below the eyes, and swings with a real nod
     const xr = G.input.xr, pitch = Math.asin(cl(P.lookDir.y, -1, 1)) * (xr ? .5 : 0), co = Math.cos(pitch), si = Math.sin(pitch), ny = J[I.neck].y - S.O[1], nz = J[I.neck].z - S.O[2] + .092 * S.hs + .060; neck.set(0, Math.min(-.095, ny * co - nz * si), Math.max(.13, ny * si + nz * co)); if (low > .001) { t.set(0, Math.max(Math.max(floor, -9) + .085 - el.y, -.26), -.17); neck.lerp(t, low); } neck.add(el);

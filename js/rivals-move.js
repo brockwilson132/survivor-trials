@@ -24,18 +24,19 @@ export function createMove(G, R, X) {
   V.speed = (r, gait) => { const f = r.fx, st = r.vitals.stamina ?? 1; let s = GAIT[gait] * (.9 + .22 * r.skill.stamina) * (f?.speed ?? 1); if (s > 2 && st < .22) s = 1.4 + s * .25; if (r.tangled > 0) s *= .12; if (r.age > 50) s *= .93; return s; };
   /** One frame of motion. near: collide and stand on real ground. */
   V.step = (r, dt, near) => {
-    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger') { r.vel.set(0, 0, 0); r.exertion = .4; V.stand(r, dt, near); return; }
+    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger' || r.flinch > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; V.stand(r, dt, near); return; }
     let tx, tz, ty = null, sp, rung = false, q;
     if (m.direct) { tx = m.sx; tz = m.sz; sp = m.sv * (r.fx?.speed ?? 1) * (r.tangled > 0 ? .15 : 1); if ((r.vitals.stamina ?? 1) < .15) sp *= .7; }
     else { if (!m.path || !m.hasDest) { r.vel.set(0, 0, 0); r.exertion = m.act ? .3 : .05; V.stand(r, dt, near); return; }
       q = m.path[m.pi]; const last = m.pi >= m.path.length - 1, dh = Math.hypot(q.x - p.x, q.z - p.z), dv = Math.abs(q.y - p.y);
       if (dh < (last ? Math.max(.4, m.near) : .55) && (dv < 1 || r.swimming)) { if (last) { if (!r.swimming && dv > .3) { const g = X.ground(p.x, q.y + .2, p.z); if (g !== null && Math.abs(g - q.y) < .7) p.y = m.gy = g; } m.arrived = true; m.hasDest = false; m.path = null; r.vel.set(0, 0, 0); m.gait = 'still'; return; } m.pi++; q = m.path[m.pi]; m.prog = 1e9; m.progT = R.now; }
       tx = q.x; tz = q.z; ty = q.y; rung = q.kind === 'climb'; sp = V.speed(r, m.gait); }
+    if (R.now - (r.flinchAt ?? -9) < 2.5) sp *= .5; // nobody runs at once from a blow
     d.set(tx - p.x, 0, tz - p.z); const h = d.length(), dy = ty === null ? 0 : ty - p.y, dep = X.depth(p.x, p.y, p.z);
     // up a trunk, down a ladder
     if (ty !== null && (rung && Math.abs(dy) > .35 || Math.abs(dy) > .9 && Math.abs(dy) > h * 1.15) && !(dep > 1.1 && dy < 0)) {
       r.climbing = true; m.hang = R.now; r.swimming = false; if (m.trunk?.[0] !== q) m.trunk = [q, m.path[m.pi - 1] || q]; let cs = (dy > 0 ? .55 + 1.15 * r.skill.climb : 1.1 + 1.1 * r.skill.climb) * (r.fx?.speed ?? 1) * (.6 + .4 * Math.min(r.fx?.grip?.left ?? 1, r.fx?.grip?.right ?? 1)) * ((r.vitals.stamina ?? 1) < .08 ? .4 : 1) * (m.gait === 'run' ? 1.15 : 1); cs = Math.max(cs, dy > 0 ? .35 : .6); // hurt and spent, still a hand at a time
-      const L = Math.hypot(h, dy), k = Math.min(1, cs * dt / L); p.x += d.x * k; p.z += d.z * k; p.y += dy * k; r.vel.set(0, Math.sign(dy) * cs, 0); r.exertion = .75 - r.skill.climb * .5; cost(r, dt * .03 * (1.05 - r.skill.climb)); if (h > .15) V.face(r, d.x, d.z, dt); progress(r, L); return; }
+      const L = Math.hypot(h, dy), k = Math.min(1, Math.max(cs, .24) /* the weakest still get there, hand over hand */ * dt / L); p.x += d.x * k; p.z += d.z * k; p.y += dy * k; r.vel.set(0, Math.sign(dy) * cs, 0); r.exertion = .75 - r.skill.climb * .5; cost(r, dt * .03 * (1.05 - r.skill.climb)); if (h > .15) V.face(r, d.x, d.z, dt); progress(r, L); return; }
     r.climbing = false;
     if (h > .001) d.multiplyScalar(1 / h);
     let y = p.y;
@@ -45,12 +46,14 @@ export function createMove(G, R, X) {
       const srf = p.y + dep; y = srf - 1.32; const f = X.flow(p.x, p.z); if (f) { p.x += (f.x || 0) * dt * .35 * (1 - sw * .6); p.z += (f.z || f.y || 0) * dt * .35 * (1 - sw * .6); }
       sp = Math.max(sp, G.match?.closing ? .75 : .32); const tired = st < .03 || r.weak?.kind === 'swim' || r.fx?.crawl; r.breath = cl((r.breath ?? 1) + (tired ? -dt / (G.match?.closing ? 160 : r.weak?.kind === 'smoke' ? 24 : 42) : dt / 8)); if (r.breath < .5 && rnd() < dt * .25) R.say(r, 'drown'); if (r.breath <= 0) { X.kill(r, 'drown', null); return; } }
     else { if (bed > p.y) p.y = bed; r.swimming = false; r.breath = Math.min(1, (r.breath ?? 1) + dt / 4); if (dep > .25) sp *= 1 - Math.min(.55, dep * .5) * (1 - r.skill.swim * .5); r.exertion = sp > 3.4 ? .95 : sp > 2.2 ? .6 : sp > .3 ? .28 : .05; if (sp > 2.2) cost(r, dt * (sp > 3.4 ? .042 : .012)); }
+    // Weight, for those close enough to see: speed builds and drops at a human rate, and a sharp corner is taken slower.
+    if (near && !r.swimming && !(past.get(r) > R.now)) { const was = Math.hypot(r.vel.x, r.vel.z), a = m.direct ? 16 : 6; if (!m.direct) { const fw = -(Math.sin(r.yaw) * d.x + Math.cos(r.yaw) * d.z); if (!m.lookAt) sp *= .75 + .25 * cl((fw + .2) / 1); if (m.pi >= m.path.length - 1) sp = Math.min(sp, Math.sqrt(1 + 9 * Math.max(0, h - Math.max(.4, m.near)))); } sp = Math.min(sp, was + a * dt + .04); }
     let go = Math.min(h, sp * dt); if (m.direct && !r.swimming && dep < .3 && go > .001) { // close work near an edge: nobody steps off a deck by choice
       if (!footing(p, d.x, d.z)) { if (m.fight) m.fight.side *= -1; if (footing(p, -d.z, d.x)) d.set(-d.z, 0, d.x); else if (footing(p, d.z, -d.x)) d.set(d.z, 0, -d.x); else go = 0; } } d.multiplyScalar(go); p.x += d.x; p.z += d.z; const lim = X.half; p.x = cl(p.x, -lim, lim); p.z = cl(p.z, -119, lim);
     if (r.swimming) p.y += (y - p.y) * Math.min(1, dt * 4);
-    else if (near) { X.collide(p); const g = foot(p, ty); if (g !== null && g > p.y - 1.4) { p.y += (g - p.y) * Math.min(1, dt * 14); r.fall = 0; } else if (g !== null) fall(r, g, dt); else if (ty !== null) p.y += dy * Math.min(1, go / Math.max(.2, h)); }
+    else if (near) { if (!(past.get(r) > R.now)) X.collide(p); const g = foot(p, ty); if (g !== null && g > p.y - 1.4) { p.y += (g - p.y) * Math.min(1, dt * 14); r.fall = 0; } else if (g !== null) fall(r, g, dt); else if (ty !== null) p.y += dy * Math.min(1, go / Math.max(.2, h)); }
     else { if ((m.gT -= dt) < 0 || m.direct) { m.gT = .35 + rnd() * .2; const g = foot(p, ty); m.gy = g === null ? p.y : g; } if (ty !== null && Math.abs(m.gy - p.y) > 1.6) p.y += dy * Math.min(1, go / Math.max(.2, h)); else if (m.gy < p.y - 2.5) fall(r, m.gy, dt); else p.y += (m.gy - p.y) * Math.min(1, dt * 6); }
-    if (dt > 0) r.vel.set(d.x / dt, 0, d.z / dt); if (go > .001 && !m.lookAt) V.face(r, d.x, d.z, dt);
+    if (dt > 0) r.vel.set(d.x / dt, 0, d.z / dt); if (go > .001 && !m.lookAt) V.face(r, d.x, d.z, dt, near ? 6.5 : 0);
     if (!m.direct) progress(r, h + Math.abs(dy)); else m.progT = R.now;
     if (sp > .2) steps(r, sp, dt, near); };
   const footing = (p, x, z) => { const g = X.ground(p.x + x * .45, p.y + .3, p.z + z * .45); return g !== null && g > p.y - 1.7; };
@@ -62,11 +65,12 @@ export function createMove(G, R, X) {
   V.stand = (r, dt, near) => { const m = r.mind; if (r.climbing) { if (m.held) { m.hang = R.now; return; } if (R.now - (m.hang || 0) < 3) return; const g = X.ground(r.pos.x, r.pos.y + .1, r.pos.z), low = Math.max(g ?? X.height(r.pos.x, r.pos.z), X.level() - 1.3); if (r.pos.y - low < .15) r.climbing = false; else r.pos.y -= Math.min(r.pos.y - low, dt * .9); return; } if ((m.gT -= dt) < 0 || r.falling || near && m.gT > .3) { m.gT = near ? .15 : .7 + rnd() * .3; const dw = Math.max(0, X.depth(r.pos.x, r.pos.y, r.pos.z)), g = X.ground(r.pos.x, r.pos.y + (dw > 1.1 ? dw - .58 : .4 + dw), r.pos.z); m.gy = g === null ? Math.max(r.pos.y, X.height(r.pos.x, r.pos.z)) : g; if (dw > 0 && m.gy > r.pos.y + .5) r.pos.y = Math.min(m.gy, r.pos.y + dw); r.swimming = dw > 0 && r.pos.y + dw - m.gy > 1.15; }
     if (r.swimming) { const s = r.pos.y + X.depth(r.pos.x, r.pos.y, r.pos.z) - 1.32; r.pos.y += (s - r.pos.y) * Math.min(1, dt * 3); const sw = r.weak?.kind === 'swim' ? 0 : r.skill.swim; if (R.surging) V.cost(r, dt * .02 * (1.1 - sw)); if (!G.match?.closing && ((r.vitals.stamina ?? 1) < .03 || r.weak?.kind === 'swim' || r.fx?.crawl)) { r.breath = cl((r.breath ?? 1) - dt / 24); if (r.breath <= 0) X.kill(r, 'drown', null); } else r.breath = r.breath; }
     else if (m.gy < r.pos.y - 1.4) fall(r, m.gy, dt); else r.pos.y += (m.gy - r.pos.y) * Math.min(1, dt * 8); };
+  const past = new WeakMap(); /* until when somebody may squeeze by */
   const progress = (r, left) => { const m = r.mind; if (left < m.prog - .25) { m.prog = left; m.progT = R.now; m.jam = 0; } else if (R.now - m.progT > (r.climbing || r.swimming ? 5 : 2.6)) { m.progT = R.now; m.prog = 1e9; m.jam = (m.jam || 0) + 1; V.stuck++;
-      if (m.jam === 1) { r.pos.x += (rnd() - .5) * .8; r.pos.z += (rnd() - .5) * .8; if (!m.queued) { m.queued = true; queue.push(r); } }
+      past.set(r, R.now + 1.6); /* squeeze past whatever corner holds them */ if (m.jam === 1) { r.pos.x += (rnd() - .5) * .8; r.pos.z += (rnd() - .5) * .8; if (!m.queued) { m.queued = true; queue.push(r); } }
       else if (m.jam === 2) m.goalUntil = 0, V.stop(r), m.failed = true;
       else if (m.path && (!R.player || R.player.pos.distanceToSquared(r.pos) > 1600)) { const q = m.path[m.pi]; r.pos.copy(q); V.warps++; m.jam = 0; } else m.jam = 0; } };
-  V.face = (r, x, z, dt) => { const want = Math.atan2(-x, -z); let a = want - r.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); r.yaw += a * Math.min(1, dt * 7); };
+  V.face = (r, x, z, dt, most = 0) => { const want = Math.atan2(-x, -z); let a = want - r.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); a *= Math.min(1, dt * 7); r.yaw += most ? Math.max(-most * dt, Math.min(most * dt, a)) : a; };
   // footfalls make noise and leave a trail that others can really follow
   const steps = (r, sp, dt, near) => { const m = r.mind; m.stepD += sp * dt; if (m.stepD > (near ? .78 : 2.4)) { m.stepD = 0; const quiet = r.skill.stealth; const loud = (sp > 3.4 ? .42 : sp > 2.2 ? .24 : sp > 1.2 ? .12 : .045) * (1.15 - quiet * .75); if (near) { if (!r.swimming) G.events.emit('step', { actor: r, surface: X.depth(r.pos.x, r.pos.y, r.pos.z) > .05 ? 'water' : X.cold() ? r.pos.y < .2 ? 'ice' : 'snow' : 'leaf' }); } R.stepNoise(r, loud); }
     if (r.pos.distanceToSquared(m.lastPrint) > 16) { m.lastPrint.copy(r.pos); if (!r.swimming && !r.climbing) R.trail.add(r, (r.health.bleeding || 0) > .0008 ? 1 : 0); } };

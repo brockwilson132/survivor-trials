@@ -30,6 +30,14 @@ It never throws; `o` is `{ ok, text, value, why, ms, usd, tokens }`. `keep` (0 t
 - `line.ask` takes `read`, which turns the text into something usable or null. Three bad answers or failures in a row and that model rests for 1, 2, 4 ... up to 15 minutes.
 - Whole matches in a real browser with every system: `tools/minds-page.mjs [seed=] [mode=ok|off|junk|down|slow] [arena=frost]`. AI minds add nothing measurable to a frame.
 
+## Limits, fear and the days before the doors
+- **Sharing out the free use** (`ahead()` and `count()` in `js/minds.js`, `line.spare(keep)`): the match's share is 350 decisions (750 for a long one), or what is left today if that is less. Ahead of the clock, people think less often of their own accord; far ahead, only the ones near the player do. OpenRouter alone (50 a day) now lasts a whole match. When only the kept part is left, or nothing, the wrist says so once, for ten seconds of looking.
+- **Fear:** `h.scare` holds the reasons (threatened, hurt, betrayed, saw or heard of a killing), and the note gives them beside the name, with "YOU ARE AFRAID OF THEM" for somebody the player threatened. What a real model makes of it is untested.
+- **Before the doors:** `js/minds-before.js`, only during training and backstage, one question every 6 seconds. Friends made there are allies when the doors open, in groups of up to four. Six such pairs did not change how long a match lasts (6 matches each way, 34 to 38 minutes).
+- **Without AI:** `js/voice-own.js` has everybody's own answers about growing up and being alone. Test: `tools/voice-own.mjs`.
+- **People who stood still in "eat":** they searched the same empty patch again and again. They now remember for five minutes where there was nothing.
+- Tests: `tools/minds-before.mjs [folder]`, and `pacts=6` in `tools/minds-sim.mjs`.
+
 ## Keys from a computer to the headset
 **First way (js/minds-pair.js):** the headset shows a 12-sign code, the player types it on the computer, the keys arrive. The two browsers meet at `https://ntfy.sh/st-<40 hex>`: the headset listens with EventSource (`/sse`), the computer POSTs until the headset answers.
 - Why ntfy.sh: no account, any web page may use it (CORS `*`), plain fetch and EventSource, so no library; `X-Cache: no` keeps nothing and `X-Firebase: no` stops it going on to Google. Limits: 4,096 bytes a message (ours are under 1,000), 250 messages a day and 60 requests at once for one address (a try uses at most about 65 in ten minutes). Its terms allow use without an account. It logs addresses and topic names.
