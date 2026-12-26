@@ -1,7 +1,9 @@
 # Survivor Trials: design and code contract
 
-## The game (original; keep it that way)
-A modern televised survival contest in a flooded old-growth forest below a failing dam. Twenty adults enter alone and empty-handed. One leaves. A match lasts 30 to 45 minutes.
+## The game
+It should feel as close to the Hunger Games as it can: hungry, hunted, watched, unsure who to trust. The names, places and characters are the game's own. It is a private game for one player.
+
+A modern televised survival contest in a flooded old-growth forest below a failing dam. Twenty adults enter alone and empty-handed. One leaves. A short match lasts 30 to 45 minutes; a long one runs over 3 to 5 days and nights, with saving between sessions.
 
 - 20 contestants including the player, ten men and ten women, all aged 22 to 60. No children anywhere. They are strangers defined by their work, in five skill areas of four. Areas are occupations, not places or teams, and nobody is paired.
   - Fight (steady when hurt): wrestler, fencer, soldier, butcher
@@ -27,10 +29,7 @@ Sponsors: outdoor brand (climbing, shelter -> rope, layers, filter), betting com
 Rival dealings: alliance, betrayal, trade, surrender and mercy, lies, decoy camps, theft, debts, luring others together.
 Animals are real ones only: boar, wolves, snakes, leeches.
 Weapons: recurve and compound bow, throwing knives, combat knife, machete, sword, spear, trident, hatchet, felling axe, sickle, mace, weighted net, slingshot, blowgun, improvised stake, rock, garrote wire, paddle. Heavy ones lag behind the hand.
-Violence is graphic, realistic and has weight: bleeding, failing limbs, limping, crawling, panic, begging, blood on skin, blades, ground and water. Bodies stay. No sexual content, no torture mechanics. Every match is fresh; only records are saved.
-
-### Originality (hard rule)
-Own names, people, places, objects, look, sound and text. Do not use, rename or allude to any existing franchise. Specifically none of: regions sending a man and a woman, lottery selection, a ruling city, ring of pedestals, central horn or pile, parachute gifts, death cannon, sky portraits, bird emblems or salutes, mutant beasts or wasps, poison-berry ending, flaming outfits, a braided archer heroine, or any existing character, map, logo, music or quote. No downloaded assets.
+Violence is graphic, realistic and has weight: bleeding, failing limbs, limping, crawling, panic, begging, blood on skin, blades, ground and water. Bodies stay. No sexual content, no torture mechanics. Every match is fresh. Records are kept, and a match in progress can be saved.
 
 ### Pre-match
 - **Trial**: called alone and out of order into the turbine hall. Five producers sit behind dirty glass; practice gear and loose objects lie about (hook on a chain, hanging sack, valve, water tank, scrap). No instructions, no marks. Leave by walking out; at 150 s the lights go. The only feedback is what the people upstairs do and half-heard murmurs.
@@ -44,6 +43,7 @@ Own names, people, places, objects, look, sound and text. Do not use, rename or 
 - Quest 3 browser at 72 Hz. Whole scene: 160 draw calls, 400k triangles, 4 ms JS per frame. No post-processing, no per-frame allocation in hot paths, instancing and merging everywhere. One directional light with one rarely refreshed 1024 shadow map, one hemisphere light, at most 3 point lights.
 - Room-scale, full physical movement: real steps, crouch and dodge, hand-over-hand climbing, arm-stroke swimming, stick walking for distance. Nothing essential needs more than 2 x 2 m. Keep posture and comfort behind `G.settings` so standing, seated and stick modes can follow.
 - Metres, y up, -z forward. Map 260 m square centred on 0,0. Dam along the north edge (z = -120), spillway z -115 to -70. Base water y = 0.
+- Models, textures and sounds are made in code.
 - `js/<name>.js` exports `create(G)` returning optional `init()` (async), `reset(seed)`, `update(dt)`, `always`. `reset` restores a fresh match without leaks.
 - Edit only files you own. Guard other systems with `?.`; never crash if absent. Prefix extra files with your system name.
 - Match-shaping randomness uses `G.rng()`, cosmetic uses Math.random.
@@ -71,8 +71,32 @@ Own names, people, places, objects, look, sound and text. Do not use, rename or 
 **audio** `unlock(), play(name,{pos,gain,rate}), loop(name,{pos})` -> handle, `music(mood)`. Unknown names ignored.
 **ui** `toast(text), wrist, menu`.
 
+## Day clock and match length
+`js/days.js`, as `G.days`. The numbers for both kinds of match live there and nowhere else; `G.match.PLAN` is filled from it at each reset. All times are seconds of `G.match.clock`.
+- `M.start({ mode: 'short'|'long', days: 3|4|5 })`; without them `G.settings.mode` and `G.settings.days`, then short.
+- Ask: `long`, `count` (days in this match), `day` (from 1, turns at midnight), `hour` (0..24), `phase` ('dawn'|'day'|'dusk'|'night'), `night`, `untilNight`, `untilDawn`, `left` (to the hard end), `progress` 0..1.
+- `at(day, hour)` gives the match clock at that moment of a long match. `pick(short, long)` returns the value for this kind of match: use it for any number that must differ, so the short match keeps its balance.
+- Long match: 100 s to the hour (`HOUR`), 40 min to the day (`DAY`), doors open at 11:00 on day 1, end at 13:00 on the last day. That is 83, 123 or 163 minutes.
+- Do not write match times as bare seconds. Take them from `PLAN`, `at`, `left` or `progress`.
+
+## Saving
+`js/save.js`, as `G.save`. Each system keeps its own part and reads only that:
+```js
+G.save?.register('hunger', { version: 1, save(io) { return { ate: 3, from: io.ref(actor) }; }, load(data, io, version) { } });
+```
+- Register once, inside `create`. A name can be used once; a system may register several parts. Raise `version` when the data changes shape and handle the old one in `load`.
+- `save` returns plain data. Infinity is fine; no Map, Set, Vector3, functions or objects of the game. It must not change anything or call `G.rng`.
+- `load` runs after `G.reset(seed)` in the same forest, so put back only what differs from a fresh match. `match-start` is not sent again. Order: match, water, weather, world, items, then the order of creation.
+- People: `io.ref(actor)` gives a stable id ('player' or the roster id), `io.actor(id)` finds them; `io.refs`, `io.actors` for lists. Never store `ix` or a place in a list.
+- Items: `io.uid(item)` and `io.item(uid)`. Every item is already lying in the world when `load` runs; whoever held it takes it back.
+- Places: `io.v(vec)`, `io.to(vec, data)`, `io.q(quat)`. `io.take(object, ['a', 'b'])` copies plain fields.
+- Timers: `G.time`, `G.match.clock` and `G.rivals.now` return exactly as they were, so stored absolute times stay right. Never store `Date.now()` or `performance.now()`.
+- Paths, targets being walked to, open cards and sounds are not saved. People think again after a load.
+- The random generator's state is saved and put back last. `G.seed.now()` reads it.
+- `G.save.write()`, `resume()`, `info()` (for the menu), `clear()`, `can`, and `capture()`/`apply(d)` for tests.
+
 ## Events
-`start, leave, phase {phase}, match-start, match-end {result}, siren {surge}, surge {surge, level}, hit {target, by, part, kind, amount, point}, parry {point}, death {actor, by, cause}, noise {pos, loudness, by}, craft {id}, pickup {item, actor}, wound {actor, wound}, treat {actor, by}, step {actor, surface}, ally {a, b}, betray {a, b}, yield {actor, to}, drum {drum, actor}, odds {actor}, toast {text}, pre {stage}, sheet {order}, pact {a, b, plan}, vow|vow-kept|vow-broken {actor, vow}, threat {from, to, answer:'hunt'|'avoid'}, trust {rival, value, delta, why}, favour {actor, delta, value, why}, exposed {by, claim}`.
+`start, leave, phase {phase}, match-start, match-end {result}, siren {surge}, surge {surge, level}, hit {target, by, part, kind, amount, point}, parry {point}, death {actor, by, cause}, noise {pos, loudness, by}, craft {id}, pickup {item, actor}, wound {actor, wound}, treat {actor, by}, step {actor, surface}, ally {a, b}, betray {a, b}, yield {actor, to}, drum {drum, actor}, odds {actor}, toast {text}, time {phase, day, hour}, nightfall {day, hour}, dawn {day, hour}, saved {size}, loaded {day}, pre {stage}, sheet {order}, pact {a, b, plan}, vow|vow-kept|vow-broken {actor, vow}, threat {from, to, answer:'hunt'|'avoid'}, trust {rival, value, delta, why}, favour {actor, delta, value, why}, exposed {by, claim}`.
 
 ## Testing
-From the repo root: `node tools/shot.mjs "seed=3&only=world,water" shots/x.jpg "<js with G in scope>"`. No GPU: step logic with `G.step(1/30)` and draw once. Read your screenshots at eye height and fix what looks wrong. Two CPU cores are shared: one browser at a time, no idle loops. Test scripts go in `tools/`, prefixed with your system name. Do not run git; the lead commits.
+From the repo root: `node tools/shot.mjs "seed=3&only=world,water" shots/x.jpg "<js with G in scope>"`. No GPU: step logic with `G.step(1/30)` and draw once. Read your screenshots at eye height and fix what looks wrong. `node tools/days-test.mjs` checks the clock and saving without a browser. One browser at a time, no idle loops. Test scripts go in `tools/`, prefixed with your system name. Do not run git; the lead commits.

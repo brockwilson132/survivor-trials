@@ -52,5 +52,10 @@ export function create(G) {
         if (st === 'falling') { const l = W?.at?.(p.x, p.z) ?? lv ?? -99, wet = p.y < l; it.vy = (it.vy || 0) - 9.8 * dt * (wet ? (it.def.dens > 1 ? .25 : 0) : 1); if (wet) { if (!it.wet) { it.wet = true; W?.splash?.(p, Math.min(1, it.def.mass * .4)); it.vy *= .3; } if (it.def.dens < 1) { it.state = 'float'; it.ph = Math.random() * 6; it.yaw = Math.random() * 6; continue; } it.vy = Math.max(it.vy, -1.1); } const g = floor(p.x, p.y + .2, p.z) + lie(it.def).up + .002; p.x += (it.vx || 0) * dt; p.z += (it.vz || 0) * dt; p.y += it.vy * dt; if (p.y <= g) { p.y = g; if (it.vy < -1.6) { G.audio?.play?.('item_drop', { pos: p, gain: Math.min(.6, it.def.mass * .5 + .1) }); it.vy *= -.22; it.vx = (it.vx || 0) * .5; it.vz = (it.vz || 0) * .5; } else { it.state = 'ground'; it.wet = false; rest(it); } } it.pos.copy(p); show(it, true); } }
       if (lamp) { lamp.mesh.updateWorldMatrix(true, false); spot.position.set(0, 0, -.09).applyMatrix4(lamp.mesh.matrixWorld); spot.target.position.set(0, 0, -4).applyMatrix4(lamp.mesh.matrixWorld); spot.intensity = 26; } else spot.intensity = 0; },
   };
+  // Every loose or carried thing with its plain fields (n, water, blood, lit...). Whoever holds one picks it up again in its own load, with io.item(uid).
+  const LIVE = new Set(['uid', 'id', 'slot', 'vis', 'gone', '_d', 'state', 'holder']);
+  G.save?.register('items', { version: 1,
+    save: io => [...all].map(it => { const x = {}; for (const k in it) if (!LIVE.has(k) && it[k] !== null && ['number', 'string', 'boolean'].includes(typeof it[k])) x[k] = it[k]; it.mesh.getWorldPosition(a); it.mesh.getWorldQuaternion(q); return [it.uid, it.id, io.v(a), io.q(q), it.state === 'float' || it.state === 'falling' ? it.state : 'ground', x]; }),
+    load(d, io) { for (const [u, id, p, r, st, x] of d) { const it = api.spawn(id, a.set(p[0], p[1], p[2]), q.set(r[0], r[1], r[2], r[3]).normalize()); if (!it) continue; Object.assign(it, x); it.state = st; if (st === 'ground') it.floor ??= p[1]; if (it.blood) { const b = it.blood; it.blood = 0; api.stain(it, b); } if (it.on) api.toggle(it, true); io.items.set(u, it); } } });
   return api;
 }
