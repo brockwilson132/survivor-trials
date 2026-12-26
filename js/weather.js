@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { FOG, FOG_GLSL, U } from './world-mat.js';
 import { KEYS } from './look-light.js';
+const SKY = [...KEYS, [1.15, ...KEYS[0].slice(1)]]; // a morning that runs on into the next day
 const V = THREE.Vector3, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 // t, sun elevation, sun azimuth, sun rgb+power, sky rgb, ground rgb, hemi power, fog rgb (display), fog density, mist, zenith rgb (display), glow rgb, glow strength, rain, wind, cold, dark
 export function create(G) {
@@ -22,13 +23,13 @@ export function create(G) {
   // One bolt, rebuilt per strike
   const BN = 34, bp = new Float32Array(BN * 4 * 3), bg = new THREE.BufferGeometry(), bi = []; for (let i = 0; i < BN; i++) bi.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bg.setIndex(bi); const bolt = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0xdfe8ff, fog: false, toneMapped: false, side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); bolt.frustumCulled = false; bolt.visible = false; bolt.renderOrder = 8; group.add(bolt);
   let next = 8, ft = 9, manual = -1, lastShadow = 0, shT = 0, wet = 0, boltT = 0, wasHall = null;
-  const sample = t => { let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] < t) i++; const a = KEYS[i], b = KEYS[i + 1], k = cl((t - a[0]) / (b[0] - a[0])), s = k * k * (3 - 2 * k); for (let j = 0; j < 30; j++) { let d = b[j] - a[j]; if (j === 2) d = ((d + 540) % 360) - 180; K[j] = a[j] + d * s; } };
+  const sample = t => { let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < t) i++; const a = SKY[i], b = SKY[i + 1], k = cl((t - a[0]) / (b[0] - a[0])), s = k * k * (3 - 2 * k); for (let j = 0; j < 30; j++) { let d = b[j] - a[j]; if (j === 2) d = ((d + 540) % 360) - 180; K[j] = a[j] + d * s; } };
   const W = { clock: 0, length: 2280, auto: true, rain: 0, fog: .3, wind: .2, dark: 0, cold: .2, wet: 0, sun, hemi, dir, flash: 0,
-    get phase() { const c = W.clock; return c < .34 ? 'day' : c < .5 ? 'dusk' : c < .85 ? 'night' : 'dawn'; },
+    get phase() { const c = W.clock; return c > 1 || c < .34 ? 'day' : c < .5 ? 'dusk' : c < .85 ? 'night' : 'dawn'; },
     lightning(pos) { const p = pos ? tmp.copy(pos) : tmp.set(eye.x + (Math.random() - .5) * 240, 0, eye.z + 60 * Math.sign(Math.random() - .5) + (Math.random() - .5) * 120), d = p.distanceTo(eye); ft = 0; W.power = pos ? 1.5 : cl(1.3 - d / 260, .4, 1); boltT = .22; bolt.visible = true; let x = p.x + (Math.random() - .5) * 30, y = 110, z = p.z + (Math.random() - .5) * 30, n = 0; const main = 20; let bx = 0, by = 0, bz = 0; for (let i = 0; i < BN; i++) { if (i === main) { x = bx; y = by; z = bz; } const br = i >= main, k = br ? (i - main) / (BN - main) : i / main; let nx, ny, nz; if (!br) { const e = (i + 1) / main; ny = 110 + (p.y - 110) * e; nx = x + (p.x - x) / (main - i) + (Math.random() - .5) * 7 * (i < main - 1 ? 1 : 0); nz = z + (p.z - z) / (main - i) + (Math.random() - .5) * 7 * (i < main - 1 ? 1 : 0); if (i === 8) { bx = nx; by = ny; bz = nz; } } else { nx = x + 2.5 + Math.random() * 3; ny = y - 2.5; nz = z + (Math.random() - .5) * 5; } const w = (br ? .35 : .9) * (1 - k * .5) * (.5 + d / 130), sx = -(z - eye.z), sz = x - eye.x, l = Math.hypot(sx, sz) || 1; const ux = sx / l * w, uz = sz / l * w; bp.set([x - ux, y, z - uz, x + ux, y, z + uz, nx + ux, ny, nz + uz, nx - ux, ny, nz - uz], n * 12); n++; x = nx; y = ny; z = nz; } bg.attributes.position.needsUpdate = true; G.audio?.play?.('thunder', { pos: p.clone(), gain: W.power, delay: d / 340 }); G.events.emit('lightning', { pos: p.clone(), struck: !!pos }); if (pos) { G.fx?.spark?.(p.clone()); G.events.emit('noise', { pos: p.clone(), loudness: 1, by: null }); } },
     reset() { W.clock = 0; wet = 0; next = 8 + Math.random() * 8; ft = 9; boltT = 0; bolt.visible = false; at.x = 1e9; wasHall = null; W.update(0); },
     update(dt) {
-      time.value += dt; eye.setFromMatrixPosition(G.camera.matrixWorld); const hall = G.rig.position.x > 500, under = !!G.water?.under && !hall; /* three hides only on a strict false */ if (W.auto && G.state === 'play') W.clock = cl(W.clock + dt / (G.match?.length || W.length)); sample(cl(W.clock));
+      time.value += dt; eye.setFromMatrixPosition(G.camera.matrixWorld); const hall = G.rig.position.x > 500, under = !!G.water?.under && !hall; /* three hides only on a strict false */ if (W.auto && G.state === 'play') W.clock = G.days ? G.days.sky() : cl(W.clock + dt / (G.match?.length || W.length)); sample(cl(W.clock, 0, 1.15));
       W.rain = K[26]; const gust = Math.sin(time.value * .37) * Math.sin(time.value * .13 + 1); W.wind = K[27] * (1 + gust * .35); W.cold = K[28]; W.dark = K[29]; W.fog = cl((K[14 + 3] - .009) / .008); wet += ((W.rain > .1 ? 1 : .16) - wet) * cl(dt * (W.rain > .1 ? .05 : .008)); if (dt === 0) wet = .16; W.wet = wet;
       if (hall) W.rain = 0; ft += dt; const fl = ft < .7 ? (Math.exp(-ft * 16) + .75 * Math.exp(-Math.abs(ft - .16) * 26) + .3 * Math.exp(-Math.abs(ft - .34) * 14)) * (W.power || 1) : 0; W.flash = fl; flash.value = fl; if (boltT > 0) { boltT -= dt; bolt.visible = boltT > 0 && !hall; } if (K[26] > .6 && !hall && G.state !== 'menu' && (next -= dt) < 0) { next = 7 + Math.random() * 15; W.lightning(); }
       const e = K[1] * .01745, a = K[2] * .01745; dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); U.env.value[1] = hall ? 0 : wet; U.env.value[3] = hall ? 0 : W.wind;
@@ -44,5 +45,6 @@ export function create(G) {
       // Shadow map only when the player or the sun has moved, or every few seconds
       shT += dt; const p = G.rig.position; if (Math.hypot(at.x - p.x, at.z - p.z) > 5 || Math.abs(at.y - p.y) > 5 || shown.dot(dir) < .9996 || dt === 0) { at.copy(p); shown.copy(dir); const s = 60 / 1024 * 8; sun.target.position.set(Math.round(p.x / s) * s, Math.round(p.y / s) * s, Math.round(p.z / s) * s); sun.position.copy(sun.target.position).addScaledVector(dir, 75); sun.target.updateMatrixWorld(); sun.updateMatrixWorld(); if (!under) R.shadowMap.needsUpdate = true; }
     } };
+  G.save?.register('weather', { version: 1, save: () => ({ wet, next }), load(d) { wet = d.wet; next = d.next; at.x = 1e9; } });
   return W;
 }

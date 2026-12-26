@@ -4,11 +4,11 @@ Start here before changing the game. `CONTRACT.md` holds the exact interfaces be
 
 ## Aim
 
-A match of 30 to 45 minutes in which every action is done with the hands, the other nineteen people are worth reading, and the water keeps forcing everyone upward and together. Skills make actions faster, quieter or steadier. They never lock an action.
+It should feel as close to the Hunger Games as it can, with the game's own names: hungry, hunted, watched, unsure who to trust. A match, short (30 to 45 minutes) or over several days, in which every action is done with the hands, the other nineteen people are worth reading, and the water keeps forcing everyone upward and together. Skills make actions faster, quieter or steadier. They never lock an action.
 
 ## Match
 
-`match.js` runs the phases. Times are in `PLAN`.
+`match.js` runs the phases. Times come from `days.js`, which holds a plan for a short match and one for 3 to 5 days. The table shows the short one.
 
 | Phase | Length | What happens |
 |---|---|---|
@@ -46,7 +46,7 @@ Rivals use the same health, vitals, items and damage as the player. They act on 
 
 ## Sponsors and drums
 
-Four invented sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting), Halvexa (medicine), Glasshour (streaming). They reward different behaviour during the match. Enough support pays for a sealed drum on a loud cable line, which anyone can hear, cut down, redirect or open first.
+Four sponsors in `show-sponsors.js`: Tarnfell (outdoor gear), Punterra (betting), Halvexa (medicine), Glasshour (streaming). They reward different behaviour during the match. Enough support pays for a sealed drum on a loud cable line, which anyone can hear, cut down, redirect or open first.
 
 ## World
 
@@ -81,7 +81,7 @@ A 260 m square, the same every match, defined as data in `world-layout.js`: dam 
 - Damage comes from the real speed, edge angle and travel of the weapon.
 - Nothing essential needs more than 2 x 2 m of floor.
 - Information sits on the wrist, the boards and the world, not on the edge of the view.
-- Nothing carries over between matches except records and settings.
+- Nothing carries over between matches except records and settings. A match in progress can be saved (`save.js`).
 
 ## Publishing and offline copy
 
