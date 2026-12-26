@@ -1,5 +1,5 @@
 {
- "version": "df02a28b48cded4f",
+ "version": "41d85f0cae22610b",
  "files": {
   "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
@@ -35,7 +35,7 @@
   "js/items-physics.js": "1bbd23501834ff27d209910aee30d7790b554a20da63a8b2ce6e37e2814a5f6e",
   "js/items-props.js": "93754439a7d6ec6f462949e8bbd68c3ba6d5e812f72131f37c0a21968c66e715",
   "js/items-react.js": "b0b2583dfec7849c8caa8d017f7dafe46647f3bc5bbdcee762a299ca003a5404",
-  "js/items-rooms.js": "ba6953e4e2efaae826962e728baa1ee5828d8d08021450185c145d6ff78c12e4",
+  "js/items-rooms.js": "d513eee23e6fb6dac2b1d4f8c100e144897141e487eb0bdb80f65426e2abff7c",
   "js/items.js": "eac9f351a081767fc8ca930a290827ae293b0d4d560853f8523ef38721904413",
   "js/look-bake.js": "dc20ef7970925d72f48f72637440fa151ee33e874ebbb5b859896693dc57a149",
   "js/look-cell.js": "adba467f8e142b2d8021faa68193777e2b51d85f5077f46d17708415b443933c",
@@ -140,7 +140,7 @@
   "js/world-build.js": "b68677e97308a4904d470bc2467e77313898c40765d7eec2d07f5c699ab81178",
   "js/world-geo.js": "f5a642a967ea4255d8519405b9a38f86cf11e2906186d3bb58790426508c8422",
   "js/world-grid.js": "4d4285d10321ea6f6c2155d7a8e2ce4f88105a1f3a13fa5c719ef635f8c0cdd0",
-  "js/world-hall.js": "a222832c0b10742c5e19b6ae7f69bbccf6936aff922f9f09e823330748d47ee0",
+  "js/world-hall.js": "9313e69ca8cf4a0c5c0f693ebc4c9cdde6b7e7f64eaec9de67b1529b4729fe6b",
   "js/world-layout.js": "a617e6de23be79eef811a63ca8f4bddfc9b2f79156d406623d454366fcc25051",
   "js/world-make.js": "68a48f354811b9514a3fa85be6870cca2acfae3b434be390d9d3ee484453f0e0",
   "js/world-mat.js": "504f5f31a9c08bfa499c1fe3e6a768e1df14a592fbd2d768084a643ae18b2bf2",
