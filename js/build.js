@@ -99,6 +99,8 @@ export function createBuild(G) {
     /** What the next go at a test would be worth if it went perfectly. */ worth(id, size = .1) { const n = Math.round(B.log.reduce((a, l) => a + (l.id === id && l.size === size ? l.q : 0), 0)); /* a bad try does not count against you */ return Math.min(size * AGAIN[Math.min(n, AGAIN.length - 1)], Math.max(0, TRAINED - B.gained(id)), 1 - (me()?.attributes?.[id] ?? 1)); },
     /** The player did a test: q 0 to 1. size is what a perfect first go gives. */
     train(id, q, size = .1, from = 'test') { const n = B.raise(me(), id, B.worth(id, size) * cl(q)); B.log.push({ id, q: r3(cl(q)), size, up: r3(n), from }); G.events.emit('trained', { attribute: id, quality: q, gain: n, from }); return n; },
+    /** How many steps a training station has given you (show-learn.js), and what its skills were before the first one. Kept in the log, so a saved match has them. */
+    steps: at => B.log.reduce((n, l) => n + (l.at === at), 0), before: at => B.log.find(l => l.at === at)?.was, learned(at, was) { Object.assign(B.log.at(-1), { at, was: { ...was } }); },
     /** Straight to the doors: an ordinary few days, spent on what you are already best at. */
     quick() { const a = me(); if (!a?.attributes) return; for (const id of [...IDS].sort((x, y) => a.attributes[y] - a.attributes[x]).slice(0, 3)) B.train(id, .6, .1, 'quick'); },
     /** The doors open: what this arena favours counts for more, in everybody. */

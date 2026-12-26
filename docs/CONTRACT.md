@@ -131,6 +131,8 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - Saved: the choices with the match itself (`own`), attributes, training and results in the part `build`.
 
 ### Quick tests
+`js/show-learn.js`, as `G.show.hall.learn`: what the six stations give. `work(station, q)` fills a bar; a full bar is a step (three a station), raises that station's skills at once, trains its attribute and says the effect in percent, worked out from the arena's own formulas (change one, change `LEARN`). Steps are kept in `G.build.log` (`at`, `was`), so they are saved: `G.build.steps(id)`. The first use in the arena says what training did. `hall.keeps(pos)`: in the hall a closing hand holds on to nothing except at the climbing station. Taking up a bow in the hall lends twelve arrows, taken back when the session ends. Check: `node tools/pre-learn.mjs [fire snare aid blade climb bow arena]`.
+
 `js/show-tests.js`, as `G.show.hall.tests`: six games of about twenty seconds, one for each attribute, open while people train. They need only a clear floor of about 2 x 3.5 m: `place({pos, yaw})`, feet on `pos`, looking along `yaw`. A hall can name the spot with `G.world.hall.tests = {pos, yaw}`. One panel and two instanced meshes. Each entry of `TESTS` says what to do three times: `todo` on the card, `how` during the five seconds before it starts, and `now(s)` while it runs, which is redrawn when it changes. For the sacks the panel hangs above the player's eyes, out of their way. Each of the six stations trains one attribute as well (`TRAINS`), at half the size.
 
 ## Day clock and match length

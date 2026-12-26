@@ -5,7 +5,7 @@ import { C, Panel, text, box, mmss, FONT, NARROW } from './ui-draw.js';
 /** name, what to do, why it matters. Kept to what somebody can read in a glance. */
 export const PARTS = {
   arrival: ['Arrival', 'Say something. The whole room is listening.', 'People you win over now start out trusting you.'],
-  train: ['Training', 'Pick a station and use your hands.', 'You cannot do all six. What you practice helps you out there.'],
+  train: ['Training', 'Pick a station and use your hands.', 'Fill a bar and you get better. There is no time for all six.'],
   supper: ['Supper', 'Talk to them. Somebody here has no food.', 'Who you feed and what you promise is remembered in there.'],
   wait: ['The door', 'Watch who comes out, and how.', 'You are next. Think of something to show the judges.'],
   trial: ['Private session', 'Show the judges something, then walk out.', 'Your score sets your odds. A top score earns supplies.'],
@@ -24,11 +24,13 @@ export function createGuide(G, S) {
   function draw(c, w, h, p) {
     const o = PARTS[stage]; if (!o) return; const n = S.pre.at, s = left(); box(c, 0, 0, w, h, 34, C.ink + 'f0', C.line, 5);
     text(c, o[0], 36, 56, 54, C.amber, 'left', 800, FONT, 470); text(c, `${n.n} of ${n.of}`, w - 210, 58, 36, C.dim, 'right', 700); text(c, s < 1e6 ? mmss(s) : 'No rush', w - 36, 56, s < 1e6 ? 70 : 40, s < 11 ? C.blood : C.bone, 'right', 800, NARROW);
-    text(c, o[1], 36, 142, 44, C.bone, 'left', 700, FONT, w - 72); if (o[2]) text(c, o[2], 36, 206, 36, C.dim, 'left', 600, FONT, w - 72);
+    text(c, o[1], 36, 142, 44, C.bone, 'left', 700, FONT, w - 72); const why = stage === 'launch' ? brings() : o[2]; if (why) text(c, why, 36, 206, 36, C.dim, 'left', 600, FONT, w - 72);
     const y = 270, bh = 122; if (stage !== 'launch') button(c, p, 'guide-next', 30, y, 440, bh, 'Next', A.next, true); button(c, p, 'guide-arena', stage === 'launch' ? 30 : 486, y, stage === 'launch' ? w - 60 : 484, bh, sure > 0 ? 'Yes, go now' : 'To the arena', A.arena, sure > 0 || stage === 'launch');
     text(c, stage === 'launch' ? 'The doors are next' : `Doors in about ${Math.max(1, Math.round(n.doors / 60))} min`, 36, 446, 36, C.dim, 'left', 600); text(c, G.input.xr ? 'Point and pull the trigger' : 'N: next', w - 36, 446, 36, C.dim, 'right', 600);
     c.fillStyle = C.raise; c.fillRect(36, 490, w - 72, 8); c.fillStyle = C.amber; c.fillRect(36, 490, (w - 72) * (n.n - 1) / (n.of - 1), 8);
   }
+  /** What training gave you, read on the way into the tube. */
+  function brings() { const l = S.hall.learn.list(); return l.length ? 'You bring: ' + l.slice(0, 3).join(', ') : ''; }
   /** Leaves this part. A trigger still held from the last one does nothing. */
   A.next = () => { if (age > .7 && S.pre.active) S.pre.skip(); };
   A.arena = () => { if (age < .7 || !S.pre.active) return; if (sure > 0 || stage === 'launch') { sure = 0; S.pre.arena(); } else { sure = 4; panel.redraw(); } };
