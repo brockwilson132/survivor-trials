@@ -70,7 +70,8 @@ Hands do the work. Buttons are few.
 | Turn a drum on the lines toward you | Hold grip at a cable control box while a drum is passing |
 | Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch |
 | Call the drum you earned | Look at the wrist display and hold X, or touch the drum symbol with the right hand |
-| Talk to anyone about anything | Look at them, hold X and speak. Without a microphone it offers things to say |
+| Talk to anyone about anything | Walk up, face them and speak. In a noisy room, hold X while you speak. Without a microphone, X offers things to say |
+| Turn the microphone off or on | Press X twice quickly (M on a keyboard) |
 | Menus and offers | Point and pull the trigger |
 | Pause and settings | Y |
 
@@ -145,7 +146,7 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 You can answer in your own words in the hall, at supper, backstage and in the interview, or choose one of four written answers. The game is complete without a microphone.
 
 - **Permission** is asked for only when you press the microphone button on the title page.
-- **To speak**, hold the button on the desk, or point at the bar on the card and hold the trigger. On a keyboard, hold T. The microphone is used only while you hold.
+- **To speak**, just answer. A pause ends your answer. You can also hold the button on the desk, or T on a keyboard. The microphone is on only while a question is waiting for you, or while you are close to somebody and facing them.
 - **Turning speech into words** is done by the browser. Depending on the browser, it may send your voice to its maker's speech service. The game cannot control that. Choose the written answers if you do not want it.
 - **Reading the words** is done on your device with simple rules. Unless you add AI conversations, the game itself sends your words nowhere. It records no sound, and keeps no text after the match.
 - **AI conversations are optional.** With your own Claude API key, people answer in their own words. What you say to them, and their side of the scene, is then sent to Anthropic as text. The key stays in that browser. How to set it up with a spending limit: [docs/AI-KEY.md](docs/AI-KEY.md).
@@ -197,7 +198,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - **Footprints.** People leave tracks in mud and snow. Follow them, read how old they are, or sweep yours away. Rivals follow yours and search where they lost you.
 - **Cameras in the trees.** Look for the small lenses. You can cover one or break it, and somebody will notice.
 - **The facility.** A polished training floor with targets made of light, your own floor above the city, scores read live, a stage with an audience, and a last minute with your coach in the room under the arena.
-- **Talk freely.** Hold X and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
+- **Talk freely.** Walk up and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
 - **Better questions.** The interview and the suppers ask open questions that fit what happened, and do not repeat within a match.
 - **Everyone is 18 to 23**, with twenty different faces.
 - **Loose things.** Pick up, throw, break, eat from and hand over nearly everything on the tables and in the rooms.
