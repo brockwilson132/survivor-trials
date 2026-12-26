@@ -10,15 +10,15 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 - Hair is drawn from strands, with no download. `js/look-hair.js` paints a picture of 8 locks at load; `js/bodies-hair.js` lays cards along the scalp (`comb`, `strip`, `long`) and `farHair` makes hair part of the body at the far level. Hair kind 1.25 means a card that shows a lock.
 - `tools/people-far.mjs` remakes the far head in `art/people.bin` with lips, nose and lids kept whole. Run it after `people-make.mjs`.
 - Under 24 gets softer bones and a calmer resting face (`photoHead` in `js/people.js`).
-- Triangles, body + hair, average of 20 people: close 21,100 + 3,600, middle 7,100 + 1,000, far 3,200. In the training floor the 5 nearest get the middle level.
+- Triangles, body + hair, average of 20 people: close about 18,500 + 3,600, middle 6,700 + 1,000, far 3,300. In the training floor the 4 nearest get the middle level.
 - Building one person takes about 0.1 to 0.2 s in node (it was about 1 s), in the worker.
 - Looked at in software drawing: all 20 heads, the training floor, the flooded forest to 10 m, hands holding things, wounds. No shader errors.
 
 ## Left
 - All 24 people once improve-districts is merged. Use ids, never positions. New: Kenji Murata, Selam Tesfaye, Eamon Gilchrist, Marisol Arroyo.
-- The training floor with 24 people is estimated at 410,000 triangles, over the limit of 400,000 (384,000 with 20, one eye doubled). Measure in the emulated headset.
+- The training floor with 24 people is estimated at 410,000 triangles, over the limit of 400,000 (about 397,000 with 20 when standing beside someone, one eye doubled; the live version is 399,000 there). Measure in the emulated headset.
 - Seats, the character builder with the new heads, script time a frame, change of level while moving, the frozen valley from 2 to 10 m.
-- Looks: far hair is a plain cap, curly hair is ragged, small gaps at boots (middle level) and wrists (far level), skin a bit bright in sun.
+- Looks: far hair is a simple shape, curly hair is ragged, ragged boot soles far away, skin a bit bright in sun.
 - files.json must be built with this branch's `tools/build-files.mjs`, which also lists .bin files.
 
 ## Decisions

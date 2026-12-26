@@ -227,7 +227,7 @@ function nets(d, lo, hi, h, emit, o, flip) {
     if (v !== f[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], v); }
 }
 
-const LODS = [{ body: .0230, rows: 64, cols: 60, ring: 7, fseg: 6, boot: .0145, mitt: 0 }, { body: .037, rows: 27, cols: 28, ring: 5, fseg: 3, boot: .024, mitt: 0 }, { body: .054, rows: 11, cols: 12, ring: 5, fseg: 0, boot: .046, mitt: 1 }];
+const LODS = [{ body: .0255, rows: 64, cols: 60, ring: 7, fseg: 6, boot: .0185, mitt: 0 }, { body: .040, rows: 27, cols: 28, ring: 5, fseg: 3, boot: .022, mitt: 0 }, { body: .056, rows: 11, cols: 12, ring: 5, fseg: 0, boot: .042, mitt: 1 }];
 // Head rows: where along the profile, height of the ray origin, its tilt, and its forward shift.
 const HR = [[0, .02, 1.5708, 0], [.10, .02, .95, 0], [.18, .015, .52, 0], [.25, .012, .22, 0], [.32, .008, .09, 0], [.42, .002, -.06, 0], [.52, -.016, -.16, 0], [.60, -.030, -.23, 0], [.68, -.045, -.29, 0], [.76, -.060, -.38, -.002], [.82, -.076, -.46, -.010], [.88, -.100, -.50, -.022], [.94, -.135, -.28, -.030], [1, -.183, 0, -.034]];
 const hr = (t, k) => { let i = 0; while (i < HR.length - 2 && HR[i + 1][0] < t) i++; const a = HR[i], b = HR[i + 1]; return lerp(a[k], b[k], (t - a[0]) / (b[0] - a[0])); };
@@ -253,8 +253,8 @@ export function meshBody(S, lod) {
   const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
   const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
-  nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, (x, y, z) => {
-    const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
+  const put = (x, y, z) => { const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); };
+  nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, put, o); if (lod > 1) forearms(o, S, put);
   // Head: the real one when its file has arrived, else the sculpted one
   if (photo()) { headMesh(o, S, lod, B, vert, q => [scalp(S, ...q), beard(S, ...q)]); if (lod > 1) { const [u, v] = crown(); farHair(S, (q, n) => { const l = hypot(...n) || 1, i = vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], n[0] / l, n[1] / l, n[2] / l, [[B.head, 1]], 1, 0, .85, 5); o.uv.push(u, v); for (const m of o.m) m.push(0, 0, 0, 0); return i; }, (a, b, c, both) => { o.i.push(a, b, c); if (both) o.i.push(a, c, b); }); } collars(o, S, lod); for (const k of [1, -1]) handMesh(o, S, k, lod, B, vert); boots(o, S, L.boot); return pack(o); }
   const ring = lod > 1 ? 1 : 0 /* one ring more near the top, or a plain head comes to a point */, R = L.rows + ring, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
@@ -278,6 +278,12 @@ function collars(o, S, lod) {
     for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const q = (a, b) => pos[cl(a, 0, n) * m + cl(b, 0, m - 1)], a = q(j - 1, i), b = q(j + 1, i), c = q(j, i - 1), d = q(j, i + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]]; let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = hypot(...N) || 1; N = N.map(e => e / l);
       const p = q(j, i), t = i / (m - 1), nb = kind === 'hood' ? .15 : .3; ids.push(vert(o, ...p, ...N, [[B.chest, 1 - nb], [B.neck, nb]], id, t, t < .3 ? .45 : t > .9 ? .6 : 1, 4)); }
     for (let j = 0; j < n; j++) for (let i = 0; i < m - 1; i++) { const a = ids[j * m + i], b = ids[j * m + i + 1], c = ids[(j + 1) * m + i + 1], d = ids[(j + 1) * m + i]; o.i.push(a, c, b, a, d, c); } }
+}
+/** From far away the grid is wider than a wrist and leaves a gap before the hand, so the lower forearm gets its own rings. */
+function forearms(o, S, put) {
+  const { el, wr, ad } = S, N = 6, T = [.35, .60, .82, 1.0]; for (const k of [1, -1]) { let prev = null;
+    for (const t of T) { const c = [0, 1, 2].map(i => lerp(el[i], wr[i], t)), ring = []; for (let j = 0; j < N; j++) { const a = j / N * PI * 2, u = cos(a), v = sin(a), at = r => [(c[0] - ad[1] * u * r) * k, c[1] + ad[0] * u * r, c[2] + v * r]; let lo = .012, hi = .075; for (let q = 0; q < 10; q++) { const m = (lo + hi) / 2; S.body(...at(m)) < 0 ? lo = m : hi = m; } ring.push(put(...at(lo))); }
+      if (prev) for (let j = 0; j < N; j++) { const a = prev[j], b = prev[(j + 1) % N], d = ring[(j + 1) % N], e = ring[j]; if (k > 0) o.i.push(a, b, d, a, d, e); else o.i.push(a, d, b, a, e, d); } prev = ring; } }
 }
 const exp0 = v => Math.exp(-v * v);
 function ears(o, S, lod) {
