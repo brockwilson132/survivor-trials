@@ -59,7 +59,7 @@ export function createBrain(G) {
   const day = () => { try { const [d, n] = (box()?.getItem(SPENT) || '').split(' '); return d === today() ? +n || 0 : 0; } catch { return 0; } }, count = () => { used++; try { box()?.setItem(SPENT, today() + ' ' + (day() + 1)); } catch {} };
   const B = { limits: LIMITS, get used() { return used; }, last: null,
     get ready() { return line.ready(true) && G.settings?.ai !== false && used < LIMITS.match && now() >= until && globalThis.navigator?.onLine !== false && day() < LIMITS.day; } };
-  const stop = why => { if (!told) { told = true; G.ui?.toast?.(why + '. People still talk, in written lines', { icon: 'person', seconds: 7 }); } };
+  const stop = why => { if (!told && !G.rivals?.minds?.told) { told = true; G.ui?.toast?.(why + '. People still talk, in written lines', { icon: 'person', seconds: 7 }); } };
   B.reply = async q => {
     if (!B.ready) return null; const model = line.choose(G.rivals?.minds?.model?.(q.r), true); if (!model) return null;
     busy?.abort(); const a = busy = new AbortController(); count(); B.last = { ok: false, why: '', ms: 0 };
