@@ -238,7 +238,6 @@ const L = {
   still: { any: ['...Are you going to say something?', 'You came all the way over here to look at me?', 'What? You’re just standing there.'] },
   busy: { any: ['Not now!', 'I can’t talk! Not now!'] },
   far: { any: ['What? Come closer!', 'I can’t hear you!'] },
-  shoutback: { any: ['Stop shouting! They’ll hear you!', 'Keep your voice down! Are you mad?'] },
   enough: { any: ['I don’t want to talk any more. Not now.', 'That’s enough. I need to think.', 'Let’s stop there. We’ve been standing here too long.'] },
 };
 /** Where people come from, by the kind of life they know. The towns themselves belong to js/show-draw.js; these are the fallback until it is there. */
