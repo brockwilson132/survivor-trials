@@ -21,7 +21,8 @@ export function createFreeTalk(G, R, X, V, M) {
   // --- who knows who is dead. A toll says that somebody died, not who.
   const seenBy = a => { let g = gone.get(a.id); if (!g) gone.set(a.id, g = { t: R.now, saw: [], told: [] }); return g; };
   E.on('death', ({ actor: a }) => { if (!a || !live()) return; tolls++; const g = seenBy(a); g.t = R.now; for (const r of R.list) if (r !== a && r.alive && !r.sleeping && (a.killer === r || r.mind.know[a.ix]?.see || r.allies.has(a) && r.pos.distanceTo(a.pos) < 60)) g.saw.push(r.id); });
-  const named = a => { const t = S()?.toll; return !t || !!a.told; }; // without a toll the announcer has named them already
+  E.on('roll', ({ actor: a }) => { if (a) seenBy(a).read = true; });
+  const named = a => !S()?.toll || !!gone.get(a.id)?.read; // without a toll the announcer has named them already
   const knows = (r, a) => { if (!a) return null; const g = gone.get(a.id); if (a.alive === false) { if (g?.saw.includes(r.id)) return 'saw'; if (named(a)) return 'told'; } return g?.told.includes(r.id) ? 'word' : null; };
   const falseNews = (r, a) => a.alive !== false && gone.get(a.id)?.told.includes(r.id);
 
@@ -31,7 +32,7 @@ export function createFreeTalk(G, R, X, V, M) {
   const ago = s => s < 25 ? 'just now' : s < 100 ? 'a minute ago' : s < 420 ? 'a few minutes ago' : s < 1200 ? 'a while ago' : 'a long time ago';
   const name = id => { const d = X.def(id), n = (d?.name || id).toLowerCase(); return /s$|water|stew|jerky|meat|fish|rope|line$/.test(n) ? 'some ' + n : (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n; };
   const carries = (r, k) => { const f = KIND[k]; for (const id in r.inv) if (r.inv[id] > 0 && id !== r.mind.wep && (f ? f(X, id) : !X.isWeapon(id))) return id; return null; };
-  const town = r => { const d = S()?.draw, n = d?.townOf?.(r) || r.town; const o = TOWNS[r.area] || TOWNS.city; return { name: typeof n === 'string' ? n : n?.name || o[0], life: o[1] }; };
+  const town = r => { const d = S()?.draw, n = d?.town?.(r) || r.town; const o = TOWNS[r.area] || TOWNS.city; return { name: typeof n === 'string' ? n : n?.name || o[0], life: o[1] }; };
   const compass = d => ({ 'toward the dam': [0, -1], north: [0, -1], 'away from the dam': [0, 1], south: [0, 1], east: [1, 0], west: [-1, 0] })[d] || null;
   function spotFor(o, dist = 34) { const v = compass(o?.dir), p = P().pos; if (v) t2.set(v[0], 0, v[1]); else { G.camera.getWorldDirection(t2).setY(0).normalize(); } const q = t1.copy(p).addScaledVector(t2, dist); q.x = cl(q.x, -118, 118); q.z = cl(q.z, -62, 118); return X.at(q) || q.clone(); }
   function world(r, how) {
@@ -111,6 +112,6 @@ export function createFreeTalk(G, R, X, V, M) {
   T.stop = () => { queue = []; st = 'off'; who = null; strip.show(false); card = null; };
   T.reset = () => { T.stop(); convs = new Map(); gone = new Map(); tolls = 0; was = false; clock = 0; hinted = 0; talkId++; T.last = null; T.count = 0; T.brain?.reset?.(); F?.reset(); T._h = T._w = 0; T.lone = -99; };
   T.knows = knows; T.falseNews = falseNews; T.say = say; T.world = world;
-  G.save?.register?.('talks', { version: 1, save: () => ({ tolls, gone: [...gone].map(([k, g]) => [k, g.t, g.saw, g.told]), convs: [...convs].map(([k, c]) => [k, [...c.topics], [...c.used], c.log]) }), load: o => { tolls = o.tolls || 0; gone = new Map((o.gone || []).map(([k, t, saw, told]) => [k, { t, saw, told }])); convs = new Map(); for (const [k, tp, us, lg] of o.convs || []) convs.set(k, { n: 1, at: -99, asked: null, topics: new Set(tp), used: new Set(us), run: 0, log: lg || [] }); } });
+  G.save?.register?.('talks', { version: 1, save: () => ({ tolls, gone: [...gone].map(([k, g]) => [k, g.t, g.saw, g.told, !!g.read]), convs: [...convs].map(([k, c]) => [k, [...c.topics], [...c.used], c.log]) }), load: o => { tolls = o.tolls || 0; gone = new Map((o.gone || []).map(([k, t, saw, told, read]) => [k, { t, saw, told, read }])); convs = new Map(); for (const [k, tp, us, lg] of o.convs || []) convs.set(k, { n: 1, at: -99, asked: null, topics: new Set(tp), used: new Set(us), run: 0, log: lg || [] }); } });
   return T;
 }
