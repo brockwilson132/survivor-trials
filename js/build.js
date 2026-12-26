@@ -102,7 +102,7 @@ export function createBuild(G) {
     /** How many steps a training station has given you (show-learn.js), and what its skills were before the first one. Kept in the log, so a saved match has them. */
     steps: at => B.log.reduce((n, l) => n + (l.at === at), 0), before: at => B.log.find(l => l.at === at)?.was, learned(at, was) { Object.assign(B.log.at(-1), { at, was: { ...was } }); },
     /** Straight to the doors: an ordinary few days, spent on what you are already best at. */
-    quick() { const a = me(); if (!a?.attributes) return; for (const id of [...IDS].sort((x, y) => a.attributes[y] - a.attributes[x]).slice(0, 3)) B.train(id, .6, .1, 'quick'); },
+    quick() { const a = me(); if (!a?.attributes || G.show?.hall?.learn?.again(G.match?.records?.drill)) return; for (const id of [...IDS].sort((x, y) => a.attributes[y] - a.attributes[x]).slice(0, 3)) B.train(id, .6, .1, 'quick'); },
     /** The doors open: what this arena favours counts for more, in everybody. */
     lift() { if (lifted) return; lifted = true; const F = G.arena?.favours; for (const a of all()) fit(a); if (!F) return; for (const a of all()) for (const id of IDS) { const f = F[id] || 0; if (!f || !a.attributes) continue; const n = GAIN * LIFT * f * (a.attributes[id] - .5); for (const k of SKILLS) if (MADE[k][id]) a.skill[k] = r3(cl((a.skill[k] ?? .3) + n * MADE[k][id])); } },
     /** For the results and the records. */ summary: () => ({ pick: G.match?.pick, name: me()?.name, start: { ...B.start }, end: { ...me()?.attributes }, tests: B.log.map(l => ({ ...l })) }) };

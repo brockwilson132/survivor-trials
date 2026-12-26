@@ -21,12 +21,17 @@ export function createLearn(G, stations, trains) {
     effect(id) { const s = L.steps(id), a = me()?.skill; if (!s || !a) return ''; const p = Math.round(100 * LEARN[id].gain(a, G.build.before(id) || base[id] || a, s)); return p > 0 ? LEARN[id].say(p) : LEARN[id].what; },
     /** Good work, 0 to 1. Returns true when it completes a step. */
     work(id, q) {
-      const a = me(), was = L.steps(id); if (!a?.skill || !LEARN[id] || was >= STEPS) return false; part[id] = (part[id] || 0) + cl(q); if (part[id] < need(id)) return false; part[id] = 0;
-      if (!was) base[id] = { ...a.skill }; for (const k of name(id).skills) { const v = a.skill[k] ?? .3; a.skill[k] = Math.min(1, v + LEARN[id].up * Math.min(1, (1 - v) / .4)); } // somebody already very good has less to learn
-      G.build.train(trains[id], 1, .05, 'station'); G.build.learned(id, base[id]); G.audio?.play('bell', { gain: .5 }); for (const k of ['left', 'right']) G.input.hands[k].pulse(.6, 120); G.ui?.toast(L.effect(id), { icon: name(id).icon, seconds: 4.5 }); return true; },
+      if (!me()?.skill || !LEARN[id] || L.steps(id) >= STEPS) return false; part[id] = (part[id] || 0) + cl(q); if (part[id] < need(id)) return false; part[id] = 0; step(id);
+      G.audio?.play('bell', { gain: .5 }); for (const k of ['left', 'right']) G.input.hands[k].pulse(.6, 120); G.ui?.toast(L.effect(id), { icon: name(id).icon, seconds: 4.5 }); return true; },
+    /** Steps at each station, to do the same again another time. */ get drill() { return Object.fromEntries(stations.filter(s => L.steps(s.id)).map(s => [s.id, L.steps(s.id)])); },
+    /** A quick start trains the way you did last time. Returns false if there is nothing to repeat. */
+    again(d) { let n = 0; for (const s of stations) for (let i = Math.min(STEPS, +d?.[s.id] || 0) - L.steps(s.id); i > 0; i--) { step(s.id); n++; } if (n) G.ui?.toast('Trained as last time: ' + L.list().slice(0, 3).join(', '), { icon: 'fist', seconds: 5 }); return n > 0; },
     /** One line of everything learned, for the last moment before the doors. */
     list: () => stations.filter(s => L.steps(s.id)).map(s => LEARN[s.id].what.toLowerCase()),
     reset() { for (const k in part) delete part[k]; for (const k in base) delete base[k]; told.clear(); } };
+  function step(id) { const a = me();
+      if (!L.steps(id)) base[id] = { ...a.skill }; for (const k of name(id).skills) { const v = a.skill[k] ?? .3; a.skill[k] = Math.min(1, v + LEARN[id].up * Math.min(1, (1 - v) / .4)); } // somebody already very good has less to learn
+      G.build.train(trains[id], 1, .05, 'station'); G.build.learned(id, base[id]); }
   const need = id => LEARN[id].need * MORE[Math.min(STEPS - 1, L.steps(id))];
   const felt = id => { if (G.state !== 'play' || told.has(id) || !L.steps(id)) return; told.add(id); G.ui?.toast('Training: ' + L.effect(id), { icon: name(id).icon, seconds: 4 }); }, mine = a => a && a === me(), E = G.events;
   E.on('shoot', e => mine(e.by) && felt('bow')); E.on('hit', e => mine(e.by) && !mine(e.target) && ['left', 'right'].some(k => me().held?.[k]?.def && !/bow|sling|gun/.test(me().held[k].def.id)) && felt('blade'));

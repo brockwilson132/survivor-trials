@@ -13,7 +13,7 @@ export const PARTS = {
   scores: ['The scores', 'Watch the screen. Yours comes last.', 'A high score brings sponsors, and people who want you gone.'],
   wings: ['Backstage', 'Choose what to wear, and talk to anyone.', 'This is the last chance to agree on a plan with somebody.'],
   interview: ['The interview', 'Walk on, sit down and talk.', 'If the crowd likes you, help costs less and comes sooner.'],
-  launch: ['The tube', 'Step into the tube.', ''],
+  launch: ['The tube', 'Step into the tube.', 'The board on your left is what you bring.'],
 };
 const W = .5, H = .27, SIDE = .8, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function createGuide(G, S) {
@@ -24,13 +24,11 @@ export function createGuide(G, S) {
   function draw(c, w, h, p) {
     const o = PARTS[stage]; if (!o) return; const n = S.pre.at, s = left(); box(c, 0, 0, w, h, 34, C.ink + 'f0', C.line, 5);
     text(c, o[0], 36, 56, 54, C.amber, 'left', 800, FONT, 470); text(c, `${n.n} of ${n.of}`, w - 210, 58, 36, C.dim, 'right', 700); text(c, s < 1e6 ? mmss(s) : 'No rush', w - 36, 56, s < 1e6 ? 70 : 40, s < 11 ? C.blood : C.bone, 'right', 800, NARROW);
-    text(c, o[1], 36, 142, 44, C.bone, 'left', 700, FONT, w - 72); const why = stage === 'launch' ? brings() : o[2]; if (why) text(c, why, 36, 206, 36, C.dim, 'left', 600, FONT, w - 72);
+    text(c, o[1], 36, 142, 44, C.bone, 'left', 700, FONT, w - 72); if (o[2]) text(c, o[2], 36, 206, 36, C.dim, 'left', 600, FONT, w - 72);
     const y = 270, bh = 122; if (stage !== 'launch') button(c, p, 'guide-next', 30, y, 440, bh, 'Next', A.next, true); button(c, p, 'guide-arena', stage === 'launch' ? 30 : 486, y, stage === 'launch' ? w - 60 : 484, bh, sure > 0 ? 'Yes, go now' : 'To the arena', A.arena, sure > 0 || stage === 'launch');
     text(c, stage === 'launch' ? 'The doors are next' : `Doors in about ${Math.max(1, Math.round(n.doors / 60))} min`, 36, 446, 36, C.dim, 'left', 600); text(c, G.input.xr ? 'Point and pull the trigger' : 'N: next', w - 36, 446, 36, C.dim, 'right', 600);
     c.fillStyle = C.raise; c.fillRect(36, 490, w - 72, 8); c.fillStyle = C.amber; c.fillRect(36, 490, (w - 72) * (n.n - 1) / (n.of - 1), 8);
   }
-  /** What training gave you, read on the way into the tube. */
-  function brings() { const l = S.hall.learn.list(); return l.length ? 'You bring: ' + l.slice(0, 3).join(', ') : ''; }
   /** Leaves this part. A trigger still held from the last one does nothing. */
   A.next = () => { if (age > .7 && S.pre.active) S.pre.skip(); };
   A.arena = () => { if (age < .7 || !S.pre.active) return; if (sure > 0 || stage === 'launch') { sure = 0; S.pre.arena(); } else { sure = 4; panel.redraw(); } };
