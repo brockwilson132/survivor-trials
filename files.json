@@ -1,5 +1,5 @@
 {
- "version": "603a0e0bfb57d64b",
+ "version": "9d47502d8383d1e1",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/lash.png": "4d1a2f69fbad459958074980b0d3cda695585400d3d147db0b1eb94faa597dd8",
@@ -31,7 +31,7 @@
   "js/build.js": "4af0171cea8afd4fdad9f3e9a972e20b797c777d14a90ffaaf8744e88498d4c1",
   "js/combat-armor.js": "87b8df7103ca7ec6e436cf6902379a42252aadaf9069df0eb0d44f53e874186b",
   "js/combat-blade.js": "d5179a53ea2588c08ff99e3451fee0fb20f8d51db8533a931b880d5aaf0b6877",
-  "js/combat-bow.js": "467c7ddc8cbd58aa43cd1a7cb076b2891fef2db1f4c713cc32e18b247049aa94",
+  "js/combat-bow.js": "39fc6c38b907c2f63694665da646fb85726f172ff8476de69194d76fc2088ea2",
   "js/combat-grapple.js": "08b2dc190128167e5fef714657c4b4c3c010785f7d95558778f55e5d2210adf5",
   "js/combat-shape.js": "7daaf6849ba297e72f88af9ee4a62b4a45a234030d9c217f51cadc7368abc420",
   "js/combat-shot.js": "6b921f7d88756c7b97e347309f3465fc4ae66f8844afb22bfea405e4a12b3637",
@@ -51,7 +51,7 @@
   "js/input.js": "8432266f010876de9a7342db9ece95635bb51dfae61070a4360ee08b6fcbfd61",
   "js/items-defs.js": "34daf0b12f739d9c2c11bfa14f2aa4843b832776c80a9fe3d9f49fd553537f78",
   "js/items-models.js": "64ffbeba0475160f9098012c4e8fc388fc6f6077fad2393f31c2250bc23339d4",
-  "js/items-physics.js": "75e0a86dbdb69059b209ed4b83714d3354bdb8ea566af4e72399385708c3b82e",
+  "js/items-physics.js": "c7633066e17be772e68ce47f1b856c9ee72b0b86df6ae087f56c8f58e76ec0ee",
   "js/items-props.js": "93754439a7d6ec6f462949e8bbd68c3ba6d5e812f72131f37c0a21968c66e715",
   "js/items-react.js": "6a497b9e87d5c2a01f6cf7a5ebe434e9216bed2f5bed68b7ca40ae82a0dd81d8",
   "js/items-rooms.js": "6814769e1bb017b226810ff8d2fa3a2fb8417abfde541b5e9e2a0e070e711579",
@@ -89,7 +89,7 @@
   "js/player-body.js": "ec06f20621db89935686d21ac6afd32081761ba453037d95b353679ac89212f9",
   "js/player-gear.js": "59324df4635a3ea94cf448f2d9e4de6362703e12a22ede12fe64b9bc76ad3cf2",
   "js/player-handmesh.js": "58df0108e917936cc7fe8355181f163fcc0b78aaba1c2039a23a7c8d84f03b62",
-  "js/player-hands.js": "915bdf7778a5e40295df928265c0888f622fbdebf071dc80c68b5a78b95891e2",
+  "js/player-hands.js": "6264d6c5d95e5515d0b9e200fbaaab4b91f7c6a4cc04b026a26d051254b7f137",
   "js/player-lesson.js": "5955e9d34004321aafd7c680db1c60c1dbb3eba02b3b00cce7cd97c4c80832ad",
   "js/player-move.js": "7d5ac7451dc96c6c1165a4dc580dc6e708005df1de43afb048e3065bd619c0c6",
   "js/player-sit.js": "dc5a872f9561775f13c97d8ec64295f74ab199d7dd6217d68beeb4ea094053c9",
