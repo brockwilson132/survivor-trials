@@ -7,7 +7,7 @@ import { createMenu } from './ui-menu.js';
 import { ROSTER } from './rivals-roster.js';
 export function create(G) {
   const eye = new THREE.Vector3(), q = new THREE.Quaternion(), f = new THREE.Vector3(), o = new THREE.Vector3(), d = new THREE.Vector3(), im = new THREE.Matrix4(), hitP = new THREE.Vector3(), want = new THREE.Vector3(), t1 = new THREE.Vector3();
-  const wrist = createWrist(G), menu = createMenu(G); let pump = .5, faces = false, redo = 0, yaw = 0, hand = 'right', pausedKey = false;
+  const wrist = createWrist(G), menu = createMenu(G); let pump = .5, faces = false, redo = 0, odd = false, yaw = 0, hand = 'right', pausedKey = false;
   // One strip carries both what someone says and short notices.
   const strip = new Panel(G, 1.24, .3, 1024, drawStrip, { interactive: false, depth: false, order: 40 }), queue = []; let line = null, note = null;
   function drawStrip(c, w, h) {
@@ -44,7 +44,7 @@ export function create(G) {
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !G.input.xr && G.state === 'play') menu.pause(); });
   U.init = async () => {}; U.reset = () => { line = note = null; queue.length = 0; if (D) { D = null; deal.show(false); } strip.show(false); wrist.reset(); };
   U.update = dt => {
-    const due = (pump -= dt) <= 0; if (due) pump = .2; if (G.state !== 'play' && pumpPortrait(G, menu.folk(), due)) faces = true; if (faces && (redo -= dt) <= 0) { faces = false; redo = 1.5; menu.refresh(); } /* the board looks for new faces itself */ const L = G.input.hands.left, st = G.state, key = G.input.keys.has('KeyP'); if (L.pressed.b || key && !pausedKey) { if (G.paused) menu.resume(); else if (st !== 'menu' && !menu.open) menu.pause(); } pausedKey = key;
+    const due = (pump -= dt) <= 0; const play = G.state === 'play'; if (due) pump = play ? .6 : .2; if ((!play || (odd = !odd)) && pumpPortrait(G, menu.folk(), due)) faces = true; /* in play a step every other frame */ if (faces && (redo -= dt) <= 0) { faces = false; redo = 1.5; menu.refresh(); } /* the board looks for new faces itself */ const L = G.input.hands.left, st = G.state, key = G.input.keys.has('KeyP'); if (L.pressed.b || key && !pausedKey) { if (G.paused) menu.resume(); else if (st !== 'menu' && !menu.open) menu.pause(); } pausedKey = key;
     menu.update(dt); if (!G.paused) wrist.update(dt); else wrist.group.visible = false; if (D && !G.paused) { D.left -= dt; hang(Math.min(1, dt * 3)); if ((D.tick = (D.tick || 0) + dt) > .5) { D.tick = 0; deal.redraw(); } if (D.left <= 0) U.answer(null); } deal.update(); point();
     if (line && !G.paused) { line.t -= dt; if (line.t <= 0) { line = queue.shift() || null; strip.redraw(); } } if (note && !G.paused) { note.t -= dt; if (note.t <= 0) { note = null; strip.redraw(); } } const on = !!(line || note) && !G.paused; if (on !== strip.mesh.visible) { strip.show(on); if (on) { G.camera.getWorldQuaternion(q); f.set(0, 0, -1).applyQuaternion(q); yaw = Math.atan2(-f.x, -f.z); } }
     if (on) { G.camera.getWorldPosition(eye); G.camera.getWorldQuaternion(q); f.set(0, 0, -1).applyQuaternion(q); const y = Math.atan2(-f.x, -f.z), dy = Math.atan2(Math.sin(y - yaw), Math.cos(y - yaw)); if (Math.abs(dy) > .3) yaw += (dy - Math.sign(dy) * .3) * Math.min(1, dt * 5); const aside = D || G.show?.talk?.on ? .62 : 0; /* a card is up on the right: speak from the left */ strip.mesh.position.set(eye.x - Math.sin(yaw) * 1.7 - Math.cos(yaw) * aside, eye.y - .58 - aside * .18, eye.z - Math.cos(yaw) * 1.7 + Math.sin(yaw) * aside); strip.mesh.lookAt(eye);
