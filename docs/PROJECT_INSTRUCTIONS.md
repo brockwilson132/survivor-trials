@@ -32,6 +32,7 @@ You are working on Survivor Trials, my survival game for Quest 3 that runs in th
 - `node tools/show-flow.mjs` : a full match flow and restarts
 - `node tools/rivals-sim.mjs 20` : twenty matches without a player, with statistics
 - `node tools/lead-xr.mjs` : emulated Quest 3 with every system
+- `node tools/build-look.mjs` : the contestant screens, the quick tests and the results, as pictures through an emulated Quest 3
 - `node tools/shot.mjs "seed=3" shots/x.jpg "<code using G>"` : one picture, draw calls and triangles
 - `node tools/sw-test.mjs` : offline copy and updates
 

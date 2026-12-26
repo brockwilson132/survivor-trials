@@ -170,7 +170,7 @@ Open them from the gear button beside the contestant card, or pause during a mat
 | Volume | 0 to 100 | All sound |
 | Own body | On, Off | Shows or hides your own body when you look down |
 | Graphics | High, Low | Low is easier on the headset |
-| Microphone | On, Off | Off always uses the written answers. It shows Cards when speech is not available |
+| Microphone | Just talk, Hold X, Off | Just talk listens when you face somebody. Off always uses the written answers. It shows Cards when speech is not available |
 
 Settings and records are saved in the browser on your device. So is the match you are in: it is saved every two minutes when nobody is fighting, at nightfall and dawn, when you leave, and when the headset comes off. **Go on** in the menu takes you back to it. Dying or winning removes it.
 
@@ -195,6 +195,8 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **Just talk.** Face somebody close to you and speak. The microphone is on only then, or when you are asked something, and a green microphone shows it. Press X twice to turn it off, M on a keyboard.
+- **Blood, burns and footprints** lie flat on the ground, and fresh blood is red.
 - **Build your own contestant.** Choose looks, a home town and six attributes, then raise them in quick tests before the match.
 - **A second arena.** The Frozen Valley has snow, a lake you can walk on and cold that closes in from above. Each arena favours some attributes a little. None is needed to win.
 - **Uniforms.** Everyone trains in the same dark suit and goes out in the same clothes, made for that arena, with the number of their district on them. Only backstage and in the interview are people dressed in their district's colors.
