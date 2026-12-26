@@ -102,7 +102,7 @@ export function pick(r, sit, info) {
 }
 // The voice. One mouth at a time: the nearest and most urgent wins. Silent where the browser has no speech.
 export function createVoice(G) {
-  const syn = globalThis.speechSynthesis, U = globalThis.SpeechSynthesisUtterance; let voices = [], until = 0, pri = 0;
+  const syn = globalThis.speechSynthesis, U = globalThis.SpeechSynthesisUtterance; let voices = [], until = 0, pri = 0, last = null;
   const load = () => { try { voices = (syn.getVoices() || []).filter(v => /^en/i.test(v.lang)); } catch { voices = []; } }; if (syn && U) { load(); syn.addEventListener?.('voiceschanged', load); }
   const F = /female|woman|samantha|victoria|zira|karen|moira|tessa|fiona|susan|hazel|aria|jenny|libby|sonia/i, M = /\bmale|\bman\b|daniel|david|alex|fred|george|mark|guy|ryan|oliver|rishi|thomas/i;
   return { stop() { try { syn?.cancel(); } catch {} until = 0; }, speak(r, text, dist, urgent = 0) {
@@ -110,5 +110,5 @@ export function createVoice(G) {
     try { if (now < until) syn.cancel(); const u = new U(text), pool = voices.filter(v => (r.sex === 'f' ? F : M).test(v.name)), list = pool.length ? pool : voices; let h = 0; for (const c of r.id) h = h * 31 + c.charCodeAt(0) >>> 0;
       if (list.length) u.voice = list[h % list.length]; const m = r.mind || {}, strain = Math.max(m.fear || 0, m.pain || 0);
       u.pitch = Math.max(.4, Math.min(1.7, (r.sex === 'f' ? 1.12 : .82) + (h % 11 - 5) * .028 + strain * .22)); u.rate = Math.max(.7, Math.min(1.5, .95 + strain * .25 - (r.health?.blood < 2.5 ? .3 : 0) + (h % 7 - 3) * .02));
-      u.volume = Math.max(.08, Math.min(1, 1.15 - dist / 22)) * (G.settings?.volume ?? 1); syn.speak(u); until = now + text.length * 62 + 300; pri = urgent; return true; } catch { return false; } } };
+      u.volume = Math.max(.08, Math.min(1, 1.15 - dist / 22)) * (G.settings?.volume ?? 1); last = u; u.onend = u.onerror = () => { if (last === u) until = 0; }; G.show?.voice?.mouth?.(u, text); syn.speak(u); until = now + text.length * 62 + 300; pri = urgent; return true; } catch { return false; } } };
 }
