@@ -8,7 +8,7 @@ export const PLAN = {
   surges: [{ at: 9 * MIN, level: 4 }, { at: 19 * MIN, level: 9 }, { at: 29 * MIN, level: 15 }], warn: 75, rise: 110,
   // How many people should still be alive, by minute. The producers lean on the match when it drifts away from this.
   // The last rise stops half a metre under the lowest canopy bridge; from there the producers do the forcing.
-  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN,
+  alive: [[0, 20], [2, 17], [9, 13], [19, 9], [29, 5], [36, 3], [42, 1.4]], creepAt: 32.8 * MIN, creepTo: 16.8, creepFor: 6 * MIN, light: 3.5 * MIN, hardEnd: 42.5 * MIN, flood: 43.6 * MIN, last: 44.2 * MIN,
 };
 const CAUSE = { cut: 'Bled out', pierce: 'Bled out', blunt: 'Beaten down', bleed: 'Bled out', blood: 'Bled out', bite: 'Taken by animals', burn: 'Burned', cold: 'Froze', drown: 'Drowned', fall: 'Fell', thirst: 'Died of thirst', water: 'Died of thirst', hunger: 'Starved', food: 'Starved', venom: 'Snakebite', infection: 'Infection', sick: 'Infection', garrote: 'Strangled', strangle: 'Strangled', strangled: 'Strangled', 'blood loss': 'Bled out', exposure: 'Froze' };
 const KEY = 'survivortrials.records', lerp = (a, b, t) => a + (b - a) * t;

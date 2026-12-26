@@ -119,44 +119,56 @@ export function sculpt(spec) {
     return v * stiff;
   }
   // --- Head, in its own units: origin between the eyes and ears, y up, f forward, a skull 23 cm tall.
-  const K = P.K, jw = K.j * .0048 + (f ? -.0040 : .0015) + fa * .004, ck = K.cb * .55, ns = P.nose - .4, nw = K.nw * .55 - (f ? .16 : 0), br = (f ? .25 : .75) + K.br * .6, ex = P.eyeX, ey = 0, ez = .0715, my = -.0715 - K.l * .0040, cy = -.1010 - K.l * .0085, ff = max(0, fa - .15) + K.cf * .30, wd = K.w * .0050, cw = K.c * .0050, nr = (f ? .0425 : .0540) + mu * .004 + fa * .008, lf = P.lips;
-  const F = { ex, ey, ez, my, eo: P.eyeOpen, tilt: P.tilt, lips: lf, mw: .0245 + K.mw * .0032, cy, hs };
+  const K = P.K, jw = K.j * .0045 + (f ? -.0050 : .0010) + fa * .0025, ck = K.cb * .55, nw = K.nw * .55 - (f ? .14 : 0), br = (f ? .10 : .75) + K.br * .55, ex = P.eyeX, ey = 0, ez = .0715, my = -.0715 - K.l * .0040, cy = -.1015 - K.l * .0080, full = cl(max(0, fa - .15) * .9 + max(0, K.cf) * .34, 0, .8), thin = cl(max(0, -K.cf) * .8 + (1 - fa) * .25 + old * .30 - full, 0, 1.2), wd = K.w * .0042, cw = K.c * .0045, nr = (f ? .0425 : .0540) + mu * .004 + fa * .008, lf = P.lips + (f ? .14 : 0), sag = old * (.6 + fa * .6);
+  const F = { ex, ey, ez, my, eo: P.eyeOpen, tilt: P.tilt, lips: lf, mw: .0252 + K.mw * .0030, cy, hs }, mw = F.mw;
+  const tipY = -.0400 - K.nl * .0050 + K.nt * .0020, tipF = .1040 + K.np * .0050, root = .0795 + K.np * .0014 + K.nh * .0008 + br * .0012, by0 = tipY * .5 + .008, bm = (root - .0055 + tipF - .0095) * .5 + K.nh * .0034 + .0012, bk = .0054 + nw * .0020, wing = .0112 + nw * .0064, gx = .0500 + jw, gy = -.0665 - K.js * .0055 - K.l * .0025;
+  // Two halves of a face are never the same: the jaw drifts, one eye sits lower, the nose leans.
+  const as = P.asym * 1.3, hy1 = P.crook * 3.2;
   function head(x, y, z) {
-    x += (y + .02) * P.asym * .3; const nx = x + P.crook * ss(.01, -.03, y); x = abs(x); const q = -z; x -= wd * ss(.022, .058, x) * ss(.050, 0, y) * ss(-.17, -.10, y);
-    let d = ell(x, y, q, 0, .037, -.011, .0745, .0805, .0965);
-    d = smin(d, ell(x, y, q, 0, .022, .028, .0625 - (f ? .002 : 0), .062, .0565), .03);
-    d = smin(d, ell(x, y, q, 0, -.040, .022, .0545 + ff * .008, .066 + K.l * .004, .0565), .03);
-    d = smin(d, cap(x, y, q, .0425 + jw, -.064 - K.js * .007 - K.l * .003, .001 - K.js * .004, .012 + jw * .5 + cw * .7, cy, .064, .0160 + K.js * .0018, .0135), .026);
-    d = smin(d, ell(x, y, q, .0420 + ck * .0040, -.0235 + ck * .003, .0505 + ck * .0045, .0195, .0135, .0195), .028 - ck * .010);
-    d = smin(d, ell(x, y, q, .0325, -.051, .046, .0232 + ff * .013, .031, .0260 + ff * .010), .030);
-    d = smin(d, ell(x, y, q, 0, cy + .002, .0725 + K.cp * .0055 - (f ? .002 : 0), .0165 + jw * .4 + cw, .0135, .0135), .016);
-    if (!f || old > .2) d = smin(d, cap(x, y, q, .009, .0175, .0785, .043, .0215, .0600, .0070 + br * .0022, .0055 + br * .0015), .013);
-    d = smax(d, -ell(x, y, q, .0775, .020, .044, .0085 + (1 - fa) * .003, .024, .024), .030); // temple
-    d = smax(d, -ell(x, y, q, ex - .001, ey + .0005, .0985, .0195, .0118 + br * .0008, .0185), .015); // eye socket
-    d = smin(d, hypot(x - ex, (y - ey) * 1.02, q - ez) - .0136, .0040); // lids over the eyeball
-    if (old > .25) d = smin(d, ell(x, y, q, ex, -.0165, .0765, .012, .0042, .0045), .010);
-    // Nose
-    const a = abs(nx), tipY = -.0395 - K.nl * .0052 + K.nt * .0022, tipF = .1010 + K.np * .0055, bf = .0815 + K.np * .0018 + K.nh * .0012, bm = (bf - .006 + tipF - .010) * .5 + K.nh * .0036, bk = .0062 + nw * .0022;
-    d = smin(d, min(cap(a, y, q, 0, .006, bf - .006, 0, tipY * .5 + .008, bm, bk, bk + .0006), cap(a, y, q, 0, tipY * .5 + .008, bm, 0, tipY + .010, tipF - .010, bk + .0006, .0078 + nw * .002)), .0125);
-    d = smin(d, cap(a, y, q, 0, tipY * .5 + .002, .066, 0, tipY * .72, (bm + tipF - .010) * .5 - .003, .0100 + nw * .002, .0070 + nw * .002), .008);
-    d = smin(d, cap(a, y, q, 0, tipY + .004, .070, 0, tipY + .001, tipF - .012, .0090 + nw * .003, .0085 + nw * .002), .006);
-    d = smin(d, ell(a, y, q, 0, tipY, tipF - .0065, .0086 + nw * .0045, .0078, .0088), .007);
-    d = smin(d, ell(a, y, q, .0112 + nw * .0066, tipY - .0045 - K.nt * .0022, .0880 + ns * .002, .0062 + nw * .0025, .0066, .0100), .0055);
-    d = smin(d, ell(a, y, q, 0, tipY - .008 - K.nt * .0015, .0885, .0045, .0055, .0095), .005);
-    // Mouth
-    d = smin(d, ell(x, y, q, 0, my + .001, .0600, .031, .025, .0225 + lf * .001), .014);
-    d = smax(d, -cap(x, y, q, 0, my + .0125, .0915, 0, my + .0065, .0905, .0022, .0026), .005);
-    d = smin(d, ell(x, y, q, .0065, my + .0042, .0755, .0155, .0040 + lf * .0024, .0108 + lf * .0030), .0050);
-    d = smin(d, ell(x, y, q, .0, my - .0056 - lf * .001, .0745, .0195, .0044 + lf * .0030, .0116 + lf * .0032), .0050);
-    d = smax(d, -ell(x, y, q, 0, my, .0905, .0265, .00085, .010), .0032);
-    d = smax(d, -ell(x, y, q, 0, my - .0165, .0925, .020, .0052, .0065), .009);
-    d = smax(d, -cap(x, y, q, .0185, tipY - .003, .0925, .0325, my - .002, .0800, .0012 + old * .0016, .0010 + old * .0014), .006 + old * .004); // cheek fold
-    if (old > .3) d = smax(d, -cap(x, y, q, .0285, my - .004, .0840, .0290, my - .024, .0720, .0010, .0006 + old * .0012), .006);
-    // Neck
-    let n = cap(x * (f ? 1.04 : .97), y, q, 0, -.050, -.026, 0, -.24, -.050, nr * .96, nr * 1.10);
-    n = smin(n, cap(x, y, q, .043, -.058, -.018, .014, -.182, .004, .0085, .0080), .020); if (!f) n = smin(n, ell(x, y, q, 0, -.128, .0245, .009, .012, .009), .014); else n = smin(n, ell(x, y, q, 0, -.128, .012, .012, .02, .012), .02);
-    if (old + ff > .5) n = smin(n, ell(x, y, q, 0, -.112, .036, .028, .014 + ff * .012, .030), .025);
-    return smin(d, n, .022);
+    y += x * hy1 * ss(-.05, .0, y) * ss(.05, .02, y); y += x * as * .35 * ss(-.045, -.08, y); x += (y + .02) * as * .32; const nx = x + P.crook * ss(.01, -.03, y); x = abs(x); const q = -z; x -= wd * ss(.022, .058, x) * ss(.050, 0, y) * ss(-.17, -.10, y);
+    // Skull: vault, forehead with its two bosses, and the hollow of the temple
+    let d = ell(x, y, q, 0, .036, -.013, .0735, .0800, .0950); d = smin(d, ell(x, y, q, 0, .030, .016, .0615, .0660, .0655), .026);
+    if (y > -.02) d = smin(d, ell(x, y, q, .0235, .0520, .0545, .0220, .0200, .0225 + (f ? .0012 : 0)), .022);
+    // Face: upper jaw, cheekbone running back to the ear, lower jaw with a real corner
+    d = smin(d, ell(x, y, q, 0, -.036, .0230, .0510 + full * .006, .0600 + K.l * .003, .0535), .022);
+    d = smin(d, cap(x, y, q, .0500, -.0205 + ck * .003, .0405 + ck * .002, .0640, -.0130, .0020, .0084 + ck * .0014, .0070), .026);
+    d = smin(d, ell(x, y, q, .0405 + ck * .0030, -.0215 + ck * .003, .0545 + ck * .0040, .0180, .0128, .0172 + ck * .0010), .026 - ck * .006);
+    if (y < .01) { d = smin(d, cap(x, y, q, .0560 + jw * .4, -.0240, -.0060, gx, gy, .0040 - K.js * .003, .0120, .0135 + K.js * .0012), .028); d = smin(d, cap(x, y, q, gx, gy, .0040 - K.js * .003, .0130 + cw * .8 + jw * .4, cy + .0005, .0640, .0148 + K.js * .0014, .0132), .026);
+      d = smin(d, ell(x, y, q, 0, -.0600, .0560, .0315, .0290, .0285), .024);
+      d = smin(d, ell(x, y, q, .0490 + jw * .5 + full * .004, -.0440, .0210, .0140, .0300, .0250), .030); d = smin(d, ell(x, y, q, .0465 + full * .003, -.0335, .0370, .0140, .0165, .0180), .026);
+      if (thin > 0) d = smax(d, -ell(x, y, q, .0760, -.0500, .0480, .0175 + thin * .0024, .0240, .0230), .036);
+      d = smin(d, ell(x, y, q, .0335, -.0490, .0480, .0205 + full * .012, .0275 + full * .006, .0225 + full * .009), .028);
+      if (sag > .05) d = smin(d, ell(x, y, q, .0380 + jw * .5, -.0850, .0380, .0085 + sag * .006, .0110 + sag * .004, .0150), .014);
+      d = smin(d, ell(x, y, q, .0078 + cw * .8, cy - .0008, .0735 + K.cp * .0052 - (f ? .0018 : 0), .0110 + cw * .4, .0112, .0118), .015); d = smin(d, ell(x, y, q, 0, cy + .0035, .0750 + K.cp * .0052 - (f ? .0018 : 0), .0110, .0100, .0110), .013); }
+    if (y > -.04 && y < .05) d = smin(d, ell(x, y, q, .0440, -.0010, .0440, .0150, .0190, .0170), .026);
+    d = smax(d, -ell(x, y, q, .0765, .0215, .0470, .0105 + (1 - fa) * .0030, .0220, .0230), .018);
+    // Eye: rim of bone above and outside it, the socket, then the lids lying on the ball
+    if (y > -.035 && y < .05) {
+      d = smin(d, cap(x, y, q, .0100, .0170, .0775 + br * .0012, .0350, .0200 + K.ba * .0008, .0690 + br * .0010, .0052 + br * .0020, .0050 + br * .0014), .011); d = smin(d, cap(x, y, q, .0350, .0200 + K.ba * .0008, .0690 + br * .0010, .0500, .0070, .0520, .0050 + br * .0014, .0056), .018);
+      d = smax(d, -ell(x, y, q, ex + .0005, ey - .0005, .0985, .0178, .0112 + br * .0008, .0185), .010); d = smax(d, -ell(x, y, q, .0172, .0010, .0905, .0050, .0088, .0120), .011);
+      d = smin(d, hypot(x - ex, (y - ey) * 1.02, q - ez) - .0135, .0032);
+      const lt = (x - ex) * P.tilt, hd = .0016 + max(0, K.hd) * .0016; d = smin(d, cap(x, y, q, ex - .0125, .0040, .0790, ex - .0005, .0078 + lt * .2, .0828, hd, hd + .0005), .0045); d = smin(d, cap(x, y, q, ex - .0005, .0078, .0828, ex + .0150, .0022 + P.tilt * .012, .0735, hd + .0005, hd), .0045);
+      d = smin(d, cap(x, y, q, ex - .0110, -.0056, .0785, ex + .0120, -.0050, .0745, .0014, .0013), .0045); if (old > .2) { d = smin(d, ell(x, y, q, ex - .0005, -.0140, .0768, .0115, .0036 + old * .0010, .0036 + old * .0010), .0085);  }
+    }
+    // Nose: bridge, sloping sides, ball, wings with a groove round them, and the strip between the nostrils
+    if (y > -.070 && y < .035 && x < .045) { const a = abs(nx);
+      d = smin(d, min(cap(a, y, q, 0, .0075, root - .0055, 0, by0, bm - bk, bk, bk + .0010), cap(a, y, q, 0, by0, bm - bk, 0, tipY + .0085, tipF - .0100, bk + .0010, .0070 + nw * .002)), .0085);
+      d = smin(d, cap(a, y, q, .0040, .0010, .0730, .0085 + nw * .004, tipY + .0060, .0835, .0062, .0070 + nw * .0016), .0085);
+      d = smin(d, cap(a, y, q, 0, tipY + .003, .068, 0, tipY, tipF - .0110, .0090 + nw * .003, .0078 + nw * .002), .006); d = smin(d, cap(a, y, q, 0, tipY * .5, .064, 0, tipY * .72, (bm + tipF - .010) * .5 - .005, .0095 + nw * .002, .0066 + nw * .002), .007);
+      d = smin(d, ell(a, y, q, .0022 + max(0, nw) * .002, tipY, tipF - .0075, .0074 + nw * .0034, .0074, .0080), .0055);
+      d = smin(d, ell(a, y, q, wing, tipY - .0042 - K.nt * .0020, .0885, .0056 + nw * .0026, .0068, .0098), .0040); d = smax(d, -cap(a, y, q, wing + .0010, tipY + .0062, .0955, wing + .0070 + nw * .002, tipY - .0030, .0880, .0011, .0009), .0038);
+      d = smin(d, ell(a, y, q, 0, tipY - .0085 - K.nt * .0015, .0905, .0034, .0050, .0090), .0042); d = smax(d, -ell(a, y, q, .0070 + nw * .003, tipY - .0128, .0950, .0030 + nw * .001, .0036, .0050), .0026); }
+    // Mouth: the groove above it, a bowed upper lip in three parts, a fuller lower one in two, corners that sink in
+    if (y > -.105 && y < -.035) {
+      d = smax(d, -cap(x, y, q, 0, my + .0135, .0925, 0, my + .0080, .0935, .0012, .0020), .0060); d = smin(d, cap(x, y, q, .0046, my + .0145, .0855, .0056, my + .0078, .0885, .0014, .0016), .0065);
+      const u = .0030 + lf * .0026, w = .0036 + lf * .0032, p1 = lf * .0030; d = smin(d, ell(x, y, q, .0092, my + .0036, .0755, .0145, u, .0118 + p1), .0042); d = smin(d, ell(x, y, q, 0, my + .0028, .0815, .0048, u * .82, .0090 + p1), .0036);
+      d = smin(d, ell(x, y, q, .0068, my - .0052 - lf * .0014, .0750, .0140, w, .0122 + p1), .0042); d = smax(d, -ell(x, y, q, 0, my, .0925, mw + .002, .00080, .0085), .0026);
+      d = smax(d, -ell(x, y, q, mw + .0022, my - .0004, .0800, .0028, .0026, .0050), .0070); d = smax(d, -ell(x, y, q, 0, my - .0168 - lf * .001, .0935, .0165, .0044, .0062), .0070);
+      const fold = .0004 + old * .0012 + full * .0005; d = smax(d, -cap(x, y, q, wing + .0072, tipY - .0015, .0925, mw + .0082, my + .0010, .0810, fold, fold * .9), .0075 + old * .003); if (old > .25) d = smax(d, -cap(x, y, q, mw + .0052, my - .0050, .0830, mw + .0045, my - .0230, .0725, .0005, .0004 + old * .0006), .0075); }
+    // Neck: column, the two muscles from behind the ear to the breastbone, the voice box, and loose skin with age
+    let n = cap(x * (f ? 1.04 : .97), y, q, 0, -.050, -.026, 0, -.24, -.050, nr * .96, nr * 1.10); n = smin(n, cap(x, y, q, .0450, -.0520, -.0190, .0130, -.1840, .0040, .0083, .0078), .018);
+    n = f ? smin(n, ell(x, y, q, 0, -.130, .0120, .0110, .0180, .0110), .018) : smin(n, ell(x, y, q, 0, -.1310, .0230, .0068, .0110, .0088), .010); if (old + full > .4) n = smin(n, ell(x, y, q, 0, -.1110, .0340, .0230, .0110 + full * .010 + old * .004, .0280), .022); if (old > .4) n = smin(n, cap(x, y, q, .0075, -.112, .034, .0095, -.165, .010, .0022, .0018), .008);
+    return smin(d, n, .024);
   }
   // Hand, right side: wrist at 0, fingers down -y, palm to -x, thumb to -z. Metres for an 18.5 cm hand.
   const hg = hl / .185, hw = f ? .9 : 1.03;
@@ -218,7 +230,8 @@ const LODS = [{ body: .0205, rows: 64, cols: 60, ring: 7, fseg: 6, boot: .0145, 
 const HR = [[0, .02, 1.5708, 0], [.10, .02, .95, 0], [.18, .015, .52, 0], [.25, .012, .22, 0], [.32, .008, .09, 0], [.42, .002, -.06, 0], [.52, -.016, -.16, 0], [.60, -.030, -.23, 0], [.68, -.045, -.29, 0], [.76, -.060, -.38, -.002], [.82, -.076, -.46, -.010], [.88, -.100, -.50, -.022], [.94, -.135, -.28, -.030], [1, -.183, 0, -.034]];
 const hr = (t, k) => { let i = 0; while (i < HR.length - 2 && HR[i + 1][0] < t) i++; const a = HR[i], b = HR[i + 1]; return lerp(a[k], b[k], (t - a[0]) / (b[0] - a[0])); };
 const WP = [[0, 0], [.14, .25], [.23, .34], [.34, .43], [.38, .50], [.77, .77], [.85, .86], [1, 1]], warp = t => { let i = 0; while (i < 6 && WP[i + 1][0] < t) i++; return lerp(WP[i][1], WP[i + 1][1], (t - WP[i][0]) / (WP[i + 1][0] - WP[i][0])); };
-export function headRay(S, t, ang, fn = S.head, start = .03) { const oy = hr(t, 1), e = hr(t, 2), of = hr(t, 3), ce = cos(e), dx = sin(ang) * ce, dy = sin(e), dz = -cos(ang) * ce; let r = start; for (let i = 0; i < 26; i++) { const d = fn(dx * r, oy + dy * r, -of + dz * r); r -= d * .85; if (abs(d) < 5e-5) break; } return [dx * r, oy + dy * r, -of + dz * r, dx, dy, dz]; }
+export function headRay(S, t, ang, fn = S.head, start = .15) { const oy = hr(t, 1), e = hr(t, 2), of = hr(t, 3), ce = cos(e), dx = sin(ang) * ce, dy = sin(e), dz = -cos(ang) * ce; const f = r => fn(dx * r, oy + dy * r, -of + dz * r); let r = start, d = 0; for (let i = 0; i < 28; i++) { d = f(r); r -= d * .85; if (abs(d) < 5e-5) break; }
+  if (abs(d) > 2e-4) { let a = start * .85, b = a; while (b > .02 && f(b) > 0) { a = b; b -= .0015; } for (let i = 0; i < 8; i++) { r = (a + b) / 2; f(r) > 0 ? a = r : b = r; } } return [dx * r, oy + dy * r, -of + dz * r, dx, dy, dz]; }
 
 const weigher = S => { const { H, sh, ul, fl, hp, kn, an, ad } = S; return (x, y, z) => {
     const s = S.armS(x, y), R = x > 0, a = abs(x), r = [], px = a - sh[0] - ad[0] * s, py = y - sh[1] - ad[1] * s, rr = hypot(px, py, z - sh[2]), wd = lerp(.045, .012, ss(.03, .15, s)), aw = ss(-.05, .07, s) * ss(2.1, 1.4, rr / lerp(S.armR[0] + .02, S.armR[1] + .02, cl(s / ul))) * ss(-wd, wd, S.torso(a, y, z) - S.arm(a, y, z));
@@ -262,11 +275,12 @@ function collars(o, S, lod) {
       const p = q(j, i), t = i / (m - 1), nb = kind === 'hood' ? .15 : .3; ids.push(vert(o, ...p, ...N, [[B.chest, 1 - nb], [B.neck, nb]], id, t, t < .3 ? .45 : t > .9 ? .6 : 1, 4)); }
     for (let j = 0; j < n; j++) for (let i = 0; i < m - 1; i++) { const a = ids[j * m + i], b = ids[j * m + i + 1], c = ids[(j + 1) * m + i + 1], d = ids[(j + 1) * m + i]; o.i.push(a, c, b, a, d, c); } }
 }
+const exp0 = v => Math.exp(-v * v);
 function ears(o, S, lod) {
   if (lod > 1) return; const { O, hs, P } = S, A = lod ? 10 : 26, cf = P.marks.includes('cauliflower-ear') ? 1 : 0, prof = [[0, -.0035, 1], [.30, -.0045, 1], [.46, .0005, 1], [.60, .0030, 1], [.72, .0012, 1], [.86, .0042, 1], [1, .0040, 1], [1.03, .0005, 0], [.84, -.0035, 0], [.62, -.0105, 0]], use = lod ? prof.filter((_, i) => [0, 1, 3, 6, 8, 9].includes(i)) : prof;
   for (const k of [-1, 1]) { const st = o.p.length / 3, pts = [], c = [0, 0, 0], q = headRay(S, .43, k * 1.68), cx = abs(q[0]) + .0075, cyy = -.013, cz = .012;
     for (const [r, h] of use) for (let j = 0; j < A; j++) { const t = j / A * PI * 2, up = cos(t), fw = sin(t), lobe = up < -.55 ? .62 : 1, ey = up * .0315 * r * (up < 0 ? 1.02 : 1), ez = -fw * (.0165 + .003 * up) * r * lobe - (r > .9 ? 0 : 0), front = fw > 0 ? 1 - fw * .55 * r : 1;
-      let hh = h * front - (fw > .3 ? r * fw * .005 : 0); if (cf) hh += .0035 * noise(ey * 180, ez * 180, 3) + .0015; const tl = .17, y2 = ey * cos(tl) + ez * sin(tl) * -1, z2 = ez * cos(tl) + ey * sin(tl), fl = .42; pts.push([k * (cx + hh * cos(fl) + z2 * sin(fl)), cyy + y2, cz + z2 * cos(fl) - hh * sin(fl), r, h]); }
+      let hh = h * front - (fw > .3 ? r * fw * .005 : 0); { const up0 = ss(-.45, -.05, up), back = ss(.35, -.35, fw); hh += (exp0((r - .60) / .10) * .0030 * back - exp0((r - .78) / .07) * .0022 * (.4 + .6 * back)) * up0 + exp0((r - .46) / .13) * ss(.55, .95, fw) * .0052 - exp0(r / .30) * .0030; if (up < -.45) hh = lerp(hh, .0022 * (1.1 - r), ss(-.45, -.85, up) * ss(.40, .62, r) * (r > .99 && h < .001 ? 0 : 1)); } if (cf) hh += .0035 * noise(ey * 180, ez * 180, 3) + .0015; const tl = .17, y2 = ey * cos(tl) + ez * sin(tl) * -1, z2 = ez * cos(tl) + ey * sin(tl), fl = .42; pts.push([k * (cx + hh * cos(fl) + z2 * sin(fl)), cyy + y2, cz + z2 * cos(fl) - hh * sin(fl), r, h]); }
     const n = use.length, vn = pts.map(() => [0, 0, 0]), tri = [], idx = (i, j) => i * A + j % A; for (let i = 0; i < n - 1; i++) for (let j = 0; j < A; j++) { const a = idx(i, j), b = idx(i, j + 1), c2 = idx(i + 1, j + 1), d = idx(i + 1, j); if (k > 0) tri.push(a, b, c2, a, c2, d); else tri.push(a, c2, b, a, d, c2); }
     for (let i = 0; i < tri.length; i += 3) { const [a, b, d] = [pts[tri[i]], pts[tri[i + 1]], pts[tri[i + 2]]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (let e = 0; e < 3; e++) for (let g = 0; g < 3; g++) vn[tri[i + e]][g] += m[g]; }
     pts.forEach((p, i) => { const v = vn[i], l = hypot(...v) || 1; vert(o, p[0] * hs, p[1] * hs + O[1], p[2] * hs + O[2], v[0] / l, v[1] / l, v[2] / l, [[B.head, 1]], .3, 0, p[3] < .4 ? .38 : p[3] < .55 ? .62 : p[3] === .72 ? .7 : 1, 1.4); }); for (const t of tri) o.i.push(st + t); void c; }

@@ -26,7 +26,7 @@ export function createBridge(G, R) {
   const num = k => { const v = G.weather?.[k]; return typeof v === 'number' ? v : 0; };
   X.rain = () => cl(num('rain')); X.fog = () => cl(num('fog'));
   // --- things
-  X.free = it => it && !it.gone && it.def?.type !== 'fixed' && !it.holder && it.state !== 'held' && it.state !== 'gone' && it.state !== 'pack' && it.state !== 'flying' && (it.mesh?.visible !== false || it.state === 'ground');
+  X.free = it => it && !it.gone && !(it.gift > R.now) && it.def?.type !== 'fixed' && !it.holder && it.state !== 'held' && it.state !== 'gone' && it.state !== 'pack' && it.state !== 'flying' && (it.mesh?.visible !== false || it.state === 'ground');
   X.itemPos = it => it.pos || it.mesh?.position;
   const scratch = [];
   X.itemsNear = (pos, r) => { scratch.length = 0; const l = G.items?.near?.(pos, r); if (l) for (const e of l) { const it = e?.item || e; if (X.free(it) && X.itemPos(it)) scratch.push(it); } return scratch; };
