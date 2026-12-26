@@ -1,7 +1,7 @@
 {
- "version": "55031ca07f35e9c5",
+ "version": "783c1f9600ad154c",
  "files": {
-  "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
+  "index.html": "520a4fcfb0cab3f0bc00c70b6a7b0e6206739461554d33d9750074ff24a17f5e",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
   "js/audio-synth.js": "cd599c9096aef1a51ca273b5f59a5f5d6987b680b577071f50fa07b9cb86aae5",
@@ -94,7 +94,7 @@
   "js/show-cameras.js": "e0fd33b40a10b53b2d2ef29777f01bf8ddd7a9caf1e1bd9017c38db2c0ae556f",
   "js/show-character-read.js": "38a7e7a0bd202aee95fffcd0e4c30ce4ca09d44041f250c778517609e0cf3627",
   "js/show-character.js": "491058ca19af17153e51471a3db11b88dbf4cfffc30cb1770998558f66077538",
-  "js/show-coach.js": "88dcd4b4c06e8639ec965b5c174ef14dcee92bee7b10b107b7cc3e4f764cc044",
+  "js/show-coach.js": "3176981cd2bc6b0caa46aa4e99539063be93f09e3e778cf82e87d97f8281d973",
   "js/show-draw.js": "5c7fe2b47cfa6d4fafe8c7d8c0361a124e4ea70644188bcab0697366e6e6bc39",
   "js/show-drums.js": "a2db994524b47fb1d8a48f94911ce5ac37ee85e6b8f4e04e2dcd141332078552",
   "js/show-facility.js": "a7fd5f42cbd3f68900452fd90c563bf061ee7f58e4dd7f87785d14b842a3b718",
@@ -131,7 +131,7 @@
   "js/ui-draw.js": "23159669d9d274b33a7a87694cccb34102df68c45de200643e1b857563668a96",
   "js/ui-geo.js": "0d3174dd2fc94804ede27ca0e51689ab7fd7049da0eb379fddbeb479fb681d17",
   "js/ui-make.js": "9ffbacb63333e8228f33e08a8cab4eb52b76d01a530dc83015f4d34952fb9d80",
-  "js/ui-menu.js": "ab65ff5dc4b73618f04e620d320071fe59ede487a75cddd12473d61f34ea3000",
+  "js/ui-menu.js": "e22c813a8942ee7e3733e52fcdc91dd0a6b60eee42c8cae852db3b21ca0f006f",
   "js/ui-wrist.js": "21c5b87a284997ad42462ff72e7c884ec18aae22be29a8ee8b358a42ed231aef",
   "js/ui.js": "7f846744fde416381347d8669f703062a3ea5df286142f64760202dfd873bc0c",
   "js/uniform.js": "acb9e37e9fa8e0aa10c937528580a9939b59a744cd2b441e01ce053ce4a20cd3",
