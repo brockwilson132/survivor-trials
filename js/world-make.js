@@ -3,11 +3,12 @@
 import * as THREE from '../vendor/three.core.js';
 import { L, cl, noise, fbm } from './world-util.js';
 import { layout, KINDS, GN, STEP, SPILL } from './world-layout.js';
+import { layout as frost, HOLE } from './world-frost.js';
 import { build } from './world-build.js';
 import { Solids } from './world-grid.js';
 import { Geo, boxMat } from './world-geo.js';
 import { buildGraph, createNav } from './world-nav.js';
-const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8];
+const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8], CEILINGS = [15, 9, 4, 1.6], LANDS = { flood: layout, frost };
 function terrain(Y) {
   const n = GN, P = new Float32Array(n * n * 3), N = new Int8Array(n * n * 4), C = new Uint8Array(n * n * 4), S = new Float32Array(n * n * 4), U2 = new Float32Array(n * n * 2), I = new Uint16Array((n - 6) * (n - 1) * 6), near = Y.TREES.filter(t => !t.mid), ao = new Float32Array(n * n); let m = 0, hi = 0;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ao[j * n + i] = .5 + noise((i * STEP - 130) * .06 + Y.ox, (j * STEP - 130) * .06) * .45;
@@ -26,6 +27,14 @@ function bridgeGeo(B) {
   const p = g.pack('surf'); p.at.surf = [Uint8Array.from(sf), 4, false]; p.at.bridge = [Float32Array.from(bx), 2, false]; return p;
 }
 function cover(Y) { const o = new Float32Array(66 * 66), near = Y.TREES.filter(t => !t.mid), at = (x, z, r, f) => { for (let j = Math.max(0, Math.floor((z - r + 130) / 4)); j < 66 && j * 4 - 130 < z + r; j++) for (let i = Math.max(0, Math.floor((x - r + 130) / 4)); i < 66 && i * 4 - 130 < x + r; i++) if (Math.hypot(x - i * 4 + 130, z - j * 4 + 130) < r) o[j * 66 + i] = Math.max(o[j * 66 + i], f); }; for (let j = 0; j < 66; j++) for (let i = 0; i < 66; i++) o[j * 66 + i] = Y.ferns(i * 4 - 130, j * 4 - 130) * .75; for (const t of near) at(t.x, t.z, t.r + 4, t.stilt ? .95 : .55); for (const r of Y.RUINS) at(r.x, r.z, 6, .8); for (let j = 0; j < 16; j++) for (let i = 0; i < 66; i++) if (j * 4 - 130 < -70 && Math.abs(i * 4 - 130) < 54) o[j * 66 + i] = .04; return o; }
+/** The same for the frozen valley: there the high ground is lost instead of the low, so what counts is room and ways under each line of cold. */
+function judgeFrost(Y, W, g, nav) {
+  const bad = []; if (g.loose.length) bad.push('loose ' + g.loose.join(' ')); const p = new V(); let usable = 0;
+  for (const b of Y.BRIDGES) { let hit = 0; b.low = 99; for (let i = 0; i <= 24; i++) { const t = i / 24, q = 4 * t * (1 - t); p.set(b.a.x + (b.b.x - b.a.x) * t, b.a.y + (b.b.y - b.a.y) * t - b.sag * q, b.a.z + (b.b.z - b.a.z) * t); b.low = Math.min(b.low, p.y); if (W.height(p.x, p.z) > p.y - 1.2) hit++; const x = p.x, z = p.z; if (W.solids.collide(p, .25, 1.75) && Math.hypot(p.x - x, p.z - z) > .12) hit++; } if (hit) bad.push('bridge ' + b.id + ' blocked'); else usable++; } if (usable < 8) bad.push('bridges ' + usable);
+  G0.water.level = HOLE; const all = nav.flood(HOLE, g.doors[0]); for (const o of g.ok) o.set(all); for (const d of g.doors) if (!all[d]) bad.push('door cut off'); let decks = 0, up = 0; for (let i = 0; i < g.n; i++) if (g.main[i] && g.tc[i] === 1) { decks++; if (all[i]) up++; } if (up < decks) bad.push(`decks ${up}/${decks}`);
+  const reach = {}; CEILINGS.forEach((c, k) => { const o = nav.flood(HOLE, g.doors[0], c + .3); let in1 = 0, of = 0; for (let i = 0; i < g.n; i++) if (g.main[i] && g.T[i] === 0 && g.PY[i] < c && g.PZ[i] > -62) { of++; if (o[i]) in1++; } reach[c] = { ground: in1, of }; if (in1 < [1100, 600, 260, 120][k]) bad.push(`ground ${in1} under ${c}`); if (in1 < of * .93) bad.push(`cut off ${in1}/${of} under ${c}`); }); G0.water.level = 0;
+  const q = [0, 0, 0, 0]; for (let i = 0; i < g.n; i++) if (g.main[i] && g.T[i] === 0 && g.PZ[i] > -62) q[(g.PX[i] > 0 ? 1 : 0) + (g.PZ[i] > 25 ? 2 : 0)]++; const sum = q[0] + q[1] + q[2] + q[3]; if (Math.min(...q) < sum * .13) bad.push('lopsided ' + q); return { bad, info: { usable, top: 0, reach, quarters: q } };
+}
 /** Reasons this forest is not fair. Empty means it may be played. */
 function judge(Y, W, g, nav) {
   const bad = []; if (g.loose.length) bad.push('loose ' + g.loose.join(' ')); const B = Y.BRIDGES, low = b => { let m = 99; for (let i = 0; i <= 12; i++) { const t = i / 12; m = Math.min(m, b.a.y + (b.b.y - b.a.y) * t - b.sag * 4 * t * (1 - t)); } return m; }, p = new V(); let top = 0, usable = 0;
@@ -42,13 +51,13 @@ function packSolids(l) { const o = new Float32Array(l.length * WIDE); l.forEach(
 /** Adds shapes from..to of a packed list to a grid. */
 export function addSolids(S, o, from, to) { for (let i = from; i < to; i++) { const k = i * WIDE, f = o[k + 2], s = { type: o[k], kind: KIND[o[k + 1]], climb: !!(f & 1), walk: !!(f & 2), ladder: !!(f & 4), tree: o[k + 3] }, F = FIELDS[s.type]; for (let j = 0; j < F.length; j++) s[F[j]] = o[k + 4 + j]; const R = .7; let x0, x1, z0, z1; if (s.type === 0) { const r = Math.max(s.r0, s.r1) + R; x0 = s.x - r; x1 = s.x + r; z0 = s.z - r; z1 = s.z + r; } else if (s.type === 1) { const r = s.r + R; x0 = Math.min(s.ax, s.ax + s.dx) - r; x1 = Math.max(s.ax, s.ax + s.dx) + r; z0 = Math.min(s.az, s.az + s.dz) - r; z1 = Math.max(s.az, s.az + s.dz) + r; } else { const ex = Math.abs(s.ux) * s.hx + Math.abs(s.vx) * s.hy + Math.abs(s.wx) * s.hz + R, ez = Math.abs(s.uz) * s.hx + Math.abs(s.vz) * s.hy + Math.abs(s.wz) * s.hz + R; x0 = s.cx - ex; x1 = s.cx + ex; z0 = s.cz - ez; z1 = s.cz + ez; } S._add(s, x0, x1, z0, z1); } }
 export function makeMap(seed, opts = {}) {
-  const log = []; for (let attempt = 0; attempt < 60; attempt++) {
-    const Y = layout(seed, attempt); if (!Y) { log.push('fit'); continue; }
+  const arena = LANDS[opts.arena] ? opts.arena : 'flood', log = []; for (let attempt = 0; attempt < 60; attempt++) {
+    const Y = LANDS[arena](seed, attempt); if (!Y) { log.push('fit'); continue; }
     const S = new Solids(-132, -132, 132, 132, 4); scratch = build(S, Y, scratch?.chunks ? scratch : null); const built = scratch, raw = packSolids(S.list), S2 = new Solids(-132, -132, 132, 132, 4); addSolids(S2, raw, 0, S.list.length); // judge exactly what will be played
     const W = { height: Y.height, solids: S2, ground: (x, y, z) => { const lim = y + .6; let h = Y.height(x, z); if (h > lim) h = -Infinity; return Math.max(h, S2.ground(x, lim, z)); }, collide: (p, r, h) => S2.collide(p, r, h), bridges: Y.BRIDGES.map(() => ({ broken: false })) };
-    const graph = buildGraph(W, Y, built), nav = createNav(G0, W).load(graph), { bad, info } = judge(Y, W, graph, nav); if (bad.length && attempt < 59) { log.push(bad.slice(0, 3).join('; ')); continue; }
-    if (opts.dry) return { seed, kind: Y.K.name, attempt, log, info, bad };
-    const pv = l => l.map(v => [v.x, v.y, v.z]), t3 = v => [v.x, v.y, v.z]; return { seed: seed | 0, kind: Y.K.name, attempt, log, info, H: Y.H, cover: cover(Y), graph, solids: raw, count: S.list.length,
+    const graph = buildGraph(W, Y, built), nav = createNav(G0, W).load(graph), { bad, info } = (arena === 'frost' ? judgeFrost : judge)(Y, W, graph, nav); if (bad.length && attempt < 59) { log.push(bad.slice(0, 3).join('; ')); continue; }
+    if (opts.dry) return { seed, arena, Y, kind: Y.K.name, attempt, log, info, bad };
+    const pv = l => l.map(v => [v.x, v.y, v.z]), t3 = v => [v.x, v.y, v.z]; return { seed: seed | 0, arena, lake: Y.lake || null, holes: Y.holes || null, kind: Y.K.name, attempt, log, info, H: Y.H, cover: cover(Y), graph, solids: raw, count: S.list.length,
       terrain: terrain(Y), struct: built.struct.pack(), bridgeGeo: bridgeGeo(Y.BRIDGES), chunks: built.chunks.map(c => ({ x: c.cx, z: c.cz, hi: c.hi.pack(), lo: c.lo.pack(), leafHi: c.leafHi.pack('leaf'), leafLo: c.leafLo.pack('leaf') })),
       bridges: Y.BRIDGES.map(b => ({ a: t3(b.a), b: t3(b.b), len: b.len, sag: b.sag, low: b.low })), cables: Y.CABLES.map(c => ({ id: c.id, points: pv(c.points), posts: pv(c.posts) })), towers: Y.TOWERS.map(t => ({ id: t.id, x: t.x, z: t.z, y: t.y, yaw: t.yaw, screen: [...t.screen.elements], ladder: t3(t.ladder), deck: t.deck.map(d => ({ y: d.y, mid: t3(d.mid) })) })),
       hubs: Y.HUBS.map(h => ({ id: h.id, x: h.x, z: h.z, r: h.r, h: h.h, y: h.y, gap: h.gap, tiers: h.tiers })), ruins: Y.RUINS.map(r => ({ id: r.id, x: r.x, y: r.y, z: r.z, yaw: r.yaw, w: r.w, d: r.d })), trees: Y.TREES.map(t => ({ id: t.id, x: t.x, z: t.z, r: t.r, y: t.y, h: t.h, mid: !!t.mid, stilt: !!t.stilt, hub: !!t.hub })), spots: { limbs: pv(built.spots.limbs), arches: pv(built.spots.arches), ruin: pv(built.spots.ruin), upper: pv(built.spots.upper) } }; }

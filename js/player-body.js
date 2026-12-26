@@ -3,22 +3,24 @@
 // Turn it off with G.settings.body = false. Nothing here moves the player or changes what the hands can reach.
 import * as THREE from 'three';
 import { BONES } from './bodies-sculpt.js';
+import { uniformOf } from './uniform.js';
 import { geometry, material } from './items-models.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const I = Object.fromEntries(BONES.map((b, i) => [b, i])), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), ONE = new THREE.Vector3(1, 1, 1), LEG = { L: 1, R: 1 }, ARROWS = 6;
 export function createBody(G, P) {
   const A = P.actor, B = { shown: false, body: null, shoulder: { left: null, right: null } }, root = V(), eye = V(), neck = V(), hip = V(), hipF = V(), hipG = V(), hang0 = V(), d = V(), t = V(), u = V(), pole = V(), vel = V(), old = V(), at = V(), q = Q(), q1 = Q(), q2 = Q(), hq = Q(), inv = Q(), m = new THREE.Matrix4(), joint = { left: V(), right: V() };
   const foot = s => ({ s, p: V(), from: V(), to: V(), yaw: 0, yaw0: 0, yaw1: 0, t: 1, dur: .3, slope: 0, look: false, free: V(), pit: 0, fpit: 0, ank: V(), kn: V(), w: V() }), F = [foot(-1), foot(1)];
-  let looks = null, scale = 1, hipYaw = 0, turn = false, gw = 1, wade = 0, low = 0, tick = 0, clock = 0, kick = 0, floor = 0, floorT = 0, first = true, arrows = null, stuckN = 0, lastBridge = null, deck = 0, roll = 0, belt = null;
+  let looks = null, cloth = null, fitted = null, scale = 1, hipYaw = 0, turn = false, gw = 1, wade = 0, low = 0, tick = 0, clock = 0, kick = 0, floor = 0, floorT = 0, first = true, arrows = null, stuckN = 0, lastBridge = null, deck = 0, roll = 0, belt = null;
   const ground = (x, y, z) => { const g = G.world?.ground ? G.world.ground(x, y, z) : 0; return g > -500 ? g : null; };
 
   // ---- having a body at all ----
   function dress() { // follows whoever the player has become
-    if (looks === A.looks && B.body) return; looks = A.looks; if (B.body) { B.body.dispose(); B.body = null; } A.body = null; if (!looks || !G.bodies?.self) return;
+    if (cloth !== uniformOf(G)) { cloth = uniformOf(G); P.hands.look(A.looks); } // sleeves
+    if (looks === A.looks && B.body) { if (fitted !== B.body.S) fit(B.body.S); return; } looks = A.looks; if (B.body) { B.body.dispose(); B.body = null; } A.body = null; if (!looks || !G.bodies?.self) return;
     const b = B.body = G.bodies.self({ ...looks, id: A.rosterId || A.spec?.id || A.trade }); b.root.matrixAutoUpdate = false; b.root.name = 'own body'; b.mesh.renderOrder = -1; G.scene.add(b.root); b.nodes = b.nodes.filter(([o]) => /^(chest|belly|leg|foot)/.test(o.name)); for (const [s, k] of [['L', 'shinL'], ['R', 'shinR']]) { b.parts['shin' + s] = b[k]; b.nodes.push([b[k], I[k]]); }
     fit(b.S); first = true; A.body = face; }
   /** How wide the waist is, so that the belt goes round it. */
-  function fit(S) { const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
+  function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
   // What combat sees as actor.body: only marks, never hit tests or poses.
   const face = { get root() { return B.body?.root; }, wound(part, kind, sev, point, dir) { const b = B.body; if (!b || !(sev > .03) || /^(arm|hand|head|neck)/.test(part)) return null; const L = A.health.wounds, src = L[L.length - 1]; const w = b.wound(part, kind, sev, B.shown ? point : null, dir); if (w && src?.part === part && src.kind === kind) { w.src = src; if (src.stuck && src.stuck.kind !== 'stone') stick(w, dir, src.stuck.kind); const c = b.u.uW.value[w.i]; c.z = b.S.slim(c.y, c.z); w.rest.z = c.z; } return w; } };
   // An arrow or dart that has just gone in stays there until the wound is dressed.

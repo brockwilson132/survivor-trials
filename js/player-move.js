@@ -42,7 +42,7 @@ export function createMove(G, P) {
       const el = Math.hypot(ex, ez), k = el > l * 1.05 ? l * 1.05 / el : 1; rig.position.x += ex * k; rig.position.z += ez * k; gone += el * k; }
     return gone;
   }
-  const surface = () => { t.copy(pos); t.y += .3; const h = G.world?.ray?.(t, u.set(0, -1, 0), 1); return h?.kind || (M.depth > .05 ? 'water' : 'soil'); };
+  const surface = () => { t.copy(pos); t.y += .3; const h = G.world?.ray?.(t, u.set(0, -1, 0), 1); return h && h.kind !== 'ground' ? h.kind : (M.depth > .05 ? 'water' : G.arena?.cold ? pos.y < .2 ? 'ice' : 'snow' : 'soil'); };
   function footfall(dist, speed, dt) {
     stepAcc += dist; const len = speed > 3 ? 1.05 : P.crouch > .4 ? .5 : .72; if (stepAcc < len) return; stepAcc = 0; side = -side; const kind = P.bridge ? 'wood' : surface(), q = P.skill('stealth');
     G.events.emit('step', { actor: A, surface: kind, speed, side }); const wet = M.depth > .08; let loud = (speed > 3 ? .5 : speed > 1.4 ? .2 : .07) * (1 - .6 * P.crouch) * (1 - .55 * q); if (wet) { loud = loud * 1.4 + .04; G.water?.splash?.(pos, Math.min(1, speed * .15)); } P.noise(loud);
@@ -133,7 +133,7 @@ export function createMove(G, P) {
       if (P.mode !== 'swim') {
         if (wl - g > eyeH * .84 && pos.y < wl - eyeH * .78) { if (P.mode === 'air') { const v = -vy; G.water?.splash?.(t.copy(pos).setY(wl), cl(v / 9)); P.noise(cl(v / 12)); G.audio?.play?.('splash', { pos, gain: cl(v / 8) }); if (v > 13) hurt('chest', cl((v - 13) / 12)); sv.set(hv.x, vy * .55, hv.z); } else sv.set(M.vel.x, Math.min(0, vy), M.vel.z).multiplyScalar(.7); P.mode = 'swim'; vy = 0; hv.set(0, 0, 0); }
         else if (P.mode === 'ground') {
-          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .45; let v = run ? 4.7 + .5 * P.skill('stamina') : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
+          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .45; let v = run ? 4.7 + .5 * P.skill('stamina') : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() * (A.fit?.load ?? 1) - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
           if (m > 0) { const fx = P.lookDir.x, fz = P.lookDir.z, fl = Math.hypot(fx, fz) || 1, c = fx / fl, s = fz / fl; dx = (c * -sy - s * sx); dz = (s * -sy + c * sx); const l = Math.max(1, Math.hypot(dx, dz)); hv.x += (dx / l * v - hv.x) * Math.min(1, dt * 11); hv.z += (dz / l * v - hv.z) * Math.min(1, dt * 11); if (run) { P.spend(.062 * dt / Math.max(.4, wade)); P.exertion = 1; } } else { const k = Math.exp(-dt * 12); hv.x *= k; hv.z *= k; if (hv.lengthSq() < 4e-4) hv.set(0, 0, 0); }
           if (M.depth > .35) { const f = G.water?.flow?.(pos.x, pos.z); if (f) { const k = cl(M.depth - .35) * .5 * dt; carry((f.x || 0) * k, (f.z ?? f.y ?? 0) * k); } }
           if (hv.x || hv.z) sp = carry(hv.x * dt, hv.z * dt) / dt; if (M.blocked) { hv.multiplyScalar(.8); }

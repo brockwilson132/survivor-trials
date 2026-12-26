@@ -82,7 +82,7 @@ function towers(g, S, spots, Y) {
     const rm = m0.clone().multiply(boxMat(.4, 21, .3, 0, .13, t.id % 2 ? .1 : -.12)); g.box(rm, H + .7, .07, H + .4, { layer: L.STEEL, uv: .5, moss: .3, col: [.8, .75, .7] }); S.box(rm, H + .7, .07, H + .4, { kind: 'metal', climb: true }); for (let i = 0; i < 3; i++) bx(-H - .4 + i * .3, 20.2 - i * .5, H - .8 + i * .2, .5, .03, .3, steel);
     t.screen = m0.clone().multiply(boxMat(0, 14.7, H + .5)); const cz = t.x * Math.sin(t.yaw) + t.z * Math.cos(t.yaw) > 0; if (cz) t.screen = m0.clone().multiply(boxMat(0, 14.7, -H - .5, Math.PI)); g.box(t.screen, 2.05, 1.2, .12, { ...steel, col: [.4, .4, .4] }); t.screen.multiply(boxMat(0, 0, .13)); beam(P(-1.6, 16, cz ? -H : H), P(-1.6, 15, cz ? -H - .5 : H + .5), .05); beam(P(1.6, 16, cz ? -H : H), P(1.6, 15, cz ? -H - .5 : H + .5), .05);
     t.y = by; t.ladder = P(lx, by, lz + .55); t.deck = t.tiers.map(y => ({ y, at: P(lx, y, lz + .55), step: P(.4, y, -H + .8), mid: P(.6, y, .6), side: P(-1.2, y, 1.4) })); if (d) t.out = P(d.lx * .8, 17.6, d.lz * .8); spots.upper.push(t.deck[1].mid, t.deck[2].mid); } }
-// Dam face, twenty door bays, spillway slab with baffle blocks
+// Dam face, twenty-four door bays, spillway slab with baffle blocks
 function dam(g, S, Y) {
   const con = { layer: L.CONCRETE, uv: .25, moss: .1, div: 40 }, Z = Y.DAM_Z, st = (x, y) => (.6 + .4 * Y.fbm(x * .13, y * .05, 3) * 1.4) * (y < 5 ? .82 : 1) * (.86 + .3 * Y.noise(x * .9, 3)) * (Y.noise(x * .45, 9.3) > .72 ? .72 : 1), tint = (x, y) => st(x, y), solid = { kind: 'concrete' };
   const B = (x, y, z, hx, hy, hz, o = {}, so = solid) => { const m = boxMat(x, y, z); g.box(m, hx, hy, hz, { ...con, tint, ...o }); if (so) S.box(m, hx, hy, hz, { ...so }); };

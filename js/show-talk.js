@@ -1,4 +1,4 @@
-// One conversation card, used by the first morning, the canteen and the interview: the question, a way to speak, four written answers
+// One conversation card, used by the first morning, the talk backstage and the interview: the question, a way to speak, four written answers
 // for anyone who cannot or would rather not, what the game took from it, and one chance to say it again.
 import * as THREE from 'three';
 import { Panel, C, icon, text, box, wrap, hex, FONT, NARROW } from './ui-draw.js';

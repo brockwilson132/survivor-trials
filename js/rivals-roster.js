@@ -1,15 +1,18 @@
-// The twenty contestants, one per trade, all aged 18 to 23. A trade is what someone grew up doing. The words they say are in rivals-lives.js and rivals-speech.js. Data only: no imports, safe to load anywhere.
+// The twenty-four contestants, one per trade, all aged 18 to 23: one boy and one girl from each of the twelve districts in districts.js. A trade is what someone grew up doing.
+// The words they say are in rivals-lives.js and rivals-speech.js. Data only, safe to load anywhere.
+import { DISTRICTS, homeOf } from './districts.js';
 // Skills run 0..1, .3 is somebody untrained:
 //   melee block ranged throw | track snare stealth | swim cold | climb | medic craft fire | read lock | stamina steady
 //   ("read" is reading people, "steady" is holding form while hurt, "cold" is resisting it.)
 // Temperament runs 0..1: nerve (acts under threat), risk, temper (anger, grudges), warmth (helps, spares), honesty, talk, patience.
-// looks goes straight into bodies.create(): height m, muscle/fat 0..1, colours as hex.
+// looks goes straight into bodies.create(): height m, muscle/fat 0..1, colours as hex. looks.clothes is what they wore at home: in the game everyone wears the uniform from uniform.js.
 export const AREAS = {
   fight: { id: 'fight', name: 'Fight', icon: 'fist', color: 0xb5452f, trades: ['wrestler', 'fencer', 'soldier', 'butcher'], perk: 'Steady when hurt' },
   hunt: { id: 'hunt', name: 'Hunt', icon: 'track', color: 0x8a7a3a, trades: ['bowhunter', 'trapper', 'tracker', 'shepherd'], perk: 'Reads tracks and blood' },
   water: { id: 'water', name: 'Water', icon: 'wave', color: 0x3b7f95, trades: ['diver', 'guide', 'fisher', 'boatbuilder'], perk: 'Quiet swimmer, resists cold' },
   height: { id: 'height', name: 'Height', icon: 'climb', color: 0x5d8a4a, trades: ['climber', 'rigger', 'logger', 'mechanic'], perk: 'Climbs without tiring' },
   city: { id: 'city', name: 'City', icon: 'key', color: 0x7a6a8c, trades: ['paramedic', 'firefighter', 'burglar', 'conartist'], perk: 'Reads people, opens locks' },
+  make: { id: 'make', name: 'Toil', icon: 'fire', color: 0xb98a3c, trades: ['harvester', 'beekeeper', 'electrician', 'welder'], perk: 'Works all day on very little' },
 };
 export const SKILLS = ['melee', 'block', 'ranged', 'throw', 'track', 'snare', 'stealth', 'swim', 'cold', 'climb', 'medic', 'craft', 'fire', 'read', 'lock', 'stamina', 'steady'];
 const BASE = {
@@ -18,12 +21,13 @@ const BASE = {
   water: { swim: .85, cold: .85, stealth: .42, stamina: .55, craft: .45 },
   height: { climb: .88, stamina: .68, craft: .5, block: .35 },
   city: { read: .75, lock: .6, stealth: .4, medic: .4 },
+  make: { craft: .68, stamina: .72, fire: .6, melee: .42, steady: .45 },
 };
 const sk = (area, o) => { const s = {}; for (const k of SKILLS) s[k] = o[k] ?? BASE[area][k] ?? .3; return s; };
 const P = (id, area, trade, tradeName, name, sex, age, looks, temper, style, wants, skill, txt) => ({
   id, area, trade, tradeName, name, short: name.split(' ')[0], sex, age, looks: { sex, age, ...looks }, temper, style, wants, skill: sk(area, skill), ...txt });
 
-export const ROSTER = [
+const PEOPLE = [
   // --- Fight
   P('wielgosz', 'fight', 'wrestler', 'Wrestler', 'Dorota Wielgosz', 'f', 22,
     { height: 1.70, muscle: .75, fat: .22, skin: 0xe6bfa5, hair: { style: 'bob', color: 0x6b4a2f }, eyes: 0x5b7a8c, face: { jaw: .7, nose: .6, cheek: .5 }, marks: ['cauliflower-ear'], clothes: { top: 'henley', topColor: 0x4c4a52, layer: null, legs: 0x2b2d33, boots: 0x3a2f28 } },
@@ -149,6 +153,34 @@ export const ROSTER = [
     'schemer', ['garrote', 'combatknife', 'throwknife'], { read: .98, melee: .4, stealth: .5, lock: .55, stamina: .42 },
     { reason: 'He has been running games since school and owes people who do not take instalments.', weakness: 'He cannot stand the sight of his own blood.', weak: { kind: 'ownblood' },
       fights: 'With other people. When that fails, from behind, while still talking.', hides: true }),
+  // --- Toil
+  P('gilchrist', 'make', 'harvester', 'Harvest hand', 'Eamon Gilchrist', 'm', 19,
+    { height: 1.85, muscle: .62, fat: .1, skin: 0xd9a585, hair: { style: 'cropped', color: 0xc9a86a }, eyes: 0x6f8a94, face: { jaw: .6, nose: .45, cheek: .6 }, marks: ['sunburn'], clothes: { top: 'henley', topColor: 0xa8926a, layer: 'vest', layerColor: 0x5a4c33, legs: 0x5b513c, boots: 0x4a3a28 } },
+    { nerve: .6, risk: .35, temper: .35, warmth: .6, honesty: .8, talk: .35, patience: .75 },
+    'reaper', ['sickle', 'spear', 'machete'], { melee: .6, stamina: .88, track: .42, throw: .5, snare: .4, climb: .36 },
+    { reason: 'He put his name in extra times for extra flour. Eleven times. It fed four people for a winter.', weakness: 'He has been hungry so long that an empty stomach takes the strength out of him at once.', weak: { kind: 'hungry' },
+      fights: 'Long even strokes, the same every time, and he does not get tired of it.', hides: false }),
+  P('arroyo', 'make', 'beekeeper', 'Beekeeper', 'Marisol Arroyo', 'f', 18,
+    { height: 1.64, muscle: .38, fat: .24, skin: 0xb8825a, hair: { style: 'wavy', color: 0x33211a }, eyes: 0x5d4426, face: { jaw: .35, nose: .4, cheek: .5 }, marks: ['freckles'], clothes: { top: 'shirt', topColor: 0xc4b48a, layer: 'cardigan', layerColor: 0x6d5a34, legs: 0x4f4a3a, boots: 0x54402c } },
+    { nerve: .55, risk: .3, temper: .2, warmth: .75, honesty: .6, talk: .6, patience: .95 },
+    'smoker', ['blowgun', 'slingshot', 'sickle'], { stealth: .66, snare: .6, fire: .82, medic: .56, ranged: .45, melee: .36, stamina: .6, read: .5 },
+    { reason: 'Her name came out of the bucket. Her sister is twelve and held on to her coat until somebody cut it.', weakness: 'One sting too many, two summers ago. The next venom she takes could stop her breath.', weak: { kind: 'venom' },
+      fights: 'She waits until you are busy with something worse, and then she makes it worse.', hides: true }),
+  P('murata', 'make', 'electrician', 'Electrician', 'Kenji Murata', 'm', 20,
+    { height: 1.71, muscle: .36, fat: .14, skin: 0xe0b48f, hair: { style: 'fringe', color: 0x14110f }, eyes: 0x2c2019, face: { jaw: .4, nose: .35, cheek: .65 }, marks: ['scar-chin'], clothes: { top: 'tee', topColor: 0x4a5560, layer: 'shell', layerColor: 0x9a8a3a, legs: 0x2f343a, boots: 0x25262a } },
+    { nerve: .5, risk: .45, temper: .25, warmth: .5, honesty: .5, talk: .55, patience: .8 },
+    'wirer', ['garrote', 'slingshot', 'spear'], { craft: .9, snare: .7, lock: .72, climb: .55, stealth: .5, melee: .4, throw: .5, read: .45, stamina: .5 },
+    { reason: 'He sold his own district two hours of light a night, off the city line. They gave him this or a rope.', weakness: 'He grew up under lamps that never went out. In real darkness he comes apart.', weak: { kind: 'dark' },
+      fights: 'He has been here before you, with wire, and he is watching from somewhere else.', hides: true }),
+  P('tesfaye', 'make', 'welder', 'Welder', 'Selam Tesfaye', 'f', 21,
+    { height: 1.73, muscle: .58, fat: .16, skin: 0x6b4430, hair: { style: 'tied', color: 0x18120f }, eyes: 0x33221a, face: { jaw: .5, nose: .6, cheek: .75 }, marks: ['burn-neck'], clothes: { top: 'tee', topColor: 0x3a3f46, layer: 'jacket', layerColor: 0x6a4630, legs: 0x33353a, boots: 0x201d1b } },
+    { nerve: .75, risk: .5, temper: .5, warmth: .45, honesty: .7, talk: .4, patience: .5 },
+    'forger', ['mace', 'hatchet', 'machete'], { craft: .8, fire: .95, melee: .6, block: .5, throw: .45, climb: .5, stamina: .66, steady: .6 },
+    { reason: 'A turbine casing she had refused to sign for burst, and it killed the man who signed instead.', weakness: 'The torch has burned her eyes. In bright daylight she cannot see far.', weak: { kind: 'glare' },
+      fights: 'Close and heavy, with something she made, and with fire if she has the time.', hides: false }),
 ];
+/** In district order, the boy before the girl. A person's number is their place here. */
+export const ROSTER = DISTRICTS.flatMap(d => [d.boy, d.girl]).map(id => Object.assign(PEOPLE.find(p => p.id === id), { district: homeOf[id] }));
+export const COUNT = ROSTER.length, FIRST_PICK = 'quispe'; // who is chosen on the wall before you choose
 export const byTrade = Object.fromEntries(ROSTER.map(r => [r.trade, r]));
 export const byId = Object.fromEntries(ROSTER.map(r => [r.id, r]));

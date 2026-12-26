@@ -1,10 +1,8 @@
-// node tools/minds-sim.mjs [matches=1] [firstSeed=1] [keys=gemini,groq,openrouter] [sonnet=1] [more=3] [off=1] [long=1] [show=name] [v=1] [trouble=.05]
+// node tools/minds-sim.mjs [matches=1] [firstSeed=1] [keys=gemini,groq,openrouter] [sonnet=1] [off=1] [long=1] [show=name] [v=1] [trouble=.05]
 // Whole matches where the rivals decide through the real request code, with a stand-in for every AI service. Nothing leaves this machine.
 // The stand-in reads only the note it is sent, like a real model, and answers in its own manner: each model has a different character.
 import { boot } from './rivals-stubs.mjs';
 const arg = Object.fromEntries(process.argv.slice(2).map((a, i) => a.includes('=') ? a.split('=') : [['n', 'seed'][i], a])), N = +(arg.n || 1), S0 = +(arg.seed || 1), DT = .1, FAKE = { gemini: 'AIza' + 'x'.repeat(35), groq: 'gsk_' + 'x'.repeat(40), openrouter: 'sk-or-v1-' + 'x'.repeat(40), claude: 'sk-ant-api03-' + 'x'.repeat(40) };
-// more=3: three extra people, copied from others under new names, for trying a bigger cast before the list has it
-if (arg.more) { const { registerHooks } = await import('node:module'); registerHooks({ load(u, c, n) { const r = n(u, c); if (/js\/rivals\.js$/.test(u)) r.source = String(r.source).replace(/Array\(20\)/g, 'Array(32)'); if (/js\/rivals-roster\.js$/.test(u)) r.source = String(r.source).replace('export const byTrade', `for (const [i, n] of ['Ada', 'Bruno', 'Celia', 'Davor', 'Elke', 'Farid'].slice(0, ${+arg.more}).entries()) ROSTER.push({ ...ROSTER[i * 3 + 1], id: 'extra' + i, short: n, name: n + ' Extra' });\nexport const byTrade`); return r; } }); }
 const CH = on => on === 'claude' ? 2.5 : 4; // characters to a token: Anthropic gives 2.5 for its present models
 const G = await boot(), R = G.rivals, Q = R.minds, { aiKey, meter, MODELS, HAIKU } = await import('../js/minds-api.js');
 // time inside the request code runs with the match, not with this machine
