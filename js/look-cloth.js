@@ -6,7 +6,7 @@
 //   hairHooks(m, u)       hair cards; handHooks(m, U) the player's own hands and sleeves
 import * as THREE from 'three';
 import { surfaces, SURF_PARS, LAYER as L, TILE, quality } from './look-props.js';
-import { SKIN, WOUNDS, tone } from './look-skin.js';
+import { skin, WOUNDS, tone } from './look-skin.js';
 const LOW = quality() === 'low';
 export const skinColor = hex => { const c = new THREE.Color(hex), t = tone([c.r, c.g, c.b]); return c.setRGB(...t, THREE.LinearSRGBColorSpace); };
 export const bodyUniforms = S => ({ uS: { value: surfaces() }, uLk: { value: new THREE.Vector4(0, 0, 0, 0) }, uJo: { value: new THREE.Vector4(S.ul, S.kn[1], S.sh[0] + S.ad[0] * .06, S.sh[1] - .115) } });
@@ -40,7 +40,7 @@ const CLOTH = `
         float pl=step(p.z,0.)*step(ax,.017); if(p.y>uGeo.x&&!arm){ c*=1.-.35*pl*smoothstep(.0020,.0,abs(ax-.016)); thread=max(thread,pl*stitch(ax-.012,p.y)); float bn=length(vec2(ax,mod(p.y,.085)-.04)); if(p.z<0.&&bn<.0052&&vK<.5){ c=(b*.5+.20)*(1.-.5*smoothstep(.0009,.0005,abs(length(vec2(ax-.0012,mod(p.y,.085)-.04))-.0006))); bump+=.0010; gRough=.30; wa=0.; gGloss=.4; } vec2 cp=vec2(ax-.075,p.y-.735*H); float cd=max(abs(cp.x)-.045,abs(cp.y)-.052); if(p.z<0.&&uSt.y<.5){ c*=1.-.32*smoothstep(.0018,.0,abs(cd)); bump+=.0009*smoothstep(.002,-.002,cd); thread=max(thread,stitch(cd+.004,cp.x+cp.y)); } } }
       else if(t<5.5){ wl=${L.rib}; gFuzz=1.; fold=.7; }
       else if(t<6.5){ wl=${L.jersey}; gFuzz=.7; float pq=max(ax-.13+(p.y-.56*H)*.5,abs(p.y-.555*H)-.075); if(p.z<0.&&vK<.5&&!arm){ c*=1.-.45*smoothstep(.003,.0,abs(pq)); bump+=.002*smoothstep(.002,-.002,pq); thread=max(thread,stitch(pq+.005,p.y+ax)); } float cd=abs(ax-.035-.002*sin(p.y*70.))-.0024; if(p.z<0.&&p.y>.72*H&&p.y<.82*H&&cd<=0.){ c=vec3(.42,.40,.36)*(.6+.4*sin(p.y*1500.+ax*900.)); bump+=.002; thread=0.; } }
-      else if(t<7.5){ wl=${L.rubber}; wa=.5; gRough=lay>.5?.80:.50; /* under a jacket it stays out of the sun */ fold=.35; float sm=abs(ax-.10-.05*sin(p.y*6.)); c=mix(c,b*1.9+.03,smoothstep(.0010,.0,sm)*.5*step(vK,.5)); }
+      else if(t<7.5){ wl=${L.jersey}; wa=.8; gRough=.84; fold=.85; float sm=abs(ax-.10-.05*sin(p.y*6.)); c=mix(c,b*1.9+.03,smoothstep(.0010,.0,sm)*.5*step(vK,.5)); }
       else { bool ve=lay<1.5,ca=lay>1.5&&lay<2.5,sh=lay>3.5&&lay<4.5; wl=ca?${L.rib}:ve||sh?${L.plain}:${L.twill}; gRough=(sh?.80:ve?.84:.93)+(nA.r-.5)*.16+(nB.b-.5)*.10; gFuzz=ca?1.:0.; fold=sh?1.35:ve?.5:lay>4.5?1.1:1.;
         if(ve){ float q=abs(fract(p.y/.062)-.5)*2.; if(vK<.5){ bump+=.0050*sqrt(1.-q*q*.98); c*=1.-.40*smoothstep(.86,1.,q); gAO*=1.-.35*smoothstep(.70,1.,q); thread=max(thread,smoothstep(.955,.985,q)*step(.32,fract(cu.x*230.))*.6); gS.x+=sin(cu.x*190.+nA.r*9.)*smoothstep(.45,1.,q)*.30; } } // stitched channels pucker
         else if(!ca&&p.y>uGeo.x&&!arm&&vK<.5){ vec2 cp=vec2(ax-.105,p.y-.735*H),lp=vec2(ax-.115,p.y-.565*H); float cd=min(max(abs(cp.x)-.040,abs(cp.y)-.050),max(abs(lp.x)-.055,abs(lp.y)-.065)); if(p.z<.01&&vRN.z<.3){ c*=1.-.40*smoothstep(.0020,.0,abs(cd)); bump+=.0016*smoothstep(.002,-.002,cd); thread=max(thread,max(stitch(cd+.004,p.x+p.y),stitch(cd+.009,p.x+p.y))); gAO*=1.-.3*smoothstep(.010,.0,cd)*step(0.,cd); } float yk=p.y-.785*H; c*=1.-.35*smoothstep(.0014,.0,abs(yk)); thread=max(thread,stitch(yk+.005,p.x)); } }
@@ -61,7 +61,7 @@ const CLOTH = `
     c=mix(c,vec3(dot(c,vec3(.33)))*1.25+.012,worn*(.10+.45*nB.g)*.6+edge*smoothstep(.45,.75,nB.g)*.25); c*=1.-.42*edge; bump-=edge*.0010; c=mix(c,mix(c*1.7+.012,vec3(.30,.28,.24),.16),thread*.55*smoothstep(3.5,1.,dist)); bump+=thread*.00035; c=mix(c,c*vec3(.70,.62,.52),smoothstep(.55,.85,nA.b*.7+nB.b*.3)*.45); // old stains
     gAO*=1.-.45*exp(-dot(vec2(ax,p.y)-uJo.zw,vec2(ax,p.y)-uJo.zw)/.0022)*step(vK,.5); col=c; gH+=bump; gDA=cuv(dFdx(p)); gDB=cuv(dFdy(p));
     if(numb){ bool two=mk<0.; float dg=!two?mk:nq.x<.5?floor(uNum/10.):mod(uNum,10.),cx=two?(fract(nq.x*2.)-.5)*1.06+.5:nq.x; float m=textureLod(uDig,vec2((dg+clamp(cx,.03,.97))/16.,nq.y),log2(max(px*(two?128.:80.)/nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,(two?uNumC:uBadgeC)*(.7+.4*D.z),m*.88); }`;
-export const bodyColor = N => `
+export const bodyColor = (N, photo = false) => `
 { vec3 p=vR; float ax=abs(p.x),ao=vA.z,dist=length(vViewPosition); vec3 col=uSkin; float cloth=0.; float armS=(ax-uSh.x)*uSh.z+(p.y-uSh.y)*uSh.w; vec3 grav=vec3(0.,-1.,0.),an=abs(vRN);
   bool arm=vA.x>(uSt.y>.5&&uSt.y<1.5?.16:.42)&&vK<.5; if(arm) grav=vec3(sign(p.x)*uSh.z,uSh.w,0.); int cm=arm?(an.z>.6?2:3):an.z>an.x?0:1; float sgx=arm?sign(p.x):1.;
 #define cuv(q) (cm==0?(q).xy:cm==1?(q).zy:vec2(cm==2?(q).x*sgx*uSh.w-(q).y*uSh.z:(q).z,(q).x*sgx*uSh.z+(q).y*uSh.w))
@@ -72,7 +72,7 @@ export const bodyColor = N => `
   if(wrap>.5){ cloth=1.; vec4 D=surf(gauze*vec2(1.,1.3),${L.plain},px); float lap=fract(gauze.y/.021),ln=smoothstep(.0,.10,lap); gS=(D.xy*2.-1.)*.9; gS.y+=(1.-ln)*.8-.12; col=vec3(.41,.385,.33)*(.45+.55*D.z+.25*D.w)*(.80+.25*nA.r)*mix(.62,1.,ln); float sp=smoothstep(.15,.85,seep+(D.z-.5)*.35); col=mix(col,vec3(.20,.10,.05),smoothstep(.02,.35,seep)*(1.-sp)*.55); col=mix(col,mix(vec3(.21,.010,.008),vec3(.09,.008,.006),nB.r),sp*.9); gRough=mix(.95,.42,sp*.8); gGloss=sp*.15; gH+=.0022; gAO*=mix(.8,1.,ln); }
   else if(vK<.5&&!bare||vK>3.5){ ${CLOTH}
     if(burnt>0.){ col=mix(col,vec3(.018,.015,.013)*(.6+nB.g),burnt*.92); gH+=burnt*nB.b*.002; } if(bruise>0.) col*=1.-.18*bruise; }
-  else if(vK<2.5){ ${SKIN}
+  else if(vK<2.5){ ${skin(photo)}
     if(burnt>0.){ col=mix(col,mix(vec3(.022,.017,.015),mix(vec3(.34,.055,.038),vec3(.42,.20,.13),nB.b),smoothstep(.40,.62,nB.r)),burnt*.92); gRough=mix(gRough,.36,burnt); gH+=burnt*nB.b*.003; gSkin*=1.-burnt*.6; } }
   if(vK>2.5&&vK<3.5){ // boots
     vec2 bu=an.y>.7?p.zx:vec2(p.z+p.x*.3,p.y); gDA=an.y>.7?dFdx(p).zx:dFdx(p).zy; gDB=an.y>.7?dFdy(p).zx:dFdy(p).zy; float H=uGeo.w; vec4 D=surf(bu,${L.leather},px); float so=smoothstep(.027,.0245,p.y); col=uBootC*(.42+.95*D.w)*(.75+.4*nA.r); gRough=.50+.25*(1.-D.z); gS=(D.xy*2.-1.)*.9*(1.-so); vec4 F=surf(vec2(p.x*.5,p.z)*1.6,${L.crease},px); float flex=exp(-pow((p.z+.105)/.030,2.))*(1.-so)*step(p.y,.09); gS+=F.yx*flex*.5-flex*.25; col*=1.-(1.-F.z)*flex*.5; float sc=smoothstep(.42,.70,nB.g*.6+nA.a*.4)*smoothstep(-.10,-.16,p.z)*(1.-so); col=mix(col,uBootC*1.9+.03,sc*.55);
@@ -89,7 +89,7 @@ export const bodyColor = N => `
 export const SKIN_NORMAL = `#include <normal_fragment_maps>
 { float dst=length(vViewPosition); vec3 vp=-vViewPosition; normal=tilt(vp,normal,gDA,gDB,gS*faceDirection); normal=bumpN(vp,normal,gH*smoothstep(9.,2.,dst)); if(gEye>.01) normal=normalize(mix(normal,(viewMatrix*vec4(gEN,0.)).xyz,gEye)); }`;
 /** Runs after the lights: shade, the sky on wet things, and light caught in the fuzz of wool. */
-export const SKIN_LATE = `gAO=clamp(gAO,0.,1.); reflectedLight.indirectDiffuse*=mix(vec3(gAO),pow(vec3(gAO),vec3(.72,1.,1.08)),gSkin); reflectedLight.directDiffuse*=mix(1.,gAO,.55); { float sunLum=dot(reflectedLight.directDiffuse,vec3(.30,.59,.11)); reflectedLight.directDiffuse/=1.+max(0.,sunLum-.17)*2.6; } /* bright skin and cloth keep their detail in full sun */ reflectedLight.directSpecular*=gAO; reflectedLight.indirectSpecular*=gAO;
+export const SKIN_LATE = `gAO=clamp(gAO,0.,1.); reflectedLight.indirectDiffuse*=mix(vec3(gAO),pow(vec3(gAO),vec3(.72,1.,1.08))*vec3(1.12,1.,.90),gSkin); /* light that has passed through skin comes back warmer */ reflectedLight.directDiffuse*=mix(1.,gAO,.55); { float sunLum=dot(reflectedLight.directDiffuse,vec3(.30,.59,.11)); reflectedLight.directDiffuse/=1.+max(0.,sunLum-.17)*2.6; } /* bright skin and cloth keep their detail in full sun */ reflectedLight.directSpecular*=gAO; reflectedLight.indirectSpecular*=gAO;
 #if NUM_HEMI_LIGHTS > 0
 { vec3 vd=normalize(vViewPosition),rv=reflect(-vd,normal),hd=normalize(hemisphereLights[0].direction); float up=dot(rv,hd),nv=saturate(dot(normal,vd)); vec3 sky=mix(hemisphereLights[0].groundColor*.8,hemisphereLights[0].skyColor,smoothstep(-.3,.7,up)); float fr=.04+.55*pow(1.-nv,4.); float win=gEye>.5?smoothstep(.45,.62,up)*3.2+.35:smoothstep(-.1,.8,up); reflectedLight.indirectSpecular+=sky*fr*gGloss*.55*win+sky*gSkin*(.035+.10*pow(1.-nv,4.))*(1.-gRough)*smoothstep(-.3,.7,up)*gAO;
   reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.8+.02)*hemisphereLights[0].skyColor*gFuzz*pow(1.-nv,3.)*.20*gAO; { float dl=gSkin*(1.-smoothstep(.030,.150,dot(diffuseColor.rgb,vec3(.33,.5,.17))));
@@ -99,18 +99,34 @@ dl*=1.-.85*smoothstep(2.6,6.,max(directionalLights[0].color.r,directionalLights[
  reflectedLight.indirectSpecular+=(sky*.6+hemisphereLights[0].skyColor*.4)*dl*(.007+.032*pow(1.-nv,2.5))*gAO; reflectedLight.indirectDiffuse*=1.+.45*dl; } reflectedLight.indirectDiffuse+=vec3(.55,.10,.045)*diffuseColor.rgb*hemisphereLights[0].skyColor*gThin*gSkin*.20; }
 #endif`;
 /** Direct light for skin: soft red edge to shadow, light through ears and fingers, one broad and one tight shine. */
-export const light = s => s.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; float rawNL = dot( geometryNormal, directLight.direction ); vec3 skinIrr = mix( irradiance, saturate( ( vec3( rawNL ) + vec3( .46, .24, .16 ) ) / vec3( 1.46, 1.24, 1.16 ) ) * directLight.color, gSkin );').replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', `reflectedLight.directDiffuse += skinIrr * diffuseBRDF * ( 1.0 - F );
+export const light = s => s.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; float rawNL = dot( geometryNormal, directLight.direction ); vec3 skinIrr = mix( irradiance, saturate( ( vec3( rawNL ) + vec3( .40, .26, .20 ) ) / vec3( 1.40, 1.26, 1.20 ) ) * directLight.color, gSkin );').replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', `reflectedLight.directDiffuse += skinIrr * diffuseBRDF * ( 1.0 - F );
 	if ( gSkin > .01 ) { float NH = saturate( dot( geometryNormal, halfDir ) ), r2 = material.roughness * .66; reflectedLight.directSpecular *= .66; reflectedLight.directSpecular += irradiance * D_GGX( r2 * r2, NH ) * F * .25 * .26 / max( .12, dotVH * dotVH ) * gSkin; reflectedLight.directDiffuse += directLight.color * diffuseBRDF * vec3( 1.15, .24, .10 ) * gThin * gSkin * saturate( .35 - rawNL * .9 ) * saturate( .45 - dot( geometryViewDir, directLight.direction ) * .55 ) * 1.8; }`));
 // ---------------------------------------------------------------- hair. aR: distance from the scalp, how full, shade, kind * 32 (0 shell, 1 card, 2 knit, 2.5 cap, 3 solid lock). aT: across and along in metres, with the strand direction packed above
 export function hairHooks(m, u) {
   u.uS = { value: surfaces() }; m.userData.u = u; if (LOW) m.defines = { ...m.defines, LOW: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; attribute vec2 aT; varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; attribute vec2 aT; attribute vec4 m0; uniform vec4 uFx; varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef PHOTO
+transformed+=m0.xyz*.014*uFx.x;
+#endif
 vA=aR; vec2 oc=floor(aT/2.); vT=aT-oc*2.-1.; vP=position; oc=oc/127.-1.; vec3 sd=vec3(oc,1.-abs(oc.x)-abs(oc.y)); if(sd.z<0.) sd.xy=(1.-abs(sd.yx))*vec2(sd.x<0.?-1.:1.,sd.y<0.?-1.:1.); vStr=normalMatrix*normalize(sd);`);
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; uniform float uCurl,uGrey,uSoak; uniform vec4 uCond; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.,gThin=0.,gFuzz=0.,gLift=0.,gTone=.5; vec2 gS=vec2(0.); ${SURF_PARS}`)
+varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; uniform sampler2D uLockT; 
+#ifdef PHOTO
+uniform sampler2D uLashT;
+#endif
+ uniform float uCurl,uGrey,uSoak; uniform vec4 uCond; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.,gThin=0.,gFuzz=0.,gLift=0.,gTone=.5; vec2 gS=vec2(0.); ${SURF_PARS}`)
       .replace('#include <color_fragment>', `{ float k=floor(vA.w*255./8.+.5)/4.,dist=length(vViewPosition),px=max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition))); vec3 col; float al=1.;
-        if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);
+#ifdef PHOTO
+        if(k>4.25){ vec2 w=(vT+.95)/1.9; gRough=.55; // lashes
+          al=min(1.,texture2D(uLashT,w,-.5).g*1.25); if(al<.12) discard; col=vec3(.010,.007,.006)+uHairC*.03; }
+        else
+#endif
+        if(k>1.1&&k<1.4){ vec2 w=(vT+.95)/1.9; vec4 a=texture2D(uLockT,w); // a lock of hair
+          float ck=a.g-(1.-vA.y)*.55; al=clamp((ck-.42)/max(fwidth(ck),.08)+.5,0.,1.); if(al<.10) discard; float s=a.r,far=smoothstep(2.,7.,dist); s=mix(s,.52,far*.6);
+          vec4 n=surf(vP.xy*.8+vP.zx*.5,0,px); float pale=smoothstep(.10,.45,dot(uHairC,vec3(.3,.6,.1))); vec3 hc=mix(uHairC,vec3(dot(uHairC,vec3(.3,.6,.1))),.18+.12*pale); col=hc*mix(.30+1.15*s,.50+.75*s,pale)*(.84+.32*n.r); col=mix(col,col*vec3(1.14,1.05,.94)+hc*.05,vA.x*w.y*.7); col*=mix(vec3(1.),mix(vec3(1.10,.98,.90),vec3(.92,1.,1.06),a.b),.5); // strands differ a little in hue, tips are lighter
+          col=mix(col,vec3(.50,.485,.46)*(.35+.7*s),step(a.b,(uGrey-.05)*.9)*.6); gAO=mix(.25,1.,vA.z)*mix(.62,1.,smoothstep(.15,.60,s)); col*=mix(1.,.80,pale); gS=vec2((s-.55)*.9,0.); gRough=.55; gLift=1.; gTone=a.b*.6+s*.4; }
+        else if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);
           if(k<.1&&!gl_FrontFacing) discard;
           if(card){ float e=1.-vA.y,side=min(1.,abs(vA.w*255.-32.)/3.); al=smoothstep(.0,.16,s*.9+n.g*.25+.32-e*1.15-smoothstep(.30,1.,side)*.62); } else if(k<.6){ float lim=mix(.12,mix(.60,.44,uCurl),vA.x*vA.x)+(1.-vA.y)*.62; lim=mix(lim,min(lim,.40),smoothstep(3.,9.,dist)*.7); al=smoothstep(lim-.07,lim+.07,s*.8+n.g*.2); }
           if(al<.25) discard; float pale=smoothstep(.22,.55,dot(uHairC,vec3(.3,.6,.1))); col=uHairC*mix(.34+1.05*s,.66+.50*s,pale)*(.80+.40*n.r); col=mix(col,col*vec3(1.18,1.06,.92)+uHairC*.10,smoothstep(.2,1.,vA.x)*.55); col=mix(col,vec3(.50,.485,.46)*(.35+.7*s),mix(step(fract(sin(floor(vT.x*2400.)*12.9898)*43758.5),uGrey-.06),max(0.,uGrey-.06),smoothstep(.25,.9,fwidth(vT.x)*2400.))*.45*smoothstep(1.6,.6,dist)); gAO=mix(.22,1.,vA.z)*mix(.55,1.,smoothstep(.20,.70,s)); col*=mix(1.,.62,pale); gAO=mix(gAO,sqrt(gAO),pale*.85); gS=(a.xy*2.-1.)*.9; gRough=.55; gLift=1.; gTone=s; }
@@ -125,7 +141,7 @@ if(gLift>.5){ // two bands of shine across the strands: a pale one, and a colour
   return m;
 }
 // ---------------------------------------------------------------- the player's own hands and sleeves, same skin and weaves as everyone else
-const WEAVE = { tee: L.jersey, henley: L.jersey, hoodie: L.jersey, shirt: L.plain, flannel: L.twill, sweater: L.rib, rashguard: L.rubber, cardigan: L.rib, jacket: L.twill, shell: L.plain, coat: L.twill };
+const WEAVE = { tee: L.jersey, henley: L.jersey, hoodie: L.jersey, shirt: L.plain, flannel: L.twill, sweater: L.rib, rashguard: L.jersey, cardigan: L.rib, jacket: L.twill, shell: L.plain, coat: L.twill };
 export const weaveOf = c => WEAVE[c?.layer && c.layer !== 'vest' ? c.layer : c?.top] || L.twill;
 /** U: uBlood, uMud, uWet, uSkin, uCloth. Adds uWeave (a layer) and uAge (0 fresh .. 1 dried blood). */
 export function handHooks(m, U) {

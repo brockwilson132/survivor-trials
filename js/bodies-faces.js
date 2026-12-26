@@ -27,8 +27,21 @@ const T = {
   murata: { w: -.3, l: .2, j: -.3, js: 0, c: -.2, cp: -.1, cb: .6, cf: -.4, nl: .2, nw: .1, nh: -.5, nt: 0, np: -.4, br: -.2, bt: .1, ba: -.4, by: .3, es: -.2, ex: .3, et: .6, hd: .7, lf: .3, mw: -.3 },
   tesfaye: { w: -.3, l: .6, j: .1, js: .3, c: -.1, cp: .2, cb: .9, cf: -.6, nl: .7, nw: .1, nh: .3, nt: -.2, np: .5, br: .1, bt: .5, ba: .6, by: .3, es: .6, ex: .2, et: .3, hd: .1, lf: .6, mw: .5 },
 };
+/** The face choices of the character builder. */
+const OWN = {
+  fine: { w: -.8, l: .3, j: -.8, js: -.5, c: -.7, cp: 0, cb: .5, cf: -.2, nl: -.3, nw: -.7, nh: -.2, nt: .5, np: 0, br: -.3, bt: -.5, ba: .5, by: .3, es: .6, ex: 0, et: .2, hd: 0, lf: .1, mw: -.4 },
+  even: { w: 0, l: 0, j: 0, js: .1, c: 0, cp: .1, cb: .2, cf: .1, nl: 0, nw: 0, nh: 0, nt: 0, np: 0, br: 0, bt: .2, ba: .1, by: 0, es: .2, ex: .1, et: 0, hd: .1, lf: .3, mw: .1 },
+  sharp: { w: -.3, l: .8, j: -.1, js: .8, c: -.4, cp: .7, cb: 1, cf: -.8, nl: .7, nw: -.4, nh: .7, nt: -.3, np: .7, br: .4, bt: .3, ba: .7, by: -.3, es: -.1, ex: -.3, et: .6, hd: .3, lf: -.4, mw: .3 },
+  broad: { w: 1, l: -.4, j: .9, js: .7, c: .8, cp: 0, cb: .2, cf: .8, nl: -.1, nw: .9, nh: -.4, nt: .1, np: -.2, br: .3, bt: .6, ba: -.4, by: -.1, es: -.3, ex: .6, et: -.2, hd: .4, lf: .6, mw: .8 }
+};
 const KEYS = ['w', 'l', 'j', 'js', 'c', 'cp', 'cb', 'cf', 'nl', 'nw', 'nh', 'nt', 'np', 'br', 'bt', 'ba', 'by', 'es', 'ex', 'et', 'hd', 'lf', 'mw'];
 /** The twenty-four are 18 to 23: grown faces, but with slimmer jaws, lighter lids and softer bone than the numbers above were first drawn for. */
 const young = o => { o.ag = 0; o.hd *= .5; o.cf = Math.min(.15, o.cf * .5 - .05); o.js *= .9; o.br *= .85; o.lf = Math.min(1, o.lf + .1); o.by += .1; };
 /** Face numbers for a person: written ones for the roster, otherwise spread evenly from the random source r and any jaw, nose, cheek given. */
-export function faceOf(id, r, given = {}, dark = 0) { const o = {}; for (const k of KEYS) { const v = (r() + r()) - 1; o[k] = Math.sign(v) * Math.abs(v) ** .7; } o.ag = 0; o.nw = Math.max(-1, Math.min(1, o.nw * .7 + dark * .4)); o.lf = Math.max(-1, Math.min(1, o.lf * .7 + dark * .4)); if (given.jaw !== undefined) o.j = (given.jaw - .5) * 2; if (given.nose !== undefined) o.nl = (given.nose - .5) * 2; if (given.cheek !== undefined) o.cb = (given.cheek - .5) * 2; const t = T[id]; if (t) { for (const k in o) o[k] = t[k] || 0; young(o); } return o; }
+export function faceOf(id, r, given = {}, dark = 0) { const o = {}; for (const k of KEYS) { const v = (r() + r()) - 1; o[k] = Math.sign(v) * Math.abs(v) ** .7; } o.ag = 0; o.nw = Math.max(-1, Math.min(1, o.nw * .7 + dark * .4)); o.lf = Math.max(-1, Math.min(1, o.lf * .7 + dark * .4)); if (given.jaw !== undefined) o.j = (given.jaw - .5) * 2; if (given.nose !== undefined) o.nl = (given.nose - .5) * 2; if (given.cheek !== undefined) o.cb = (given.cheek - .5) * 2; const t = T[id] || OWN[given.kind]; if (t) { for (const k in o) o[k] = t[k] || 0; young(o); } return o; }
+/** How somebody is put together, from how they grew up: shoulders and ribcage, hips, waist, legs, -1.6..1.6. Only the look: strength in a fight is looks.muscle. */
+export const BUILD = {
+  rademaker: [-.4, .3, .9, .1], crewe: [-1, -.7, -.9, -.6], achterberg: [1.4, -.3, -.6, .5], mabuza: [1.1, .1, -.3, .9], murata: [-1, -.8, -.5, -.7], tesfaye: [.8, -.4, -.2, .2],
+  truong: [.9, -.6, -.7, -.3], haddou: [1.2, -.6, -.9, .2], asare: [.2, .4, .8, .3], ochoa: [.3, .5, -.4, 1.1], whitlock: [1.3, -.2, .2, -.4], wielgosz: [1.4, .6, .7, .7],
+  quispe: [.7, -.9, -.7, -.6], petkova: [-.3, .4, .1, .1], solvang: [1.5, .4, .5, .6], boudreaux: [1.3, .9, .5, 1.1], gilchrist: [.3, -1.1, -1.3, -1.1], arroyo: [-.8, 1, .6, .4],
+  zabaleta: [-.9, -.8, -1, .5], monteiro: [.6, 1.3, .9, .8], varghese: [-.5, -.7, -.9, -.3], quarrington: [-1.3, -1.2, -1, -1.2], brandvold: [.5, .1, .4, .3], kowalchuk: [-.6, 1, .8, .2] };

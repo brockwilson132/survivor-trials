@@ -6,19 +6,14 @@
 - Notes to the models no longer mention trades ("fencer", "paramedic"): people are described by district, reasons, home and what was seen of them, plus the public score. `rivals.free.busy` is now also true while somebody is thinking of an answer.
 - Tests run on this merge, in node only: minds-test, voice-brain, rivals-talk, voice-ears, voice-ask, voice-test, show-draw, days-test. No browser test of the merge yet. save-test passes too. One whole stand-in match with 24 people ran on the merge without errors.
 
-## Not started in code: the coach's mind
-Only reading was done. Nothing about the coach is written yet. What is wanted:
-- The coach is the player's own district's mentor (`S.draw.coach` from `js/districts.js`, ways in `js/districts-ways.js`). An older adult, with opinions, really useful, sometimes hard on the player or wrong. Knows what they saw of the player (`S.hall.best`, `me().score`, `S.trial`, `S.social.vows/claims/plans`, enemies) and what the public knows of the rivals, never rivals' secrets.
-- The player can talk to them freely at supper, the scores, backstage and in the launch room. Now and then the coach starts, when something worth saying has happened.
-- A plan the player agrees on is remembered (saved with the match) and the coach's gifts in the match fit it.
-- Same keys, limits, stand-in for tests and written lines without a key. Its cost goes into the estimate and `docs/AI-KEY.md`; the system into `docs/CONTRACT.md`.
-
-Where it can hook in:
-- Words: `S.ears.add(() => handsObject)` in `js/show.js`, in the same form as `T.hands` in `rivals-talk.js` and `show-talk.js` (`key, pause, judge, start, take, what, drop`). `rivals.free.hear` is only for rivals, so the coach needs its own `hear(text, how, conf)`, plus phrases on the X button without a microphone.
-- Speaking: `S.draw.say(line)`; it already goes through `S.voice.say`, which registers with `voice.mouth`.
-- Where they stand: `S.coach` (`js/show-coach.js`), supper `FLOOR.seats[3]`, scores `FLOOR.coach`, launch `LAUNCH.coach`. Today there is no coach backstage (`X_.wings` in `js/show-scenes.js`), so one has to be placed there.
-- Scripted lines to hold back while they talk: the supper queue (`js/show-supper.js`), `mine()` in the scores, `X_.launch`.
-- Gifts: `pack()` and `B.send` in `js/show-backers.js`. Help in the match: `js/show-ask.js`.
+## The coach (js/show-mentor.js, js/show-mentor-words.js)
+- `S.mentor` is the player's own district's mentor. Face them and talk at supper, during the scores, backstage (they stand by the door) and in the launch room: `S.ears`, X or T, or phrases to pick without a microphone. They also start by themselves (`first(kind, fallback)`), with the answer fetched beforehand (`prepare`).
+- `note()` holds what staff could see: training, company, scores once read out, which arena it is on the last morning. Never a rival's secret, so the coach can be wrong. `written()`, `opening()` and `phrases()` answer without a key.
+- A plan both agree on (`PLANS`, eight kinds) is saved with the match. In the match, tins sent in a crisis get one thing that fits it (`fit`), and once a match the coach asks a sponsor for something for it (`errand`, `B.favour`).
+- At most 60 requests a match, not counted in the rivals' share. With Claude Haiku that is about 2 cents at the very most, half a cent for fifteen answers.
+- Everything that speaks on a timer before the match waits for `S.mentor.busy`.
+- Test: `tools/show-mentor.mjs [ai|written] [folder]`. No real model has played the coach yet.
+- Backstage in the emulated headset the worst view is 404,000 triangles, and 403,800 with the coach hidden: that room was already at the limit.
 
 ## Entry point for any other AI speaker (the host)
 `import { line } from './minds-api.js'`, then

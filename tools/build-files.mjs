@@ -2,7 +2,7 @@
 // node tools/build-files.mjs --check  : changes nothing; fails if files.json is out of date.
 import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto';
 const args = process.argv.slice(2), check = args.includes('--check'), root = path.resolve(args.find(a => a[0] !== '-') || path.join(import.meta.dirname, '..'));
-const SKIP_DIRS = new Set(['tools', 'shots', 'docs', 'node_modules']), SKIP_FILES = new Set(['sw.js', 'files.json']), KEEP = /\.(html|js|mjs|css|json|wasm|png|jpg|svg|webp|woff2)$/i;
+const SKIP_DIRS = new Set(['tools', 'shots', 'docs', 'node_modules']), SKIP_FILES = new Set(['sw.js', 'files.json']), KEEP = /\.(html|js|mjs|css|json|wasm|png|jpg|svg|webp|woff2|bin)$/i;
 const sha = b => createHash('sha256').update(b).digest('hex'), files = {}; let bytes = 0;
 (function walk(dir) {
   for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
