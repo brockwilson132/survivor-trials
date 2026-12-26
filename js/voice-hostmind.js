@@ -30,7 +30,7 @@ Their words reach you through a machine that sometimes hears a word wrong. If so
 
 Reply with one JSON object: say (your words, only what is spoken), mood (how you look as you say it), crowd (what the audience does when you finish: none most of the time), topic (two or three words for what you are now talking about), close (true only if they clearly want to stop).`;
 const WAY = {
-  opening: 'You have just welcomed them and they have sat down. This is your first question to them. Make it about them and nobody else: something in FACTS. A remark about what they are wearing may lead into it. Do not greet them again.',
+  opening: 'They have only just sat down. If they have said something, react to it first. Then ask your first real question: about them and nobody else, something in FACTS. Do not greet them again.',
   middle: 'The talk is going on.', turn: 'This subject has had its time. Answer or react to what they said, then take the talk somewhere new, to something in FACTS you have not touched.',
   last: 'Time is nearly up. React to what they said, then ask one last question, the one you would most like answered, and let them know it is the last.',
   bye: 'Time is up. Do not ask anything. Say goodbye to them in a way that uses something they told you tonight, wish them what you honestly can, and end by saying their name to the audience.' };
@@ -61,8 +61,8 @@ export function createHostMind({ facts = {}, on = () => true, api = LINE, pace =
     M.drop(); const L = on() ? list() : []; if (!L.length) { M.why = 'nobody to ask'; return done(null); } const ctl = cut = new AbortController(), t0 = Date.now(), before = (o.log || []).map(e => e.host).filter(Boolean), user = note(o); let open = 0, over = false, next = 0, timer = 0, end = 0;
     const finish = r => { if (over) return; over = true; clearTimeout(timer); clearTimeout(end); if (cut === ctl) cut = null; if (r) { M.good++; M.by = r.by; M.ms.push(r.ms = Date.now() - t0); } done(r); ctl.abort(); };
     async function ask() { if (over || next >= Math.min(3, L.length)) { if (!open) finish(null); return; } const m = L[next++], left = pace.all - (Date.now() - t0); if (left < pace.all * .1) { if (!open) finish(null); return; } open++; M.asked++; clearTimeout(timer); timer = setTimeout(ask, pace.hedge); // somebody slow is not waited for alone: the next one is asked as well
-      const r = await api.ask({ model: m, system, user, schema: o.quick ? WITHCARDS : SCHEMA, tokens: o.quick ? pace.cards : pace.tokens, wait: Math.min(left, next === 1 ? pace.first : pace.second), signal: ctl.signal }); open--; M.usd += r.usd || 0; if (over) return;
-      const x = r.ok ? hearModel(r.text, { before, cards: o.quick, bye: o.phase === 'bye' }) : null; if (x) return finish({ ...x, by: m.by || m.id }); M.why = r.ok ? 'no use' : r.why; if (r.ok) bad.set(m.id, (bad.get(m.id) || 0) + 1); clearTimeout(timer); ask(); }
+      const seen = { before, cards: o.quick, bye: o.phase === 'bye' }, r = await api.ask({ model: m, system, user, read: s => hearModel(s, seen), schema: o.quick ? WITHCARDS : SCHEMA, tokens: o.quick ? pace.cards : pace.tokens, wait: Math.min(left, next === 1 ? pace.first : pace.second), signal: ctl.signal }); open--; M.usd += r.usd || 0; if (over) return;
+      const x = r.ok ? hearModel(r.text, seen) : null; if (x) return finish({ ...x, by: m.by || m.id }); M.why = r.ok ? 'no use' : r.why; if (r.ok) bad.set(m.id, (bad.get(m.id) || 0) + 1); clearTimeout(timer); ask(); }
     ctl.signal.addEventListener('abort', () => { if (!over) { over = true; clearTimeout(timer); clearTimeout(end); done(null); } }); end = setTimeout(() => finish(null), pace.all); ask(); });
   /** Stop waiting: the answer is not wanted any more. */
   M.drop = () => { const c = cut; cut = null; c?.abort(); };

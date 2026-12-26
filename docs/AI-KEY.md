@@ -1,6 +1,6 @@
 # Giving people AI minds
 
-With a key, the other contestants decide for themselves: what they want, whom they trust, when they lie, help, rob or turn on somebody, and what they say. The game still does the running, fighting and swimming. Without a key, or when the free use runs out, everyone goes back to playing the way the game plays them without AI. The game never waits.
+With a key, the other contestants decide for themselves: what they want, whom they trust, when they lie, help, rob or turn on somebody, and what they say. The host of the interview is an AI too: it hears what you said and answers that. The game still does the running, fighting and swimming. Without a key, or when the free use runs out, everyone goes back to playing the way the game plays them without AI, and the host uses written questions chosen to fit your answers. The game never waits.
 
 One free key is enough to start. Add more than one and different people think with different models, so they behave less alike. Limits below were checked on 26 December 2026 and companies change them.
 
@@ -35,7 +35,7 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 
 ## Who sees what
 
-- What you say to people, and what the characters see and feel, goes as text to whichever company answers.
+- What you say to people and in the interview, and what the characters see and feel, goes as text to whichever company answers.
 - On Google's free plan, people at Google may read what is sent and use it to improve their products. Keep real names and private things out of it.
 - Keys stay in this browser's storage. They are not in the code, saved matches or logs. Every page on the same github.io address shares that storage, so use keys made only for this game, and delete them if you stop playing.
 - Never put a key in a chat, a file or the code.

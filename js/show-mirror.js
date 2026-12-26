@@ -45,7 +45,7 @@ export function createMirror(G, S) {
     if (twin.base !== 'mirror') twin.pose('mirror', .05); twin.mood && (twin.mood.fear = 0); twin.aimAt?.(null); }
 
   /** Everybody else has been in somebody's hands too. */
-  M.dressAll = () => { for (const r of G.rivals?.list || []) { const t = theirs(r.district); if (!t || !r.body) continue; r.body.paint?.(t.look); W.put(r.body, t); bodies.set(r.body, 1); } };
+  M.dressAll = () => { for (const r of G.rivals?.list || []) { const t = theirs(r.district); if (!t || !r.body) continue; r.body.paint?.(t.look); W.put(r.body, t, false, true); bodies.set(r.body, 1); } };
   /** The uniform again, for everybody. */
   M.undress = () => { for (const b of bodies.keys()) b.paint?.(null); bodies.clear(); own()?.wear?.(null); twin?.wear?.(null); W.clear(); cur = null; M.chosen = false; photo = null; M.picture = null; };
   /** Cuts are made one at a time before you get there, so that nothing has to be waited for. */

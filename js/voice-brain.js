@@ -3,6 +3,7 @@
 // The keys and the request itself are in minds-api.js.
 import { WHY } from './voice-chat.js';
 import { aiKey, line, meter } from './minds-api.js';
+import { speech } from './minds-note.js';
 export { aiKey, meter };
 const SPENT = 'survivortrials.aiday';
 export const LIMITS = { wait: 3000, match: 200, day: 1500, tokens: 120, trouble: 3, rest: 60 };
@@ -62,7 +63,7 @@ export function createBrain(G) {
   B.reply = async q => {
     if (!B.ready) return null; const model = line.choose(G.rivals?.minds?.model?.(q.r), true); if (!model) return null;
     busy?.abort(); const a = busy = new AbortController(); count(); B.last = { ok: false, why: '', ms: 0 };
-    const o = await line.ask({ model, system: RULES, user: brief(q, G), tokens: LIMITS.tokens, wait: LIMITS.wait, signal: a.signal }); if (busy !== a) return null; busy = null; B.last.ms = o.ms;
+    const o = await line.ask({ model, system: RULES, user: brief(q, G), tokens: LIMITS.tokens, wait: LIMITS.wait, signal: a.signal, read: s => speech(s) || null }); if (busy !== a) return null; busy = null; B.last.ms = o.ms;
     if (!o.ok) { B.last.why = o.why; if (aiKey.why) stop(aiKey.why); else if (/^Too many/.test(o.why) || /^(slow|no connection)$|not answering/.test(o.why) && ++bad >= LIMITS.trouble) { if (!line.choose(null, true)) until = now() + LIMITS.rest; bad = 0; } return null; }
     bad = 0; const text = clean(o.text, q, G); if (!text) { B.last.why = 'unusable'; return null; } B.last.ok = true; return { text, asked: /\?$/.test(text) };
   };

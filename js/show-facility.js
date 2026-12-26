@@ -11,7 +11,7 @@ export const X = { stage: 1200, floor: 1300, holding: 1400, wings: 1500, launch:
 const seat = (x, z, yaw, table, side, out) => ({ pos: V(x, 0, z), yaw, table, side, out }), G = X.stage, F = X.floor, H = X.holding, W = X.wings, U = X.launch;
 // You wait in the wing on the left (-x) behind a curtain, walk on, and sit in the chair on the left, turned half to the host and half to the audience (-z).
 const TURN = 1.12, armchair = (x, z, yaw, side) => seat(G + x, z, yaw, 0, side, V(-sin(yaw), 0, -cos(yaw)));
-export const STAGE = { x: G, hx: 8.3, hz: 3.3, stand: { pos: V(G - 7.1, 0, 1.2), yaw: -PI / 2 }, seats: [armchair(-1.12, .55, -TURN, -1)], host: armchair(1.12, .55, TURN, 1), greet: { pos: V(G + .35, 0, -.35), yaw: PI / 2 }, curtain: { x: G - 5.3, z0: -.25, z1: 2.65, h: 4.6 },
+export const STAGE = { x: G, hx: 9.2, hz: 3.3, stand: { pos: V(G - 7.1, 0, 1.2), yaw: -PI / 2 }, seats: [armchair(-1.12, .55, -TURN, -1)], host: armchair(1.12, .55, TURN, 1), greet: { pos: V(G + .35, 0, -.35), yaw: PI / 2 }, curtain: { x: G - 5.3, z0: -.25, z1: 2.65, h: 4.6 },
   /** Where the big pictures hang: over the audience, and beside the host so that you see them past their shoulder. */ screens: [{ pos: V(G, 7.6, -19.5), yaw: 0, w: 12, h: 6 }, { pos: V(G + 7.3, 2.75, .2), yaw: -1.28, w: 4.4, h: 2.2 }, { pos: V(G - 6.6, 4.0, -9.5), yaw: 1.0, w: 5, h: 2.5 }, { pos: V(G + 6.6, 4.0, -9.5), yaw: -1.0, w: 5, h: 2.5 }],
   speakers: [V(G - 2.6, 3.2, -4), V(G + 2.6, 3.2, -4)], road: V(G, 1.5, -11) };
 // The dining table runs along x. You sit at the end with your back to the sofa, your partner and your friends on both sides of the corner, your coach further up.
