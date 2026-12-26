@@ -53,7 +53,7 @@ export function createHands(G, P) {
     if (G.combat?.bows?.wants?.(side, I.pos)) return;
     const climbing = G.player?.move?.holds?.[other(side)] || P.mode === 'air' || P.climbing;
     const touch = climbing ? null : pickNear(side, .2); if (touch && S.nearD < .07 && !(touch.n > 1)) { onTouch(side, touch); return; } // what the palm is on comes before the person behind it
-    if (!climbing && G.combat?.seize?.(side, hp)) { h.grab = true; return; }
+    if (!climbing && G.input.hands[side].vel.length() < 2.2 /* faster than this is a punch */ && G.combat?.seize?.(side, hp)) { h.grab = true; return; }
     if (!climbing && P.gear.reach(side, hp)) return;
     if (o.item && o.support === null && !o.shape.bow && !o.item.def?.free && o.shape.len > .55) { const s = o.shape; a.copy(FX).applyQuaternion(o.wq); t.copy(o.wp).addScaledVector(a, -o.gripT); const lo = s.use.slide ? s.back + .05 : -.16, hi = s.use.slide ? s.from - .06 : .05, k = cl(u.subVectors(hp, t).dot(a), lo, hi); if (t.addScaledVector(a, k).distanceTo(hp) < .15) { let g = k; if (Math.abs(g - o.gripT) < .09) g = o.gripT + (g >= o.gripT && o.gripT + .1 < hi ? .1 : -.1); h.support = other(side); h.gripT = g; I.pulse(.35, 30); return; } }
     if (o.item && o.support === null && fromOther(side, hp)) return;
