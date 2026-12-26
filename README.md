@@ -36,7 +36,12 @@ Hands do the work. Buttons are few.
 | Turn | Right stick left or right |
 | Jump | A |
 | Crouch, dodge, lean | Move your body |
-| Pick up, hold | Hold the grip button. For things on the floor, point your knuckles down at them and grip |
+| Pick up, hold | Hold the grip button, or the trigger when your hand is on the thing. For things on the floor, point your knuckles down at them and grip |
+| Pass something to your other hand | Close the other hand on it |
+| Give something to someone | Hold it out to their chest for a moment |
+| Pick up a stick, stone or tinder in the forest | Close a hand on the ground |
+| Drink from a mug or jug | Bring it to your mouth and tip it |
+| Leave a room before the match | Push the door |
 | Let go, throw | Release grip. Swing the arm as you release to throw |
 | Hold a long weapon with both hands | Grip the shaft with the empty hand |
 | Turn a knife, shard or stake over in the hand | Trigger |
@@ -165,7 +170,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - **It has not been tested on a real headset.** It has been run in a desktop browser and an emulated Quest 3. Speed, comfort, hand angles and reach distances still need checking on the device.
 - Frame rate at 72 Hz with all twenty people on the map has not been measured on the device.
 - Speaking has only been tested with typed text and a stand-in for the browser's speech service, not with a real voice or headset. If it does not work, the written answers do.
-- Controllers only. Hand tracking without controllers does not work.
+- Bare hands work without controllers, but this has only been tried in the emulator: a fist is the grip, thumb to forefinger is the trigger, and pinching with the left hand and pulling it walks that way. There is no turning, jumping or wrist button without controllers.
 - Faces and sounds are generated on the device, so the first minutes may show rougher people or miss some sounds.
 - There is no online play. One match is kept at a time. A fight, a climb or a talk that was under way when it was saved is not picked up: people start from where they stood.
 - To sleep when tired, crouch low, let both hands hang and stay still until the ring fills. Shelter, a fire or an ally nearby makes it safer. Noise, danger or moving wakes you.

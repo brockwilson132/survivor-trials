@@ -41,7 +41,7 @@ export function create(G) {
   // Nobody is hurt in the hall, on the board or once the match is won.
   const lethal = () => !G.match || G.state === 'play' || G.state === 'dead';
   C.damage = (a, o) => {
-    if (!a || a.alive === false || !a.isCreature && !lethal()) return null; const { part = 'chest', kind = 'cut', by = null } = o; let amount = o.amount || 0; if (!(amount > 0)) return null;
+    if (a && a.alive !== false && !a.isCreature && !lethal()) G.events.emit('struck', { ...o, target: a }); if (!a || a.alive === false || !a.isCreature && !lethal()) return null; const { part = 'chest', kind = 'cut', by = null } = o; let amount = o.amount || 0; if (!(amount > 0)) return null;
     if (a.isCreature) { a.damage?.(o); G.events.emit('hit', { target: a, by, part, kind, amount, point: o.point }); return amount; } // animals keep their own health
     const h = a.health, point = o.point?.isVector3 ? o.point : C.partPos(a, part, V()), dir = o.dir?.isVector3 ? o.dir : UP; h.parts ||= {}; h.wounds ||= []; const pad = a.padding?.[part]; if (typeof pad === 'number' && kind !== 'drown' && kind !== 'cold') amount *= 1 - cl(pad, 0, .6);
     if (a.isPlayer && G.settings.difficulty !== undefined && by) amount *= .6 + .4 * cl(G.settings.difficulty, 0, 2); const sev = cl(amount), v = a.vitals || {}; const steady = sk(a, 'steady');
