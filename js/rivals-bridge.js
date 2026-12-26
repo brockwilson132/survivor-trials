@@ -1,5 +1,6 @@
 // Every call the rivals make into another system goes through here, with a plain fallback when that system is missing.
 import * as THREE from 'three';
+import { knowsWild, knowsWater } from './knacks.js';
 export const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const LEVELS = [0, 4, 9, 15];
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
@@ -65,7 +66,7 @@ export function createBridge(G, R) {
     if (!ok || ok.ok === false) { w.pressed = Math.max(w.pressed || 0, 8); w.dressed = Math.max(w.dressed || 0, id ? .8 : .3 + healer.skill.medic * .35); if (id) { X.spend(healer, id); w.clean = true; } else if (healer.skill.medic > .6) w.clean = true; }
     if (healer !== pat) G.events.emit('treat', { actor: pat, by: healer }); };
   X.eat = r => { const id = X.first(r, X.isFood); if (!id) return false; const f = r.vitals.food; let ok; if (G.survival?.use) try { ok = G.survival.use(r, id); } catch {} if (!ok && r.vitals.food <= f) { if (r.inv[id]) X.spend(r, id); r.vitals.food = cl(r.vitals.food + .3); } return true; };
-  X.forage = r => { if (G.survival?.forage) { r.mind.eatT = G.survival.forage.provide(r) ? 0 : R.now + 35; return; } r.vitals.food = cl(r.vitals.food + .16 + (r.area === 'hunt' || r.trade === 'fisher' ? .12 : 0)); };
+  X.forage = r => { if (G.survival?.forage) { r.mind.eatT = G.survival.forage.provide(r) ? 0 : R.now + 35; return; } r.vitals.food = cl(r.vitals.food + .16 + (knowsWild(r) || knowsWater(r) ? .12 : 0)); };
   X.snow = r => { const V = r.vitals; V.water = Math.max(V.water, Math.min(.85, V.water + .5)); V.warmth = Math.max(.1, V.warmth - .05); };
   X.drink = r => { const f = r.inv.filter || r.inv.waterfilter || r.skill.fire > .7, V = r.vitals; if (G.survival?.drink) try { G.survival.drink(r, .6, f ? 'filtered' : 'raw'); } catch {} V.water = Math.max(V.water, .92); if (!f && !G.survival?.drink && rnd() < .12) { V.bug = .25; V.bugIn = 160; } };
   X.place = (r, kind, pos) => { let t = null; if (G.survival?.place) try { t = G.survival.place(kind, pos, r); } catch { t = null; } return t; };
