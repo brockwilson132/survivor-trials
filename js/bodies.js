@@ -5,6 +5,7 @@ import { meshHair } from './bodies-hair.js';
 import { bodyMaterial, hairMaterial, recut, MAXW } from './bodies-shade.js';
 import { I, BASE, ACT, nameOf, ss, cl, lerp } from './bodies-poses.js';
 import { Rig, Ragdoll, capsules, hitRig, PARTS } from './bodies-rig.js';
+import { settle } from './warm.js';
 import { uniformOf, arenaKit, trainingOf, numberOf, markAt, MATERIALS } from './uniform.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, NB = BONES.length, bi = Object.fromEntries(BONES.map((b, i) => [b, i]));
 const KIND = { cut: 0, pierce: 1, bite: 2, blunt: 3, burn: 4, cold: 3, bandage: 5, splash: 6 }, MAIN = { head: 'head', neck: 'neck', chest: 'chest', belly: 'spine', armL: 'uarmL', armR: 'uarmR', handL: 'handL', handR: 'handR', legL: 'thighL', legR: 'thighR', footL: 'footL', footR: 'footR' };
@@ -140,10 +141,19 @@ export function create(G) {
     dispose() { if (this.gone) return; this.detach(); this.gone = true; live.delete(this); mine.delete(this); this.root.removeFromParent(); this.sk.dispose(); this.mat.dispose(); this.hair?.material.dispose(); }
   }
 
-  let strG, strM, ps, pc; function portrait(spec, W = 192, H = 240) { const w = trainingOf(), e = entry(spec, w), k = e.key + W; if (ports.has(k)) return ports.get(k); const R = G.renderer, B0 = new Body(spec, e, false, w); const old = [e.pend]; e.pend = false; B0.setLod(0); e.pend = old[0]; B0.t = 3.1; B0.cur[I.dw] = 0; B0.lk.y = .0; B0.solve(0); B0.root.rotation.y = .22; B0.root.updateMatrixWorld(true); B0.place(); B0.u.uFx.value.set(.06, .16, .02, 0); B0.u.uEx.value.y = .12;
-    if (!ps) { ps = new THREE.Scene(); ps.background = new THREE.Color(0x2b3336); const h = new THREE.HemisphereLight(0xb8c8d6, 0x4c4236, 1.5), s = new THREE.DirectionalLight(0xffe9cf, 3.2), r = new THREE.DirectionalLight(0x9fc0dc, 1.6); s.position.set(-2.2, 3.4, -3); r.position.set(3, 2.5, 2.4); ps.add(h, s, r); pc = new THREE.PerspectiveCamera(20, W / H, .1, 10); }
-    ps.add(B0.root); const y = e.S.O[1] - .045; pc.aspect = W / H; pc.position.set(0, y + .02, -1.42); pc.lookAt(0, y, 0); pc.updateProjectionMatrix(); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { type: THREE.FloatType }), px = new Float32Array(W * H * 16), xr = R.xr.enabled, prev = R.getRenderTarget(), au = R.shadowMap.autoUpdate; R.xr.enabled = false; R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.clear(); R.render(ps, pc); R.readRenderTargetPixels(rt, 0, 0, W * 2, H * 2, px); R.setRenderTarget(prev); R.xr.enabled = xr; R.shadowMap.autoUpdate = au; rt.dispose();
-    const g = cv.getContext('2d'), im = g.createImageData(W, H), f = v => { v *= .62; v = v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14); return 255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2); }; for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) { const o = (yy * W + x) * 4; for (let c0 = 0; c0 < 3; c0++) { let v = 0; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) v += Math.min(2, px[(((H * 2 - 1 - yy * 2 - j) * W * 2) + x * 2 + i) * 4 + c0]); im.data[o + c0] = f(v / 4); } im.data[o + 3] = 255; } g.putImageData(im, 0, 0); live.delete(B0); B0.dispose(); ports.set(k, cv); return cv; }
+  let strG, strM, ps, pc, px; const kept = []; // one body's materials stay, or the portrait shaders would be thrown away and compiled again for every face
+  // A portrait in small steps: `soon` waits for the shaders and the picture instead of stopping the game for them, and yields after each step. Returns the canvas.
+  function* shoot(spec, soon, W = 192, H = 240) { const w = trainingOf(), e = entry(spec, w), k = e.key + W; if (ports.has(k)) return ports.get(k); const R = G.renderer, B0 = new Body(spec, e, false, w), old = e.pend; live.delete(B0); let rt = null;
+    try { e.pend = false; B0.setLod(0); e.pend = old; B0.t = 3.1; B0.cur[I.dw] = 0; B0.lk.y = .0; B0.solve(0); B0.root.rotation.y = .22; B0.root.updateMatrixWorld(true); B0.place(); B0.u.uFx.value.set(.06, .16, .02, 0); B0.u.uEx.value.y = .12;
+      if (!ps) { ps = new THREE.Scene(); ps.background = new THREE.Color(0x2b3336); const h = new THREE.HemisphereLight(0xb8c8d6, 0x4c4236, 1.5), s = new THREE.DirectionalLight(0xffe9cf, 3.2), r = new THREE.DirectionalLight(0x9fc0dc, 1.6); s.position.set(-2.2, 3.4, -3); r.position.set(3, 2.5, 2.4); ps.add(h, s, r); pc = new THREE.PerspectiveCamera(20, W / H, .1, 10); }
+      const y = e.S.O[1] - .045; pc.aspect = W / H; pc.position.set(0, y + .02, -1.42); pc.lookAt(0, y, 0); pc.updateProjectionMatrix(); rt = new THREE.WebGLRenderTarget(W * 2, H * 2, { type: THREE.FloatType }); const n = W * H * 16; if (px?.length !== n) px = new Float32Array(n);
+      const draw = f => { const xr = R.xr.enabled, prev = R.getRenderTarget(), au = R.shadowMap.autoUpdate; ps.add(B0.root); R.xr.enabled = false; R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); try { f(); } finally { R.setRenderTarget(prev); R.xr.enabled = xr; R.shadowMap.autoUpdate = au; B0.root.removeFromParent(); } };
+      if (soon) { draw(() => R.compile(ps, pc)); yield; for (let i = 0; i < 900 && !settle(R); i++) yield; }
+      let got = !soon, bad = null; draw(() => { R.clear(); R.render(ps, pc); if (!soon) R.readRenderTargetPixels(rt, 0, 0, W * 2, H * 2, px); }); if (soon) { yield; R.readRenderTargetPixelsAsync(rt, 0, 0, W * 2, H * 2, px).then(() => { got = true; }, x => { bad = x; }); while (!got) { if (bad) throw bad; yield; } }
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true }), im = g.createImageData(W, H), f = v => { v *= .62; v = v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14); return 255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2); };
+      for (let yy = 0; yy < H; yy++) { for (let x = 0; x < W; x++) { const o = (yy * W + x) * 4, p = (((H * 2 - 1 - yy * 2) * W * 2) + x * 2) * 4, q = p - W * 8; for (let c0 = 0; c0 < 3; c0++) im.data[o + c0] = f((Math.min(2, px[p + c0]) + Math.min(2, px[p + 4 + c0]) + Math.min(2, px[q + c0]) + Math.min(2, px[q + 4 + c0])) / 4); im.data[o + 3] = 255; } if (soon && yy % 24 === 23) yield; }
+      g.putImageData(im, 0, 0); ports.set(k, cv); return cv; } finally { e.pend = old && !e.lod[0]; rt?.dispose(); if (!kept[0] || B0.hair && !kept[1]) { kept[0] ||= B0.mat; kept[1] ||= B0.hair?.material; B0.gone = true; B0.sk.dispose(); } else B0.dispose(); } }
+  const portrait = (spec, W, H) => { const j = shoot(spec, false, W, H); for (;;) { const r = j.next(); if (r.done) return r.value; } };
 
   // Two uniforms are kept ready, the training one and the arena's. The one not worn is made in the background, one person a frame.
   let people = [], kit = null, ahead = [], changing = false, clear = false;
@@ -158,7 +168,7 @@ export function create(G) {
   const api = {
     list: live, get pending() { return jobs; }, /** How many shapes came ready-made from this device. */ kept: 0,
     /** False while the close-up shape is still being made in the background. */
-    ready(spec) { const e = cache.get(keyOf(spec, trainingOf())); return !e || !e.pend || !!e.lod[0]; }, warm, portrait, sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
+    ready(spec) { const e = cache.get(keyOf(spec, trainingOf())); return !e || !e.pend || !!e.lod[0]; }, warm, portrait, portraitSoon: spec => shoot(spec, true), sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
     /** False while somebody could not yet change into the arena's uniform. */
     get prepared() { if (!pool.length && !todo.length && !jobs) return true; if (ahead.length) return false; for (const s of people) { const e = cache.get(keyOf(s, arenaKit(G))); if (!e || e.pend && !e.lod[1]) return false; } return true; },
     async init() { try { people = (await import('./rivals-roster.js')).ROSTER; warm(people); } catch {} },

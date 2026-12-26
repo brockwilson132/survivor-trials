@@ -33,16 +33,20 @@ export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFi
 const faces = new Map();
 /** Whatever picture we have now: the painted stand-in until the real one is ready. */
 export function portrait(G, a) { const id = a.trade || a.id, got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a, sleeveOf(G, trainingOf()).color); faces.set(id, { cv, real: false, tries: 0 }); return cv; }
-/** Renders one real portrait. Called now and then while nothing is happening; returns true if a picture changed. */
-export function pumpPortrait(G, list) {
-  if (!G.bodies?.portrait) return false; for (const a of list) { const id = a.trade, g = faces.get(id) || { tries: 0 }; if (g.real || g.tries > 1 || G.input.xr && G.bodies.ready && !G.bodies.ready({ ...a, ...a.looks })) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a, sleeveOf(G, trainingOf()).color);
-    try { const src = G.bodies.portrait({ ...a, ...a.looks }); if (src?.width) { g.cv = grade(src); g.real = true; return true; } } catch (e) { console.warn('portrait', e.message); } return false; } return false; }
+/** Makes the real portraits one after another, a small step per call. `due` allows a new one to start. Returns true if a picture changed. */
+let job = null;
+export function pumpPortrait(G, list, due = true) {
+  const B = G.bodies; if (!B?.portrait) return false; const still = G.params?.has('still');
+  if (!job) { if (!due) return false; for (const a of list) { const id = a.trade, g = faces.get(id) || { tries: 0 }, spec = { ...a, ...a.looks }; if (g.real || g.tries > 1 || B.ready && !B.ready(spec)) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a, sleeveOf(G, trainingOf()).color); job = { g, run: real(B, spec, still) }; break; } if (!job) return false; }
+  try { let r; do r = job.run.next(); while (still && !r.done); if (!r.done) return false; const g = job.g; job = null; if (!r.value) return false; g.cv = r.value; g.real = true; return true; } catch (e) { job = null; console.warn('portrait', e.message); return false; }
+}
+function* real(B, spec, still) { const src = still || !B.portraitSoon ? B.portrait(spec) : yield* B.portraitSoon(spec); yield; return src?.width ? yield* grade(src) : null; }
 // Crop to the head, put everyone on the same mid backdrop and bring every face to a similar brightness. Highlights roll off, so pale skin keeps its shape and dark skin comes up out of the shadow.
-function grade(src) {
+function* grade(src) {
   const N = 256, k = src.width / 192, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 26 * k, 192 * k, 192 * k, 0, 0, N, N); const im = c.getImageData(0, 0, N, N), d = im.data, r0 = d[0], g0 = d[1], b0 = d[2], bg = new Uint8Array(N * N), q = [];
-  const isBg = i => !bg[i] && Math.abs(d[i * 4] - r0) + Math.abs(d[i * 4 + 1] - g0) + Math.abs(d[i * 4 + 2] - b0) < 9, push = i => { if (isBg(i)) { bg[i] = 1; q.push(i); } }; for (let i = 0; i < N; i++) { push(i); push(i * N); push(i * N + N - 1); } while (q.length) { const i = q.pop(), x = i % N; if (x) push(i - 1); if (x < N - 1) push(i + 1); if (i >= N) push(i - N); if (i < N * N - N) push(i + N); }
-  const L = []; for (let y = 85; y < 150; y += 3) for (let x = 100; x < 160; x += 3) { const i = (y * N + x) * 4; L.push(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11); } L.sort((a, b) => a - b); const mid = Math.max(12, L[L.length * .6 | 0]) / 255, gain = Math.max(.8, Math.min(2.6, Math.pow(.5 / mid, .72))), roll = v => { v = v / 255 * gain; return 255 * (v < .6 ? v : .6 + .36 * (1 - Math.exp(-(v - .6) / .36))); };
-  for (let i = 0; i < N * N; i++) { const o = i * 4; if (bg[i]) { const y = i / N / N, e = 1 - y * .35; d[o] = 96 * e; d[o + 1] = 118 * e; d[o + 2] = 112 * e; } else { const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) * .25; for (let j = 0; j < 3; j++) d[o + j] = roll(d[o + j] * .75 + l); } } c.putImageData(im, 0, 0); return cv;
+  const isBg = i => !bg[i] && Math.abs(d[i * 4] - r0) + Math.abs(d[i * 4 + 1] - g0) + Math.abs(d[i * 4 + 2] - b0) < 9, push = i => { if (isBg(i)) { bg[i] = 1; q.push(i); } }; for (let i = 0; i < N; i++) { push(i); push(i * N); push(i * N + N - 1); } yield; let n = 0; while (q.length) { if (++n % 12000 === 0) yield; const i = q.pop(), x = i % N; if (x) push(i - 1); if (x < N - 1) push(i + 1); if (i >= N) push(i - N); if (i < N * N - N) push(i + N); }
+  yield; const L = []; for (let y = 85; y < 150; y += 3) for (let x = 100; x < 160; x += 3) { const i = (y * N + x) * 4; L.push(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11); } L.sort((a, b) => a - b); const mid = Math.max(12, L[L.length * .6 | 0]) / 255, gain = Math.max(.8, Math.min(2.6, Math.pow(.5 / mid, .72))), roll = v => { v = v / 255 * gain; return 255 * (v < .6 ? v : .6 + .36 * (1 - Math.exp(-(v - .6) / .36))); };
+  for (let i = 0; i < N * N; i++) { if (i && i % 16384 === 0) yield; const o = i * 4; if (bg[i]) { const y = i / N / N, e = 1 - y * .35; d[o] = 96 * e; d[o + 1] = 118 * e; d[o + 2] = 112 * e; } else { const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) * .25; for (let j = 0; j < 3; j++) d[o + j] = roll(d[o + j] * .75 + l); } } c.putImageData(im, 0, 0); return cv;
 }
 function shade(n, k) { const f = v => Math.max(0, Math.min(255, v * k | 0)); return `rgb(${f(n >> 16 & 255)},${f(n >> 8 & 255)},${f(n & 255)})`; }
 function paint(L, a, top) {

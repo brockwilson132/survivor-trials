@@ -1,4 +1,5 @@
 // Starts the game, loads each system and runs the frame. See docs/CONTRACT.md.
+import { create as createWarm } from './warm.js';
 import * as THREE from 'three';
 import { create as createInput } from './input.js';
 import { create as createDays } from './days.js';
@@ -21,7 +22,7 @@ G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.aren
 export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
-registerParts(G); live.push(['save', G.save]);
+registerParts(G); live.push(['save', G.save], ['warm', createWarm(G)]);
 for (const [, s] of live) await s.init?.();
 G.reset = (sd = Date.now()) => { G.matchSeed = sd | 0; G.seed(sd); G.time = 0; for (const [, s] of live) s.reset?.(sd); };
 G.reset(+(params.get('seed') || 7));
