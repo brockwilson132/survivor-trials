@@ -1,5 +1,5 @@
 {
- "version": "81158c0977d8355d",
+ "version": "b6780dc0d822ec8a",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/lash.png": "4d1a2f69fbad459958074980b0d3cda695585400d3d147db0b1eb94faa597dd8",
@@ -91,7 +91,7 @@
   "js/player-handmesh.js": "58df0108e917936cc7fe8355181f163fcc0b78aaba1c2039a23a7c8d84f03b62",
   "js/player-hands.js": "915bdf7778a5e40295df928265c0888f622fbdebf071dc80c68b5a78b95891e2",
   "js/player-lesson.js": "5955e9d34004321aafd7c680db1c60c1dbb3eba02b3b00cce7cd97c4c80832ad",
-  "js/player-move.js": "e686981ebc07720adff1776c3eb5f7dd77600ba35ca8b0af774f1ada81aea15f",
+  "js/player-move.js": "7d5ac7451dc96c6c1165a4dc580dc6e708005df1de43afb048e3065bd619c0c6",
   "js/player-sit.js": "dc5a872f9561775f13c97d8ec64295f74ab199d7dd6217d68beeb4ea094053c9",
   "js/player-view.js": "c6982b57362cfd338e0b32fe64a1d6d39408b2a4099f756bee68ce5bde1e4404",
   "js/player.js": "8e52f76b5fd893df090f6469e97b8027822d570853d18965f99c0007f2720183",
