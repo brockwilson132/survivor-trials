@@ -75,8 +75,8 @@ export async function loadPeople(ms = 30000) { if (photo()) return true; const s
 /** Hands the pictures to the graphics card ahead of time, so that nobody's first sight costs a frame. */
 export const sendPictures = renderer => { if (photo()) for (const t of pics.values()) renderer.initTexture(t); renderer.initTexture(lockTexture()); };
 const col = h => new THREE.Color(h);
-/** What turns the skin of the picture into somebody's own. Half of the picture's warmth stays, or pale skin turns to chalk. */
-export const tintOf = (c, m) => { const l = v => v[0] * .3 + v[1] * .59 + v[2] * .11, k = l(c) / l(m); return c.map((v, i) => Math.min(1.7, Math.max(.25, k * (v / m[i] / k) ** .55))); };
+/** What turns the skin of the picture into somebody's own. Half of a pale picture's warmth stays, or the skin turns to chalk; dark pictures are red enough to turn brick red, so they keep little. */
+export const tintOf = (c, m) => { const l = v => v[0] * .3 + v[1] * .59 + v[2] * .11, k = l(c) / l(m), e = l(m) < .2 ? .88 : .55; return c.map((v, i) => Math.min(l(m) < .2 ? 4 : 1.7, Math.max(.25, k * (v / m[i] / k) ** e))); };
 const TOP = { tee: 1, henley: 2, shirt: 3, flannel: 4, sweater: 5, hoodie: 6, rashguard: 7 }, LAY = { vest: 1, cardigan: 2, jacket: 3, shell: 4, coat: 5 }, SCAR = { 'scar-brow': 1, 'scar-chin': 2, 'frostbite-cheek': 3, 'burn-neck': 4 };
 const std = (key, extra) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...extra }); m.customProgramCacheKey = () => key; return m; };
 // Extra for the player's own body: melts away close to the eyes, is dark inside, and shows straps, splints and padding on the legs.

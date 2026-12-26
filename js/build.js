@@ -62,7 +62,7 @@ export const slotOf = (area, sex) => (ROSTER.find(r => r.area === area && r.sex 
 export function person(c) {
   c = tidy(c); const h = HOME[c.area], b = BODY[c.body], f = FACE[c.face], name = c.name || FIRST[c.sex][c.first] + ' ' + LAST[c.last], slot = slotOf(c.area, c.sex), attributes = Object.fromEntries(IDS.map(id => [id, c.points[id] / 10])), at = ROSTER.find(r => r.id === slot);
   return { id: 'own', own: true, slot, area: c.area, trade: 'own', tradeName: h.tradeName, name, short: name.split(' ')[0], sex: c.sex, age: c.age, temper: { nerve: .6, risk: .5, temper: .35, warmth: .5, honesty: .6, talk: .5, patience: .5 }, reason: h.reason, weakness: 'Nobody here knows it yet. Keep it that way.', wants: [], hides: false, attributes, skill: skills(attributes, c.area),
-    looks: { sex: c.sex, age: c.age, number: ROSTER.indexOf(at) + 1, height: c.tall, muscle: b[1], fat: b[2], skin: SKIN[c.skin], hair: { style: STYLES[c.hair][0], color: HAIRC[c.hairc] }, eyes: EYES[c.eyes], face: { jaw: f[1], nose: f[2], cheek: f[3] }, marks: [...MARKS[c.mark][1]], clothes: { ...at.looks.clothes } } };
+    looks: { sex: c.sex, age: c.age, number: ROSTER.indexOf(at) + 1, height: c.tall, muscle: b[1], fat: b[2], skin: SKIN[c.skin], hair: { style: STYLES[c.hair][0], color: HAIRC[c.hairc] }, eyes: EYES[c.eyes], face: { jaw: f[1], nose: f[2], cheek: f[3], kind: f[0].toLowerCase() }, marks: [...MARKS[c.mark][1]], clothes: { ...at.looks.clothes } } };
 }
 
 /** Costs that no skill touches: need (thirst and hunger), chill (losing warmth in cold and water), load (what carrying slows), price (what a drum costs). 1 for an ordinary person. */
