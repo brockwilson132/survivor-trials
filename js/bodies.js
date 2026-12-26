@@ -177,6 +177,8 @@ export function create(G) {
     /** The player's own torso, legs and boots. Whoever asks for it poses it; the mesh shows once its shape has been made. */
     self(spec) { const o = new Body(spec, warmSelf(spec), true), give = () => { if (o.gone) return true; const e = o.e; if (!e.self && !e.selfT) e.self = toGeo(meshSelf(e.S)); if (!e.self) return false; o.mesh.geometry = e.self; return o.mesh.visible = true; };
       o.shaped = () => o.mesh.visible || give(); if (o.e.self) give(); mine.add(o); if (kit) ahead.push(o); return o; },
+    /** One triangle each in the shaders of hair and of the player's own body, to be drawn behind the title. */
+    shades() { const s = people.find(p => (p.looks || p).hair?.style !== 'shaved') || people[0]; if (!s) return null; const e = entry(s), o = new Body(s, e, true), g = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(9), 3)); o.mesh.geometry = g; const h = new THREE.Mesh(g, hairMaterial(e.S, o.mat)); h.receiveShadow = true; o.root.add(h); return o.root; },
     reset() { epoch++; for (const o of live) o.reset(); for (const o of mine) o.reset(); },
     update(dt) { frame++; change(); if (clear && !jobs) drop(); G.camera.getWorldPosition(cam); let k = 0; (this._l ||= []).length = 0; for (const o of live) if (o.root.parent) this._l.push(o); this._l.sort(byDist); for (const o of this._l) o.near = k++; for (const o of this._l) if (!(o.uf >= frame - 2)) o._up(dt); },
   };
