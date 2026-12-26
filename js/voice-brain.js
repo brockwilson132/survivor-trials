@@ -30,7 +30,7 @@ export const aiKey = {
 };
 
 // Talk that changes nothing in the game may wander as far as you like. For everything else the note says what was decided, and that is what must be said.
-const OPEN = /^(hello|sleepq|hungryq|howold|name|town|draw|pack|people|love|nice|rude|joke|sing|tellme|coach|dog|music|school|sport|weather|stars|food|birthday|dream|god|money|forest|death|afterlife|friend|tv|clothes|miss|unfair|scared|despair|tiredme|colour|work|sorry|thanks)$/;
+const OPEN = /^(hello|sleepq|hungryq|howold|name|town|draw|pack|people|love|nice|rude|joke|sing|tellme|coach|dog|music|school|sport|weather|stars|food|birthday|dream|god|money|forest|death|afterlife|friend|tv|clothes|miss|missq|unfair|scared|despair|tiredme|colour|work|sorry|thanks)$/;
 const RULES = `You speak as one contestant in Survivor Trials, a story game. Twenty people aged 18 to 23 from five towns are put in a flooding forest and only one goes home. You are talking face to face with another contestant, out loud.
 
 How to speak:
