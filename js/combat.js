@@ -63,7 +63,7 @@ export function create(G) {
 
   // Wounds add up. Three or four good blows, or twice as many quick ones, and somebody is finished: they go down, and do not last long.
   const VITAL = { head: 1.3, neck: 1.5, chest: 1.1, belly: 1.05 };
-  function spent(a, kind, sev, by) { a.beaten = (a.beaten || 0) * Math.exp(-Math.max(0, G.time - (a.beatenT ?? G.time)) / 90) + sev * (kind === 'blunt' ? .75 : 1); a.beatenT = G.time; let n = 0; for (const w of a.health.wounds) n += (w.severity || 0) * (VITAL[w.part] || .7) * (w.kind === 'blunt' ? .75 : 1); n = Math.max(n, a.beaten); if (n > 2.5) return kind; if (n > 1.65 && !a.mortal) { a.mortal = 11; a.mortalBy = by; C.knock(a, 12, by); } return null; }
+  function spent(a, kind, sev, by) { a.beaten = (a.beaten || 0) * Math.exp(-Math.max(0, G.time - (a.beatenT ?? G.time)) / 90) + sev * (kind === 'blunt' ? .75 : 1); a.beatenT = G.time; let n = 0; for (const w of a.health.wounds) n += (w.severity || 0) * (VITAL[w.part] || .7) * (w.kind === 'blunt' ? .75 : 1); n = Math.max(n, a.beaten); if (n > 2.5) return kind; if (n > 1.65 && !a.mortal) { a.mortal = 7; a.mortalBy = by; C.knock(a, 8, by); } return null; }
   /** Whoever is struck by the player shows it at once: they recoil from the blow, and lose the stroke they were making. */
   function feel(a, o, sev) {
     if (!o.by?.isPlayer || a.isPlayer || a.isCreature || !(sev > .02)) return; const d = o.dir?.isVector3 ? o.dir : UP, hall = !lethal();
