@@ -1,14 +1,14 @@
 // The voice on the towers. One of the five who sat behind the glass picks you out at the start of a match and keeps talking to you:
 // what you said in the interview, who you killed, who you ate with, what you are running out of. Text only, no scene access.
 import { PRODUCERS } from './show-judge.js';
-// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {trade} your trade, {rank} your place on the sheet.
+// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {trade} your trade, {rank} your place among the twenty scores.
 // any: all five may say it. The rest belong to one person, and are preferred when that person is yours.
 const L = {
   sheet: { orla: ['{me}. I read your number twice. I have money on you, so stay upright until I sell.'], desmond: ['{me}. You have a good face for the end of things. I asked for you.'], ingrid: ['{me}. I have your door number and your water. I will be watching both.'], tariq: ['{me}! We are going to be such good friends. You will not enjoy it.'], wren: ['Eat something, {me}. The last one I looked after did not, and I had to write to his mother.'] },
   aired: { any: ['That was good, {me}. I have kept a copy, for later.'], orla: ['Lovely, {me}. Every word of that has a price now.'], desmond: ['I will cut that together with the other thing, {me}. The thing that has not happened yet.'], wren: ['They always talk about afterwards, {me}. I never correct them.'] },
   hello: { orla: ['{me}. Orla Fennimore. I run the money. You are a cost until I say otherwise.'], desmond: ['{me}. Desmond. I cut the pictures. Look up now and then, would you? I lose your eyes in the dark.'], ingrid: ['{me}. Ingrid Maes. I built the gates behind you. I know exactly how long you have.'], tariq: ['{me}! Tariq. I sell the bits between the dying. You are on in nine countries. Wave.'], wren: ['{me}, love. Pauline. I have buried two seasons of people like you. I will try to be quick.'] },
-  low: { any: ['{rank} out of twenty, {me}. I voted for lower.', 'We did argue about you, {me}. It took a minute.'], orla: ['{rank} on the sheet. Do you know what I paid for the one above you?'] },
-  high: { any: ['We put you near the top, {me}. So they would all come for you first. Did nobody say?', 'Everyone out there has read that sheet, {me}. They know who to be afraid of. They know who to wake up early for.'] },
+  low: { any: ['{rank} out of twenty, {me}. I voted for lower.', 'We did argue about you, {me}. It took a minute.'], orla: ['{rank} out of twenty. Do you know what I paid for the one above you?'] },
+  high: { any: ['We put you near the top, {me}. So they would all come for you first. Did nobody say?', 'Everyone out there saw that number, {me}. They know who to be afraid of. They know who to wake up early for.'] },
   family: { any: ['You talked about home, {me}. They are watching. We sent a car for them. They have the good seats.', 'Somebody from your house rang the line, {me}. They asked if you were cold. I said I would check.'], tariq: ['Your people are in the studio, {me}! They get a sandwich. You do not.'], wren: ['I spoke to your family, {me}. I told them it does not hurt. I always tell them that.'] },
   vow: { any: ['You told nine countries you would not kill, {me}. I have had it printed. I want to see your face when I hang it up.', 'Remember your promise, {me}? I do. I am building the whole evening round it.'] },
   lied: { any: ['You told them a story in that chair, {me}. I have the tape and I have the truth. I am deciding which one to play.'] },
@@ -43,6 +43,7 @@ const L = {
   halvesgive: { any: ['How lovely. {x} gets to be strong when it happens, then.'] },
   halvesleave: { any: ['Neither. Fine. I will eat it.'] },
   few: { any: ['{left} left, {me}. I know all your names now. I will only need to remember one.', '{left} of you. I have started on the letters, {me}. I have done yours.'] },
+  lastice: { any: ['Come out onto the ice, {me}. The middle, please, where I can see your face.'], wren: ['Nearly done, {me}. The middle of the ice, love. One way or the other, you can stop after that.'] },
   last: { any: ['Come to the lit bridge, {me}. I have waited all this time to see your face when you get there.'], wren: ['Nearly done, {me}. The lit bridge, love. One way or the other, you can stop after that.'] },
   day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
 };

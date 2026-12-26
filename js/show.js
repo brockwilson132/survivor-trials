@@ -11,6 +11,9 @@ import { createVoice } from './voice.js';
 import { createSocial } from './show-social.js';
 import { createTalk } from './show-talk.js';
 import { createRooms } from './show-rooms.js';
+import { createCoach } from './show-coach.js';
+import { createHolo } from './show-holo.js';
+import { createScreens } from './show-screens.js';
 import { createTrial } from './show-trial.js';
 import { createScenes } from './show-scenes.js';
 import { createPre } from './show-pre.js';
@@ -21,15 +24,16 @@ import { createRelease } from './show-release.js';
 import { createAsk } from './show-ask.js';
 import { createRulings } from './show-rulings.js';
 import { createCharacter } from './show-character.js';
+import { createCameras } from './show-cameras.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 export function create(G) {
   const board = createBoard(G), S = { sponsors: SPONSORS, board: board.texture, screen: board, STATIONS, earned: 0, watched: 0, intel: null }, E = G.events, shots = [], mercy = [], v = new THREE.Vector3(), prev = new THREE.Vector3(); let money = new Map(), oT = 0, bT = 0, sT = 0, talk = 0, noted = false, tries = 0;
   const live = () => G.state === 'play' && !G.match?.locked, all = () => G.match?.actors || [], me = () => G.player?.actor, by = id => SPONSORS.find(s => s.id === id || s.kind === id) || SPONSORS[0], nm = a => a?.isPlayer ? 'You' : a?.name || 'Someone';
   const drums = createDrums(G, opened), prod = createProducers(G), hall = S.hall = createPractice(G, S); S.drums = drums.list; S.boxes = drums.boxes; S.producers = prod;
-  S.asked = new Set(); S.holding = false; S.voice = createVoice(G); S.social = createSocial(G, S); S.talk = createTalk(G, S); S.rooms = createRooms(G); S.trial = createTrial(G, S); S.scenes = createScenes(G, S); S.pre = createPre(G, S); S.backers = createBackers(G, S);
+  S.asked = new Set(); S.holding = false; S.voice = createVoice(G); S.social = createSocial(G, S); S.talk = createTalk(G, S); S.rooms = createRooms(G); S.holo = createHolo(G); S.screens = createScreens(G); S.trial = createTrial(G, S); S.coach = createCoach(G, S); S.scenes = createScenes(G, S); S.pre = createPre(G, S); S.backers = createBackers(G, S);
   const say = S.say = (text, urgent) => { G.ui?.subtitle?.('Announcer', text, { col: '#b08bd6', urgent }); G.audio?.play('announcer', { gain: .8 }); };
 
-  S.toll = createToll(G, S); S.rulings = createRulings(G, S); S.draw = createDraw(G, S); S.after = createAfter(G, S); S.release = createRelease(G, S); S.ask = createAsk(G, S); S.character = createCharacter(G, S);
+  S.toll = createToll(G, S); S.rulings = createRulings(G, S); S.draw = createDraw(G, S); S.after = createAfter(G, S); S.release = createRelease(G, S); S.ask = createAsk(G, S); S.character = createCharacter(G, S); S.cameras = createCameras(G, S);
   // --- odds
   S.odds = a => a?.odds ?? 20; S.rating = a => rating(a, ctx()); S.shown = shown;
   const C = {}; function ctx() { C.live = live(); const n = G.match?.nextSurge; C.next = n?.level; C.in = n?.in; return C; }
@@ -68,7 +72,7 @@ export function create(G) {
   E.on('treat', ({ actor, by: a }) => { const w = a || actor; if (!live() || !w || G.time < (w._tr || 0)) return; w._tr = G.time + 20; S.credit(w, 'treat', actor === w || !actor ? 3 : 9, 'Treated someone'); });
   E.on('ally', ({ a, b }) => { if (!live()) return; prod.excite(40); for (const x of [a, b]) if (x) { S.credit(x, 'ally', 6, 'Alliance'); x.drama = (x.drama || 0) + 1.5; } }); E.on('betray', ({ a, b }) => { if (!live() || !a) return; prod.excite(80); S.credit(a, 'betray', 10, 'Betrayal'); a.drama = (a.drama || 0) + 4; if (a.isPlayer || b?.isPlayer) say(nm(a) + ' turned on ' + (b?.isPlayer ? 'you' : b?.short || nm(b))); });
   E.on('yield', ({ actor, to }) => { if (live() && to) mercy.push({ a: actor, to, t: G.time + 15 }); }); E.on('craft', ({ id, actor }) => { const a = actor || me(); if (!live() || !a) return; S.credit(a, /shelter|leanto|hammock|tarp/.test(id) ? 'shelter' : /fire|torch/.test(id) ? 'fire' : /snare|trap|dead|spike/.test(id) ? 'snare' : 'craft', 4, 'Made something'); });
-  E.on('phase', ({ phase }) => { if (phase !== 'hunt' && phase !== 'finale') board.invalidate(); /* a full repaint would drop frames mid-match */ if (phase === 'finale') say('The forest floor is gone. Everyone is in the trees now.'); }); E.on('siren', ({ surge, level }) => { if (surge < 4) say(`The gates open soon. Water to ${level} metres.`); }); E.on('match-end', () => { drums.list.forEach(d => { d.sound?.stop(.5); d.sound = null; }); });
+  E.on('phase', ({ phase }) => { if (phase !== 'hunt' && phase !== 'finale') board.invalidate(); /* a full repaint would drop frames mid-match */ if (phase === 'finale') say(G.arena?.cold ? 'The hillsides are gone. Everyone is down by the ice now.' : 'The forest floor is gone. Everyone is in the trees now.'); }); E.on('siren', ({ surge, level }) => { if (surge < 4) say(G.arena?.cold ? `The cold is coming down. Nothing will live above ${level} metres.` : `The gates open soon. Water to ${level} metres.`); }); E.on('match-end', () => { drums.list.forEach(d => { d.sound?.stop(.5); d.sound = null; }); });
 
   // --- phases, called by the match
   S.practice = { begin: n => hall.begin(n), rest: n => hall.rest(n), end: () => {} };
@@ -86,14 +90,14 @@ export function create(G) {
     if (c?.throwItem) { const f = c.throwItem; c.throwItem = (it, vel, ang, by, thrown) => { if (S.trial.on && by?.isPlayer && it?.mesh) S.trial.shot({ p: it.mesh.getWorldPosition(new THREE.Vector3()), v: vel }, 'throw', it.id); return f(it, vel, ang, by, thrown); }; } S.rooms.wrap(); E.on('hit', S.trial.onHit); voiceCheck();
     const w = G.world; if (w?.climb) { const f = w.climb.bind(w); w.climb = (p, r) => hall.climb(p, r) || f(p, r); } drums.build(); E.on('map', () => drums.build()); };
   const voiceCheck = () => { S.voice.mic.check?.(); };
-  S.reset = () => { S.toll.reset(); S.rulings.reset(); S.character.reset(); S.draw.reset(); S.after.reset(); S.release.reset(); S.ask.reset(); S.pre.reset(); S.scenes.reset(); S.talk.reset(); S.voice.reset(); S.voice.close(); S.trial.reset(); S.rooms.leave(); S.social.reset(); S.backers.reset(); S.judgedOnce = false; S.holding = false; S.expected = 10; hall.reset(); drums.clear(); prod.clear(); money = new Map(); shots.length = mercy.length = 0; S.earned = 0; S.watched = 0; S.intel = null; S.lastShowcase = null; oT = bT = sT = 0; noted = false; tries = 0; for (const a of all()) { a.kills = 0; a.gifts = 0; a.drama = 0; a.buzz = 0; a.showcase = 0; a.nextGift = 0; a.trend = 0; a.revealed = 0; a.spotted = false; a.known = false; a.finish = 0; a.place = 0; a._line = null; a._top = 0; a._tr = 0; a.practice = null; a.hiding = a.isPlayer ? 0 : (a.hides ?? a.spec?.hides) ? .55 + G.rng() * .45 : 0; a.odds = 20; } market(1); board.invalidate(); };
+  S.reset = () => { S.toll.reset(); S.rulings.reset(); S.draw.reset(); S.after.reset(); S.release.reset(); S.ask.reset(); S.character.reset(); S.cameras.reset(); S.pre.reset(); S.coach.reset(); S.scenes.reset(); S.talk.reset(); S.voice.reset(); S.voice.close(); S.trial.reset(); S.rooms.leave(); S.social.reset(); S.backers.reset(); S.judgedOnce = false; S.holding = false; S.expected = 10; hall.reset(); drums.clear(); prod.clear(); money = new Map(); shots.length = mercy.length = 0; S.earned = 0; S.watched = 0; S.intel = null; S.lastShowcase = null; oT = bT = sT = 0; noted = false; tries = 0; for (const a of all()) { a.kills = 0; a.gifts = 0; a.drama = 0; a.buzz = 0; a.showcase = 0; a.nextGift = 0; a.trend = 0; a.revealed = 0; a.spotted = false; a.known = false; a.finish = 0; a.place = 0; a.score = 0; a._line = null; a._top = 0; a._tr = 0; a.practice = null; a.hiding = a.isPlayer ? 0 : (a.hides ?? a.spec?.hides) ? .55 + G.rng() * .45 : 0; a.odds = 20; } market(1); board.invalidate(); };
   const screens = dt => { if ((bT -= dt) <= 0) { bT = live() ? 1.2 : .5; board.update(live()); } };
   S.update = dt => {
-    S.draw.update(dt); S.after.update(dt); S.release.update(dt); S.ask.update(dt); S.scenes.update(dt); S.talk.update(dt); S.rooms.update(dt); S.pre.update(dt); S.trial.update(dt); S.social.update(dt); if (G.state === 'practice' || G.state === 'showcase') hall.update(dt);
+    S.draw.update(dt); S.after.update(dt); S.release.update(dt); S.ask.update(dt); S.scenes.update(dt); S.talk.update(dt); S.rooms.update(dt); S.holo.update(dt); S.screens.update(dt); S.coach.update(dt); S.pre.update(dt); S.trial.update(dt); S.social.update(dt); if (G.state === 'practice' || G.state === 'showcase') hall.update(dt);
     if (G.state === 'showcase' || G.state === 'board') for (const r of G.rivals?.list || []) if (r.body?.root) r.body.root.visible = false; // you are alone out here
     if (G.state === 'board') { if ((talk -= dt) <= 0) { talk = 1.6; const L = all(), a = L[G.rng() * L.length | 0]; if (a) a.buzz = cl((a.buzz || 0) + (G.rng() - .47) * .22, -.25, .3); market(.6); G.audio?.play('tick', { gain: 1.4 }); } if ((bT -= dt) <= 0) { bT = .25; board.update(false); } return; }
     if (G.state === 'menu') return screens(dt); if (live()) {
-      S.toll.update(dt); S.rulings.update(dt); prod.update(dt); drums.update(dt); S.character.update(dt); S.backers.update(dt); for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += dt; prev.copy(s.p); s.v.y -= 9.8 * dt; s.p.addScaledVector(s.v, dt); if (drums.segment(prev, s.p, s.by, .7) || s.t > 3) shots.splice(i, 1); }
+      S.toll.update(dt); S.rulings.update(dt); prod.update(dt); drums.update(dt); S.cameras.update(dt); S.character.update(dt); S.backers.update(dt); for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += dt; prev.copy(s.p); s.v.y -= 9.8 * dt; s.p.addScaledVector(s.v, dt); if (drums.segment(prev, s.p, s.by, .7) || S.cameras.segment(prev, s.p, s.by) || s.t > 3) shots.splice(i, 1); }
       if ((oT -= dt) <= 0) { oT = 2.5; market(.35); for (const a of all()) { a.drama = (a.drama || 0) * .985; a.buzz = (a.buzz || 0) * .985; if (a.alive && a.pos && a.pos.y > (a._top || 3) + 3) { a._top = a.pos.y; S.credit(a, 'climb', 2.2, 'Climbed'); } } const p = me(); S.watched = p?.alive ? cl((9 - (p.odds || 20)) / 7) : 0; if (S.watched > .45 && !noted) { noted = true; G.ui?.toast('You are a favourite. They will hunt you.', { icon: 'target', col: '#e2503a', seconds: 5 }); } for (const m of mercy) if (!m.off && G.time > m.t) { m.off = true; if (m.a.alive && m.to.alive) S.credit(m.to, 'mercy', 9, 'Showed mercy'); } }
       if ((sT -= dt) <= 0) { sT = 1; for (const a of all()) if (a.alive) { const u = purse(a); u.tarnfell += .022; u.glasshour += .012 + (a.allies?.size ? .02 : 0) + (a.odds < 8 ? .02 : 0); u.punterra += a.odds < 6 ? .02 : .006; u.halvexa += .008; } pay(); for (const r of G.rivals?.list || []) if (r.drumCredit && r.alive && ((r.health?.blood ?? 5) < 3.7 || (r.vitals?.warmth ?? 1) < .3) && G.rng() < .15) { S.callDrum(r); break; } }
     } else if (G.state === 'play') return;

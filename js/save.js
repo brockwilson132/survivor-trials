@@ -23,10 +23,10 @@ export function create(G) {
     register(name, part) { if (parts.has(name)) throw new Error('save part twice: ' + name); parts.set(name, part); },
     names: () => [...parts.keys()],
     /** Only between the doors opening and the end. */ get can() { return G.state === 'play' && !G.match?.locked && !G.match?.result && G.player?.actor?.alive !== false; },
-    capture() { const d = { format: FORMAT, at: Date.now(), pick: G.match?.pick, mode: G.days?.mode, days: G.days?.count, day: G.days?.day, hour: G.days?.hour, alive: G.match?.alive, seed: G.matchSeed, map: G.world?.mapSeed, time: G.time, rng: G.seed.now(), parts: {} }; for (const [n, p] of parts) { const v = p.save(io); if (v !== undefined) d.parts[n] = { v: p.version || 1, d: v }; } return d; },
+    capture() { const d = { format: FORMAT, at: Date.now(), pick: G.match?.pick, mode: G.days?.mode, days: G.days?.count, arena: G.arena?.id, day: G.days?.day, hour: G.days?.hour, alive: G.match?.alive, seed: G.matchSeed, map: G.world?.mapSeed, time: G.time, rng: G.seed.now(), parts: {} }; for (const [n, p] of parts) { const v = p.save(io); if (v !== undefined) d.parts[n] = { v: p.version || 1, d: v }; } return d; },
     /** Rebuilds the match from a capture. Throws if a part cannot be read; the caller goes back to the menu. */
-    apply(d) { if (d?.format !== FORMAT) throw new Error('saved by another version of the game'); G.paused = false; items.clear(); G.days?.set(d.mode, d.days); G.player?.become && G.match?.become?.(d.pick);
-      if (d.map != null && G.world?.mapSeed !== d.map) G.world.makeNow?.(d.map); G.reset(d.seed); G.time = d.time; G.state = 'play';
+    apply(d) { if (d?.format !== FORMAT) throw new Error('saved by another version of the game'); G.paused = false; items.clear(); G.days?.set(d.mode, d.days); G.arena?.set(d.arena || 'flood'); G.player?.become && G.match?.become?.(d.pick);
+      if (d.map != null && (G.world?.mapSeed !== d.map || G.world.arena !== G.arena?.def.land)) G.world.makeNow?.(d.map, G.arena?.def.land); G.reset(d.seed); G.time = d.time; G.state = 'play';
       const names = [...FIRST.filter(n => parts.has(n)), ...[...parts.keys()].filter(n => !FIRST.includes(n))]; for (const n of names) { const p = d.parts[n]; if (p) parts.get(n).load(p.d, io, p.v); }
       G.seed(d.rng); G.events.emit('loaded', { day: G.days?.day }); return true; },
     text: () => JSON.stringify(S.capture(), pack), parse: s => JSON.parse(s, open),

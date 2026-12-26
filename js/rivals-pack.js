@@ -17,13 +17,13 @@ export function createPack(G, R, X, V, M) {
     for (const r of K.list) { r.mind.opening = 'grab'; r.mind.grabber = true; for (const o of K.list) if (o !== r) { r.mind.trust[o.ix] = Math.max(r.mind.trust[o.ix], .35); r.mind.turn[o.ix] = 0; } } };
   /** Where people have to go: water, the towers, wild food, crates, high ground. Least recently searched first, and near before far. */
   function next(r) {
-    const lv = X.level(), L = []; for (const n of ['towers', 'herb', 'crates', 'high', 'loot']) for (const s of X.spots(n)) { const p = X.at(s?.base || s); if (p && p.y > lv - .3 && p.z > -66) L.push(p); } const s = M.shore(r); if (s) L.push(s);
+    const lv = X.level(), L = []; for (const n of ['towers', 'herb', 'crates', 'high', 'loot']) for (const s of X.spots(n)) { const p = X.at(s?.base || s); if (p && p.y > lv - .3 && X.under(p.y) && p.z > -66) L.push(p); } const s = M.shore(r); if (s) L.push(s);
     let b = null, bs = -1e9; for (const p of L) { const d = flat(p, r.pos); if (d < 18 || d > 130) continue; let q = -d * .45 - Math.max(0, p.y - r.pos.y) * 2.5 + rnd() * 34; for (const e of been) { const o = flat(e, p); if (o < 34) q -= (34 - o) * 2.4; } if (q > bs) { bs = q; b = p; } } return b; }
   M.addGoal('raid', { hold: 9, want: (r, m) => {
-      if (!K.together(r) || R.gather || R.leader(r) !== r || R.now < R.t0 + 100 || r.swimming || R.need > r.pos.y) return 0; if (m.threat && m.threat.d < 16 || r.health.blood < 3.5 || !m.wep) return 0; for (const o of K.list) if (o !== r && o.alive && r.allies.has(o) && (o.health.blood < 3.7 || o.mind.fight || flat(o.pos, r.pos) > 32)) return .2; // nobody goes looking while one of them is hurt, busy or left behind
+      if (!K.together(r) || R.gather || R.leader(r) !== r || R.now < R.t0 + 100 || r.swimming || R.due(r)) return 0; if (m.threat && m.threat.d < 16 || r.health.blood < 3.5 || !m.wep) return 0; for (const o of K.list) if (o !== r && o.alive && r.allies.has(o) && (o.health.blood < 3.7 || o.mind.fight || flat(o.pos, r.pos) > 32)) return .2; // nobody goes looking while one of them is hurt, busy or left behind
       const night = G.days?.night ? .12 : 0; if (G.days?.long && !night && R.ease > .5) return .3; return .56 + night + r.temper.risk * .08; },
     run(r, m) { if (m.act) return; if (m.failed) { m.raid = null; m.failed = false; }
-      if (!m.raid || X.level() > m.raid.y + .2) { const p = next(r); if (!p) return; (m.raid ||= new THREE.Vector3()).copy(p); K.raids++; }
+      if (!m.raid || X.level() > m.raid.y + .2 || !X.under(m.raid.y)) { const p = next(r); if (!p) return; (m.raid ||= new THREE.Vector3()).copy(p); K.raids++; }
       if (X.dist2(r.pos, m.raid) < 25) { been.push(m.raid.clone()); if (been.length > 9) been.shift(); m.raid = null; M.act(r, 'wait', 5 + rnd() * 5); return; }
       let far = 0; for (const o of r.allies) if (o.mind) far = Math.max(far, flat(o.pos, r.pos)); V.go(r, m.raid, far > 14 ? 'walk' : 'jog', 3); // slow enough to stay together
       if (R.now > shout) { shout = R.now + 34 + rnd() * 40; X.noise(r, .42); if (rnd() < .6) R.say(r, 'raid', null, 0, LINES[rnd() * LINES.length | 0]); } } });

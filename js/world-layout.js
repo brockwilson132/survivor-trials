@@ -19,8 +19,8 @@ export const KINDS = [
   { name: 'island lake', base: .5, rough: 3.4, streams: 0, wide: [2, 6], hills: 10, giants: 100, mids: 180, big: 1.1, stilt: 3, ruins: 6, logs: 24, rocks: 90, fern: -.05, lake: true },
   { name: 'ravine', base: .7, rough: 3.6, streams: 1, wide: [2.4, 6], hills: 6, giants: 108, mids: 230, big: 1.1, stilt: 7, ruins: 6, logs: 30, rocks: 100, fern: .05, ravine: true },
   { name: 'drowned village', base: 1.3, rough: 3, streams: 1, wide: [2.5, 7], hills: 8, giants: 86, mids: 190, big: 1.4, stilt: 8, ruins: 12, logs: 22, rocks: 50, fern: .08 }];
-const V = (x, y, z) => new THREE.Vector3(x, y, z), pd = (px, pz, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = cl(((px - a.x) * dx + (pz - a.z) * dz) / (dx * dx + dz * dz)); return Math.hypot(px - a.x - dx * t, pz - a.z - dz * t); }, turn = (a, b) => { let e = Math.abs(a - b) % 6.2832; return e > 3.1416 ? 6.2832 - e : e; };
-const cross = (a, b, c, d) => { const o = (p, q, r) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z), pd = (px, pz, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = cl(((px - a.x) * dx + (pz - a.z) * dz) / (dx * dx + dz * dz)); return Math.hypot(px - a.x - dx * t, pz - a.z - dz * t); }, turn = (a, b) => { let e = Math.abs(a - b) % 6.2832; return e > 3.1416 ? 6.2832 - e : e; };
+export const cross = (a, b, c, d) => { const o = (p, q, r) => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
 export const kindOf = seed => Math.floor(hash(seed | 0, 77) * KINDS.length);
 /** One attempt at a forest. Returns null when the pieces do not fit; the caller tries the next attempt. */
 export function layout(seed, attempt = 0) {
