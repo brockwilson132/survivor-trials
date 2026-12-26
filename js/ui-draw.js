@@ -1,5 +1,6 @@
 // Drawing kit for every screen, sign and wrist gauge: colours, icons, portraits, and flat panels in the world that redraw only when told to.
 import * as THREE from 'three';
+import { uniformOf, sleeveOf } from './uniform.js';
 export const C = { ink: '#0c1412', panel: '#13201d', raise: '#1f302b', line: '#3a5049', bone: '#f2ead8', dim: '#a9b3a4', amber: '#f0a636', water: '#5cc0d6', blood: '#e2503a', moss: '#93bd5c', violet: '#b79ad6', warm: '#ff8c4a' };
 export const AREA_COL = { fight: '#e0694f', hunt: '#cdb04e', water: '#5cb4d0', height: '#8cc070', city: '#b79ad6' };
 export const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -31,10 +32,10 @@ export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFi
 // --- Portraits. The body system paints the real ones; these stand in until it does.
 const faces = new Map();
 /** Whatever picture we have now: the painted stand-in until the real one is ready. */
-export function portrait(G, a) { const id = a.trade || a.id, got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a); faces.set(id, { cv, real: false, tries: 0 }); return cv; }
+export function portrait(G, a) { const id = (a.trade || a.id) + uniformOf(G).key, got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a, sleeveOf(G).color); faces.set(id, { cv, real: false, tries: 0 }); return cv; }
 /** Renders one real portrait. Called now and then while nothing is happening; returns true if a picture changed. */
 export function pumpPortrait(G, list) {
-  if (!G.bodies?.portrait) return false; for (const a of list) { const id = a.trade, g = faces.get(id) || { tries: 0 }; if (g.real || g.tries > 1 || G.input.xr && G.bodies.ready && !G.bodies.ready({ ...a, ...a.looks })) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a);
+  if (!G.bodies?.portrait) return false; for (const a of list) { const id = a.trade + uniformOf(G).key, g = faces.get(id) || { tries: 0 }; if (g.real || g.tries > 1 || G.input.xr && G.bodies.ready && !G.bodies.ready({ ...a, ...a.looks })) continue; g.tries++; faces.set(id, g); g.cv ||= paint(a.looks || {}, a, sleeveOf(G).color);
     try { const src = G.bodies.portrait({ ...a, ...a.looks }); if (src?.width) { g.cv = grade(src); g.real = true; return true; } } catch (e) { console.warn('portrait', e.message); } return false; } return false; }
 // Crop to the head, put everyone on the same mid backdrop and bring every face to a similar brightness. Highlights roll off, so pale skin keeps its shape and dark skin comes up out of the shadow.
 function grade(src) {
@@ -44,8 +45,8 @@ function grade(src) {
   for (let i = 0; i < N * N; i++) { const o = i * 4; if (bg[i]) { const y = i / N / N, e = 1 - y * .35; d[o] = 96 * e; d[o + 1] = 118 * e; d[o + 2] = 112 * e; } else { const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) * .25; for (let j = 0; j < 3; j++) d[o + j] = roll(d[o + j] * .75 + l); } } c.putImageData(im, 0, 0); return cv;
 }
 function shade(n, k) { const f = v => Math.max(0, Math.min(255, v * k | 0)); return `rgb(${f(n >> 16 & 255)},${f(n >> 8 & 255)},${f(n & 255)})`; }
-function paint(L, a) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'), sk = L.skin ?? 0xc89a78, hair = L.hair?.color ?? 0x3a2a20, st = L.hair?.style || 'short', f = L.face || {}, wide = 50 + (L.fat || .2) * 18 + (f.jaw || .5) * 8, top = L.clothes?.layerColor ?? L.clothes?.topColor ?? 0x4a5048;
+function paint(L, a, top) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'), sk = L.skin ?? 0xc89a78, hair = L.hair?.color ?? 0x3a2a20, st = L.hair?.style || 'short', f = L.face || {}, wide = 50 + (L.fat || .2) * 18 + (f.jaw || .5) * 8;
   const bg = c.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#5c6f68'); bg.addColorStop(1, '#22302c'); c.fillStyle = bg; c.fillRect(0, 0, 256, 256);
   const long = /ponytail|shoulder|bob|bun|tied|locs|curly|wavy/.test(st); if (/shoulder|bob|locs/.test(st)) { c.fillStyle = shade(hair, .7); c.beginPath(); c.roundRect(128 - wide - 14, 60, wide * 2 + 28, 130, 50); c.fill(); }
   c.fillStyle = shade(top, 1); const sw = 74 + (L.muscle || .4) * 46; c.beginPath(); c.moveTo(128 - sw, 256); c.quadraticCurveTo(128 - sw + 6, 208, 128 - 34, 196); c.lineTo(162, 196); c.quadraticCurveTo(128 + sw - 6, 208, 128 + sw, 256); c.fill(); c.fillStyle = shade(sk, .78); c.beginPath(); c.moveTo(98, 160); c.lineTo(94, 202); c.quadraticCurveTo(128, 226, 162, 202); c.lineTo(158, 160); c.fill();

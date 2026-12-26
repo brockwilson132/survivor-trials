@@ -14,7 +14,7 @@ export function createBody(G, P) {
 
   // ---- having a body at all ----
   function dress() { // follows whoever the player has become
-    if (looks === A.looks && B.body) return; looks = A.looks; if (B.body) { B.body.dispose(); B.body = null; } A.body = null; if (!looks || !G.bodies?.self) return;
+    if (looks === A.looks && B.body && !B.body.stale) return; looks = A.looks; if (B.body) { B.body.dispose(); B.body = null; } A.body = null; if (!looks || !G.bodies?.self) return;
     const b = B.body = G.bodies.self({ ...looks, id: A.rosterId || A.spec?.id || A.trade }); b.root.matrixAutoUpdate = false; b.root.name = 'own body'; b.mesh.renderOrder = -1; G.scene.add(b.root); b.nodes = b.nodes.filter(([o]) => /^(chest|belly|leg|foot)/.test(o.name)); for (const [s, k] of [['L', 'shinL'], ['R', 'shinR']]) { b.parts['shin' + s] = b[k]; b.nodes.push([b[k], I[k]]); }
     fit(b.S); first = true; A.body = face; }
   /** How wide the waist is, so that the belt goes round it. */

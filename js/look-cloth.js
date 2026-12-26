@@ -44,17 +44,23 @@ const CLOTH = `
       else { bool ve=lay<1.5,ca=lay>1.5&&lay<2.5,sh=lay>3.5&&lay<4.5; wl=ca?${L.rib}:ve||sh?${L.plain}:${L.twill}; gRough=(sh?.80:ve?.84:.93)+(nA.r-.5)*.16+(nB.b-.5)*.10; gFuzz=ca?1.:0.; fold=sh?1.35:ve?.5:lay>4.5?1.1:1.;
         if(ve){ float q=abs(fract(p.y/.062)-.5)*2.; if(vK<.5){ bump+=.0050*sqrt(1.-q*q*.98); c*=1.-.40*smoothstep(.86,1.,q); gAO*=1.-.35*smoothstep(.70,1.,q); thread=max(thread,smoothstep(.955,.985,q)*step(.32,fract(cu.x*230.))*.6); gS.x+=sin(cu.x*190.+nA.r*9.)*smoothstep(.45,1.,q)*.30; } } // stitched channels pucker
         else if(!ca&&p.y>uGeo.x&&!arm&&vK<.5){ vec2 cp=vec2(ax-.105,p.y-.735*H),lp=vec2(ax-.115,p.y-.565*H); float cd=min(max(abs(cp.x)-.040,abs(cp.y)-.050),max(abs(lp.x)-.055,abs(lp.y)-.065)); if(p.z<.01&&vRN.z<.3){ c*=1.-.40*smoothstep(.0020,.0,abs(cd)); bump+=.0016*smoothstep(.002,-.002,cd); thread=max(thread,max(stitch(cd+.004,p.x+p.y),stitch(cd+.009,p.x+p.y))); gAO*=1.-.3*smoothstep(.010,.0,cd)*step(0.,cd); } float yk=p.y-.785*H; c*=1.-.35*smoothstep(.0014,.0,abs(yk)); thread=max(thread,stitch(yk+.005,p.x)); } }
-      if(arm) worn=exp(-pow((armS-uJo.x)/.06,2.))*smoothstep(-.02,.03,p.z); }
+      if(arm) worn=exp(-pow((armS-uJo.x)/.06,2.))*smoothstep(-.02,.03,p.z);
+      // The uniform: shoulders and an arm band in the trim color, and how the outer cloth takes the light
+      if(isLay||lay<.5){ if(uKit.x>.5&&vK<.5){ float yk=p.y-.785*H,bs=arm?abs(armS-.115)-.013:1.; float tr=max(smoothstep(-.0006,.0006,yk),smoothstep(.0006,-.0006,bs)); c=mix(c,uTrimC,tr); thread=max(thread,max(stitch(yk-.004,p.x+p.z),stitch(bs+.003,p.z+p.x))); }
+        gRough+=uKit.y; gGloss=max(gGloss,uKit.z); gFuzz=max(gFuzz,uKit.w); } }
     { float thr=uSt.y>.5&&uSt.y<1.5?.16:.42; if(vK<.5&&p.y>uGeo.x){ float sq=abs(vA.x-thr); bump*=smoothstep(.0,.035,sq); edge=max(edge,smoothstep(.014,.002,sq)*.6); thread=max(thread,smoothstep(.016,.020,sq)*smoothstep(.030,.024,sq)*step(.32,fract((p.y+p.z)*230.))*.8); } }
     vec4 D=surf(cu,wl,px); float df=smoothstep(4.5,.7,dist)*wa; gS+=(D.xy*2.-1.)*df*.85; float tn=mix(.5,D.w,.30+.70*df)*wa+.5*(1.-wa); c*=(.50+.88*tn)*(.84+.30*nA.r)*mix(1.,.72+.36*D.z,df); gRough+=(.5-D.w)*.12*df;
     // folds: loose ones everywhere, tight ones packed into the crook of a bent joint
+    // Where the number sits: across the back, small on the left of the chest and on the outside of each sleeve. It takes the place of the fold read there.
+    vec2 nq=vec2(-1.); float nw=.17; if(uNum>.5&&vK<.5&&!legs){ if(arm){ if((isLay||lay<.5)&&vRN.x*sgx>.35){ nw=.060; nq=vec2(.5-sgx*(p.z-.008)/nw,(.200-armS)/.052); } } else if(p.z>0.){ if(vRN.z>.3) nq=vec2(.5+p.x/nw,(p.y-.665*H)/.13); } else if((isLay||lay<.5)&&vRN.z<-.2){ nw=.056; nq=vec2(.5-(p.x+.105)/nw,(p.y-.735*H+.024)/.048); } }
+    bool numb=nq.x>0.&&nq.x<1.&&nq.y>0.&&nq.y<1.;
 #ifndef LOW
-    if(uNum<.5||arm||p.z<0.||legs||vK>.5){ vec4 F=surf(cu*vec2(1.15,.50)+(isLay?.13:.0),${L.fold},px); float fs=fold*mix(1.,.55,smoothstep(1.5,6.,dist)); gS+=(F.xy*2.-1.)*fs*.72; c*=mix(1.,.84+.25*F.z,fs*.6); }
+    if(!numb){ vec4 F=surf(cu*vec2(1.15,.50)+(isLay?.13:.0),${L.fold},px); float fs=fold*mix(1.,.55,smoothstep(1.5,6.,dist)); gS+=(F.xy*2.-1.)*fs*.72; c*=mix(1.,.84+.25*F.z,fs*.6); }
     float bend=arm?vBd.x:legs?vBd.y:0.; if(bend>.03&&vK<.5){ float q=arm?armS-uJo.x:p.y-uJo.y; float env=exp(-pow(q/(.035+.05*bend),2.))*min(1.,bend*1.3); float ph=q*(150.-55.*min(bend,1.))+(nA.r-.5)*7.+(nB.r-.5)*2.5+(arm?p.z:p.x)*22.; float sl=cos(ph)*.75+cos(ph*1.9+1.)*.30; gS.y-=sl*env*1.05; c*=1.-.15*env*(.5-.5*sin(ph)); gAO*=1.-.18*env*(.5-.5*sin(ph)); }
 #endif
     c=mix(c,vec3(dot(c,vec3(.33)))*1.25+.012,worn*(.10+.45*nB.g)*.6+edge*smoothstep(.45,.75,nB.g)*.25); c*=1.-.42*edge; bump-=edge*.0010; c=mix(c,mix(c*1.7+.012,vec3(.30,.28,.24),.16),thread*.55*smoothstep(3.5,1.,dist)); bump+=thread*.00035; c=mix(c,c*vec3(.70,.62,.52),smoothstep(.55,.85,nA.b*.7+nB.b*.3)*.45); // old stains
     gAO*=1.-.45*exp(-dot(vec2(ax,p.y)-uJo.zw,vec2(ax,p.y)-uJo.zw)/.0022)*step(vK,.5); col=c; gH+=bump; gDA=cuv(dFdx(p)); gDB=cuv(dFdy(p));
-    if(uNum>.5&&vK<.5&&!arm&&!legs&&p.z>0.&&vRN.z>.3){ vec2 q=vec2(.5-p.x/.20,(p.y-.655*H)/.15); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ float dg=q.x<.5?floor(uNum/10.):mod(uNum,10.); float m=textureLod(uDig,vec2((dg+clamp((fract(q.x*2.)-.5)*1.06+.5,.03,.97))/10.,q.y),log2(max(px*320./1.0,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,vec3(.55,.53,.47)*(.7+.4*D.z),m*.85); } }`;
+    if(numb){ float dg=nq.x<.5?floor(uNum/10.):mod(uNum,10.); float m=textureLod(uDig,vec2((dg+clamp((fract(nq.x*2.)-.5)*1.06+.5,.03,.97))/10.,nq.y),log2(max(px*128./nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,uBadgeC*(.7+.4*D.z),m*.88); } }`;
 export const bodyColor = N => `
 { vec3 p=vR; float ax=abs(p.x),ao=vA.z,dist=length(vViewPosition); vec3 col=uSkin; float cloth=0.; float armS=(ax-uSh.x)*uSh.z+(p.y-uSh.y)*uSh.w; vec3 grav=vec3(0.,-1.,0.),an=abs(vRN);
   bool arm=vA.x>(uSt.y>.5&&uSt.y<1.5?.16:.42)&&vK<.5; if(arm) grav=vec3(sign(p.x)*uSh.z,uSh.w,0.); int cm=arm?(an.z>.6?2:3):an.z>an.x?0:1; float sgx=arm?sign(p.x):1.;

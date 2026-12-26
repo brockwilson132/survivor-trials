@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makeHand, gripPose, POSES } from './player-handmesh.js';
 import { weaveOf } from './look-cloth.js';
+import { sleeveOf } from './uniform.js';
 import { shapeOf } from './combat-shape.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, SIDES = ['left', 'right'], other = s => s === 'left' ? 'right' : 'left', FX = new THREE.Vector3(0, 0, -1), AX = new THREE.Vector3(1, 0, 0), FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
 
@@ -11,10 +12,10 @@ export function createHands(G, P) {
   for (const s of SIDES) H[s] = mk(s);
   const S = { H, near: { left: null, right: null } }; let near = 0; const slip = { left: 0, right: 0 };
   S.init = () => { for (const s of SIDES) { const h = H[s].vis = makeHand(s === 'left'); rig.add(h.root); } S.look(A.looks); };
-  S.look = l => { for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, l?.clothes ? (l.clothes.layer && l.clothes.layer !== 'vest' ? l.clothes.layerColor : null) ?? l.clothes.topColor : 0x3b4c4f, weaveOf(l?.clothes)); };
+  S.look = l => { for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, sleeveOf(G).color, weaveOf(sleeveOf(G).cut)); };
   S.wrist = s => H[s].vis ? H[s].vis.wrist : G.input.hands[s].pos; S.palm = s => H[s].vis ? H[s].vis.palm : G.input.hands[s].pos;
   S.load = () => { let m = 0; for (const s of SIDES) if (H[s].item) m += H[s].shape.mass; return m + (P.gear?.mass?.() || 0); };
-  S.reset = () => { for (const s of SIDES) { const h = H[s]; if (h.item) { G.items?.remove?.(h.item); h.item.mesh?.removeFromParent(); } Object.assign(h, { item: null, shape: null, support: null, over: null, stuck: null, grab: null, latch: false, fresh: true, flip: false }); if (h.vis) { h.vis.U.uBlood.value = h.vis.U.uMud.value = h.vis.U.uWet.value = 0; } } };
+  S.reset = () => { S.look(A.looks); for (const s of SIDES) { const h = H[s]; if (h.item) { G.items?.remove?.(h.item); h.item.mesh?.removeFromParent(); } Object.assign(h, { item: null, shape: null, support: null, over: null, stuck: null, grab: null, latch: false, fresh: true, flip: false }); if (h.vis) { h.vis.U.uBlood.value = h.vis.U.uMud.value = h.vis.U.uWet.value = 0; } } };
   S.stain = (blood = 0, mud = 0) => { P.body?.stain(blood); for (const s of SIDES) { const U = H[s].vis?.U; if (!U) continue; U.uBlood.value = cl(U.uBlood.value + blood, 0, .8); U.uMud.value = cl(U.uMud.value + mud, 0, .5); } };
 
   // ---- taking and letting go ----
