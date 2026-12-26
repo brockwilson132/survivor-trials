@@ -14,10 +14,10 @@ function whole(u) {
   const c = u.cut || {}, k = u.colors || {}, colors = {}, F = FOREST; for (const n in F.colors) colors[n] = hex(k[n], F.colors[n]);
   const b = u.badge === undefined ? F.badge : u.badge, n = u.number === undefined || u.number === true ? F.number : u.number;
   const w = { colors, material: MATERIALS[u.material] ? u.material : F.material, trim: k.trim !== null, // trim: null means no shoulders or arm band
-    cut: { top: TOPS.includes(c.top) ? c.top : F.cut.top, layer: c.layer === null ? null : LAYERS.includes(c.layer) ? c.layer : F.cut.layer },
+    cut: { top: TOPS.includes(c.top) ? c.top : F.cut.top, layer: c.layer === null ? null : LAYERS.includes(c.layer) ? c.layer : F.cut.layer, closed: !!c.closed }, // closed: the jacket is done up
     badge: b && BADGES.includes(b.shape ?? F.badge.shape) ? { shape: b.shape ?? F.badge.shape, color: hex(b.color, colors.trim), at: places(b.at, ['chest']) } : null,
     number: n ? { at: places(n.at, F.number.at), color: hex(n.color, F.number.color) } : null };
-  w.shape = w.cut.top + '/' + (w.cut.layer || ''); w.key = JSON.stringify(w); return w;
+  w.shape = w.cut.top + '/' + (w.cut.layer || '') + (w.cut.closed ? '/closed' : ''); w.key = JSON.stringify(w); return w;
 }
 /** The uniform in force now, with every field filled in. shape changes when bodies must be rebuilt, key when anything changes. Do not edit an arena's uniform in place: give it a new object. */
 export function uniformOf(G) { const u = G?.arena?.uniform || FOREST; let w = seen.get(u); if (!w) seen.set(u, w = whole(u)); return w; }
