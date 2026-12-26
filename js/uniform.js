@@ -1,6 +1,7 @@
 // What everyone in the trials wears: G.arena.uniform (the shape is described in arena.js), read here by bodies, sleeves and portraits alike.
 // Anything an arena leaves out comes from the forest's, so { colors: { layer: 0x6b5a3c } } is already a whole uniform.
 import { ROSTER } from './rivals-roster.js';
+import { homeOf } from './districts.js';
 import { ARENAS } from './arena.js';
 export const TOPS = ['tee', 'henley', 'shirt', 'flannel', 'sweater', 'hoodie', 'rashguard'], LAYERS = ['vest', 'cardigan', 'jacket', 'shell', 'coat'];
 /** How the outer cloth takes the light: [added roughness, wet-looking shine, fuzz]. */
@@ -36,7 +37,9 @@ export function create(G) {
 /** What is worn at a place ('chest', 'back' or 'sleeve') as a cell of the picture strip: 0 nothing, -1 the number, else the badge's cell. */
 export function markAt(w, at) { return w.number?.at.includes(at) ? -1 : w.badge?.at.includes(at) ? 10 + BADGES.indexOf(w.badge.shape) : 0; }
 const NUM = Object.fromEntries(ROSTER.map((r, i) => [r.id, i + 1]));
-/** The number someone wears, 1 to 99: their own if they were given one, else their place in the roster. */
-export function numberOf(s) { const n = s?.number ?? s?.looks?.number; if (n > 0) return n % 100 | 0; if (NUM[s?.id]) return NUM[s.id]; let h = 7; for (const c of String(s?.id ?? '')) h = h * 31 + c.charCodeAt(0) >>> 0; return 21 + h % 79; }
+/** The number someone wears: their district's, the same for the two who came from it. Anybody else gets one above 20. */
+export function numberOf(s) { const d = s?.district ?? s?.looks?.district ?? homeOf[s?.id]; return d > 0 ? d | 0 : orderOf(s); }
+/** Theirs alone, for what makes one person move unlike the next: a number they were given, else their place in the roster. */
+export function orderOf(s) { const n = s?.number ?? s?.looks?.number; if (n > 0) return n % 100 | 0; if (NUM[s?.id]) return NUM[s.id]; let h = 7; for (const c of String(s?.id ?? '')) h = h * 31 + c.charCodeAt(0) >>> 0; return 21 + h % 79; }
 /** The cloth at the wrist, for the player's own hands. */
 export function sleeveOf(G, u = uniformOf(G)) { const out = u.cut.layer && u.cut.layer !== 'vest'; return { color: out ? u.colors.layer : u.colors.top, cut: u.cut }; }

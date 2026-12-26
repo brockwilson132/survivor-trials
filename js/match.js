@@ -1,6 +1,6 @@
 // The match from first choice to last person standing: phases, the water clock, pacing, results and saved records.
 import * as THREE from 'three';
-import { ROSTER } from './rivals-roster.js';
+import { byId, FIRST_PICK } from './rivals-roster.js';
 import { merge } from './ui-geo.js';
 import { MIN, SHORT } from './days.js';
 export { MIN };
@@ -15,7 +15,7 @@ export function anchor(s) { if (!s) return null; const p = s.isVector3 ? s : s.p
 export function create(G) {
   const _all = []; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
   let phase = 'menu', t = 0, session = 0, resting = false, opts = {}, surge = 0, warned = false, dead = new Set(), endT = -1, poll = 0, attrition = 0, creeping = false, closeAt = 0, last = new THREE.Vector3(), held = null, openAt = 0; const ns = { index: 0, level: 4, at: PLAN.surges[0].at, in: Infinity, of: PLAN.surges[0].at, valueOf() { return this.in; } };
-  const M = { always: false, pick: ROSTER[13].id, PLAN, clock: 0, get length() { return PLAN.length; }, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
+  const M = { always: false, pick: FIRST_PICK, PLAN, clock: 0, get length() { return PLAN.length; }, result: null, rising: 0, closing: false, pressure: 0, locked: false, menuYaw: undefined, records: rec, stats: null,
     get phase() { return phase; }, get session() { return session; }, get left() { return Math.max(0, t); }, get resting() { return resting; }, get nextSurge() { return ns; }, get surge() { return surge; },
     get actors() { const l = _all, R = G.rivals?.list, p = G.player?.actor, n = (p ? 1 : 0) + (R?.length || 0); if (l.length !== n || l[0] !== (p || R?.[0]) || l[n - 1] !== (R?.length ? R[R.length - 1] : p)) { l.length = 0; if (p) l.push(p); if (R) for (const r of R) l.push(r); } return l; }, get alive() { let n = 0; for (const a of M.actors) if (a.alive !== false) n++; return n; } };
   const E = G.events, me = () => G.player?.actor;
@@ -25,8 +25,8 @@ export function create(G) {
   M.put = put; M.home = () => anchor(G.world?.hall?.spawn || G.world?.hall?.start) || anchor(G.show?.hallSpawn) || { pos: new THREE.Vector3(), yaw: 0 };
 
   const cold = () => !!G.arena?.cold, press = (l, s) => cold() ? G.frost?.lower(l, s) : G.water?.raise?.(l, s);
-  const who = id => G.build?.who(id) || ROSTER.find(x => x.id === id) || ROSTER[13];
-  /** Before a reset: who the player is, and whose place among the twenty that takes. */
+  const who = id => G.build?.who(id) || byId[id] || byId[FIRST_PICK];
+  /** Before a reset: who the player is, and whose place among the twenty-four that takes. */
   function choose(id, saved) { G.build?.play(id, saved); const r = who(id); M.pick = r.id; G.player?.become?.(r); if (me()) me().rosterId = r.slot || r.id; return r; }
   /** {pick: roster id, or 'own' for the contestant you made, quick: true to skip straight to the doors, seed} */
   M.start = (o = {}) => { G.paused = false; const r = choose(o.pick || M.pick); opts = { quick: !!o.quick }; G.days?.set(o.mode ?? G.settings.mode ?? 'short', o.days ?? G.settings.days ?? 4); const seed = o.seed ?? ((o.quick && G.world?.readySeed) || (Date.now() ^ Math.random() * 1e9)); if (!o.quick) G.arena?.set(G.arena.of(seed)); G.reset(seed); wear(r); G.build?.setup(); rec.matches = (rec.matches || 0) + 1; save(); G.ui?.menu?.close?.(); E.emit('match-setup', { pick: r.id, quick: opts.quick }); if (opts.quick) { G.show?.simulate?.(true); G.build?.quick(); toDoors(); } else { put(M.home()); session = 0; if (!G.show?.pre?.start?.()) nextSession(); } };
@@ -83,7 +83,7 @@ export function create(G) {
     if (!actor || dead.has(actor) || G.state !== 'play') return; dead.add(actor); actor.alive = false; const A = M.alive; actor.finish = A + 1; if (by?.isPlayer && !actor.isPlayer) M.stats.kills++; E.emit('left', { alive: A });
     if (actor.isPlayer) M.end({ won: false, place: A + 1, by, cause }); else if (A === 1 && me()?.alive) M.end({ won: true, place: 1 }); }
   M.end = r => { if (M.result) return; const a = me() || {}, s = M.stats ||= fresh(), time = Math.max(0, M.clock); M.result = { won: !!r.won, place: r.place || (r.won ? 1 : M.alive + 1), by: r.by && !r.by.isPlayer && !r.by.isCreature && r.by.name ? r.by : null, cause: r.cause, causeText: r.by?.isCreature ? CAUSE.bite : CAUSE[r.cause] || 'Killed', time, stats: s, build: G.build?.summary(), newRecords: [] };
-    const N = M.result.newRecords, top = (k, v) => { if (v > (rec[k] || 0)) { if (v > .5 && rec.matches > 1) N.push(k); rec[k] = v; } }; top('longest', time); top('kills', s.kills); top('walked', s.walked); top('highest', s.highest); top('drums', s.drums); top('treated', s.treated); rec.best = Math.min(rec.best || 20, M.result.place); if (r.won) { rec.wins = (rec.wins || 0) + 1; rec.streak = (rec.streak || 0) + 1; rec.fastest = Math.min(rec.fastest || 1e9, time); } else rec.streak = 0; save();
+    const N = M.result.newRecords, top = (k, v) => { if (v > (rec[k] || 0)) { if (v > .5 && rec.matches > 1) N.push(k); rec[k] = v; } }; top('longest', time); top('kills', s.kills); top('walked', s.walked); top('highest', s.highest); top('drums', s.drums); top('treated', s.treated); rec.best = Math.min(rec.best || 24, M.result.place); if (r.won) { rec.wins = (rec.wins || 0) + 1; rec.streak = (rec.streak || 0) + 1; rec.fastest = Math.min(rec.fastest || 1e9, time); } else rec.streak = 0; save();
     G.state = r.won ? 'won' : 'dead'; phase = 'over'; endT = r.won ? 5 : 6; E.emit('phase', { phase: 'over' }); E.emit('match-end', { result: M.result }); if (r.won) { G.audio?.play('horn'); G.audio?.play('crowd_cheer'); } };
   /** Keeps the results back for this many seconds, while something is still being said. */ M.hold = s => { if (phase === 'over') endT = s; };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch {} };

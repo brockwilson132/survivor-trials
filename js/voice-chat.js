@@ -1,4 +1,4 @@
-// What the other nineteen say to you before the match, and how they carry on a conversation: the first morning, the training floor, supper and backstage.
+// What the other twenty-three say to you before the match, and how they carry on a conversation: the first morning, the training floor, supper and backstage.
 // They pick up what you said, answer what you ask them, and ask something back. Pure words and choices: no scene, no sound.
 import { heard, kinOf } from './voice-host.js';
 const q = (id, subj, wants, text, cards) => ({ id, subj, wants, text, cards });
@@ -10,8 +10,8 @@ export function createMemory(key = 'survivortrials.asked', keep = 150) { let L =
 
 export const ARRIVE = [
   q('ar1', null, 'open', 'You’re the last one in, and they have all turned to look at you. What do you say?', [['warm', 'Hello, everyone. Sorry to keep you waiting.'], ['cold', 'Nothing. I look back at them.'], ['funny', 'Is this the queue for the bathroom?'], ['humble', 'Sorry I’m late. Don’t get up.']]),
-  q('ar2', null, 'open', 'Nineteen strangers stop talking when you walk in. Introduce yourself.', [['warm', 'Hi. I hope we can be decent to each other.'], ['boastful', 'Remember my face. You’ll be seeing it.'], ['funny', 'I was told there would be cake.'], ['honest', 'Hi. I’m scared to death, if that helps.']]),
-  q('ar3', null, 'open', 'Somebody says, "So you’re number twenty." The whole room is waiting for your answer.', [['humble', 'That’s me. Where should I sit?'], ['defiant', 'And you’re number what, exactly?'], ['funny', 'They saved the best for last.'], ['warm', 'That’s me. Good to meet you all.']]),
+  q('ar2', null, 'open', 'Twenty-three strangers stop talking when you walk in. Introduce yourself.', [['warm', 'Hi. I hope we can be decent to each other.'], ['boastful', 'Remember my face. You’ll be seeing it.'], ['funny', 'I was told there would be cake.'], ['honest', 'Hi. I’m scared to death, if that helps.']]),
+  q('ar3', null, 'open', 'Somebody says, "So you’re number twenty-four." The whole room is waiting for your answer.', [['humble', 'That’s me. Where should I sit?'], ['defiant', 'And you’re number what, exactly?'], ['funny', 'They saved the best for last.'], ['warm', 'That’s me. Good to meet you all.']]),
   q('ar4', null, 'open', 'The door locks behind you. Everyone in here is wondering what kind of person you are. Tell them.', [['honest', 'Tired. Scared. Same as you.'], ['cold', 'The kind you leave alone.'], ['warm', 'The kind that shares.'], ['boastful', 'The kind that wins.']]),
 ];
 const TOG = [['warm', 'Yes. Let’s do it together.'], ['humble', 'Show me how you do it first.'], ['cold', 'No. I work alone.'], ['evasive', 'Maybe later.']], COM = [['boastful', 'You’re going to lose. Come on.'], ['funny', 'Fine, but no crying.'], ['humble', 'I’ll probably lose, but yes.'], ['evasive', 'Not today.']], PRO = [['defiant', 'Say that again when the doors open.'], ['funny', 'Wait until you see me try hard.'], ['warm', 'You’re frightened. So am I.'], ['cold', 'Walk away.']];
@@ -81,6 +81,10 @@ export const WHY = {
   ochoa: ['They closed our fire station the year I joined. This would open it again.', 'My crew. That’s what we were to each other.'],
   crewe: ['It was this or eleven years. I picked the one with trees.', 'My gran. She thinks I work in a kitchen.'],
   rademaker: ['I owe money to some people who’ve stopped sending letters and started sending people.', 'A mum who doesn’t pick up the phone. I don’t blame her.'],
+  gilchrist: ['You can put your name in extra times, for flour. I did it eleven times. So it was always going to be me.', 'My mum, my gran and two little ones. They had bread this winter. That was me.'],
+  arroyo: ['They pulled my name out. That’s the whole story. I didn’t do anything.', 'My sister. She’s twelve. She had hold of my coat and they cut the sleeve.'],
+  murata: ['I put a wire on the city’s line, so people at home could have light till eleven. It was this or a rope.', 'My dad. He was so angry with me. He read by my light every single night.'],
+  tesfaye: ['I said a casing was bad and wouldn’t sign. Another man signed. It killed him, and they needed somebody to blame.', 'His wife, really. She lives next door. She still won’t look at me.'],
 };
 const OK = r => (r?.temper?.warmth ?? .5) >= .5 ? 0 : 1;
 export function createChat({ memory, rng = Math.random } = {}) {

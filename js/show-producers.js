@@ -88,9 +88,9 @@ export function createProducers(G) {
   E.on('ally', ({ a, b }) => { const o = a?.isPlayer ? b : b?.isPlayer ? a : null; if (o) o._mine = true; }); E.on('betray', ({ a, b }) => { for (const x of [a, b]) if (x) x._mine = false; });
   function talk(a) {
     const c = G.match.clock, k = pace(); if (queue.length || told > 0 || siren()) return; if (c > 28 && once('hello')) { voice.say('hello'); hush = 0; return; }
-    const d = G.days?.long && !G.days.night ? G.days.day | 0 : 0; if (d > day) { day = d; if (d > 1) { voice.say('day', { n: number(d), left: cap(number(G.match.alive ?? 20)) }); hush = 0; return; } }
+    const d = G.days?.long && !G.days.night ? G.days.day | 0 : 0; if (d > day) { day = d; if (d > 1) { voice.say('day', { n: number(d), left: cap(number(G.match.alive ?? 24)) }); hush = 0; return; } }
     if (hush < gap * k || voice.since < 45 || offers.now?.kind === 'table' || G.ui?.choosing) return; const so = G.show?.social, fr = [...a.allies || []].filter(r => r.alive), W = [], w = (key, n, vars) => W.push([key, n, vars]);
-    if (a.place && c < 420 && once('sheet')) w(a.place <= 6 ? 'high' : 'low', 9, { rank: cap(ordinal(a.place)) }); else if ((G.match.alive ?? 20) <= 5 && once('few')) w('few', 9, { left: cap(number(G.match.alive)) });
+    if (a.place && c < 420 && once('sheet')) w(a.place <= 6 ? 'high' : 'low', 9, { rank: cap(ordinal(a.place)) }); else if ((G.match.alive ?? 24) <= 5 && once('few')) w('few', 9, { left: cap(number(G.match.alive)) });
     if ((a.vitals?.food ?? 1) < .38) w('hungry', 3); const ad = G.survival?.advise?.(a); if ((a.health?.blood ?? 5) < 4 || ad?.need === 'bleeding' && ad.urgency > .6) w('hurt', 3); if (fr.length) w('ally', 2, { x: fr[0] }); else if (!near(a.pos, 30).length) w('alone', 1.6);
     if (so?.said?.some(s => s.family) && !spoke.has('family2')) w('family', 2.4); if (so?.vows?.some(q => !q.broken && /kill|mercy/.test(q.kind)) && !spoke.has('vow')) w('vow', 2); if (so?.lies?.length && !spoke.has('lied')) w('lied', 2); if (!W.length) return;
     let n = 0; for (const x of W) n += x[1]; n *= G.rng(); const pick = W.find(x => (n -= x[1]) <= 0) || W[0]; if (pick[0] === 'family') spoke.add(spoke.has('family') ? 'family2' : 'family'); else if (pick[0] === 'vow' || pick[0] === 'lied') spoke.add(pick[0]); voice.say(pick[0], pick[2]); hush = 0; gap = 90 + G.rng() * 80; }
