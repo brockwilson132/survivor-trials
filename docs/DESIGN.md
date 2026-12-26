@@ -12,8 +12,8 @@ It should feel as close to the Hunger Games as it can, with the game's own names
 
 | Phase | Length | What happens |
 |---|---|---|
-| Choose | open | Wall of twenty contestants, five skill areas of four |
-| Practice | 3 x 75 s | Six stations; rivals train in the same hall and some hide their skill |
+| Choose | open | Wall of twenty contestants, five skill areas of four, or one you build yourself |
+| Practice | 3 x 75 s | Six stations and six quick attribute tests; rivals train in the same hall and some hide their skill |
 | Showcase | 120 s | See below |
 | Betting board | 40 s | Twenty faces with live odds |
 | Release | 15 s countdown | Twenty steel doors at the foot of the dam open onto a concrete spillway with gear |
@@ -43,6 +43,9 @@ Data for all twenty is in `rivals-roster.js`: looks, voice, temperament, weaknes
 | City | paramedic, firefighter, burglar, con artist | Reads people, opens locks |
 
 Rivals use the same health, vitals, items and damage as the player. They act on what they have seen and heard, keep trust, debt, grudge and fear for each person, and may ally, trade, lie, steal, surrender or betray. A betrayal is hinted at first. One random rival has a past with the player.
+
+### Your own contestant
+You choose name, town, sex, age (18 to 23), looks and six attributes. Everyone starts each attribute at 2 and places 16 points, none above 8; only training reaches 9 and 10. A focused build is about as strong in total as anybody on the wall. An arena favours one or two attributes a little, for everyone in it. `tools/build-sim.mjs` checks that every build can win in every arena.
 
 ## Sponsors and drums
 
