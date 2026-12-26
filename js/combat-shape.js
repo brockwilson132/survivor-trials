@@ -6,11 +6,12 @@ import * as THREE from 'three';
 export const USE = {
   combatknife: { from: .3, com: .1, stick: .3, edges: 1, flip: true }, throwknife: { from: .25, com: .4, stick: .5, edges: 2, flip: true }, machete: { from: .3, com: .5, stick: .25 }, sword: { from: .22, com: .16, stick: .25, edges: 2 },
   spear: { from: .85, com: 0, stick: .5, slide: true, cutK: .35 }, trident: { from: .85, com: .1, stick: .6, slide: true, cutK: .1 }, hatchet: { from: .68, com: .72, stick: .6 }, fellingaxe: { from: .84, com: .74, stick: .75, slide: true, both: true }, sickle: { from: .4, com: .5, stick: .5 },
+  throwaxe: { from: .66, com: .74, stick: .6 }, club: { from: .5, com: .6, stick: .05, edges: 0 }, crossbow: { from: .8, com: .2, stick: 0, edges: 0 },
   mace: { from: .66, com: .78, stick: 0, edges: 0 }, paddle: { from: .6, com: .3, stick: 0, slide: true, both: true, edges: 2 }, stake: { from: .6, com: .3, stick: .4, slide: true, edges: 0, flip: true }, shard: { from: .2, com: .4, stick: .2, flip: true }, torch: { from: .6, com: .5, stick: 0, edges: 0 }, stick: { from: .5, com: .4, stick: 0, edges: 0, slide: true }, garrote: { from: 1, com: 0, stick: 0 }, net: { from: 1, com: 0, stick: 0, edges: 0 }, slingshot: { from: 1, com: 0, stick: 0, edges: 0 }, rock: { from: 0, com: 0, stick: 0, edges: 0 }, blowgun: { from: .3, com: .4, stick: 0, edges: 0 }, recurve: { from: .5, com: 0, stick: 0, edges: 0 }, compound: { from: .5, com: 0, stick: 0, edges: 0 },
 };
 const FALL = { mass: { combatknife: .3, throwknife: .22, machete: .6, sword: 1.1, spear: 1.5, trident: 2, hatchet: .8, fellingaxe: 2.4, sickle: .45, mace: 1.5, paddle: 1.1, stake: .6, rock: .8 } };
 const cache = new Map(), X = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), m = new THREE.Matrix4();
-export const isBow = d => (d?.type === 'bow' || /bow|slingshot/.test(d?.id || '')) && !/blowgun/.test(d?.id || '');
+export const isBow = d => (d?.type === 'bow' || /bow|slingshot/.test(d?.id || '')) && !/blowgun|crossbow|bolt/.test(d?.id || '');
 /** Item damage on a 0..1 scale: 1 ruins a body part outright. */
 export const dmg = (def, kind) => { const x = def?.dmg?.[kind] || 0; return x > 3 ? x / 100 : x; };
 export function shapeOf(item) {

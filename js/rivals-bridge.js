@@ -48,9 +48,9 @@ export function createBridge(G, R) {
     const D = d.dmg || {}, kind = (D.cut || 0) >= (D.pierce || 0) && (D.cut || 0) >= (D.blunt || 0) ? 'cut' : (D.pierce || 0) >= (D.blunt || 0) ? 'pierce' : 'blunt', top = Math.max(D.cut || 0, D.pierce || 0, D.blunt || 0), mass = d.mass || .6;
     const ranged = d.type === 'bow' || RANGED.test(id), net = /net/i.test(id), garrote = /garrot/i.test(id), thrown = d.type === 'throw' && !ranged && !net;
     w = { id, name: d.name || id, kind: ranged && !/sling/i.test(id) ? 'pierce' : /sling|rock|stone/i.test(id) ? 'blunt' : kind, dmg: cl(.2 + (top > 2 ? top / 100 : top) * .55, .15, .85), reach: .72 + (ranged ? .2 : Math.min(2, d.length || .4) * .8), mass, ranged, thrown, net, garrote, two: mass > 1.8 || (d.length || 0) > 1.3,
-      ammo: /blowgun/i.test(id) ? 'dart' : /sling/i.test(id) ? 'stone' : ranged ? 'arrow' : null, value: 0, melee: !ranged && !net && !garrote };
-    if (ranged) w.dmg = /compound/i.test(id) ? .78 : /blowgun/i.test(id) ? .16 : /sling/i.test(id) ? .34 : .68; w.value = w.dmg * (ranged ? 1.25 : 1) + w.reach * .16 + (net ? .35 : 0) - Math.max(0, mass - 2) * .05; cache.set(id, w); return w; };
-  X.ammoId = w => { if (!w.ammo) return null; const re = w.ammo === 'arrow' ? /arrow/i : w.ammo === 'dart' ? /dart/i : /^(stone|pebble)/i; if (w._am === undefined) { w._am = null; for (const k in G.items?.defs || {}) if (re.test(k)) { w._am = k; break; } } return w._am; };
+      ammo: d.ammo ? d.ammo : /blowgun/i.test(id) ? 'dart' : /sling/i.test(id) ? 'stone' : ranged ? 'arrow' : null, value: 0, melee: !ranged && !net && !garrote };
+    if (ranged) w.dmg = /compound|crossbow/i.test(id) ? .78 : /blowgun/i.test(id) ? .16 : /sling/i.test(id) ? .34 : .68; w.value = w.dmg * (ranged ? 1.25 : 1) + w.reach * .16 + (net ? .35 : 0) - Math.max(0, mass - 2) * .05; cache.set(id, w); return w; };
+  X.ammoId = w => { if (!w.ammo) return null; if (G.items?.defs?.[w.ammo]) return w.ammo; const re = w.ammo === 'arrow' ? /arrow/i : w.ammo === 'dart' ? /dart/i : /^(stone|pebble)/i; if (w._am === undefined) { w._am = null; for (const k in G.items?.defs || {}) if (re.test(k)) { w._am = k; break; } } return w._am; };
   // --- body and harm
   X.damage = (a, d) => { if (!a.alive) return; if (G.combat?.damage) return G.combat.damage(a, d); fallbackDamage(a, d); };
   const FN = { cut: 1, pierce: 1, blunt: 1 };
