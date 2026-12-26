@@ -10,14 +10,17 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 - Hair is drawn from strands, with no download. `js/look-hair.js` paints a picture of 8 locks at load; `js/bodies-hair.js` lays cards along the scalp (`comb`, `strip`, `long`) and `farHair` makes hair part of the body at the far level. Hair kind 1.25 means a card that shows a lock.
 - `tools/people-far.mjs` remakes the far head in `art/people.bin` with lips, nose and lids kept whole. Run it after `people-make.mjs`.
 - Under 24 gets softer bones and a calmer resting face (`photoHead` in `js/people.js`).
-- Triangles, body + hair, average of 20 people: close about 18,500 + 3,600, middle 6,700 + 1,000, far 3,300. In the training floor the 4 nearest get the middle level.
+- Triangles, body + hair, average of 20 people: close about 17,500 + 3,600, middle 6,500 + 1,000, far 3,300, very far 1,600. Very far (level 3, `away` in `js/bodies.js`) uses the far shape's corners with fewer triangles, from 38 m outside and 15 m in the rooms. Outside, fewer people get full detail when more than 6 stand within 14 m (`crowd`).
+- Emulated headset, both eyes, 20 people: training floor corners at most 331,000 triangles and 68 draw calls. Flooded forest and frozen valley without a crowd at most 383,000 (live: 390,000). With ten extra people within 8 m, 442,000 to 520,000, over the limit, but the live version is at 609,000 to 667,000. The first moment at the doors is 480,000 to 550,000 on both versions, and nobody is near then. Script time a step: middle 1.0 ms, 95% under 2.7.
+- Bodies under 24 are slighter, and shoulders, ribcage and hips differ by person (`girth`, `frame` in `sculpt`). The builder's four faces are written out in `OWN` in `js/bodies-faces.js`.
+- Download: 1.9 MB more, once. `loadPeople` tries each file twice and gives up after 30 s; then everybody keeps the sculpted face. Kept shapes for real and sculpted heads have different names in the worker's store.
 - Building one person takes about 0.1 to 0.2 s in node (it was about 1 s), in the worker.
 - Looked at in software drawing: all 20 heads, the training floor, the flooded forest to 10 m, hands holding things, wounds. No shader errors.
 
 ## Left
 - All 24 people once improve-districts is merged. Use ids, never positions. New: Kenji Murata, Selam Tesfaye, Eamon Gilchrist, Marisol Arroyo.
-- The training floor with 24 people is estimated at 410,000 triangles, over the limit of 400,000 (about 397,000 with 20 when standing beside someone, one eye doubled; the live version is 399,000 there). Measure in the emulated headset.
-- Seats, the character builder with the new heads, script time a frame, change of level while moving, the frozen valley from 2 to 10 m.
+- Change of level while moving has only been seen in stills. 24 people have not been measured in the emulated headset on this version.
+- show-prematch with every real system fails three talk checks, the same three as main 17d84bc.
 - Looks: far hair is a simple shape, curly hair is ragged, ragged boot soles far away, skin a bit bright in sun.
 - files.json must be built with this branch's `tools/build-files.mjs`, which also lists .bin files.
 
