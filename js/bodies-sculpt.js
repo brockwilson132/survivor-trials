@@ -100,7 +100,7 @@ export function sculpt(spec) {
   function body(x, y, z) {
     x = abs(x); let t = torso(x, y, z), lo = coat ? hem : yBot; t = smax(t, y - (cut ? .838 * H : yTop), .01); if (y < lo + .05) t = smax(t, lo - y, .012);
     if (chestSoft && y > .66 * H) t = smin(t, ell(x, y, z, .046 * H, .722 * H, -.036 * H - tk * .6, .040 * H, .034 * H, .022 * H + chestSoft + tk * .4), .065);
-    if (y < hp[1] + .14) { let l = leg(x, y, z); const part = .012 * ss(.445 * H, .415 * H, y) - x; /* thighs that touch would be meshed as one web */ if (coat && y > hem) t = min(t, smax(l, part, .006)); else t = smax(smin(t, l, .035), part, .006); }
+    if (y < hp[1] + .14) { let l = leg(x, y, z); const part = .012 - x - 1.2 * max(0, y - .420 * H); /* thighs that touch would be meshed as one web; the cut ends in an arch well below any hem */ if (coat && y > hem) t = min(t, smax(l, part, .006)); else t = smax(smin(t, l, .035), part, .006); }
     if (y > .76 * H) t = smin(t, cap(x, y, z, .020 * H, .858 * H, .020 * H, .088 * H, (f ? .8145 : .8175) * H, .008 * H, (f ? .0135 : .0165) * H + mu * .004 + tk * .6, .0125 * H + tk * .6), .045);
     let a = arm(x, y, z); if (cut) { const s = (x - sh[0]) * ad[0] + (y - sh[1]) * ad[1]; a = smax(a, s - .060, .025); } return smin(t, a, lerp(.012, .050, ss(sh[1] - .13, sh[1] - .02, y)));
   }
