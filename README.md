@@ -130,16 +130,18 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 **Practice first** plays these in order. Each part can be skipped from the pause menu.
 
 1. **Arrival.** The twenty of you meet.
-2. **Practice.** Three sessions in the hall, with a supper after some of them where you sit with the same three people. What you tell them, promise them and share with them is remembered in the forest.
+2. **Practice.** Three sessions on the training floor, with a supper after some of them on your own floor above the city, with the three from your town and your coach. What you tell them, promise them and share with them is remembered in the forest.
     Rivals train too, and some come over to talk. What you show, others see.
 3. **The wait.** You sit outside while others are called in.
 4. **The trial.** You are alone in the hall with producers behind the glass. Nobody tells you what they want, and no marks appear. Do anything, or nothing, and leave when you like.
-5. **The canteen.** One sheet hangs there: twenty names in order, with no reasons. The same turn can land a few places higher or lower in another match. The top six each earn one drum to call during the match. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
-6. **The interview.** Callers ask four or five questions while the crowd listens. Good answers win favour, and favour brings sponsors. The game may hold you to a promise you make here.
+5. **The scores.** That evening every contestant's score, 1 to 12, is read out on the screen of your own floor, with no reasons. Sponsors start from that number. The same turn can land a few places higher or lower in another match. The top six each earn one drum to call during the match.
+6. **Backstage.** The last time all twenty of you are in one room. Walk up to people to talk, agree a meeting place or a signal, or make an enemy. They remember it after the doors open.
+7. **The interview.** On a stage, in front of an audience. Callers ask four or five questions while the crowd listens. Good answers win favour, and favour brings sponsors. The game may hold you to a promise you make here.
+8. **The launch room.** Your coach, a tube with the light on, and half a minute.
 
 ## Microphone and speech
 
-You can answer in your own words in the hall, the canteen and the interview, or choose one of four written answers. The game is complete without a microphone.
+You can answer in your own words in the hall, at supper, backstage and in the interview, or choose one of four written answers. The game is complete without a microphone.
 
 - **Permission** is asked for only when you press the microphone button on the title page.
 - **To speak**, hold the button on the desk, or point at the bar on the card and hold the trigger. On a keyboard, hold T. The microphone is used only while you hold.
@@ -187,6 +189,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **The facility.** A polished training floor with targets made of light, your own floor above the city, scores read live, a stage with an audience, and a last minute with your coach in the room under the arena.
 - **Talk freely.** Hold X and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
 - **Better questions.** The interview and the suppers ask open questions that fit what happened, and do not repeat within a match.
 - **Everyone is 18 to 23**, with twenty different faces.
@@ -201,7 +204,7 @@ Settings and records are saved in the browser on your device. So is the match yo
 - **Sponsors** send help by parachute when you are close to dying, if you made them care in training, the trial and the interview.
 - **People.** You eat with three rivals before the match. They have last words, you can close their eyes, and those still alive remember what you did.
 - A different forest each match: old forest, narrow channels, island lake, ravine or drowned village.
-- The days before the match: training, a judged trial, the canteen and a spoken interview.
+- The days before the match: training, a judged trial, scores out of twelve and a spoken interview.
 - A deadlier opening, betrayals with a motive, and a last fight around the lit bridge.
 - You can see your own body. Turn it off under Own body in settings.
 - New trees, ground, water, light, skin, cloth and weapons. Graphics start on Low. Choose High in settings, then reload the page.
