@@ -19,7 +19,7 @@ export const SCENES = {
   suppertalk: { stage: 'supper', at: 16, secs: 5, still: true, cam: [.6, 1.3, 1.9], pick: `L[0]` },
   holding: { stage: 'wait', at: 8, secs: 5, still: true, cam: [2.6, 1.5, 2.6], pick: `L.filter(r=>r.seat)[7]` },
   called: { stage: 'wings', at: 13, secs: 6, still: true, cam: [2, 1.4, 1.6], wait: `L.find(r=>r.w?.rose)` },
-  door: { stage: 'wait', at: 7, secs: 6, still: true, cam: [1.4, 1.5, 4], wait: `L.find(r=>r.pos.x>1405.9)` },
+  door: { stage: 'wait', at: 7, secs: 6, still: true, cam: [.7, 1.6, 4.2], wait: `L.find(r=>r.pos.x>1405.9&&Math.abs(r.yaw-1.57)<.5)` },
   wings: { stage: 'wings', at: 17, secs: 8, still: true, cam: [1.8, 1.6, 2.6], pick: `L.filter(r=>r.w.go||r.w.rose)[0]||L[0]` },
   wingstalk: { stage: 'wings', at: 34, secs: 5, still: true, cam: [1.4, 1.5, 2.2], pick: `L.filter(r=>r.speaking>G.rivals.now||r.poseNow==='talk')[0]||L[3]` },
   match: { stage: 'play', at: 2, secs: 5, cam: [2.8, 1.4, 1.2], pick: `G.rivals.list.filter(r=>r.alive&&Math.hypot(r.vel.x,r.vel.z)>.5)[2]` },
