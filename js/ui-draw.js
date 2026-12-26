@@ -27,6 +27,8 @@ export function ring(c, x, y, r, v, col, ic, label, lw = r * .2) { v = Math.max(
 export const level = v => v > .5 ? C.moss : v > .25 ? C.amber : C.blood;
 export const mmss = s => { s = Math.max(0, Math.round(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
 export function wrap(c, s, x, y, w, lh, max = 9) { let l = '', n = 0; for (const t of String(s).split(' ')) { if (c.measureText(l + t).width > w && l) { c.fillText(l.trim(), x, y); y += lh; l = ''; if (++n >= max) return y; } l += t + ' '; } c.fillText(l.trim(), x, y); return y + lh; }
+/** A portrait in a wide, low frame, from the hair to under the chin. The backdrop is carried on to both sides, so the face keeps its shape. */
+export function faceIn(c, im, x, y, w, h) { const y0 = im.height * .06, sh = im.height * .7, s = h / .7, dx = x + (w - s) / 2; if (s < w) { c.drawImage(im, 0, y0, 4, sh, x, y, w / 2, h); c.drawImage(im, im.width - 4, y0, 4, sh, x + w / 2, y, w / 2, h); } c.drawImage(im, 0, y0, im.width, sh, dx, y, s, h); }
 export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFixed(0) : o.toFixed(1);
 
 // --- Portraits. The body system paints the real ones; these stand in until it does.
