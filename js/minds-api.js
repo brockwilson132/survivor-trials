@@ -65,6 +65,9 @@ export const aiKey = {
   },
   /** Without a name, every key goes: whoever presses Remove wants nothing left behind. */
   remove(s) { for (const n of s ? [s] : SERVICES) { write(STORE[n], ''); keys()[n] = ''; delete broken[n]; } if (!s || s === 'claude') { write(PAID, ''); write(FINE, ''); } aiKey.changed?.(); },
+  /** Everything there is to carry to another browser, and taking it in there. Only minds-send.js uses these, and it never lets the first one out unscrambled. */
+  out: () => ({ keys: SERVICES.map(s => keys()[s]).filter(Boolean), paid: aiKey.paid, fine: aiKey.fine }),
+  take(d) { const r = aiKey.set((Array.isArray(d?.keys) ? d.keys : []).join(' ')); if (r.ok && r.got.includes('claude')) { aiKey.paid = d.paid !== false; aiKey.fine = !!d.fine; } return r.got || []; },
   /** Asks each service something small, so a problem shows on the title page and not in a match. Only Claude's costs anything (far less than a cent). */
   async check(which = aiKey.on) {
     const L = await Promise.all(which.map(async s => { const o = { headers: headers(s, keys()[s]), signal: AbortSignal.timeout(12000) };

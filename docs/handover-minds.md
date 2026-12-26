@@ -23,12 +23,21 @@ Where it can hook in:
 ## Entry point for any other AI speaker (the host)
 `import { line } from './minds-api.js'`, then
 `const m = line.choose(null, true, keep); if (m) { const o = await line.ask({ model: m, system, user, schema, tokens, wait, signal, read: s => speech(s) || null }); if (o.ok) … }`
-It never throws; `o` is `{ ok, text, why, ms, usd, tokens }`. `keep` (0 to 1) leaves that part of the day's allowance for others. Clean the words with `speech()` from `minds-note.js` before anyone says them. Always have a written line ready for when it is not ok.
+It never throws; `o` is `{ ok, text, value, why, ms, usd, tokens }`. `keep` (0 to 1) leaves that part of the day's allowance for others. Clean the words with `speech()` from `minds-note.js` before anyone says them. Always have a written line ready for when it is not ok.
 
 ## Fixed after the browser test of f0bb0d8
 - Start buttons stay in view with the key box open (`tools/keys-page.mjs`, eight window sizes). The rest of the page scrolls inside `#more`.
 - `line.ask` takes `read`, which turns the text into something usable or null. Three bad answers or failures in a row and that model rests for 1, 2, 4 ... up to 15 minutes.
 - Whole matches in a real browser with every system: `tools/minds-page.mjs [seed=] [mode=ok|off|junk|down|slow] [arena=frost]`. AI minds add nothing measurable to a frame.
+
+## Keys from a computer to the headset
+**First way (js/minds-pair.js):** the headset shows a 12-sign code, the player types it on the computer, the keys arrive. The two browsers meet at `https://ntfy.sh/st-<40 hex>`: the headset listens with EventSource (`/sse`), the computer POSTs until the headset answers.
+- Why ntfy.sh: no account, any web page may use it (CORS `*`), plain fetch and EventSource, so no library; `X-Cache: no` keeps nothing and `X-Firebase: no` stops it going on to Google. Limits: 4,096 bytes a message (ours are under 1,000), 250 messages a day and 60 requests at once for one address (a try uses at most about 65 in ten minutes). Its terms allow use without an account. It logs addresses and topic names.
+- Not chosen: PeerJS Cloud (free signaling, but no connection between some home routers without a relay of your own, and needs a library); HiveMQ's public broker (its page says not for private or production data).
+- Sealing: 60-bit code, one PBKDF2 of a million rounds, then separate HKDF names for the meeting place and the AES-GCM key. The place is **not** a quick hash of the code: ntfy.sh sees it, and could then test codes a million times faster.
+- Ten minutes by the clock, one use, new code each time. A headset that slept connects again by itself.
+**Second way (js/minds-send.js):** a scrambled link with a 10-sign code, for when ntfy.sh is away. The panels for both ways are in `wire()` there.
+**Tests:** `node tools/keys-pair.mjs [folder]` and `node tools/keys-send.mjs [folder]`, two browser profiles, made-up keys. `NTFY=/path/to/ntfy` uses the real server program (2.11.0 passes) in place of the stand-in. The public ntfy.sh could not be reached from here, so it is untested, as is a real headset.
 
 ## Left after that
 - improve-districts is replacing `r.trade` with skills and a life story by district. `WHY` (voice-chat.js) and `LIVES` (rivals-lives.js), which the notes quote, may still mention old jobs: merge it and check. `show-scenes.js` also passes the player's trade to the host.
