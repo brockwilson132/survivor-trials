@@ -18,7 +18,7 @@ export const coachLooks = LOOKS;
 export function createCoach(G, S) {
   let body = null, name = null, until = 0, t = 0; const K = { get on() { return !!body?.root?.parent && body.root.visible; }, get body() { return body; },
     /** Puts your own district's coach at a place: {pos, yaw}, sitting ('bench') or standing ('idle'). */
-    at(q, pose = 'idle') { const c = S.draw?.coach; if (!c) return K.hide(); if (name !== c.name) { K.hide(); body = null; name = c.name; } try { body ||= G.bodies?.create?.({ id: 'coach-' + c.name.split(' ')[0].toLowerCase(), name: c.name, sex: c.sex, age: c.age, civil: true, looks: LOOKS[c.name] || {} }); } catch (e) { console.warn('coach', e.message); } if (!body?.root) return; if (!body.root.parent) G.scene.add(body.root); body.root.visible = true; body.root.position.copy(q.pos); body.root.rotation.y = q.yaw; body.pose?.(pose, .1); },
+    at(q, pose = 'idle') { const c = S.draw?.coach; if (!c) return K.hide(); if (name !== c.name) { K.hide(); body = null; name = c.name; } try { body ||= G.bodies?.create?.({ id: 'coach-' + c.name.split(' ')[0].toLowerCase(), name: c.name, sex: c.sex, age: c.age, civil: true, looks: LOOKS[c.name] || {} }); } catch (e) { console.warn('coach', e.message); } if (!body?.root) return; if (!body.root.parent) G.scene.add(body.root); body.root.visible = true; body.root.position.copy(q.pos); body.root.rotation.y = q.yaw; body.table = !!q.desk; body.pose?.(pose, .1); },
     hide() { if (body?.root) { body.root.visible = false; body.root.removeFromParent?.(); } },
     /** Their mouth moves for as long as the line takes. */
     speaks(s) { until = t + s; },

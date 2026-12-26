@@ -41,7 +41,7 @@ export function create(G) {
   // Nobody is hurt in the hall, on the board or once the match is won.
   const lethal = () => !G.match || G.state === 'play' || G.state === 'dead';
   C.damage = (a, o) => {
-    if (a && a.alive !== false && !a.isCreature && !lethal()) G.events.emit('struck', { ...o, target: a }); if (!a || a.alive === false || !a.isCreature && !lethal()) return null; const { part = 'chest', kind = 'cut', by = null } = o; let amount = o.amount || 0; if (!(amount > 0)) return null;
+    if (a && a.alive !== false && !a.isCreature && !lethal()) { G.events.emit('struck', { ...o, target: a }); feel(a, o, o.amount || 0); } if (!a || a.alive === false || !a.isCreature && !lethal()) return null; const { part = 'chest', kind = 'cut', by = null } = o; let amount = o.amount || 0; if (!(amount > 0)) return null;
     if (a.isCreature) { a.damage?.(o); G.events.emit('hit', { target: a, by, part, kind, amount, point: o.point }); return amount; } // animals keep their own health
     const h = a.health, point = o.point?.isVector3 ? o.point : C.partPos(a, part, V()), dir = o.dir?.isVector3 ? o.dir : UP; h.parts ||= {}; h.wounds ||= []; const pad = a.padding?.[part]; if (typeof pad === 'number' && kind !== 'drown' && kind !== 'cold') amount *= 1 - cl(pad, 0, .6);
     if (a.isPlayer && G.settings.difficulty !== undefined && by) amount *= .6 + .4 * cl(G.settings.difficulty, 0, 2); const sev = cl(amount), v = a.vitals || {}; const steady = sk(a, 'steady');
@@ -51,15 +51,25 @@ export function create(G) {
     // what cannot be survived is not instant either, except to the brain
     let kill = null; if (part === 'head') { if (kind === 'pierce' && sev > .72 || kind === 'cut' && sev > .85 || kind === 'blunt' && sev > .92 || h.parts.head <= 0 && sev > .3) kill = kind; } else if (part === 'neck') { if (sev > .95) kill = kind; else if (sev > .5 && (kind === 'cut' || kind === 'pierce' || kind === 'bite')) a.mortal = Math.min(a.mortal || 99, 13 - sev * 8); } else if (part === 'chest') { if (kind === 'pierce' && sev > .74) a.mortal = Math.min(a.mortal || 99, 17 - sev * 11); else if (kind === 'cut' && sev > .9) a.mortal = Math.min(a.mortal || 99, 20); else if (h.parts.chest <= 0 && sev > .25) kill = kind; } if (a.mortal && (by || !a.mortalBy)) a.mortalBy = by; if (kind === 'drown') { a.drowned = (a.drowned || 0) + sev; if (a.drowned > .95) kill = 'drown'; }
     // blood
-    const wet = kind === 'cut' ? 1 : kind === 'pierce' || kind === 'bite' ? .8 : kind === 'blunt' ? (part === 'head' ? .4 : sev > .6 ? .15 : 0) : 0; const gore = G.settings.gore ?? 1; if (wet && gore > 0) { const am = sev * wet * gore * (part === 'neck' ? 1.8 : 1); G.fx?.blood?.(point, dir, am); if (sev > .15) splash(point, dir, am); if (by?.isPlayer && point.distanceTo(G.player.actor.eye) < 1.7) G.player.hands.stain(am * .22); if (a.isPlayer) G.player.hands.stain(am * (part[0] === 'a' || part[0] === 'h' ? .5 : .15)); }
-    a.body?.wound?.(part, kind, sev, point, dir); const push = sev * (kind === 'blunt' ? 2.6 : 1.1);
+    const wet = kind === 'cut' ? 1 : kind === 'pierce' || kind === 'bite' ? .8 : kind === 'blunt' ? (part === 'head' ? .4 : sev > .6 ? .15 : 0) : 0; const gore = G.settings.gore ?? 1; if (wet && gore > 0) { const am = (by?.isPlayer ? .22 + .78 * sev : sev) * wet * gore * (part === 'neck' ? 1.8 : 1); G.fx?.blood?.(point, dir, am); if (sev > .15) splash(point, dir, am); if (by?.isPlayer && point.distanceTo(G.player.actor.eye) < 1.7) G.player.hands.stain(am * .22); if (a.isPlayer) G.player.hands.stain(am * (part[0] === 'a' || part[0] === 'h' ? .5 : .15)); }
+    a.body?.wound?.(part, kind, sev, point, dir); const mine = by?.isPlayer && !a.isPlayer, push = sev * (kind === 'blunt' ? 2.6 : 1.1) + (mine && kind !== 'pierce' ? .5 : 0); if (mine) kill = kill || spent(a, kind, sev, by);
     if (a.isPlayer) { const P = G.player, rx = -P.fwd.z, rz = P.fwd.x, side = -(dir.x * rx + dir.z * rz); P.flash(cl(.25 + sev * .9), kind === 'blunt' && part === 'head' ? cl(sev * 1.1) : 0, cl(side, -1, 1)); const L = part.endsWith('L') ? 1 : part.endsWith('R') ? .35 : .8, R = part.endsWith('R') ? 1 : part.endsWith('L') ? .35 : .8; G.input.hands.left.pulse(cl(.35 + sev) * L, 60 + sev * 160); G.input.hands.right.pulse(cl(.35 + sev) * R, 60 + sev * 160); if (by && kind !== 'pierce') P.shove(t.copy(dir).setY(0).multiplyScalar(push * .5)); }
     else if (by) (a.push ||= V()).addScaledVector(t.copy(dir).setY(0), push);
     if (sev > .12 && kind !== 'drown') G.events.emit('noise', { pos: a.pos, loudness: cl(.2 + sev * .5 * (1.3 - steady)), by: a });
     G.events.emit('hit', { target: a, by, part, kind, amount: sev, point }); if (wound) G.events.emit('wound', { actor: a, wound });
     // hurt hands let go, a hard enough knock puts someone down
     if (!kill) { const hs = part === 'handL' || part === 'armL' ? 'left' : part === 'handR' || part === 'armR' ? 'right' : null; if (hs && a.held?.[hs] && sev > (part[0] === 'h' ? .28 : .5)) C.disarm(a, hs, t.copy(dir).multiplyScalar(1.5)); if (!a.isPlayer && !(a.down > 0) && (a.shock > .95 || sev > .55 && (part[0] === 'l' || part === 'head') && kind !== 'cold')) C.knock(a, 1.6 + sev * 1.6, by); }
-    if (kill) C.kill(a, kill, by); return sev; };
+    if (kill) C.kill(a, kill, by); else if (by?.isPlayer && !a.isPlayer && kind !== 'drown' && kind !== 'cold') feel(a, { ...o, dir }, sev); return sev; };
+
+  // Wounds add up. Three or four good blows, or twice as many quick ones, and somebody is finished: they go down, and do not last long.
+  const VITAL = { head: 1.3, neck: 1.5, chest: 1.1, belly: 1.05 };
+  function spent(a, kind, sev, by) { a.beaten = (a.beaten || 0) * Math.exp(-Math.max(0, G.time - (a.beatenT ?? G.time)) / 90) + sev * (kind === 'blunt' ? .75 : 1); a.beatenT = G.time; let n = 0; for (const w of a.health.wounds) n += (w.severity || 0) * (VITAL[w.part] || .7) * (w.kind === 'blunt' ? .75 : 1); n = Math.max(n, a.beaten); if (n > 2.5) return kind; if (n > 1.65 && !a.mortal) { a.mortal = 11; a.mortalBy = by; C.knock(a, 12, by); } return null; }
+  /** Whoever is struck by the player shows it at once: they recoil from the blow, and lose the stroke they were making. */
+  function feel(a, o, sev) {
+    if (!o.by?.isPlayer || a.isPlayer || a.isCreature || !(sev > .02)) return; const d = o.dir?.isVector3 ? o.dir : UP, hall = !lethal();
+    if (a.down > 0 || a.sleeping) return; const b = a.body, c = Math.cos(a.yaw || 0), s = Math.sin(a.yaw || 0); if (b?.kick) { const x = d.x * c - d.z * s, z = d.x * s + d.z * c, l = Math.hypot(x, z) || 1, k = .45 + cl(sev * 1.6, 0, .9); b.kick[0] = x / l * k; b.kick[1] = z / l * k; }
+    const now = G.time, fresh = now - (a.flinchAt ?? -9) > .28; if (fresh) { a.flinchAt = now; a.flinch = now + .3 + cl(sev) * .5; b?.pose?.('stagger', .05, { restart: true, rate: 1.5 - cl(sev) * .6 }); a.poseNow = 'stagger'; }
+    const f = !hall && a.mind?.fight; if (f && f.phase !== 'grip' && f.phase !== 'held' && (sev > .3 || now - (a.reelT ?? -9) > 1.3)) { a.reelT = now; f.phase = 'stagger'; f.t = .22 + sev * .7; f.answer = null; } }
 
   function splash(point, dir, am) { if (!G.world?.decal) return; u.copy(dir).setY(0); if (u.lengthSq() < .01) u.set(Math.random() - .5, 0, Math.random() - .5); u.normalize().multiplyScalar(.5).setY(-.8).normalize(); const h = G.world.ray?.(point, u, 3); if (h) G.world.decal(h.point, h.normal, 'blood', .12 + am * .4); const wl = G.water?.at?.(point.x, point.z); if (wl !== undefined && wl > point.y - 1.6) G.water?.stain?.(point, am); }
   /** Puts someone on the ground for a while. */
