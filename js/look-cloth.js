@@ -60,7 +60,7 @@ const CLOTH = `
 #endif
     c=mix(c,vec3(dot(c,vec3(.33)))*1.25+.012,worn*(.10+.45*nB.g)*.6+edge*smoothstep(.45,.75,nB.g)*.25); c*=1.-.42*edge; bump-=edge*.0010; c=mix(c,mix(c*1.7+.012,vec3(.30,.28,.24),.16),thread*.55*smoothstep(3.5,1.,dist)); bump+=thread*.00035; c=mix(c,c*vec3(.70,.62,.52),smoothstep(.55,.85,nA.b*.7+nB.b*.3)*.45); // old stains
     gAO*=1.-.45*exp(-dot(vec2(ax,p.y)-uJo.zw,vec2(ax,p.y)-uJo.zw)/.0022)*step(vK,.5); col=c; gH+=bump; gDA=cuv(dFdx(p)); gDB=cuv(dFdy(p));
-    if(numb){ bool two=mk<0.; float dg=!two?mk:nq.x<.5?floor(uNum/10.):mod(uNum,10.),cx=two?(fract(nq.x*2.)-.5)*1.06+.5:nq.x; float m=textureLod(uDig,vec2((dg+clamp(cx,.03,.97))/16.,nq.y),log2(max(px*(two?128.:80.)/nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,(two?uNumC:uBadgeC)*(.7+.4*D.z),m*.88); } }`;
+    if(numb){ bool two=mk<0.; float dg=!two?mk:nq.x<.5?floor(uNum/10.):mod(uNum,10.),cx=two?(fract(nq.x*2.)-.5)*1.06+.5:nq.x; float m=textureLod(uDig,vec2((dg+clamp(cx,.03,.97))/16.,nq.y),log2(max(px*(two?128.:80.)/nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,(two?uNumC:uBadgeC)*(.7+.4*D.z),m*.88); }`;
 export const bodyColor = N => `
 { vec3 p=vR; float ax=abs(p.x),ao=vA.z,dist=length(vViewPosition); vec3 col=uSkin; float cloth=0.; float armS=(ax-uSh.x)*uSh.z+(p.y-uSh.y)*uSh.w; vec3 grav=vec3(0.,-1.,0.),an=abs(vRN);
   bool arm=vA.x>(uSt.y>.5&&uSt.y<1.5?.16:.42)&&vK<.5; if(arm) grav=vec3(sign(p.x)*uSh.z,uSh.w,0.); int cm=arm?(an.z>.6?2:3):an.z>an.x?0:1; float sgx=arm?sign(p.x):1.;
