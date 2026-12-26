@@ -2,36 +2,40 @@
 // Rule: the play space moves only by an amount the player asked for (stick, pull, stroke, fall, current). Walls never push the view;
 // they stop the body, and if the head leans on into a solid the view darkens until it comes back.
 import * as THREE from 'three';
+import { createSit } from './player-sit.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, V = () => new THREE.Vector3(), R = .22;
 
 export function createMove(G, P) {
   const A = P.actor, pos = A.pos, rig = G.rig, cam = G.camera, H = V(), t = V(), u = V(), n = V(), old = V(), d = V(), probe = V(), last = V(), hv = V(), sv = V(), flow = V(), rigPrev = V(), Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
   const M = { holds: { left: null, right: null }, lean: 0, blocked: false, vel: V(), depth: 0, stroke: 0, moving: 0, turning: 0, grip: 1, mantle: null, wade: 0 };
-  let vy = 0, lastYaw = 0, turnReady = true, fallFrom = 0, stepAcc = 0, sprint = false, bal = 0, balV = 0, warned = 0, side = 1, airT = 0, gasp = 0, jump = 0, wasUnder = { left: false, right: false }, hung = 0;
-  const lift = () => (G.settings.height || 0) + (G.settings.seated ? .45 : 0), yes = o => { for (const k in o) if (o[k]) return true; return false; };
+  let vy = 0, lastYaw = 0, turnReady = true, fallFrom = 0, stepAcc = 0, sprint = false, spin = 0, bal = 0, balV = 0, warned = 0, side = 1, airT = 0, gasp = 0, jump = 0, wasUnder = { left: false, right: false }, hung = 0;
+  const lift = () => (G.settings.height || 0) + (G.settings.seated ? .45 : 0) - M.sit.drop, yes = o => { for (const k in o) if (o[k]) return true; return false; };
   const groundAt = (x, y, z) => { const g = G.world?.ground ? G.world.ground(x, y, z) : 0; return g === undefined || Number.isNaN(g) ? 0 : g; };
   const tall = () => Math.max(.4, cam.position.y + lift() + .1);
   const head = () => { rig.updateMatrixWorld(true); return cam.getWorldPosition(H); };
+  M.sit = createSit(G, P, head);
   const setRigY = () => { rig.position.y = pos.y + lift(); };
   const pulse = (s, a, ms) => G.input.hands[s].pulse(a, ms);
 
   function release(s) { const h = M.holds[s]; if (!h) return; M.holds[s] = null; if (!M.holds.left && !M.holds.right && P.mode === 'climb') { P.mode = 'air'; airT = 0; fallFrom = pos.y; const k = 1 + P.skill('climb') * .4; vy = cl(M.vel.y * k, -2, 3.2); hv.set(M.vel.x, 0, M.vel.z).multiplyScalar(k).clampLength(0, 3); } }
   M.release = release; M.releaseAll = () => { release('left'); release('right'); };
   /** Called by the hands when an empty hand closes near something climbable. */
-  M.grab = (s, c) => {
+  M.grab = (s, c) => { if (M.sit.on) return false;
     const h = G.input.hands[s]; if (P.arm(s) < .12) { pulse(s, .2, 200); return false; }
     M.holds[s] = { point: V().copy(c.point), normal: V().copy(c.normal || Y), id: c.id, bridge: c.bridge || null, whole: !c.bridge?.broken, hand: V().copy(h.pos), t: 0, y0: pos.y, k: 0, at: null }; if (c.bridge?.at) { const o = M.holds[s], b = c.bridge; let bd = 1e9; for (let i = 0; i <= 40; i++) { const e = b.at(i / 40, t).distanceToSquared(c.point); if (e < bd) { bd = e; o.k = i / 40; } } o.at = V().copy(b.at(o.k, t)); } if (P.mode === 'swim') sv.multiplyScalar(.4); if (P.mode !== 'climb') { P.mode = 'climb'; vy = 0; hv.set(0, 0, 0); } M.mantle = null; bal *= .4;
     pulse(s, .55, 35); G.audio?.play?.('grab', { pos: c.point, gain: .5 }); if (P.skill('climb') < .7) P.noise(.05, c.point); return true;
   };
   M.place = (p, yaw) => {
-    M.releaseAll(); if (yaw !== undefined) { rig.rotation.set(0, 0, 0); head(); cam.getWorldQuaternion(q); d.set(0, 0, -1).applyQuaternion(q); rig.rotation.y = yaw - (G.input.xr ? Math.atan2(-d.x, -d.z) : 0); if (!G.input.xr) { G.input.look?.(0, 0); cam.rotation.set(0, 0, 0); } }
+    if (Math.hypot(p.x - pos.x, p.z - pos.z) > 1.5) P.view?.cut?.(); M.releaseAll(); M.sit.cancel(); if (yaw !== undefined) { rig.rotation.set(0, 0, 0); head(); cam.getWorldQuaternion(q); d.set(0, 0, -1).applyQuaternion(q); rig.rotation.y = yaw - (G.input.xr ? Math.atan2(-d.x, -d.z) : 0); if (!G.input.xr) { G.input.look?.(0, 0); cam.rotation.set(0, 0, 0); } }
     head(); rig.position.x += p.x - H.x; rig.position.z += p.z - H.z; pos.set(p.x, p.y ?? 0, p.z); const g = groundAt(pos.x, pos.y + .4, pos.z); if (g > -1e8 && Math.abs(g - pos.y) < 1.2) pos.y = g; setRigY(); rig.updateMatrixWorld(true); settle(); };
-  const settle = () => { vy = 0; hv.set(0, 0, 0); sv.set(0, 0, 0); P.mode = 'ground'; fallFrom = pos.y; bal = balV = 0; M.mantle = null; last.copy(rig.position); lastYaw = rig.rotation.y; P.torsoYaw = P.yaw; };
+  const settle = () => { M.sit.cancel(); vy = 0; hv.set(0, 0, 0); sv.set(0, 0, 0); P.mode = 'ground'; fallFrom = pos.y; bal = balV = 0; M.mantle = null; last.copy(rig.position); lastYaw = rig.rotation.y; P.torsoYaw = P.yaw; };
   M.shove = v => { if (P.mode === 'swim') sv.addScaledVector(v, .6); else { hv.x += v.x; hv.z += v.z; if (v.y > 1) { vy = v.y; P.mode = 'air'; airT = 0; } balV += v.length() * .25 * side; } };
   M.reset = () => { M.holds.left = M.holds.right = null; P.mode = 'ground'; settle(); A.breath = 1; stepAcc = 0; gasp = 0; jump = warned = -9; sprint = false; M.vel.set(0, 0, 0); M.slip = M.drownT = 0; };
   /** Something underfoot (a raft) carries the player along without stopping them. */
   M.ride = (x, y, z) => { rig.position.x += x; rig.position.y += y; rig.position.z += z; pos.x += x; pos.y += y; pos.z += z; last.x += x; last.y += y; last.z += z; };
 
+  // Somebody in the way stops the player's own walking in that direction. It never pushes the player.
+  function crowd() { for (const r of G.rivals?.list || []) { if (r.alive === false || r.down > 0 || !r.pos || r.body?.root?.visible === false) continue; const x = pos.x - r.pos.x, z = pos.z - r.pos.z, d = Math.hypot(x, z); if (d > .62 || d < .01 || Math.abs(pos.y - r.pos.y) > 1.2) continue; const into = -(hv.x * x + hv.z * z) / d; if (into <= 0) continue; const k = into * cl((.62 - d) / .18); hv.x += x / d * k; hv.z += z / d * k; } }
   // moves the body and drags the rig the same amount; returns how much of it was allowed
   function carry(dx, dz) {
     const L = Math.hypot(dx, dz), N = Math.max(1, Math.ceil(L / .18)); let gone = 0; M.blocked = false;
@@ -109,6 +113,9 @@ export function createMove(G, P) {
   }
 
   P.lookDir = V();
+  // Speed changes at an even rate, so a start has weight and a stop is a stop.
+  const pick = (x, z, most) => { const ax = x - hv.x, az = z - hv.z, l = Math.hypot(ax, az); if (l <= most) { hv.x = x; hv.z = z; } else { hv.x += ax / l * most; hv.z += az / l * most; } };
+  P.sit = (q, now) => { const ok = M.sit.sit(q, now); if (ok && now) { head(); pos.x = H.x; pos.z = H.z; setRigY(); last.copy(rig.position); rig.updateMatrixWorld(true); } return ok; };
   M.update = dt => {
     const I = G.input, L = I.hands.left, Rr = I.hands.right; P.exertion *= Math.exp(-dt * 1.5); M.turning = 0;
     // something else moved the player (match start, practice, a cut scene): accept it
@@ -116,12 +123,13 @@ export function createMove(G, P) {
     rigPrev.copy(rig.position); if (!A.alive || G.state === 'dead') { dead(dt); last.copy(rig.position); lastYaw = rig.rotation.y; return; }
     const free = !(A.down > 0) && !(A.stunned > 0), menu = G.state === 'menu';
     // turning, about the head
-    const tx = Rr.stick.x; let turn = 0; if (G.settings.smoothTurn || !G.settings.snapTurn) turn = Math.abs(tx) > .2 ? -tx * 1.9 * dt : 0; else { if (Math.abs(tx) < .35) turnReady = true; else if (Math.abs(tx) > .65 && turnReady) { turnReady = false; turn = -Math.sign(tx) * Math.PI / 6; } }
+    const tx = Rr.stick.x; let turn = 0; if (G.settings.smoothTurn || !G.settings.snapTurn) { const w = Math.abs(tx) > .15 ? -Math.sign(tx) * ((Math.abs(tx) - .15) / .85) ** 1.5 * 2.1 : 0; spin = w ? spin + (w - spin) * Math.min(1, dt * 12) : 0; turn = spin * dt; } else { if (Math.abs(tx) < .35) turnReady = true; else if (Math.abs(tx) > .65 && turnReady) { turnReady = false; turn = -Math.sign(tx) * Math.PI / 6; } }
     if (turn && P.mode !== 'climb') { head(); const c = Math.cos(turn), s = Math.sin(turn), x = rig.position.x - H.x, z = rig.position.z - H.z; rig.position.x = H.x + x * c + z * s; rig.position.z = H.z - x * s + z * c; rig.rotation.y += turn; M.turning = Math.abs(turn) / dt; }
     head(); cam.getWorldQuaternion(q); P.lookDir.set(0, 0, -1).applyQuaternion(q); A.eye.copy(H);
     const wl = G.water ? G.water.at?.(pos.x, pos.z) ?? G.water.level ?? -1e9 : -1e9, eyeH = cam.position.y + lift(); let g = groundAt(pos.x, pos.y, pos.z); M.depth = Math.max(0, wl - Math.max(pos.y, -1e8)); A.swimming = P.swimming = P.mode === 'swim'; A.wet = Math.max((A.wet || 0) - dt / 90, cl(M.depth / 1.2));
 
     if (P.mode === 'mantle') mantle(dt);
+    else if (M.sit.on) { const st = L.stick; M.sit.step(dt, Math.hypot(st.x, st.y), Rr.pressed.a, free && !A.grabbed?.hold && !menu); head(); pos.x = H.x; pos.z = H.z; setRigY(); M.lean = 0; hv.set(0, 0, 0); P.realStep = P.speed = P.unsteady = 0; P.bridge = null; M.vel.set(0, 0, 0); if (!M.sit.on) { const c = probe.copy(pos); G.world?.collide?.(c, R, 1.6); pos.x = c.x; pos.z = c.z; } }
     else if (M.holds.left || M.holds.right) climb(dt);
     else {
       // real steps: the body walks to where the head is, except out over a drop, so peering over an edge is safe
@@ -129,15 +137,15 @@ export function createMove(G, P) {
       if (D > .004) { const edge = P.mode === 'ground' && D < .42 && groundAt(H.x, pos.y, H.z) < pos.y - .5 && g > pos.y - .5; if (!edge) { const N = Math.max(1, Math.ceil(D / .18)); old.copy(pos); for (let i = 0; i < N; i++) { const x0 = pos.x, z0 = pos.z, y0 = pos.y; pos.x += dx / N; pos.z += dz / N; const hh = G.world?.height ? G.world.height(pos.x, pos.z) : -1e9; if (P.mode === 'ground' && hh > pos.y + .6) { pos.x = x0; pos.z = z0; break; } G.world?.collide?.(pos, R, tall()); pos.y = y0; if (D < .5 && Math.hypot(pos.x - x0, pos.z - z0) > D / N * 1.6) { pos.x = x0; pos.z = z0; break; } } step = Math.hypot(pos.x - old.x, pos.z - old.z); if (step > .5) step = 0; } M.lean = Math.hypot(H.x - pos.x, H.z - pos.z); }
       P.realStep = step;
       // stick
-      let sx = L.stick.x, sy = L.stick.y; const m = cl(Math.hypot(sx, sy)); if (L.pressed.stick && I.xr) sprint = !sprint; if (!I.xr) sprint = !!L.down.stick; if (m < .3) sprint = sprint && !I.xr; let sp = 0; if (!G.settings.stickMove) sx = sy = 0;
+      let sx = L.stick.x, sy = L.stick.y; const m0 = Math.hypot(sx, sy), m = m0 > .12 ? cl((m0 - .12) / .83) ** 1.25 : 0; if (m0) { sx *= m / m0; sy *= m / m0; } if (L.pressed.stick && I.xr) sprint = !sprint; if (!I.xr) sprint = !!L.down.stick; if (m < .3) sprint = sprint && !I.xr; let sp = 0; if (!G.settings.stickMove) sx = sy = 0;
       if (P.mode !== 'swim') {
         if (wl - g > eyeH * .84 && pos.y < wl - eyeH * .78) { if (P.mode === 'air') { const v = -vy; G.water?.splash?.(t.copy(pos).setY(wl), cl(v / 9)); P.noise(cl(v / 12)); G.audio?.play?.('splash', { pos, gain: cl(v / 8) }); if (v > 13) hurt('chest', cl((v - 13) / 12)); sv.set(hv.x, vy * .55, hv.z); } else sv.set(M.vel.x, Math.min(0, vy), M.vel.z).multiplyScalar(.7); P.mode = 'swim'; vy = 0; hv.set(0, 0, 0); }
         else if (P.mode === 'ground') {
-          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .45; let v = run ? 4.7 + .5 * P.skill('stamina') : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() * (A.fit?.load ?? 1) - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
-          if (m > 0) { const fx = P.lookDir.x, fz = P.lookDir.z, fl = Math.hypot(fx, fz) || 1, c = fx / fl, s = fz / fl; dx = (c * -sy - s * sx); dz = (s * -sy + c * sx); const l = Math.max(1, Math.hypot(dx, dz)); hv.x += (dx / l * v - hv.x) * Math.min(1, dt * 11); hv.z += (dz / l * v - hv.z) * Math.min(1, dt * 11); if (run) { P.spend(.062 * dt / Math.max(.4, wade)); P.exertion = 1; } } else { const k = Math.exp(-dt * 12); hv.x *= k; hv.z *= k; if (hv.lengthSq() < 4e-4) hv.set(0, 0, 0); }
+          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .45; let v = run ? 4.7 + .5 * P.skill('stamina') : G.state === 'practice' ? 2.2 : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() * (A.fit?.load ?? 1) - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
+          if (m > 0) { const fx = P.lookDir.x, fz = P.lookDir.z, fl = Math.hypot(fx, fz) || 1, c = fx / fl, s = fz / fl; dx = (c * -sy - s * sx); dz = (s * -sy + c * sx); const l = Math.max(1, Math.hypot(dx, dz)); pick(dx / l * v, dz / l * v, dt * 15); if (run) { P.spend(.062 * dt / Math.max(.4, wade)); P.exertion = 1; } } else pick(0, 0, dt * (15 + hv.length() * 2)); crowd();
           if (M.depth > .35) { const f = G.water?.flow?.(pos.x, pos.z); if (f) { const k = cl(M.depth - .35) * .5 * dt; carry((f.x || 0) * k, (f.z ?? f.y ?? 0) * k); } }
-          if (hv.x || hv.z) sp = carry(hv.x * dt, hv.z * dt) / dt; if (M.blocked) { hv.multiplyScalar(.8); }
-          if (Rr.pressed.a && free && !menu && G.time - jump > .5 && st > .06) { jump = G.time; vy = 3.3 * Math.sqrt(P.legs()); P.mode = 'air'; airT = 0; fallFrom = pos.y; P.spend(.04); balV += .6 * side; }
+          if (hv.x || hv.z) { const x0 = pos.x, z0 = pos.z; sp = carry(hv.x * dt, hv.z * dt) / dt; if (M.blocked) { /* lose only the part of the speed that went into the wall, so walking along it stays smooth */ const ex = (pos.x - x0) / dt - hv.x, ez = (pos.z - z0) / dt - hv.z, e = Math.hypot(ex, ez); if (e > .02) { const into = -(hv.x * ex + hv.z * ez) / e; if (into > 0) { hv.x += ex / e * into; hv.z += ez / e * into; } } } }
+          const seat = Rr.pressed.a && free && !menu ? M.sit.near() : null; if (!menu) M.sit.hint(dt); if (seat) M.sit.sit(seat); else if (Rr.pressed.a && free && !menu && G.time - jump > .5 && st > .06) { jump = G.time; vy = 3.3 * Math.sqrt(P.legs()); P.mode = 'air'; airT = 0; fallFrom = pos.y; P.spend(.04); balV += .6 * side; }
         }
       }
       g = groundAt(pos.x, pos.y, pos.z);

@@ -35,6 +35,7 @@ Hands do the work. Buttons are few.
 | Sprint on or off | Press the left stick |
 | Turn | Right stick left or right |
 | Jump | A |
+| Sit down before the match | A next to a free seat. A again, or the left stick, gets you up |
 | Crouch, dodge, lean | Move your body |
 | Pick up, hold | Hold the grip button, or the trigger when your hand is on the thing. For things on the floor, point your knuckles down at them and grip |
 | Pass something to your other hand | Close the other hand on it |
