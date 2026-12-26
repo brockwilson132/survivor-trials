@@ -1,5 +1,5 @@
 {
- "version": "225b66cf8d071533",
+ "version": "cd6dc6e92e926f85",
  "files": {
   "index.html": "4c790485437b21f6065e0b80def89f90082583495383bd1c0d4e371a6c8cfba1",
   "js/arena.js": "2fb7c8b7c34913e6e980c75c8b56916368d01115f096834ac1d17182d6e2dc33",
@@ -15,7 +15,7 @@
   "js/bodies-shade.js": "1e3405bc0c422e07ad8c492f8a3be655297a3831692117822486c10c12ec9e45",
   "js/bodies-worker.js": "82686d419e838a115332b1c4ce522ceaa9fb3d3a7355848be2774a22097dd410",
   "js/bodies.js": "9980cd5854fe5bd8172023cc02c00057053b20e13fd3e36b5f00adc3232eba75",
-  "js/build.js": "a67d2e096528f8987d0faef2ce7ce05e6ccb2ae7fd59f3f5fe341cf273b087d1",
+  "js/build.js": "e69ad0dbfce89515740fe98c9e55c620000f4b91a5c5b1bbd1f06859393a160b",
   "js/combat-blade.js": "7fa289c89e767969fa828a5e75b59333ecc4f86d9ee3100eb84360eaba321bd3",
   "js/combat-bow.js": "9ff6ce6f9af66046a9be42296d87ee46aa8872db24db09ff761a71211b08c34b",
   "js/combat-grapple.js": "37dc3bddc2c2930c3ad7be05093643d13bcfc656a02bb4ff410b6a8c2b99ea21",

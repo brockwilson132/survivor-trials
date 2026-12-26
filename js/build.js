@@ -5,18 +5,18 @@ import { ROSTER, AREAS, SKILLS } from './rivals-roster.js';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, r3 = v => Math.round(v * 1000) / 1000;
 export const ATTRS = [
   { id: 'strength', name: 'Strength', icon: 'fist', does: 'Hits, throws and holds harder' },
-  { id: 'endurance', name: 'Endurance', icon: 'heart', does: 'Tires, chills and starves later' },
+  { id: 'endurance', name: 'Endurance', icon: 'heart', does: 'Runs longer, chills later' },
   { id: 'agility', name: 'Agility', icon: 'run', does: 'Climbs, dodges, shoots better' },
   { id: 'stealth', name: 'Stealth', icon: 'hidden', does: 'Quieter, better with locks' },
-  { id: 'survival', name: 'Survival', icon: 'snare', does: 'Fire, snares, tracks, wounds' },
+  { id: 'survival', name: 'Survival', icon: 'snare', does: 'Fire, food, tracks, wounds' },
   { id: 'charm', name: 'Charm', icon: 'ally', does: 'Trusted sooner, cheaper gifts' },
 ];
 export const IDS = ATTRS.map(a => a.id), attrOf = id => ATTRS.find(a => a.id === id);
 /** What each skill is made of. Every row adds up to 1. */
 export const MADE = {
-  melee: { strength: .65, agility: .35 }, block: { strength: .4, agility: .35, endurance: .25 }, ranged: { agility: .45, strength: .3, stealth: .25 }, throw: { strength: .6, agility: .4 },
-  track: { survival: 1 }, snare: { survival: .75, stealth: .25 }, stealth: { stealth: .8, agility: .2 }, swim: { endurance: .5, agility: .5 }, cold: { endurance: 1 }, climb: { agility: .65, strength: .35 },
-  medic: { survival: .6, charm: .4 }, craft: { survival: 1 }, fire: { survival: 1 }, read: { charm: 1 }, lock: { stealth: .6, agility: .4 }, stamina: { endurance: 1 }, steady: { endurance: .7, strength: .3 },
+  melee: { strength: .5, agility: .5 }, block: { strength: .35, agility: .45, endurance: .2 }, ranged: { agility: .35, survival: .3, stealth: .2, strength: .15 }, throw: { strength: .6, agility: .4 },
+  track: { survival: 1 }, snare: { survival: .75, stealth: .25 }, stealth: { stealth: .8, agility: .2 }, swim: { endurance: .5, agility: .5 }, cold: { endurance: .5, survival: .5 }, climb: { agility: .65, strength: .35 },
+  medic: { survival: .6, charm: .4 }, craft: { survival: 1 }, fire: { survival: 1 }, read: { charm: 1 }, lock: { stealth: .6, agility: .4 }, stamina: { endurance: 1 }, steady: { endurance: .4, survival: .3, strength: .3 },
 };
 // skill = BASE + GAIN x the attributes it is made of: about .15 for somebody hopeless, .42 ordinary, .75 for the best.
 export const BASE = .09, GAIN = .66;
@@ -25,7 +25,7 @@ export const LOW = 2, POINTS = 16, TOP = 8;
 /** The most training can add to one attribute, and what repeats of its test are worth. */
 export const TRAINED = .2, AGAIN = [1, .6, .35, .2];
 /** How much more a fully favoured attribute counts in its arena. Small enough that every build wins everywhere: tools/build-sim.mjs measures it. */
-export const LIFT = .3;
+export const LIFT = .6;
 
 // What growing up somewhere leaves you with, on top of the area's own advantage.
 const HOME = {
@@ -66,7 +66,7 @@ export function person(c) {
 }
 
 /** Costs that no skill touches: need (thirst and hunger), chill (losing warmth in cold and water), load (what carrying slows), price (what a drum costs). 1 for an ordinary person. */
-export function costs(t, ease = () => 1) { const e = t.endurance ?? .5, s = t.strength ?? .5, c = t.charm ?? .5; return { need: (1.12 - .24 * e) * ease('endurance'), chill: (1.2 - .4 * e) * ease('endurance'), load: (1.25 - .5 * s) * ease('strength'), price: (1.12 - .24 * c) * ease('charm') }; }
+export function costs(t, ease = () => 1) { const e = t.endurance ?? .5, s = t.strength ?? .5, c = t.charm ?? .5, v = t.survival ?? .5; return { need: (1.12 - .12 * e - .12 * v) * ease('endurance') * ease('survival'), chill: (1.2 - .4 * e) * ease('endurance'), load: (1.25 - .5 * s) * ease('strength'), price: (1.12 - .24 * c) * ease('charm') }; }
 
 const KEY = 'survivortrials.own';
 export function createBuild(G) {
