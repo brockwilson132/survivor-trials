@@ -32,7 +32,7 @@ export function registerParts(G) {
   G.save.register('people', { version: 1,
     save(io) { const R = G.rivals, K = R?.pact?.list || []; return { all: (G.match?.actors || []).map(a => person(a, io)), r: R?.core?.save(), traps: (R?.traps || []).map(t => ({ at: io.v(t.pos), by: io.ref(t.by), kind: t.kind })),
       pacts: K.filter(q => q.state !== 'over').map(q => ({ who: io.ref(q.rival), x: plain(q), pos: io.v(q.pos), plan: plan(q.plan, io) })) }; },
-    load(d, io) { const R = G.rivals; if (R) R.past = null; for (const o of d.all) restore(o, io); if (!R) return; R.core?.load(d.r); for (const t of d.traps) R.traps.push({ pos: io.to(V(), t.at), by: io.actor(t.by), kind: t.kind }); R.traps.splice(0, R.traps.length, ...R.traps.filter(t => t.by));
+    load(d, io) { const R = G.rivals; if (R) R.past = null; for (const o of d.all) restore(o, io); if (!R) return; R.core?.load(d.r); if (R.traps) for (const t of d.traps) R.traps.push({ pos: io.to(V(), t.at), by: io.actor(t.by), kind: t.kind }); R.traps?.splice(0, R.traps.length, ...R.traps.filter(t => t.by));
       for (const q of d.pacts) { const r = io.actor(q.who); if (!r) continue; const o = { ...q.x, rival: r, pos: q.pos && io.to(V(), q.pos), plan: unplan(q.plan, io), beats: 0 }; r.mind.pact = o; R.pact.list.push(o); } R.alive = G.match.alive; G.combat?.dirty?.(); } });
   const plan = (p, io) => p && { ...plain(p), meet: p.meet && { ...plain(p.meet), pos: io.v(p.meet.pos?.pos || p.meet.pos) }, signal: p.signal && plain(p.signal), share: p.share && plain(p.share) }, unplan = (p, io) => p && { ...p, meet: p.meet && { ...p.meet, pos: p.meet.pos && io.to(V(), p.meet.pos) } };
 
