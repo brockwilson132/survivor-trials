@@ -2,6 +2,7 @@
 // It is a small word model learned by tools/voice-train.mjs from tools/voice/corpus (weights in voice-weights.js, no download, no server).
 // Every word counts a little by itself, by what it is about (IDEAS below), by who it is said of, and by whether it is denied.
 import { WEIGHTS } from './voice-weights.js';
+export const KNOB = { idea: .8, pair: .7, whole: .4, part: .8 }; // settled by --cv
 export const TONES = ['humble', 'defiant', 'warm', 'funny', 'cold', 'evasive', 'boastful', 'honest', 'plain'];
 
 // --- what words are about. Stems, so "carried", "carries" and "carrying" meet at the same place.
@@ -63,7 +64,7 @@ export function features(words, wants, rules) {
     add(s); add(p1 + ' ' + s); if (p2) add(p2 + ' ' + p1 + ' ' + s); const ideas = ABOUT.get(w) || ABOUT.get(s); if (ideas) for (const k of ideas) { add('@' + k); if (neg > 0) add('@!' + k); if (who) add('@' + who + k); if (!seen.includes(k)) seen.push(k); }
     if (NO.has(w)) neg = 4; else if (neg > 0) neg--; p2 = p1; p1 = s; }
   add(p1 + ' $'); if (seen.length < 9) for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < seen.length; j++) add('@' + (seen[i] < seen[j] ? seen[i] + '+' + seen[j] : seen[j] + '+' + seen[i]), .6);
-  let sum = 0; for (const [k, v] of F) { const x = Math.sqrt(v) * (k[0] === '@' ? .8 : k.includes(' ') ? .7 : 1); F.set(k, x); sum += x * x; } const g = 1 / Math.sqrt(sum || 1); for (const [k, v] of F) F.set(k, v * g);
+  let sum = 0; for (const [k, v] of F) { const x = Math.sqrt(v) * (k[0] === '@' ? KNOB.idea : k.includes(' ') ? KNOB.pair : 1); F.set(k, x); sum += x * x; } const g = 1 / Math.sqrt(sum || 1); for (const [k, v] of F) F.set(k, v * g);
   F.set('=1', .3); F.set('=w ' + (wants || 'open'), .25); F.set('=n' + (n < 5 ? 0 : n < 12 ? 1 : n < 30 ? 2 : 3), .2); if (rules) { let best = null, hi = .94; for (const k in rules) { if (rules[k] > .3) F.set('=r ' + k, Math.min(1, rules[k] / 3) * .8); if (rules[k] > hi) { hi = rules[k]; best = k; } } F.set('=b ' + (best || 'none'), .3); }
   return F;
 }
@@ -84,6 +85,6 @@ export function weigh(tokens, wants, rules) {
   const words = tokens.filter(w => /[a-z0-9]/.test(w)), all = score(features(words, wants, rules)), parts = words.length > 14 ? thoughts(tokens) : []; if (parts.length < 2) return { ...all, key: '' };
   let top = 'plain', b = 0; const mix = {}, L = parts.map(c => ({ c, p: score(features(c, wants, null)).p })); let tw = 0; for (const t of TONES) mix[t] = 0;
   L.forEach(({ p }, i) => { const w = (1 - p.plain) * (i === L.length - 1 ? 1.35 : 1) + .15; tw += w; for (const t of TONES) mix[t] += p[t] * w; }); // where someone ends up says more than where they set off
-  let sum = 0; const p = {}; for (const t of TONES) sum += p[t] = Math.pow(all.p[t], .72) * Math.pow(mix[t] / tw + .02, .4); for (const t of TONES) { p[t] /= sum; if (p[t] > b) { b = p[t]; top = t; } }
+  let sum = 0; const p = {}; for (const t of TONES) sum += p[t] = Math.pow(all.p[t], KNOB.whole) * Math.pow(mix[t] / tw + .02, KNOB.part); for (const t of TONES) { p[t] /= sum; if (p[t] > b) { b = p[t]; top = t; } }
   let key = L[0]; for (const x of L) if (x.p[top] > key.p[top]) key = x; return { p, answered: all.answered, key: key.c.join(' ') };
 }
