@@ -70,7 +70,7 @@ Hands do the work. Buttons are few.
 | Turn a drum on the lines toward you | Hold grip at a cable control box while a drum is passing |
 | Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch |
 | Call the drum you earned | Look at the wrist display and hold X, or touch the drum symbol with the right hand |
-| Talk to anyone about anything | Look at them, hold X and speak. With nobody in front of you in the forest it calls out. Without a microphone it offers things to say |
+| Talk to anyone about anything | Look at them, hold X and speak. Without a microphone it offers things to say |
 | Menus and offers | Point and pull the trigger |
 | Pause and settings | Y |
 
