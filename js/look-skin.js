@@ -1,6 +1,6 @@
 // Skin, eyes and wounds as GLSL, and skin tones. No three.js here. Hair cards are in bodies-hair.js, which also runs in the body worker; their shader is hairHooks in look-cloth.js.
 //   tone([r, g, b])     linear skin colour that neither clips in sun nor sinks into black
-//   SKIN, WOUNDS        pieces of the people shader, put together in look-cloth.js
+//   skin(photo), WOUNDS  pieces of the people shader, put together in look-cloth.js
 export const tone = c => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11, k = l > .20 ? .20 + (l - .20) / (1 + (l - .20) * 4.6) : l < .085 ? .030 + l * .65 : l, m = k / (l || 1), o = c.map(v => v * m), g = o[0] * .3 + o[1] * .59 + o[2] * .11, t = v => Math.min(1, Math.max(0, v)), s = 1.12 - .42 * t((.36 - l) / .10) + .20 * t((.12 - l) / .06); return o.map(v => g + (v - g) * s); };
 
 // ---------------------------------------------------------------- wounds: only the two plain noise reads are used, so ten of them cost no more texture work than one
@@ -22,12 +22,7 @@ export const WOUNDS = N => `
   { float o=1.-wrap; bl*=o; flesh*=o; fl2*=o; bruise*=o; burnt*=o; }`;
 
 // ---------------------------------------------------------------- skin. X is the one extra read a skin pixel may spend: hair, iris, lips or creases
-export const SKIN = `
-    gSkin=1.; cloth=0.; vec3 h=vH; float f=-h.z,hx=abs(h.x); bool face=vK<1.7&&vK>.5; float lum=dot(uSkin,vec3(.3,.6,.1)),pale=uCond.x,old=uEx.w,dk=smoothstep(.16,.04,lum); gAO=mix(vK<1.7&&vK>.5?.46:.26,1.,pow(clamp(ao,0.,1.),vK<1.7&&vK>.5?1.:1.25));
-    vec2 su=cu; if(face){ su=vec2(atan(h.x,f+.02)*.09,h.y); gDA=dFdx(su); gDB=dFdy(su); }
-    vec3 red=mix(vec3(1.13,.76,.70),vec3(1.10,.88,.84),dk); col=uSkin*(.86+.20*nA.r+.10*nB.r); col*=mix(vec3(1.05,.95,.90),vec3(.96,1.01,1.03),nA.b); col=mix(col,col*vec3(.93,.98,1.05),smoothstep(.62,.80,nB.b)*.35*(1.-dk)); gRough=.70+.10*nB.g;
-    float pores=.55; vec4 X;
-    if(face){ float ex=uEye.x,my=uMouth.x,mw=uMouth.y; vec2 xu=su; int xl=2; float xk=.55;
+const FACE = `    if(face){ float ex=uEye.x,my=uMouth.x,mw=uMouth.y; vec2 xu=su; int xl=2; float xk=.55;
       float ck=exp(-pow((hx-.043)/.017,2.)-pow((h.y+.032)/.017,2.)),ns=exp(-pow(hx/.014,2.)-pow((h.y+.041)/.013,2.))*step(.08,f),er=step(1.25,vK),fore=exp(-pow(hx/.034,2.)-pow((h.y-.050)/.02,2.)),chin=exp(-pow(hx/.018,2.)-pow((h.y+.098)/.014,2.));
       col*=mix(vec3(1.),red,min(1.2,ck*(.20+.30*nB.r+uMark.y)+ns*(.34+uMark.y)+er*.40*(1.-.6*dk)+chin*.12)); col*=mix(vec3(1.),vec3(1.03,1.0,.90),fore*.5); gRough-=.08*ns+.05*fore+.03*chin; pores=.45+.75*ns+.55*ck+.35*fore; gThin=(1.-.8*dk)*max(er*.45,exp(-pow((hx-.0125)/.006,2.)-pow((h.y+.045)/.009,2.))*step(.07,f)*.35);
       float sock=exp(-pow((hx-ex+.001)/.016,2.)-pow((h.y+.0125)/.0060,2.))*step(.05,f); col*=mix(vec3(1.),vec3(.80,.72,.76),sock*(.55+old*.5+pale*.8)); gAO*=1.-.22*exp(-pow((hx-ex)/.018,2.)-pow((h.y-.004)/.012,2.))*step(.05,f);
@@ -66,7 +61,33 @@ export const SKIN = `
         ec*=mix(.16,1.,smoothstep(-.0004,.0046,yu-d.y))*mix(.55,1.,smoothstep(1.02,.50,abs(u))); ec=mix(uSkin*vec3(.86,.52,.47)*.9,ec,smoothstep(.0003,.0009,d.y-yl)); col=mix(col,ec,eye); float tear=smoothstep(.0011,.0004,abs(d.y-yl-.0008)); gRough=mix(gRough,.075,eye); gGloss=max(gGloss,eye*(.50+.7*tear)); gSkin*=1.-eye; gH*=1.-eye; gS*=1.-eye; pores*=1.-eye; gEye=eye; vec3 n=en; n.xy+=r*30.*smoothstep(.0064,.0045,rr); n.y-=tear*.9; n=normalize(n); n.x*=sg; gEN=uHM*n; gAO=mix(gAO,1.,eye*.7); }
       { float ld=smoothstep(.0090,.0030,d.y-yu)*step(yu,d.y)*smoothstep(1.2,.9,abs(u))*step(.04,f)*(1.-eye); col*=1.-ld*vec3(.24,.30,.30); gRough+=.18*ld; gAO*=1.-.25*ld; }
       col=mix(col,vec3(.006,.005,.005)+col*.04,min(1.,lash)*.92*(1.-eye*.25)); gRough=mix(gRough,.6,min(1.,lash)*(1.-eye));
-    } else if(vK>1.5&&vK<2.5){ float u=vA.x,kn=smoothstep(.45,.95,vA.y); col*=mix(vec3(1.),red,.30+.45*smoothstep(.75,1.,u)); float jt=(smoothstep(.035,.0,abs(u-.36))+smoothstep(.030,.0,abs(u-.62)))*step(.12,u); col*=mix(vec3(1.),red*.92,jt*kn*.7); float pal=smoothstep(.40,.15,vA.y); X=surf(pal>.3?su.yx*.8:su*1.2,2,px); col=mix(col,mix(col*1.10,uSkin*.72+vec3(.150,.088,.068),step(lum,.16)*.8),pal*.65); float cr=(1.-X.z)*(.35+jt*1.6*(.4+.6*vA.y)+pal*.7); col*=1.-cr*.20; gS+=(X.xy*2.-1.)*(.35+jt*1.1+pal*.45); gH-=jt*.00035*(.5+X.z);
+`;
+// A real face: the color comes from a photograph of skin, tinted to the person's own. The eyeballs and teeth are bodies of their own (vE 1 and 2).
+const FACE_PHOTO = `    if(face){ vec3 tx=texture2D(uSkinT,vU).rgb; float ex=uEye.x;
+      if(vE<.5){ col=tx*uTint*(.95+.10*nA.r); float tl=dot(tx,vec3(.3,.6,.1)),rd=tx.r/(tx.g+tx.b+.02); float er=smoothstep(.066,.076,hx)*smoothstep(-.02,.0,-f+.01)*step(-.06,h.y)*step(h.y,.05);
+        float T=exp(-pow(hx/.020,2.)-pow((h.y+.030)/.030,2.))+.8*exp(-pow(hx/.036,2.)-pow((h.y-.055)/.022,2.)),ck=exp(-pow((hx-.043)/.017,2.)-pow((h.y+.032)/.017,2.)); T*=step(.02,f);
+        float mu=hx/uMouth.y,lp=smoothstep(1.05,.80,mu)*smoothstep(.0125,.0085,abs(h.y-uMouth.x+.0015))*step(.05,f); gRough=.60-.12*T+.08*(nB.g-.5)-.14*lp; pores=(.50+.60*T+.35*ck)*(1.-lp*.8); gThin=(1.-.8*dk)*er*.45;
+        col*=mix(vec3(1.),red,min(1.,(ck+T*.6)*uMark.y*.9+er*.15*(1.-dk))); gH+=(tl-.4)*.0004;
+        float sm=smoothstep(-.012,.007,(vA.x-.5)/12.+(nB.g-.5)*.012),bd=uMouth.w>.5?min(1.,smoothstep(.0,.8,vA.y)*vA.y+vA.y*.25):0.; X=surf(vec2(su.x+(nB.r-.5)*.004,h.y*.6+su.x*.2),17,px);
+      if(uMark.x>.5){ float fr=smoothstep(.60,.72,nB.g*.75+nB.r*.25)*smoothstep(.25,.6,nA.r+.2); col=mix(col,col*vec3(.72,.55,.44),fr*.55*smoothstep(.0,.03,f)*smoothstep(.055,.0,h.y)); }
+      if(uMark.z>.5&&uMark.z<1.5&&h.x>0.){ float q=smoothstep(.0013,.0003,abs(h.x-.030-(h.y-.018)*.35))*smoothstep(.034,.030,h.y)*smoothstep(.006,.010,h.y); col=mix(col,uSkin*vec3(1.18,1.0,.98)+.03,q*.8); gH-=q*.0005; } if(uMark.z>1.5&&uMark.z<2.5){ float q=smoothstep(.0014,.0003,abs(h.y+.098-(h.x-.004)*.6))*smoothstep(.013,.010,abs(h.x-.006))*step(.04,f); col=mix(col,uSkin*vec3(1.18,1.,.98)+.03,q*.8); gH-=q*.0005; }
+      if(uMark.z>2.5&&uMark.z<3.5&&h.x<0.){ float q=smoothstep(.42,.95,nB.r*.55+nA.r*.25+.42*exp(-pow((hx-.046)/.017,2.)-pow((h.y+.031)/.013,2.)))*smoothstep(.034,.012,length(vec2(hx-.046,(h.y+.031)*1.3))); col=mix(col,col*vec3(.90,.70,.66),q*.5); } if(uMark.z>3.5&&h.x>-.02){ float q=smoothstep(-.09,-.105,h.y)*smoothstep(-.17,-.15,h.y)*smoothstep(.38,.60,nB.r*.6+nA.r*.4); col=mix(col,uSkin*vec3(1.05,.72,.68),q*.7); gH+=q*(nB.b-.5)*.0016; gRough-=q*.12; }
+        col=mix(col,uHairC*(.35+.75*X.w)*mix(.62,1.,uFeat.x),sm*mix(.72,.86,uFeat.x)); gRough=mix(gRough,.75,sm); pores*=1.-sm;
+        float dn=smoothstep(.42,.62,X.w*.7+nB.g*.3+bd*.18-.06); col=mix(col,mix(uHairC*.8,col*.45,.35),bd*mix(.25,1.,dn)*(uMouth.w>1.5?.92:.66)); gRough=mix(gRough,.72,bd*.6);
+        float bw=texture2D(uBrowT,vec2(vU.x,vU.y*1.6)).r*step(vU.y,.62); bw=smoothstep(uPh.z,uPh.z+.42,bw)*uPh.w; col=mix(col,uHairC*.42+col*.05,bw); gRough=mix(gRough,.62,bw); gH+=bw*.0003; }
+      else if(vE<1.5){ float sg=h.x<0.?-1.:1.; vec2 d=vec2(hx-ex,h.y)/uPh.x; vec3 en=normalize(vec3(d,-sqrt(max(.02,1.-dot(d,d))))); vec2 r=d*.0137-vec2(uFx.y*sg,uFx.z)*.0125; vec3 hv=transpose(uHM)*(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz; r-=vec2(hv.x*sg,hv.y)/max(.35,-hv.z)*.0011*smoothstep(.0066,.0050,length(r)); float rr=length(r),aa=fwidth(rr)*.7+.00008,side=min(1.,length(d));
+        X=surf(vec2(atan(r.y,r.x)*.0143,rr*.9),17,px); vec3 scl=vec3(.50,.455,.425)*(.90+.14*nB.r); float vein=smoothstep(.60,.74,nB.g*.55+nB.r*.45)*smoothstep(.35,.9,side); scl=mix(scl,vec3(.40,.17,.14),clamp(smoothstep(.55,1.,side)*.35+vein*.35+uEx.z*.12,0.,.8));
+        vec3 ir=uIris*(.45+1.25*X.w)*mix(1.45,.70,smoothstep(.0026,.0056,rr)); ir+=uIris*vec3(.9,.7,.35)*smoothstep(.0036,.0024,rr)*.35; ir*=1.+.9*max(0.,-r.y/max(rr,1e-5))*smoothstep(.0020,.0050,rr); ir*=1.-.78*smoothstep(.0047,.0060,rr); float pu=.0021+.0007*uEx.x; ir=mix(vec3(.0025),ir,smoothstep(pu-.0003-aa,pu+.0003+aa,rr)); col=mix(ir,scl,smoothstep(.0055-aa,.0063+aa,rr));
+        float open=1.-uFx.x; col*=mix(.30,1.,smoothstep(.62*open+.10,.10*open-.10,d.y))*mix(.45,1.,smoothstep(.98,.55,abs(d.x))); // the upper lid and its lashes shade the ball
+        gRough=.075; gGloss=.55; gSkin=0.; pores=0.; gEye=1.; gAO=mix(1.,gAO,.35); vec3 n=en; n.xy+=r*30.*smoothstep(.0064,.0045,rr); n=normalize(n); n.x*=sg; gEN=uHM*n; }
+      else { bool gum=tx.r>tx.g*1.35; col=tx*(gum?vec3(.55,.50,.50):vec3(.62,.60,.54)); gRough=.22; gSkin=gum?.6:.2; pores=0.; gAO*=smoothstep(-.02,.03,f)*.8; }
+`;
+export const skin = photo => `
+    gSkin=1.; cloth=0.; vec3 h=vH; float f=-h.z,hx=abs(h.x); bool face=vK<1.7&&vK>.5; float lum=dot(uSkin,vec3(.3,.6,.1)),pale=uCond.x,old=uEx.w,dk=smoothstep(.16,.04,lum); gAO=mix(vK<1.7&&vK>.5?.46:.26,1.,pow(clamp(ao,0.,1.),vK<1.7&&vK>.5?1.:1.25));
+    vec2 su=cu; if(face){ su=vec2(atan(h.x,f+.02)*.09,h.y); gDA=dFdx(su); gDB=dFdy(su); }
+    vec3 red=mix(vec3(1.13,.76,.70),vec3(1.10,.88,.84),dk); col=uSkin*(.86+.20*nA.r+.10*nB.r); col*=mix(vec3(1.05,.95,.90),vec3(.96,1.01,1.03),nA.b); col=mix(col,col*vec3(.93,.98,1.05),smoothstep(.62,.80,nB.b)*.35*(1.-dk)); gRough=.70+.10*nB.g;
+    float pores=.55; vec4 X;
+${photo ? FACE_PHOTO : FACE}    } else if(vK>1.5&&vK<2.5){ float u=vA.x,kn=smoothstep(.45,.95,vA.y); col*=mix(vec3(1.),red,.30+.45*smoothstep(.75,1.,u)); float jt=(smoothstep(.035,.0,abs(u-.36))+smoothstep(.030,.0,abs(u-.62)))*step(.12,u); col*=mix(vec3(1.),red*.92,jt*kn*.7); float pal=smoothstep(.40,.15,vA.y); X=surf(pal>.3?su.yx*.8:su*1.2,2,px); col=mix(col,mix(col*1.10,uSkin*.72+vec3(.150,.088,.068),step(lum,.16)*.8),pal*.65); float cr=(1.-X.z)*(.35+jt*1.6*(.4+.6*vA.y)+pal*.7); col*=1.-cr*.20; gS+=(X.xy*2.-1.)*(.35+jt*1.1+pal*.45); gH-=jt*.00035*(.5+X.z);
       float nl=smoothstep(.865,.885,u)*smoothstep(1.0,.985,u)*smoothstep(.80,.90,vA.y),ne=smoothstep(.850,.868,u)*(1.-nl)*smoothstep(.76,.86,vA.y)*step(u,.995); col=mix(col,mix(uSkin,vec3(.58,.37,.32),.5)*(.92+.12*nB.a),nl*.8); col=mix(col,col*vec3(.55,.42,.36),ne*.55+nl*uCond.z*.3); gRough=mix(gRough,.27,nl); gH+=nl*.0004; gS*=1.-nl*.85; pores=mix(.8,.1,nl); float tn=u<.1?smoothstep(.50,.80,nA.a)*smoothstep(.55,.9,vA.y):0.; gH+=tn*.0007; col=mix(col,col*vec3(.90,.97,1.04),tn*.4*(1.-dk)); gThin=.18*step(.1,u)+.12*smoothstep(.8,1.,u); gAO*=mix(1.,.72+.28*smoothstep(.0,.5,ao),step(.1,u)); }
     else { X=surf(su,2,px*.55); gS+=(X.xy*2.-1.)*.16; pores=.7; float hr=smoothstep(.70,.82,nB.a*.8+nB.g*.2)*step(.8,uMark.w); col=mix(col,uHairC*.6+col*.2,hr*.30); }
     col=mix(col,vec3(dot(col,vec3(.33,.5,.17)))*vec3(1.04,1.,1.),pale*.55); col*=mix(1.,.82,uCond.z*.3);

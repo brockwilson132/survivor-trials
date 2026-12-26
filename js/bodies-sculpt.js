@@ -3,6 +3,7 @@
 // Rest pose: standing, facing -z, right side +x, arms 42 degrees out from the body.
 import { scalp, beard, thick, styleOf } from './bodies-hair.js';
 import { faceOf } from './bodies-faces.js';
+import { ready as photo, headMesh, photoHead } from './people.js';
 const { min, max, abs, sqrt, sin, cos, exp, PI, floor, hypot } = Math;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -189,9 +190,10 @@ export function sculpt(spec) {
     d = smin(d, cap(x, y, z, 0, .07, .002, 0, .150, .006, .046, .049), .03);
     const w = z < -.05 ? lerp(.037, .050, ss(-.04, -.13, z)) * sqrt(max(0, 1 - ss(-.155, -.222, z) * .8)) : .037 + .001 * z, sole = max(max(abs(x - cx) - w, max(-.216 - z, z - .068)), abs(y - .012) - .012); return smin(d, max(sole, y - .024), .008) * fg;
   }
-  return { P, H, J, F, O, hs, sh, el, wr, ad, ul, fl, hl, hg, hp, kn, an, to, hem, sleeveEnd, sl, open, layerSleeve: !!(Y && Y[1]), body, trunk, slim, arm, leg, torso, head, hand, palm, finger, FP, FR, boot, fold, handToRest, armS, armR, legR, nr, fg, tk,
+  const S = { P, H, J, F, O, hs, sh, el, wr, ad, ul, fl, hl, hg, hp, kn, an, to, hem, sleeveEnd, sl, open, layerSleeve: !!(Y && Y[1]), body, trunk, slim, arm, leg, torso, head, hand, palm, finger, FP, FR, boot, fold, handToRest, armS, armR, legR, nr, fg, tk,
     // Distance in rest space for the whole person; used to put wounds on the surface.
     full(x, y, z) { const h = head(x / hs, (y - O[1]) / hs, (z - O[2]) / hs) * hs; return min(h, body(x, y, z), boot(abs(x), y, z)); } };
+  if (photo()) { const h = photoHead(S); F.my = h.my; F.mw = h.mw; F.ex = h.ex; } return S;
 }
 
 // --- Meshing
@@ -253,7 +255,8 @@ export function meshBody(S, lod) {
   const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
   nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, (x, y, z) => {
     const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
-  // Head
+  // Head: the real one when its file has arrived, else the sculpted one
+  if (photo()) { headMesh(o, S, lod, B, vert, q => [scalp(S, ...q), beard(S, ...q)]); collars(o, S, lod); for (const k of [1, -1]) hands(o, S, L, k, lod); boots(o, S, L.boot); return pack(o); }
   const R = L.rows, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
   for (let i = 0; i <= R; i++) for (let j = 0; j < (i ? C : 1); j++) {
     const u = j / C * 2 - 1, a = PI * (.42 * u + .58 * u * u * u), t = warp(i / R), q = headRay(S, t, a); const sm = scalp(S, q[0], q[1], q[2]), bm = beard(S, q[0], q[1], q[2]); if (i === R) { q[0] *= .84; q[2] = (q[2] - .034) * .84 + .034; }
@@ -300,5 +303,5 @@ function hands(o, S, L, k, lod) {
   for (let i = 0; i < 5; i++) { const P = S.FP[i], R2 = S.FR[i], pts = [], rad = [], seg = L.fseg * 2 + 1; for (let q = 0; q <= seg; q++) { const t = q / seg * 4, a = min(3, floor(t)), u = t - a; pts.push([0, 1, 2].map(c => lerp(P[a][c], P[a + 1][c], u))); rad.push(lerp(R2[a], R2[a + 1], u) * (q === seg ? .8 : 1)); }
     const w = i === 4 ? (t) => [[R.hand, 1 - ss(.05, .3, t)], [R.th, ss(.05, .3, t)]] : (t) => { const a = ss(.12, .34, t), b = ss(.42, .60, t); return [[R.hand, 1 - a], [R.f1, a * (1 - b)], [R.f2, a * b]]; }; w.u = t => t; tube(pts, rad, L.ring, null, w); }
 }
-function pack(o) { const n = new Int8Array(o.n.length); for (let i = 0; i < n.length; i++) n[i] = Math.round(cl(o.n[i], -1, 1) * 127); return { p: new Float32Array(o.p), n, si: new Uint8Array(o.si), sw: new Uint8Array(o.sw), r: new Uint8Array(o.r), i: o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i) }; }
+function pack(o) { const N = o.p.length / 3, more = {}; if (o.uv) { more.uv = new Uint16Array(N * 2); more.uv.set(o.uv); o.m.forEach((a, i) => { (more['m' + i] = new Int8Array(N * 4)).set(a); }); } const n = new Int8Array(o.n.length); for (let i = 0; i < n.length; i++) n[i] = Math.round(cl(o.n[i], -1, 1) * 127); return { p: new Float32Array(o.p), n, si: new Uint8Array(o.si), sw: new Uint8Array(o.sw), r: new Uint8Array(o.r), i: o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i), ...more }; }
 export { mkOut, vert, grad, pack, nets, occ, hr, smin, smax, ell, cap, ss, cl, lerp, hash };

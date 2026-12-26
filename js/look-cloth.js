@@ -6,7 +6,7 @@
 //   hairHooks(m, u)       hair cards; handHooks(m, U) the player's own hands and sleeves
 import * as THREE from 'three';
 import { surfaces, SURF_PARS, LAYER as L, TILE, quality } from './look-props.js';
-import { SKIN, WOUNDS, tone } from './look-skin.js';
+import { skin, WOUNDS, tone } from './look-skin.js';
 const LOW = quality() === 'low';
 export const skinColor = hex => { const c = new THREE.Color(hex), t = tone([c.r, c.g, c.b]); return c.setRGB(...t, THREE.LinearSRGBColorSpace); };
 export const bodyUniforms = S => ({ uS: { value: surfaces() }, uLk: { value: new THREE.Vector4(0, 0, 0, 0) }, uJo: { value: new THREE.Vector4(S.ul, S.kn[1], S.sh[0] + S.ad[0] * .06, S.sh[1] - .115) } });
@@ -61,7 +61,7 @@ const CLOTH = `
     c=mix(c,vec3(dot(c,vec3(.33)))*1.25+.012,worn*(.10+.45*nB.g)*.6+edge*smoothstep(.45,.75,nB.g)*.25); c*=1.-.42*edge; bump-=edge*.0010; c=mix(c,mix(c*1.7+.012,vec3(.30,.28,.24),.16),thread*.55*smoothstep(3.5,1.,dist)); bump+=thread*.00035; c=mix(c,c*vec3(.70,.62,.52),smoothstep(.55,.85,nA.b*.7+nB.b*.3)*.45); // old stains
     gAO*=1.-.45*exp(-dot(vec2(ax,p.y)-uJo.zw,vec2(ax,p.y)-uJo.zw)/.0022)*step(vK,.5); col=c; gH+=bump; gDA=cuv(dFdx(p)); gDB=cuv(dFdy(p));
     if(numb){ bool two=mk<0.; float dg=!two?mk:nq.x<.5?floor(uNum/10.):mod(uNum,10.),cx=two?(fract(nq.x*2.)-.5)*1.06+.5:nq.x; float m=textureLod(uDig,vec2((dg+clamp(cx,.03,.97))/16.,nq.y),log2(max(px*(two?128.:80.)/nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,(two?uNumC:uBadgeC)*(.7+.4*D.z),m*.88); }`;
-export const bodyColor = N => `
+export const bodyColor = (N, photo = false) => `
 { vec3 p=vR; float ax=abs(p.x),ao=vA.z,dist=length(vViewPosition); vec3 col=uSkin; float cloth=0.; float armS=(ax-uSh.x)*uSh.z+(p.y-uSh.y)*uSh.w; vec3 grav=vec3(0.,-1.,0.),an=abs(vRN);
   bool arm=vA.x>(uSt.y>.5&&uSt.y<1.5?.16:.42)&&vK<.5; if(arm) grav=vec3(sign(p.x)*uSh.z,uSh.w,0.); int cm=arm?(an.z>.6?2:3):an.z>an.x?0:1; float sgx=arm?sign(p.x):1.;
 #define cuv(q) (cm==0?(q).xy:cm==1?(q).zy:vec2(cm==2?(q).x*sgx*uSh.w-(q).y*uSh.z:(q).z,(q).x*sgx*uSh.z+(q).y*uSh.w))
@@ -72,7 +72,7 @@ export const bodyColor = N => `
   if(wrap>.5){ cloth=1.; vec4 D=surf(gauze*vec2(1.,1.3),${L.plain},px); float lap=fract(gauze.y/.021),ln=smoothstep(.0,.10,lap); gS=(D.xy*2.-1.)*.9; gS.y+=(1.-ln)*.8-.12; col=vec3(.41,.385,.33)*(.45+.55*D.z+.25*D.w)*(.80+.25*nA.r)*mix(.62,1.,ln); float sp=smoothstep(.15,.85,seep+(D.z-.5)*.35); col=mix(col,vec3(.20,.10,.05),smoothstep(.02,.35,seep)*(1.-sp)*.55); col=mix(col,mix(vec3(.21,.010,.008),vec3(.09,.008,.006),nB.r),sp*.9); gRough=mix(.95,.42,sp*.8); gGloss=sp*.15; gH+=.0022; gAO*=mix(.8,1.,ln); }
   else if(vK<.5&&!bare||vK>3.5){ ${CLOTH}
     if(burnt>0.){ col=mix(col,vec3(.018,.015,.013)*(.6+nB.g),burnt*.92); gH+=burnt*nB.b*.002; } if(bruise>0.) col*=1.-.18*bruise; }
-  else if(vK<2.5){ ${SKIN}
+  else if(vK<2.5){ ${skin(photo)}
     if(burnt>0.){ col=mix(col,mix(vec3(.022,.017,.015),mix(vec3(.34,.055,.038),vec3(.42,.20,.13),nB.b),smoothstep(.40,.62,nB.r)),burnt*.92); gRough=mix(gRough,.36,burnt); gH+=burnt*nB.b*.003; gSkin*=1.-burnt*.6; } }
   if(vK>2.5&&vK<3.5){ // boots
     vec2 bu=an.y>.7?p.zx:vec2(p.z+p.x*.3,p.y); gDA=an.y>.7?dFdx(p).zx:dFdx(p).zy; gDB=an.y>.7?dFdy(p).zx:dFdy(p).zy; float H=uGeo.w; vec4 D=surf(bu,${L.leather},px); float so=smoothstep(.027,.0245,p.y); col=uBootC*(.42+.95*D.w)*(.75+.4*nA.r); gRough=.50+.25*(1.-D.z); gS=(D.xy*2.-1.)*.9*(1.-so); vec4 F=surf(vec2(p.x*.5,p.z)*1.6,${L.crease},px); float flex=exp(-pow((p.z+.105)/.030,2.))*(1.-so)*step(p.y,.09); gS+=F.yx*flex*.5-flex*.25; col*=1.-(1.-F.z)*flex*.5; float sc=smoothstep(.42,.70,nB.g*.6+nA.a*.4)*smoothstep(-.10,-.16,p.z)*(1.-so); col=mix(col,uBootC*1.9+.03,sc*.55);
@@ -105,11 +105,24 @@ export const light = s => s.replace('#include <lights_physical_pars_fragment>', 
 export function hairHooks(m, u) {
   u.uS = { value: surfaces() }; m.userData.u = u; if (LOW) m.defines = { ...m.defines, LOW: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; attribute vec2 aT; varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; attribute vec2 aT; attribute vec4 m0; uniform vec4 uFx; varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef PHOTO
+transformed+=m0.xyz*.014*uFx.x;
+#endif
 vA=aR; vec2 oc=floor(aT/2.); vT=aT-oc*2.-1.; vP=position; oc=oc/127.-1.; vec3 sd=vec3(oc,1.-abs(oc.x)-abs(oc.y)); if(sd.z<0.) sd.xy=(1.-abs(sd.yx))*vec2(sd.x<0.?-1.:1.,sd.y<0.?-1.:1.); vStr=normalMatrix*normalize(sd);`);
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; uniform float uCurl,uGrey,uSoak; uniform vec4 uCond; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.,gThin=0.,gFuzz=0.,gLift=0.,gTone=.5; vec2 gS=vec2(0.); ${SURF_PARS}`)
+varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; 
+#ifdef PHOTO
+uniform sampler2D uSheetT,uLashT;
+#endif
+ uniform float uCurl,uGrey,uSoak; uniform vec4 uCond; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.,gThin=0.,gFuzz=0.,gLift=0.,gTone=.5; vec2 gS=vec2(0.); ${SURF_PARS}`)
       .replace('#include <color_fragment>', `{ float k=floor(vA.w*255./8.+.5)/4.,dist=length(vViewPosition),px=max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition))); vec3 col; float al=1.;
+#ifdef PHOTO
+        if(k>4.25){ vec2 w=(vT+.95)/1.9; gRough=.55; // lashes, and hair that comes as a painted sheet
+          if(k<4.75){ al=min(1.,texture2D(uLashT,w,-.5).g*1.25); if(al<.12) discard; col=vec3(.010,.007,.006)+uHairC*.03; }
+          else { vec2 t=texture2D(uSheetT,w).rg; al=smoothstep(.12,.72,t.g); if(al<.12) discard; float s=t.r,pale=smoothstep(.22,.55,dot(uHairC,vec3(.3,.6,.1))); col=uHairC*mix(.22+1.45*s,.55+.70*s,pale); gAO=mix(.25,1.,vA.z); gLift=1.; gTone=s; gS=vec2((s-.5)*1.1,0.); } }
+        else
+#endif
         if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);
           if(k<.1&&!gl_FrontFacing) discard;
           if(card){ float e=1.-vA.y,side=min(1.,abs(vA.w*255.-32.)/3.); al=smoothstep(.0,.16,s*.9+n.g*.25+.32-e*1.15-smoothstep(.30,1.,side)*.62); } else if(k<.6){ float lim=mix(.12,mix(.60,.44,uCurl),vA.x*vA.x)+(1.-vA.y)*.62; lim=mix(lim,min(lim,.40),smoothstep(3.,9.,dist)*.7); al=smoothstep(lim-.07,lim+.07,s*.8+n.g*.2); }
