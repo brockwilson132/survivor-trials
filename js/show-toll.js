@@ -26,6 +26,7 @@ export function createToll(G, S) {
     roll = null; S.say(`${left()} of you are still out there.`, true); }
   E.on('death', ({ actor: a, by }) => { if (G.state !== 'play' || !a || a.isCreature || a.isPlayer || !actors().includes(a) || unread.includes(a) || a.told) return; owed++; quiet = 0; if (!opening && owed === 1) next = 2.5; a.told = T.witness(a, by); unread.push(a); });
   E.on('match-start', () => { opening = true; quiet = 0; }); E.on('nightfall', () => T.read()); E.on('dawn', () => T.read());
+  E.on('pack', e => { if (G.state !== 'play') return; if (e.state === 'out' && !roll) S.say(`${['', '', 'Two', 'Three', 'Four'][e.n] || 'Some'} of them left the spillway together. They have the best of it, and they are not hiding.`); else if (e.state === 'broken' && e.by) S.say('The group from the spillway is finished. They did it to each other.'); });
   G.save?.register?.('toll', { version: 1, save: io => ({ owed, opening, quiet, rolls, unread: [...(roll ? roll.L.slice(Math.max(0, roll.i)) : []), ...unread].map(io.ref), told: actors().filter(a => a.told).map(io.ref) }),
     load(d, io) { owed = d.owed || 0; opening = !!d.opening; quiet = d.quiet || 0; rolls = d.rolls || 0; roll = null; unread = (d.unread || []).map(io.actor).filter(Boolean); for (const id of d.told || []) { const a = io.actor(id); if (a) a.told = true; } } });
   return T;
