@@ -1,6 +1,6 @@
 // The order of the days before the match. match.js hands over once and takes the result back at the board; every part can be skipped.
 // Three days: training from the morning, supper on your own floor, the private session on the third afternoon, the scores that evening, the interviews
-// the night after. The last morning (P.last) comes after the board: one room, one person who knows, one tube.
+// the night after. The last morning (P.last) comes right before the doors: one room, one person who knows, one tube.
 import { createSupper } from './show-supper.js';
 export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 56], ['wings', 120], ['interview', 0]], LAST = 34;
 export function createPre(G, S) {

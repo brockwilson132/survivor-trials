@@ -1,5 +1,5 @@
 {
- "version": "63e7179824270bc3",
+ "version": "8183ffa488e82cf9",
  "files": {
   "index.html": "4fefb9b312f8426e28aca3d374b23c5cedd505339ba24e15536f2f2799202897",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -107,7 +107,7 @@
   "js/show-market.js": "66e9b52212337c01d692bdbe8bf1cfbbc82fceb2b6dff771432c441c2568d15a",
   "js/show-odds.js": "f08945022dd91459929113f2694570d28808b9ca08767fd9f6fc77b2c43b75bf",
   "js/show-practice.js": "ae1e7864f70783f322986de8641d85015484e705e67e036f2c6be35f570144a9",
-  "js/show-pre.js": "97eba3cafa98cc604e8d91230bbc9a90e0c7b4b7235d85e69af99abf918d3d44",
+  "js/show-pre.js": "1a743dafc94bf4a9fdd93b98c48d1ad622461d3efc2ac1b09d983f1708e57fed",
   "js/show-producers-offer.js": "14d51b8ab8c64ee5ca1428994c57b3829d03323f410ff5b502f30b59dc53ffad",
   "js/show-producers-props.js": "dee60c28472af535ec2f6d4f25c77c116c6899e2e65a5d434a49ad32a91f0d5f",
   "js/show-producers-voice.js": "0b8536b8561a96115231f94b98331a9968934742ac92a7e0dae3e9e596400c68",
