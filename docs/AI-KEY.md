@@ -28,7 +28,7 @@ If the browser offers to save a key as a password, say no. Do step 2 straight af
 
 **If the computer gets no answer,** put the headset on so that its page wakes up, and check that the code there is still the same.
 
-**If it says the service cannot be reached,** choose **Use a link instead** on the computer. It gives you a code of 10 letters and numbers to write on paper, and a link to email yourself and open in the headset. This way you do have to enter the code there, by pointing at the letters. Never keep the code with the link. Once the keys have arrived, delete the email and remove the link from the headset's browser history. If somebody could have got both the link and the code, delete the keys on the companies' pages and make new ones.
+**If it says a service cannot be reached** and it stays that way, choose **Use a link instead** on the computer. It gives you a code of 10 letters and numbers to write on paper, and a link to email yourself and open in the headset. This way you do have to enter the code there, by pointing at the letters. Never keep the code with the link. Once the keys have arrived, delete the email and remove the link from the headset's browser history. If somebody could have got both the link and the code, delete the keys on the companies' pages and make new ones.
 
 ## 4. Claude (optional)
 
@@ -48,7 +48,7 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 - **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits. It spreads what is left over the whole match and keeps the last part for talking with you, and your wrist tells you once when it is low or gone.
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
-- **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ntfy.sh, a free message service that is told not to keep them and never gets the code.
+- **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ppng.io and piping.onrender.com, two free public servers made for sending things between devices. They run the open program Piping Server, which stores nothing, and they never get the code.
 - **To turn it off:** choose **AI minds on**, then **Remove all keys**. Do it on the computer as well if you do not play there.
 
-Companies change their pages. Checked on 26 December 2026 in the help pages of Google, OpenRouter, Claude and ntfy.sh. Groq's help only links to its keys page. Sending was tested between two browsers on one machine with made-up keys, not yet through the real ntfy.sh or on a real headset.
+Companies change their pages. Checked on 26 December 2026 in the help pages of Google, OpenRouter and Claude, and in the source of Piping Server. Groq's help only links to its keys page. Sending was tested between two browsers on one machine with made-up keys, through the same server program, but not yet through the two public servers or on a real headset.
