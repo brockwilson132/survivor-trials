@@ -9,16 +9,19 @@ Brock's words: "i also feel like the game mechanics of movement especially when 
 - **Match weight** (`js/rivals-move.js`): only for people within 40 m of the player.
 - Merged main 4b3968c and improve-districts 447dcd9.
 
-## Half done
-- **The freeze** a browser test found on 0d15a84: people who had to turn more than 40 degrees on the spot could stop for good. Fixed with `w.seen` in `W.step`. `tools/people-walk.mjs` finds nobody frozen in seeds 21 and 22, six stages each. Not yet seen in a browser.
-- **`tools/people-walk.mjs` still reports 6 failures**, each one person still walking at the end of arrival, wait or wings. Not looked into. They may be ordinary late walkers (in wait, people come out of the door one by one; in wings, one walks over to the player to offer something) or a real detour or jam. Find out which before changing the check.
-- In the same run 21 or 22 of 23 people were still walking 14 s into training. That may be only the distance across the hall. Check that they reach their stations soon enough to be seen practising.
+- **Training** (`js/rivals-drill.js`): people shoot, drill with blades, climb the wall, tie, dig, strike sparks and bandage, and rest and talk in between. Spoken to, they stop, turn, and go back to it after a while.
+- **Sitting** (`BASE.bench` in `js/show-scenes.js`): several postures that change over time, hands at the height of the table; benches are stepped over (`stepin` in `js/bodies-poses.js`).
+- **Feet** (`Feet` in `js/bodies-motion.js`): planted, or picked up when something still slides.
+- **Stuck people** (`js/rivals-move.js`): whoever is held by a corner may pass it for 1.6 s, and nobody climbs slower than .24 m/s. Together with 21c9c44 from the arenas thread: 13.7 to 15 a match in the simulation. With everybody forced to move as if near the player: 18 with weight, 13 without.
+- Merged main 17d84bc, districts c1eeb98 and routes 21c9c44.
+
+## Tools
+- `tools/people-film.mjs` films scenes, `tools/people-feet.mjs` measures sliding feet and turning to whoever speaks, `tools/people-walk.mjs` checks that everybody arrives, `tools/people-budget.mjs` counts calls, triangles and script time in the emulated headset (worst: 362,000 triangles in the corner of the training floor, limit 400,000).
 
 ## Left
-- Read the rest of the browser results from the thread "Test the fourth update": looks, stuck counts, frame time. Run in a browser: `tools/player-test.mjs` (with and without `--real`), `rivals-prematch.mjs`, `show-prematch.mjs`, `player-body-xr.mjs`. Look at real bodies sitting: supper, holding room, backstage, and the player's own legs when seated.
-- improve-districts was still changing (holding room seats, 17 of 23 used), so expect one more merge.
-- After the merge, check that fewer people in full detail in the rooms (`js/bodies.js`) still looks right with the clips and planted feet.
-- `rivals-sim` has not been run since the merges.
+- Never seen on a real Quest 3.
+- `tools/show-prematch.mjs real` fails three checks about talks backstage on main 17d84bc and on c1eeb98 as well, so it is not from this branch. Not looked into.
+- `tools/rivals-store.mjs` "packed up before the water comes" and `tools/survival-creatures.mjs` "climb out of a flood" fail by chance, the first also on main.
 
 ## Decisions
 - Nothing moves the view unless the player asked for it. Sitting is one smooth move after a button press; supper starts seated, behind the fade.
