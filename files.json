@@ -1,5 +1,5 @@
 {
- "version": "8183ffa488e82cf9",
+ "version": "382359cb1c485c6d",
  "files": {
   "index.html": "4fefb9b312f8426e28aca3d374b23c5cedd505339ba24e15536f2f2799202897",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -115,7 +115,7 @@
   "js/show-release.js": "d805663278fa220f417efea9c2ef56fa4b17261624eada3ffa1a0625dced72a2",
   "js/show-rooms.js": "1a2d47a2aeec2a3b5f3f0127d56e73641d13e1c948b74f628e777ee19e18caf3",
   "js/show-rulings.js": "1f5724145ffcf41bc0073da8bbf7adcdaa0a553250c0ab89c1b0555f4fa73d32",
-  "js/show-scenes.js": "2ed6393c553007b1ff18f79047e3e02fe91567f5ee8ecfa1aa0fea3314bb0a22",
+  "js/show-scenes.js": "fa9f7ff279b46e97267603a80e6fe969810c6d9a22ca6055ba9fb8a659b39e13",
   "js/show-screens.js": "f2d8828b5ac2a6c77adf5b98c33250e202b234cf431a2da7a8ad4979491febf7",
   "js/show-social.js": "af2bac6e380df1ad5a131f72604f68274e81f3c9c823d37a4d5cb9fd128c8a1c",
   "js/show-sponsors.js": "06c0d533f341588d5776c7337e3544d9a9a1f0835d8d9ccf4749d1dd86eddb40",
