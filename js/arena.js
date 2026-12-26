@@ -6,15 +6,20 @@ export const TRAITS = ['strength', 'endurance', 'agility', 'stealth', 'survival'
 //           material: how the cloth should look. badge: shape, colour and where. number: true if each person's number is worn, and where.
 // land      which ground is grown (world-make.js). water: where the water stands when the doors open. sky: which table of light and weather.
 // pressure  what drives people together. water rises to the levels in days.js; cold comes down to the levels here, then to last, then to end.
+// marks     what the places two people can agree to meet at look like here. They agree on a rule backstage, before anyone knows the arena; meet() turns it into a place.
 // favours   which attributes this arena rewards, 0 to 1. 1 is the most any arena may give, and even that is small: see EDGE.
 export const ARENAS = [
   { id: 'flood', name: 'The Drowned Forest', land: 'flood', sky: 'flood', water: 0, pressure: { kind: 'water' },
     uniform: { cut: { top: 'rashguard', layer: 'shell', legs: 'trousers', boots: 'laced' }, colors: { top: 0x23282a, layer: 0x34403a, legs: 0x2a2d2b, boots: 0x1d1b19, trim: 0xc8642a }, material: 'waxed', badge: { shape: 'wave', color: 0xc8642a, at: 'chest' }, number: { at: ['back', 'sleeve'], color: 0xd8d2c0 } },
+    marks: { tower: 'the {side} tower', ruin: 'the old walls', hub: 'the big tree to the {side}' },
     favours: { agility: 1, endurance: .5 } },
   { id: 'frost', name: 'The Frozen Valley', land: 'frost', sky: 'frost', water: -.35, pressure: { kind: 'cold', levels: [15, 9, 4], last: 1.6, end: -3 },
     uniform: { cut: { top: 'sweater', layer: 'coat', legs: 'trousers', boots: 'laced', closed: true }, colors: { top: 0x59636b, layer: 0x8f989d, legs: 0x3f454b, boots: 0x24262a, trim: 0x2c5f86 }, material: 'wool', badge: { shape: 'peak', color: 0x1b2226, at: 'chest' }, number: { at: ['back', 'sleeve'], color: 0x1b2226 } },
+    marks: { tower: 'the {side} tower by the ice', ruin: 'the old stone walls', hub: 'the great pine to the {side}' },
     favours: { endurance: 1, survival: .5 } },
 ];
+/** Where to meet, said in a way that works in any arena. re: words that pick it when spoken. */
+export const MEETS = [{ id: 'tall', name: 'The tallest thing we can see', re: 'tall|tallest|tower|high|highest' }, { id: 'walls', name: 'The first walls we come to', re: 'wall|walls|building|house|ruin|ruins|old' }, { id: 'left', name: 'Left of the doors, at the first landmark', re: 'left' }, { id: 'right', name: 'Right of the doors, at the first landmark', re: 'right' }];
 /** The most a favoured attribute can take off a cost, or add to one, between the worst and the best person. Small on purpose: it should be felt, never decide a match. */
 export const EDGE = .16;
 export const byId = Object.fromEntries(ARENAS.map(a => [a.id, a]));
@@ -33,6 +38,10 @@ export function create(G) {
     /** Before G.reset: the arena of the match about to begin. */ set(id) { next = byId[id] ? id : null; if (next) now = byId[next]; return now.id; },
     /** An attribute of a person, 0 to 1, .5 is ordinary. */ trait(a, k) { const v = a?.attributes?.[k]; if (typeof v === 'number') return Math.max(0, Math.min(1, v)); const s = a?.skill; if (!s) return .5; let n = 0; for (const q of FROM[k]) n += s[q] ?? .3; return Math.max(0, Math.min(1, n / FROM[k].length)); },
     /** Multiply a cost by this. 1 for an ordinary person or an attribute this arena does not favour; about .92 for the best and 1.08 for the worst where it is favoured most. */ ease: (a, k) => 1 - (A.trait(a, k) - .5) * EDGE * (now.favours[k] || 0),
+    /** What one of MEETS comes to on the ground that is standing: { name, pos }, or null. Walking out of the doors, left is east. */
+    meet(id) { const W = G.world, s = W?.spots, i = MEETS.findIndex(m => m.id === id); if (!s || i < 0) return null; const far = o => Math.hypot(o.p.x, o.p.z + 114), L = [...(s.towers || []).map(t => ({ k: 'tower', p: t.base || t })), ...(s.ruins || []).map(p => ({ k: 'ruin', p })), ...(W.HUBS || []).map(h => ({ k: 'hub', p: new G.THREE.Vector3(h.x + 3, W.height?.(h.x + 3, h.z) ?? 0, h.z) }))].sort((a, b) => far(a) - far(b)), used = new Set(); let o = null;
+      for (let n = 0; n <= i; n++) { const m = MEETS[n].id; o = L.find(q => !used.has(q) && (m === 'tall' ? q.k === 'tower' : m === 'walls' ? q.k === 'ruin' : m === 'left' ? q.p.x > 14 : q.p.x < -14)) || null; if (o) used.add(o); } // the four are always four different places
+      return o && { name: now.marks[o.k].replace('{side}', o.p.x > 0 ? 'east' : 'west'), pos: o.p.clone() }; },
     /** A match without an arena of its own takes place on the ground that is standing. */ reset(seed) { now = byId[next || G.world?.arenaAt?.(seed) || A.of(seed)]; next = null; },
     /** The ground that was meant to be grown never came: go by what is there. */ follow(id) { if (byId[id] && id !== now.id) { now = byId[id]; G.events.emit('arena', { id }); } } };
   return A;
