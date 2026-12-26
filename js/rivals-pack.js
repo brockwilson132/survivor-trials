@@ -3,6 +3,7 @@
 // have to go, and follow what they see and hear. When few are left it comes apart, starting with whoever keeps their word least.
 import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
+import { createStore } from './rivals-store.js';
 export const SIZE = 3, FEW = 7; // one place is left open: four is the most any group can hold, and the fourth may be you
 export function createPack(G, R, X, V, M) {
   const rnd = () => G.rng(), K = { list: [], broken: false, raids: 0, formed: false, joined: 0, split: new Set(), why: '', end: '', hungry: 0, aloneT: 0 }, spot = new THREE.Vector3(); let tick = 0, been = [], told = 0, shout = 0, askT = 0;
@@ -44,8 +45,9 @@ export function createPack(G, R, X, V, M) {
     K.why = starving ? 'hunger' : 'few'; const w = L.reduce((b, r) => r.temper.honesty < b.temper.honesty ? r : b), o = L.filter(x => x !== w && w.allies.has(x)).sort((a, b) => M.strength(b) - M.strength(a))[0]; if (o) w.mind.turn[o.ix] = cl(w.mind.turn[o.ix] + .035, 0, 1.2); else if (!L.some(r => K.together(r))) fall('apart'); }
   function fall(why, by) { if (K.broken) return; K.broken = true; K.end = why; G.events.emit('pack', { state: 'broken', list: K.list, why, by: by || null }); }
   G.events.on('betray', ({ a, b }) => { if (K.broken || !K.list.includes(a) || !K.list.includes(b)) return; K.split.add(a.id); fall(K.why === 'hunger' ? 'hunger' : 'betrayal', a); });
-  K.step = dt => { if (!K.formed || K.broken || (tick -= dt) > 0) return; tick = 2; if (!told && R.now > R.t0 + 125) { told = 1; const n = living().length; if (n > 1) G.events.emit('pack', { state: 'out', list: living(), n }); } hold(); };
-  K.reset = () => {  K.joined = K.hungry = K.aloneT = askT = 0; K.split = new Set(); K.why = K.end = ''; K.list = []; K.broken = false; K.formed = false; K.raids = 0; been = []; told = 0; tick = 0; shout = 0; };
+  const store = createStore(G, R, X, V, M, K);
+  K.step = dt => { store.step(dt); if (!K.formed || K.broken || (tick -= dt) > 0) return; tick = 2; if (!told && R.now > R.t0 + 125) { told = 1; const n = living().length; if (n > 1) G.events.emit('pack', { state: 'out', list: living(), n }); } hold(); };
+  K.reset = () => { store.reset(); K.joined = K.hungry = K.aloneT = askT = 0; K.split = new Set(); K.why = K.end = ''; K.list = []; K.broken = false; K.formed = false; K.raids = 0; been = []; told = 0; tick = 0; shout = 0; };
   K.save = io => ({ list: io.refs(K.list), broken: K.broken, formed: K.formed, told, joined: K.joined, split: [...K.split], why: K.why, end: K.end, hungry: K.hungry, aloneT: K.aloneT, raids: K.raids, been: been.map(io.v) });
   K.load = (d, io) => { K.list = io.actors(d.list || []); K.broken = !!d.broken; K.formed = !!d.formed; told = d.told || 0; K.joined = d.joined || 0; K.split = new Set(d.split || []); K.why = d.why || ''; K.end = d.end || ''; K.hungry = d.hungry || 0; K.aloneT = d.aloneT || 0; K.raids = d.raids || 0; been = (d.been || []).map(p => { const v = new THREE.Vector3(); io.to(v, p); return v; }); };
   G.save?.register?.('pack', { version: 1, save: K.save, load: K.load });

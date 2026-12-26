@@ -50,7 +50,7 @@ export function create(G) {
   /** Late on, the bridges nearest the middle are where everybody ends up. */
   R.arena = () => { let b = null, bs = 1e9; for (const q of X.bridges()) { const p = X.at(q.a); if (!p || q.broken || q.gone || p.y < X.level() + .6) continue; const s = Math.hypot(p.x, p.z - 10); if (s < bs) { bs = s; b = q; } } return b && X.at(rnd() < .5 ? b.a : b.b); };
   /** Crates washed in by a surge: forced or picked open where they lie. */
-  R.crate = r => { const L = G.survival?.crates; if (!L) return null; let b = null, bd = 1600; for (let i = 0; i < L.length; i++) { const c = L[i]; if (c.opened || c.gone || R.now - (c.skip || -99) < 60 || !c.pos || c.pos.y < X.level() - 1) continue; const d = c.pos.distanceToSquared(r.pos); if (d < bd) { bd = d; b = c; } } return b; };
+  R.crate = r => { const L = G.survival?.crates; if (!L) return null; let b = null, bd = 1600; for (let i = 0; i < L.length; i++) { const c = L[i]; if (c.opened || c.gone || c.store && R.pack.has(r) || R.now - (c.skip || -99) < 60 || !c.pos || c.pos.y < X.level() - 1) continue; const d = c.pos.distanceToSquared(r.pos); if (d < bd) { bd = d; b = c; } } return b; };
   R.drumGot = (r, d) => { r.mind.haul += 2; R.arm(r); for (const id of d?.items || []) R.shared(r, id?.id || id); };
   const searched = new Map(); const POOL = ['bandage', 'ration', 'rope', 'filter', 'arrow', 'hatchet', 'stake', 'jacket', 'antiseptic', 'can', 'jerky', 'knife', 'combatknife', 'cloth', 'painkiller'];
   /** What a forest gives anyone who looks: sticks, vine, leaves. */
