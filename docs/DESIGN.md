@@ -24,7 +24,7 @@ It should feel as close to the Hunger Games as it can, with the game's own names
 
 "Straight to release" skips practice, showcase and board.
 
-`PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, cut bridges or real animals, always after a warning.
+`PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, walls of fire, cut bridges or real animals, always after a warning, and draw the people on both sides toward each other. Their other tool is need: see Producers in CONTRACT.md. Pushes and offers are spaced out by `G.days.pick`, about twice as far apart in a long match and more at night.
 
 ### Showcase
 
@@ -64,7 +64,7 @@ A 260 m square, the same every match, defined as data in `world-layout.js`: dam 
 | world | `world*.js` | Ground, trees, collision, routes, bridges, practice hall |
 | water, weather, fx | `water.js`, `weather.js`, `fx.js` | Level and flow; day to dawn, rain, light; blood, fire, smoke |
 | items | `items*.js` | Definitions, models, loose items in one batch |
-| bodies | `bodies*.js` | People: shape, faces, poses, wounds, falling |
+| bodies | `bodies*.js` | People: shape, faces, poses, wounds, falling. Shapes are built by `bodies-worker.js` and kept on the device; the store empties itself when that code changes. On localhost it is off unless `?shapes=1` |
 | player | `player*.js` | Movement, hands, storage, view effects |
 | combat | `combat*.js` | Blades, bows, thrown things, grabbing, damage |
 | survival | `survival*.js` | Needs, wounds, recipes, hand work, fires, traps, crates |

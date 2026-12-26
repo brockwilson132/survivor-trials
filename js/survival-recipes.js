@@ -10,7 +10,7 @@ export const TAGS = {
   charcoal: [['charcoal', 'coal'], /coal/], bottle: [['bottle', 'canteen', 'flask', 'can_empty', 'pot'], /bottle|canteen|flask|^pot/], can: [['can', 'tin', 'pot'], /^can$|^tin$|^pot$|scrap/], tarp: [['tarp', 'plastic', 'poncho', 'blanket'], /tarp|plastic|sheet/], bough: [['bough', 'fern', 'leaves', 'moss'], /bough|fern|leaves/],
   stake: [['stake'], /^stake/], tool: [['lockpick', 'picks', 'wire'], /lockpick|picks/], torch: [['torch'], /^torch/], splint: [['splint'], /splint/], bandage: [['bandage', 'gauze', 'dressing'], /bandage|gauze|dressing/], tourniquet: [['tourniquet'], /tourniquet/],
   antiseptic: [['antiseptic', 'alcohol', 'iodine', 'honey'], /antisept|alcohol|iodine|honey|salve/], suture: [['suture', 'needlekit', 'stapler'], /suture|stitch|needlekit|staple/], antibiotic: [['antibiotic', 'antibiotics'], /antibio/], painkiller: [['painkiller', 'painkillers'], /painkill|morph|aspirin/], antivenom: [['antivenom'], /antiven/], poultice: [['poultice'], /poultice/],
-  filter: [['filter', 'waterfilter'], /filter|purif/], rawmeat: [['rawmeat', 'meat', 'meat_raw'], /^(raw|meat)/], rawfish: [['fish', 'rawfish', 'fish_raw'], /fish/], snare: [['snare'], /snare/],
+  filter: [['filter', 'waterfilter'], /filter|purif/], hook: [['shard', 'wire'], /shard|^wire|nail|hook/], hare: [['hare'], /^hare/], fishline: [['fishline'], /fishline/], rawmeat: [['rawmeat', 'meat', 'meat_raw'], /^(raw|meat)/], rawfish: [['fish', 'rawfish', 'fish_raw'], /fish/], snare: [['snare'], /snare/],
 };
 /** kind 'hand' is made between the two hands: a and b are what each hand holds, extra comes from the pack or the ground close by.
  *  move: wrap (circle one hand round the other), scrape, strike, twist, press. work: how many turns, strokes or seconds. keep: parts that are not used up.
@@ -33,6 +33,8 @@ export const recipes = {
   filter: { kind: 'hand', name: 'Water filter', a: 'cloth', b: 'charcoal', move: 'wrap', work: 2, out: ['filter', 'waterfilter'], time: 8, skill: 'craft' },
   net: { kind: 'hand', name: 'Weighted net', a: 'rope', b: 'cord', extra: { rock: 3 }, move: 'wrap', work: 4, out: ['net', 'weightednet'], time: 24, skill: 'craft', not: 'rope' },
   snare: { kind: 'hand', name: 'Wire snare', a: 'wire', b: 'stick', move: 'twist', work: 1.5, out: ['snare'], time: 7, skill: 'trap' },
+  fishline: { kind: 'hand', name: 'Fishing line', a: 'cord', b: 'hook', not: 'rope', move: 'wrap', work: 1.6, out: ['fishline'], time: 8, skill: 'craft' },
+  skin: { kind: 'hand', name: 'Skinned hare', a: 'hare', b: 'blade', keep: ['b'], move: 'scrape', work: 5, out: ['rawmeat'], n: 2, time: 8, skill: 'trap' },
   padding: { kind: 'body', name: 'Padding', a: 'hide', alt: ['cloth', 'tape'], work: 2, time: 8, skill: 'craft' },
   fire: { kind: 'place', name: 'Fire', a: 'tinder', alt: ['stick'], parts: { stick: 2 }, work: 1, time: 14, skill: 'fire' },
   snareset: { kind: 'place', name: 'Set snare', a: 'snare', alt: ['wire'], work: 1.4, time: 9, skill: 'trap', place: 'snare' },

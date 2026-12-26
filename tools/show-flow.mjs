@@ -2,7 +2,7 @@
 import { open, ok, done } from './show-lib.mjs';
 const g = await open();
 const run = secs => `const T=${secs}; for (let t=0;t<T;t+=1/15) G.step(1/15);`;
-const flow = await g.js(`
+const flow = await g.js(`G.settings.mode='short';
   const log=[]; const E=G.events; E.on('phase',e=>log.push([e.phase,Math.round(G.match.clock)])); E.on('siren',e=>log.push(['siren'+e.surge,Math.round(G.match.clock)])); E.on('surge',e=>log.push(['surge'+e.surge,Math.round(G.match.clock)]));
   const drums=[]; E.on('drum',e=>{ if(!drums.includes(e.drum)) drums.push(e.drum); }); const deaths=[]; E.on('death',e=>deaths.push(Math.round(G.match.clock)));
   window.T={log,drums,deaths}; E.emit('start'); G.step(.05); const menuOpen=G.ui.menu.screen; G.ui.ptr.press('quarrington'); const pick=G.ui.menu.pick.id; const pressed=G.ui.ptr.press('practice'); const pre=[]; E.on('pre',e=>pre.push(e.stage));
