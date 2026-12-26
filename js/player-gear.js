@@ -19,6 +19,7 @@ export function createGear(G, P) {
   W.reset = () => { for (const it of [slots.back, slots.hip, ...slots.belt]) if (it) { G.items?.remove?.(it); it.mesh?.removeFromParent(); } slots.back = slots.hip = null; slots.belt.fill(null); W.close(); clear(); };
   const clear = () => { for (const s of show) s.mesh.removeFromParent(); show = []; shown = ''; };
   const put = (it) => { it.holder = A; it.state = 'holstered'; if (it.mesh) { rig.updateMatrixWorld(true); rig.attach(it.mesh); it.mesh.visible = true; } };
+  /** Puts a thing straight into place: 0 back, 1 hip, 2 to 5 the belt. */ W.hang = (i, it) => { if (i < 2) slots[i ? 'hip' : 'back'] = it; else slots.belt[i - 2] = it; put(it); };
   const get = (slot, i) => { const it = i === undefined ? slots[slot] : slots.belt[i]; if (i === undefined) slots[slot] = null; else slots.belt[i] = null; return it; };
   function near(p) { // which zone is this hand in?
     const d = z => p.distanceTo(z); const b = d(zones.back), k = d(zones.pack), h = d(zones.hip); if (b < .2 && b < k) return 'back'; if (k < .2) return 'pack'; let bi = -1, bd = .085; zones.belt.forEach((z, i) => { const x = d(z); if (x < bd) { bd = x; bi = i; } }); if (h < .17 && h < bd * 1.6) return 'hip'; return bi >= 0 ? bi : null; } W.zone = near;

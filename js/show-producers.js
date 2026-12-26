@@ -22,7 +22,7 @@ export function createProducers(G) {
     },
     clear() { for (const e of live) stop(e); live.length = 0; lures.clear(); for (const r of G.rivals?.list || []) r._mine = false; voice.reset(); offers.clear(); dull = still = cuts = lonely = 0; lastKind = ''; cool = 80; turn = 0; stage = null; warned = told = hush = kills = day = 0; gap = 100; spoke = new Set(); queue = []; X.stage = X.gather = null; if (G.match) G.match.gather = null; },
     /** Plain data for a saved match. What is burning at that moment is not kept. */
-    save: io => ({ dull, lonely, cool, still, cuts, lastKind, gap, hush, kills, day, warned, spoke: [...spoke], mine: rivals().filter(r => r._mine).map(io.ref), voice: voice.save(), offers: offers.save(io) }),
+    save: io => ({ dull, lonely, cool: Math.max(20, cool), still, cuts, lastKind, gap, hush, kills, day, warned, spoke: [...spoke], mine: rivals().filter(r => r._mine).map(io.ref), voice: voice.save(), offers: offers.save(io) }),
     load(d, io) { if (!d) return; for (const e of live) stop(e); live.length = 0; lures.clear(); queue = []; told = 0; still = d.still || 0; lonely = d.lonely || 0; hush = d.hush || 0; warned = d.warned || 0; if (me()?.pos) anchorAt.copy(me().pos); for (const r of d.mine || []) { const x = io.actor(r); if (x) x._mine = true; } dull = d.dull || 0; cool = Math.max(20, d.cool || 0); cuts = d.cuts || 0; lastKind = d.lastKind || ''; gap = d.gap || 100; kills = d.kills || 0; day = d.day || 0; spoke = new Set(d.spoke || []); voice.load(d.voice); offers.load(d.offers, io); },
     update(dt) {
       if (G.state !== 'play' || G.match?.locked) { return; } const a = me(); cool -= dt; dull += dt; tick -= dt; hush += dt; lonely += dt;

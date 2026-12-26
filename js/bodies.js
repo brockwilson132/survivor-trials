@@ -11,7 +11,7 @@ const a = new V(), b = new V(), c = new V(), d = new V(), q = new Q(), q1 = new 
 // Held "aim" items (bow, slingshot, blowgun, torch) point -z along the knuckles, blades run -z out past the thumb.
 const AIMQ = new Q().setFromAxisAngle(new V(1, 0, 0), -Math.PI / 2);
 export function create(G) {
-  const cache = new Map(), live = new Set(), ports = new Map(); let epoch = 0, frame = 0, worker = null, cam = new V(), jobs = 0;
+  const cache = new Map(), live = new Set(), ports = new Map(); let epoch = 0, frame = 0, cam = new V(), jobs = 0;
   const toGeo = g => { const o = new THREE.BufferGeometry(), A = (n, x, s, z) => o.setAttribute(n, new THREE.BufferAttribute(x, s, z)); A('position', g.p, 3); A('normal', g.n, 3, true); if (g.si) { A('skinIndex', g.si, 4); A('skinWeight', g.sw, 4, true); A('aR', g.r, 4, true); } else { A('aR', g.a, 4, true); A('aT', g.t, 2); } o.setIndex(new THREE.BufferAttribute(g.i, 1)); o.boundingSphere = new THREE.Sphere(new V(0, .9, 0), 1.6); return o; };
   const keyOf = s => { const l = s.looks || s; return (s.id ?? l.seed ?? '') + JSON.stringify([l.sex ?? s.sex, l.age ?? s.age, l.height, l.muscle, l.fat, l.skin, l.hair, l.beard, l.face, l.marks, l.clothes, l.hat, l.number ?? s.number]); };
   const plain = s => ({ id: s.id, sex: s.sex, age: s.age, number: s.number, looks: s.looks ? JSON.parse(JSON.stringify(s.looks)) : JSON.parse(JSON.stringify({ height: s.height, muscle: s.muscle, fat: s.fat, skin: s.skin, hair: s.hair, beard: s.beard, eyes: s.eyes, face: s.face, marks: s.marks, clothes: s.clothes, hat: s.hat, seed: s.seed })) });
@@ -19,13 +19,20 @@ export function create(G) {
   const build = (e, l) => e.lod[l] ||= (() => { const h = meshHair(e.S, l); return { body: toGeo(meshBody(e.S, l)), hair: h && toGeo(h) }; })();
   // Best mesh available now: the exact one if ready, else the simple one while the worker finishes.
   const pick = (e, l) => e.lod[l] ? l : e.pend ? (e.lod[1] && l < 1 ? 1 : (build(e, 2), 2)) : (build(e, l), l);
-  function hire() { if (typeof Worker === 'undefined' || G.params?.has('still')) return false; try { worker ||= new Worker(new URL('./bodies-sculpt.js', import.meta.url), { type: 'module' }); } catch { return false; }
-    // One job at a time, always the most useful next: rough shapes for all, then close-up detail, nearest person first.
-    worker.onmessage = ev => { const { key, lod, g, h, last } = ev.data, e = cache.get(key); if (lod === 'self') { if (e) { e.self ||= toGeo(g); e.selfT = false; e.busy = false; } jobs--; next(); return; } if (e && !e.lod[lod]) e.lod[lod] = { body: toGeo(g), hair: h && toGeo(h) }; if (last) { e.busy = false; if (lod === 0) { e.pend = false; jobs--; } next(); } }; worker.onerror = () => { worker = null; jobs = 0; todo.length = 0; for (const e of cache.values()) e.pend = e.busy = e.selfT = false; }; return true; }
+  // Shapes are made by a few workers side by side: more while nobody is playing, two at most during play so the frame rate holds.
+  const pool = [], todo = [], cores = navigator.hardwareConcurrency || 4, MOST = cores >= 8 ? 4 : cores >= 6 ? 3 : cores >= 4 ? 2 : 1, keep = !/^(localhost|127\.|\[::1\])/.test(location.hostname) || !!G.params?.has('shapes');
+  let rest = 0; // idle workers stay a few seconds, long enough to finish storing what they made
+  const most = () => G.state === 'menu' ? MOST : Math.min(2, MOST);
+  function fail() { for (const w of pool) w.terminate(); pool.length = todo.length = 0; jobs = 0; for (const e of cache.values()) e.pend = e.busy = e.selfT = false; }
+  function hire() { if (typeof Worker === 'undefined' || G.params?.has('still')) return false; if (pool.length) return true; try { add(); return true; } catch { return false; } }
+  function add() { const w = new Worker(new URL('./bodies-worker.js', import.meta.url), { type: 'module' }); w.free = true; pool.push(w); w.onerror = fail;
+    w.onmessage = ev => { const { key, lod, g, h, last, kept } = ev.data, e = cache.get(key); if (kept) api.kept++; if (lod === 'self') { if (e) { e.self ||= toGeo(g); e.selfT = false; } jobs--; } else if (e && !e.lod[lod]) e.lod[lod] = { body: toGeo(g), hair: h && toGeo(h) }; if (last) { w.free = true; if (e) e.busy = false; if (lod === 0) { if (e) e.pend = false; jobs--; } next(); } }; }
   function warm(list) { if (!hire()) return;
-    for (const s of list) { const e = entry(s); if (e.pend || e.lod[0]) continue; e.pend = true; jobs++; todo.push({ e, spec: plain(s), lods: [2, 1] }, { e, spec: plain(s), lods: [0] }); } if (!idle) return; next(); }
-  const todo = []; let idle = true;
-  function next() { let b = -1, bs = 1e9; for (let i = 0; i < todo.length; i++) { const t = todo[i]; if (t.lods[0] === 'self' && !t.e.busy) { b = i; break; } let d = 500; for (const o of live) if (o.e === t.e && o.root.parent && o.root.visible) d = Math.min(d, o.dist ?? 400); const s = d + (t.lods[0] ? 0 : d < 6 ? 8 : 1000); if (s < bs && !t.e.busy) { bs = s; b = i; } } if (b < 0) { idle = true; if (!todo.length) { worker?.terminate(); worker = null; } return; } idle = false; const t = todo.splice(b, 1)[0]; t.e.busy = true; worker.postMessage({ key: t.e.key, spec: t.spec, lods: t.lods }); }
+    for (const s of list) { const e = entry(s); if (e.pend || e.lod[0]) continue; e.pend = true; jobs++; todo.push({ e, spec: plain(s), lods: [2, 1] }, { e, spec: plain(s), lods: [0] }); } next(); }
+  // The most useful job next: rough shapes for all, then close-up detail, nearest person first.
+  function best() { let b = -1, bs = 1e9; for (let i = 0; i < todo.length; i++) { const t = todo[i]; if (t.e.busy) continue; if (t.lods[0] === 'self') return i; let d = 500; for (const o of live) if (o.e === t.e && o.root.parent && o.root.visible) d = Math.min(d, o.dist ?? 400); const s = d + (t.lods[0] ? 0 : d < 8 ? 8 : 1000); if (s < bs) { bs = s; b = i; } } return b; }
+  function next() { for (;;) { let busy = 0, w = null; for (const x of pool) if (x.free) w ||= x; else busy++; if (busy >= most()) return; const b = best(); if (b < 0) { if (!todo.length && !busy) { clearTimeout(rest); rest = setTimeout(() => { if (!todo.length && pool.every(x => x.free)) { for (const x of pool) x.terminate(); pool.length = 0; } }, 5000); } return; }
+    if (!w) { try { add(); } catch { if (!busy) fail(); return; } w = pool[pool.length - 1]; } const t = todo.splice(b, 1)[0]; t.e.busy = true; w.free = false; w.postMessage({ key: t.e.key, spec: t.spec, lods: t.lods, keep }); } }
 
   class Body {
     constructor(spec, e, self = false) {
@@ -101,7 +108,8 @@ export function create(G) {
       this.setLod(this.want(D)); this.solve(dt, D); this.express(dt); this.bleed(dt);
     }
     limpArm(T, s, w) { const h = s === 'R' ? I.RH : I.LH, r = s === 'R' ? I.RT : I.LT; T[h] = lerp(T[h], .06, w); T[h + 1] = lerp(T[h + 1], -.95, w); T[h + 2] = lerp(T[h + 2], .06, w); T[r] = lerp(T[r], -.5, w); T[r + 1] = lerp(T[r + 1], 0, w); T[r + 2] = lerp(T[r + 2], 1, w); const g = s === 'R' ? I.RG : I.LG; if (!this.held[s === 'R' ? 'right' : 'left']) T[g] = lerp(T[g], .28, w); T[I.sr] += (s === 'R' ? .06 : -.06) * w; }
-    want(D) { if (D < 3.4 + (this.lod === 0 ? .5 : 0) && this.near < 3) return 0; return D < 13 + (this.lod < 2 ? 1.5 : 0) ? 1 : 2; }
+    // Full detail for the three nearest within 5 m, the middle shape to 13 m, or to 22 m for the eight nearest.
+    want(D) { if (D < 5 + (this.lod === 0 ? .6 : 0) && this.near < 3) return 0; const k = this.lod < 2 ? 1.5 : 0; return D < 13 + k || (D < 22 + k && this.near < 8) ? 1 : 2; }
     solve(dt, D = 0) { const o = this.o ||= { lookYaw: 0, lookPitch: 0, aimYaw: 0, aimPitch: 0, gy: null, k: 1, twoLen: .22, reach: { l: new V(), r: null, w: 0 }, slope: false }; const K = this.lk; o.lookYaw = K.y; o.lookPitch = K.p; o.aimYaw = K.ay; o.aimPitch = K.ap; o.twoLen = this.twoLen || .22; o.k = dt ? 1 - Math.exp(-dt * 14) : 1; const w = G.world; o.gy = w && D < 15 && dt && (w.ground || w.height) ? this.gyF ||= (x, z) => { a.set(x, 0, z).applyMatrix4(this.root.matrixWorld); const y = this.root.matrixWorld.elements[13], h = G.world.ground ? G.world.ground(a.x, y, a.z) : G.world.height(a.x, a.z); return h > -500 ? h - y : 0; } : null;
       if (o.gy && D < 6) { o.slope = true; const C = this.cur, r = (s, F) => { const x = C[F] * s, z = -C[F + 2] * this.rig.legL; return cl(Math.atan2(o.gy(x, z + .05) - o.gy(x, z - .15), .2), -.5, .5) * C[I.gnd]; }; o.sr = lerp(o.sr || 0, r(1, I.RF), o.k); o.sl = lerp(o.sl || 0, r(-1, I.LF), o.k); } else o.slope = false;
       const n = this.nW > .02 && this.worst('L'); o.reach.w = 0; if (n) { this.rig.fromRest(n.bone, n.rest, o.reach.l); a.set(0, 0, 0).sub(this.rig.p[1]).add(o.reach.l); o.reach.l.addScaledVector(a.setY(0).normalize(), .075); a.set(-1, -.25, 0).applyQuaternion(this.rig.q[1]); o.reach.l.addScaledVector(a, .09); o.reach.w = ss(0, 1, this.nW) * .92; } o.reach.r = null; if (!n) o.reach.w = 0; const rl = o.reach; if (!rl.w) o.reach = null; this.rig.solve(this.cur, o); o.reach = rl; this.place(); }
@@ -129,14 +137,14 @@ export function create(G) {
 
   const byDist = (x, y) => (x.dist ?? 99) - (y.dist ?? 99);
   const api = {
-    list: live, get pending() { return jobs; },
+    list: live, get pending() { return jobs; }, /** How many shapes came ready-made from this device. */ kept: 0,
     /** False while the close-up shape is still being made in the background. */
     ready(spec) { const e = cache.get(keyOf(spec)); return !e || !e.pend || !!e.lod[0]; }, warm, portrait, sculpt: s => entry(s).S, poses: [...Object.keys(BASE), ...Object.keys(ACT)],
     async init() { try { warm((await import('./rivals-roster.js')).ROSTER); } catch {} },
     // spec: an id plus looks (see rivals-roster.js), or an actor carrying the same. Anything missing is made up from the id.
     create(spec = {}) { const e = entry(spec); for (const o of live) if (o.key === e.key && o.epoch !== epoch) { o.epoch = epoch; return o; } const o = new Body(spec, e); o.epoch = epoch; live.add(o); return o; },
     /** The player's own torso, legs and boots. Whoever asks for it poses it; the mesh shows once its shape has been made. */
-    self(spec) { const e = entry(spec), o = new Body(spec, e, true); const give = () => { if (o.gone) return true; if (e.self) { o.mesh.geometry = e.self; o.mesh.visible = true; return true; } return false; }; if (!e.self) { if (e.selfT || hire()) { if (!e.selfT) { e.selfT = true; jobs++; todo.unshift({ e, spec: plain(spec), lods: ['self'] }); if (idle) next(); } } else e.self = toGeo(meshSelf(e.S)); } o.shaped = () => o.mesh.visible || give() || (!e.selfT && !e.self && (e.self = toGeo(meshSelf(e.S)), give())); give(); return o; },
+    self(spec) { const e = entry(spec), o = new Body(spec, e, true); const give = () => { if (o.gone) return true; if (e.self) { o.mesh.geometry = e.self; o.mesh.visible = true; return true; } return false; }; if (!e.self) { if (e.selfT || hire()) { if (!e.selfT) { e.selfT = true; jobs++; todo.unshift({ e, spec: plain(spec), lods: ['self'] }); next(); } } else e.self = toGeo(meshSelf(e.S)); } o.shaped = () => o.mesh.visible || give() || (!e.selfT && !e.self && (e.self = toGeo(meshSelf(e.S)), give())); give(); return o; },
     reset() { epoch++; for (const o of live) o.reset(); },
     update(dt) { frame++; G.camera.getWorldPosition(cam); let k = 0; (this._l ||= []).length = 0; for (const o of live) if (o.root.parent) this._l.push(o); this._l.sort(byDist); for (const o of this._l) o.near = k++; for (const o of this._l) if (!(o.uf >= frame - 2)) o._up(dt); },
   };
