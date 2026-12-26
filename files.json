@@ -1,5 +1,5 @@
 {
- "version": "24ca02b52ad64e70",
+ "version": "6cdfea6375f51346",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -79,7 +79,7 @@
   "js/look-fx.js": "601b0f76bdfede935b7af94bea360359c636545c32ea1e265d8851e84a461e03",
   "js/look-ground.js": "9a6c935ba07acb64653bbc169fc19a8148f979ce16c560b8a97550725febd9bd",
   "js/look-hair.js": "0c8e541914d48c3097c4d49032baea7968b95acdf1aff627fdebf7a8e28941f5",
-  "js/look-land.js": "d3b9ad41ccae205ff6e34383623f0b76ebc0437067859bf82582f43d4539f20f",
+  "js/look-land.js": "9c7b2392a9c9b52eab8e2747c981347e48f6fedfa2e636f9d843e685b602d3fe",
   "js/look-light.js": "6f7eaac83c775c663b3209725f811366ad974b36b12c5c476bca4b4b3b553118",
   "js/look-mat.js": "04345fee7e006204204bda503aedb04ff724613d2b09e436ce85b9eda61c2095",
   "js/look-props.js": "2a26e3bffe51dfe66cc353c72975c4b07045492c7370904ca37d12aa9adce80a",
