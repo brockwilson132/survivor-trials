@@ -16,7 +16,6 @@ const CITY = /* glsl */`varying vec2 u; varying vec3 w; uniform float t;
       float tip = smoothstep(1.1 + fk, .0, length(vec2((f - .5) * W, y - cap - 1.))) * step(.5, r); col += vec3(1., .12, .08) * tip * (.35 + .65 * step(.55, fract(t * .45 + r))); }
     float rx = d.x / max(-d.y, .02) * 62., rz = -d.z / max(-d.y, .02) * 62.; if (d.y < -.02) { float road = smoothstep(3., .5, abs(rz - 78.)), car = step(.55, h1(floor((rx + t * 14.) / 7.))) * smoothstep(.5, .2, abs(fract((rx + t * 14.) / 7.) - .5)); col += (vec3(.9, .8, .62) * step(78., rz) + vec3(.9, .13, .08) * step(rz, 78.)) * road * car * .7; }
     float edge = fract(u.x * 8.); col = mix(col, vec3(.10, .085, .07), .10 + .10 * (1. - u.y)); gl_FragColor = vec4(col, 1.);
-    #include <colorspace_fragment>
   }`;
 export function createRooms(G) {
   const M = {}, solids = {}, time = { value: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = V(1, 1, 1); let room = null, built = false, making = null, btn = null, ring = null, glass = null, crowd = null, beams = null, press = 0, shut = 0;
