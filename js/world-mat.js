@@ -2,14 +2,16 @@
 import * as THREE from 'three';
 import { surfaceArrays, leafAtlas, decalAtlas } from './world-tex.js';
 // Shared by reference with every material: plain typed arrays are never cloned by three.
-export const FOG = { layer: { value: new Float32Array([0, .3, 0, 0]) }, sun: { value: new Float32Array([0, 1, 0, 0]) }, glow: { value: new Float32Array([1, 1, 1, 0]) } }; // layer: base y, falloff, amount, time. sun: direction, strength. glow: colour, tightness
-export const U = { env: { value: new Float32Array([0, 0, 0, .2]) }, sky: { value: new Float32Array([.5, .6, .6, 1]) } }; // env: water y, wetness, time, wind. sky: sheen colour, sun back-light
+export const FOG = { layer: { value: new Float32Array([0, .3, 0, 0]) }, sun: { value: new Float32Array([0, 1, 0, 0]) }, glow: { value: new Float32Array([1, 1, 1, 1e4]) } }; // layer: base y, falloff, amount, time. sun: direction, strength. glow: colour, and the height above which the killing cold hangs as a white wall (js/frost.js)
+export const U = { env: { value: new Float32Array([0, 0, 0, .2]) }, sky: { value: new Float32Array([.5, .6, .6, 1]) }, snow: { value: new Float32Array([0, 0, -32, 0]) } }; // env: water y, wetness, time, wind. sky: sheen colour, sun back-light. snow: how much lies on everything, then the frozen lake: x, z, radius
 export const FOG_GLSL = /* glsl */`
 vec3 mistFog(vec3 c, vec3 off, float dist, float dens, vec3 base){
   vec3 d = off / max(dist, .001); float f = 1. - exp(-dens * dens * dist * dist);
   float k = fogLayer.y * d.y, h = cameraPosition.y - fogLayer.x, w = .72 + .28 * sin((cameraPosition.x + off.x) * .07 + fogLayer.w * .11) * sin((cameraPosition.z + off.z) * .06 - fogLayer.w * .08);
   float m = fogLayer.z * w * exp(-fogLayer.y * max(h, 0.)) * (abs(k) > .0004 ? (1. - exp(-clamp(k * dist, -12., 40.))) / k : dist);
-  f = 1. - (1. - f) * exp(-min(m, 9.)); float s = max(dot(d, fogSun.xyz), 0.);
+  f = 1. - (1. - f) * exp(-min(m, 9.));
+  if (fogGlow.w < 9e3) { float L = fogGlow.w + sin((cameraPosition.x + off.x) * .06 + fogLayer.w * .05) * .7, a = cameraPosition.y, b = a + off.y, lo = min(a, b), hi = max(a, b), k2 = clamp((hi - max(lo, L)) / max(hi - lo, .02), 0., 1.), w2 = 1. - exp(-dist * k2 * (a > L ? .16 : .075)); base = mix(base, base * .55 + vec3(.40, .43, .47) * max(base.b, .25) * 1.2, w2); f = max(f, w2); }
+  float s = max(dot(d, fogSun.xyz), 0.);
   return mix(c, base + fogGlow.rgb * (pow(s, 6.) * .45 + pow(s, 40.) * .55) * fogSun.w, f);
 }`;
 export function patchFog() {

@@ -42,7 +42,7 @@ export function createMove(G, P) {
       const el = Math.hypot(ex, ez), k = el > l * 1.05 ? l * 1.05 / el : 1; rig.position.x += ex * k; rig.position.z += ez * k; gone += el * k; }
     return gone;
   }
-  const surface = () => { t.copy(pos); t.y += .3; const h = G.world?.ray?.(t, u.set(0, -1, 0), 1); return h?.kind || (M.depth > .05 ? 'water' : 'soil'); };
+  const surface = () => { t.copy(pos); t.y += .3; const h = G.world?.ray?.(t, u.set(0, -1, 0), 1); return h?.kind || (M.depth > .05 ? 'water' : G.arena?.cold ? pos.y < .2 ? 'ice' : 'snow' : 'soil'); };
   function footfall(dist, speed, dt) {
     stepAcc += dist; const len = speed > 3 ? 1.05 : P.crouch > .4 ? .5 : .72; if (stepAcc < len) return; stepAcc = 0; side = -side; const kind = P.bridge ? 'wood' : surface(), q = P.skill('stealth');
     G.events.emit('step', { actor: A, surface: kind, speed, side }); const wet = M.depth > .08; let loud = (speed > 3 ? .5 : speed > 1.4 ? .2 : .07) * (1 - .6 * P.crouch) * (1 - .55 * q); if (wet) { loud = loud * 1.4 + .04; G.water?.splash?.(pos, Math.min(1, speed * .15)); } P.noise(loud);
