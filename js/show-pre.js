@@ -2,7 +2,7 @@
 // Three days: training from the morning, supper on your own floor, the private session on the third afternoon, the scores that evening, the interviews
 // the night after. The last morning (P.last) comes after the board: one room, one person who knows, one tube.
 import { createSupper } from './show-supper.js';
-export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 48], ['wings', 120], ['interview', 0]], LAST = 34;
+export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 48], ['wings', 200], ['interview', 0]], LAST = 34;
 export function createPre(G, S) {
   let i = -1, t = 0, n = 0, go = null, shut = 0; const P = { DAYS, active: false, get stage() { return go ? 'launch' : i >= 0 ? DAYS[i]?.[0] : null; }, get session() { return n; }, get left() { return Math.max(0, t); }, hurry(s) { t = Math.min(t, s); } }, Z = () => S.scenes, U = S.supper = createSupper(G, S);
   const enter = (state, s) => { if (G.match?.enter) G.match.enter(state, state, s); else G.state = state; };
@@ -13,7 +13,7 @@ export function createPre(G, S) {
     if (k === 'train') { n++; S.rooms.leave(); G.match.put(G.match.home()); enter('practice', s); S.hall.boost = 1; S.hall.begin(n); Z().session(n); G.audio?.play('bell'); } if (k === 'supper') { S.hall.rest(n); S.hall.pause(); G.audio?.play('buzzer'); t = 1e9; enter('practice', 0); U.begin(n, () => { t = 0; }); }
     if (k === 'wait') { S.hall.rest(n); S.hall.end(); S.expected = expected(); enter('practice', s); Z().wait(S.trial.earlier()); }
     if (k === 'trial') { enter('showcase', 0); S.rooms.leave(); G.match.put(S.trial.ENTER); S.hall.trial(); S.trial.begin(() => { t = 0; next(); }); t = 1e9; const a = G.player?.actor; G.ui?.subtitle?.('Loudspeaker', `${a?.short || 'You'}. The time is yours.`, { col: '#a9b3a4', urgent: true }); G.audio?.play('announcer', { gain: .7 }); }
-    if (k === 'after') { S.hall.quiet(); G.match.put?.({ pos: S.trial.ENTER.pos, yaw: S.trial.ENTER.yaw }); S.trial.conclude(); S.judged(); }
+    if (k === 'after') { S.mirror?.prepare(); S.hall.quiet(); G.match.put?.({ pos: S.trial.ENTER.pos, yaw: S.trial.ENTER.yaw }); S.trial.conclude(); S.judged(); }
     if (k === 'scores') { S.trial.end(); S.hall.end(); enter('practice', s); Z().scores(); }
     if (k === 'wings') { enter('practice', s); Z().wings(); }
     if (k === 'interview') { enter('showcase', 0); t = 1e9; Z().interview(() => next()); } }
