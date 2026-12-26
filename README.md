@@ -191,6 +191,8 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **Just talk.** Face somebody close to you and speak. The microphone is on only then, or when you are asked something, and a green microphone shows it. Press X twice to turn it off, M on a keyboard.
+- **Blood, burns and footprints** lie flat on the ground, and fresh blood is red.
 - **Build your own contestant.** Choose looks, a home town and six attributes, then raise them in quick tests before the match.
 - **A second arena.** The Frozen Valley has snow, a lake you can walk on and cold that closes in from above. Each arena favours some attributes a little. None is needed to win.
 - **Uniforms.** Everyone trains in the same dark suit and goes out in the same clothes, made for that arena, with a number on them.
