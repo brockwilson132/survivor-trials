@@ -27,6 +27,18 @@ export const AIR = {
   holding: { sun: [.90, .98, 1.08], k: .5, sky: [.82, .92, 1.04], ground: [.36, .40, .46], hemi: 1.7, fog: [.09, .11, .13], dens: .006, room: [3.2, 13, .16, 2.6, 6.5, 3, 0] },
   wings: { sun: [1.1, .95, .8], k: .6, sky: [.92, .84, .80], ground: [.34, .28, .28], hemi: 1.6, fog: [.06, .05, .065], dens: .008, room: [4.2, 4.6, .05, 1.8, 9, 6, .7] },
   launch: { sun: [.82, .95, 1.05], k: .5, sky: [.74, .86, .94], ground: [.26, .32, .36], hemi: 1.35, fog: [.06, .08, .09], dens: .01, room: [3.1, 5.8, .10, 1.8, 2.9, 2.9, 0] } };
+/**
+ * Where the odds hang in each room. All of them show the one picture that js/show-board.js paints, so a room costs one draw more.
+ * at: the middle, from the middle of the room. yaw 0 faces +z. cut: which part of the picture [left, right, bottom, top], all of it if left out.
+ */
+const HEADLINE = 1 - 96 / 1024; // where the strip along the top of the picture begins
+export const BOARDS = {
+  floor: [{ at: [-8.90, 2.24, -1.0], yaw: PI / 2, w: 3.5, h: 1.867 }],
+  holding: [{ at: [6.42, 1.92, -2.02], yaw: -PI / 2, w: 1.68, h: 1.62, cut: [0, .5, 0, HEADLINE] }, { at: [6.42, 1.92, 2.02], yaw: -PI / 2, w: 1.68, h: 1.62, cut: [.5, 1, 0, HEADLINE] }, { at: [6.42, 2.94, 0], yaw: -PI / 2, w: 5.4, h: .27, cut: [0, 1, HEADLINE, 1] }],
+  wings: [{ at: [-8.96, 3.02, 0], yaw: PI / 2, w: 3.8, h: 2.027 }, { at: [8.96, 3.02, 0], yaw: -PI / 2, w: 3.8, h: 2.027 }, { at: [0, 1.86, 1.225], yaw: PI, w: 2.42, h: 1.29 }],
+  stage: [{ at: [0, 6.2, -19], yaw: 0, w: 10, h: 5.333 }],
+  launch: [{ at: [-1.95, 2.74, -2.96], yaw: 0, w: 1.66, h: .885 }],
+};
 const ICE = [.90, .98, 1.08], WARM = [1.15, .90, .60], CYAN = [.18, .78, 1.05], on = (col, glow = 2) => ({ col, glow, uv: .01 });
 const dark = { col: [.10, .11, .125] }, mid = { col: [.25, .275, .30] }, white = { col: [.80, .80, .78] }, metal = { l: 'BRUSH', col: [.52, .55, .58] }, gilt = { l: 'BRUSH', col: [.92, .68, .38] };
 
@@ -102,6 +114,8 @@ const make = {
     B(-1.95, 2.0, -2.92, 1.7, .56, .14, dark); return K; },
 };
 /** Everything about one room: its shape to draw, what is solid, and what only feet and things feel. */
-export const buildRoom = name => { const K = make[name](); K.name = name; return K; };
+export const buildRoom = name => { const K = make[name](); K.name = name; for (const b of BOARDS[name] || []) K.B(b.at[0] - sin(b.yaw) * .035, b.at[1], b.at[2] - cos(b.yaw) * .035, b.w + .07, b.h + .07, .05, { l: 'GLOSS', col: [.03, .032, .036], uv: .01, div: 1, yaw: b.yaw }); return K; };
+/** Corners, picture places and triangles of a room's boards, as plain arrays (so a test can read them without a page). */
+export function boardsOf(name) { const P = [], Uv = [], I = []; for (const b of BOARDS[name] || []) { const f = P.length / 3, c = cos(b.yaw), s = sin(b.yaw), [l, r, d, u] = b.cut || [0, 1, 0, 1]; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = (i - .5) * b.w; P.push(X[name] + b.at[0] + x * c, b.at[1] + (j - .5) * b.h, b.at[2] - x * s); Uv.push(i ? r : l, j ? u : d); } I.push(f, f + 1, f + 2, f, f + 2, f + 3); } return { P, Uv, I }; }
 export const ROOMS = { stage: STAGE, floor: FLOOR, holding: HOLDING, wings: WINGS, launch: LAUNCH };
 export const roomAt = x => { let b = null; for (const k in X) if (Math.abs(x - X[k]) < 50) b = k; return b; };

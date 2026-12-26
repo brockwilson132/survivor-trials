@@ -38,7 +38,7 @@ export function createCharacter(G, S) {
   /** Pays a deed out, or (way -1) takes it back so that it can be paid again as something else. */
   function settle(d, way) { const a = me(); if (way < 0) { for (const id of ids) F.view[id] = cl(F.view[id] - (d.by?.[id] || 0), -1, 1); if (d.fav) S.social?.addFavour?.(a, -d.fav, 'the whole tape'); d.fav = 0; return; }
     d.by = {}; for (const id of ids) { const v = shift(F.view[id], VALUES[id][id === X.tape ? d.kind : d.pub] || 0, d.w * d.reach, d.n - 1), was = F.view[id]; F.view[id] = cl(was + v, -1, 1); d.by[id] = F.view[id] - was; }
-    const f = (d.crowd || d.right ? CROWD[d.pub] || 0 : 0) * d.w * d.reach * Math.pow(.7, d.n - 1); d.fav = Math.round(f * 10) / 10; if (d.fav) S.social?.addFavour?.(a, d.fav, 'character'); a.buzz = cl((a.buzz || 0) + f * .008, -.3, .35); }
+    const f = (d.crowd || d.right ? CROWD[d.pub] || 0 : 0) * d.w * d.reach * Math.pow(.7, d.n - 1); d.fav = Math.round(f * 10) / 10; if (d.fav) S.social?.addFavour?.(a, d.fav, 'character'); if (Math.abs(f) > 1) S.book?.bet(a, cl(f * .008, -.12, .12), 'Everybody is talking about them'); }
   function learn(r, kind, w, d) { const m = r.mind, a = me(), q = MOVES[kind]; if (!m || !q || r.id === d.x) return; const i = a.ix, mild = kind === 'cruel' || kind === 'ran' ? 1 + (r.temper?.warmth ?? .5) * .5 : 1; if (m.trust) m.trust[i] = cl(m.trust[i] + q[0] * w * mild, -1, 1); const k = m.know?.[i]; if (k) k.rep = cl(k.rep + q[1] * w, .2, 1.2); m.fear = cl((m.fear || 0) + q[2] * w); const t = F.tell[r.id]; if (!t || d.w > t.w) F.tell[r.id] = { kind, name: d.name, w: d.w }; }
 
   // --- what others ask

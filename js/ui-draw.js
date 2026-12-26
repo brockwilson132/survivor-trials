@@ -27,7 +27,7 @@ export function ring(c, x, y, r, v, col, ic, label, lw = r * .2) { v = Math.max(
 export const level = v => v > .5 ? C.moss : v > .25 ? C.amber : C.blood;
 export const mmss = s => { s = Math.max(0, Math.round(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
 export function wrap(c, s, x, y, w, lh, max = 9) { let l = '', n = 0; for (const t of String(s).split(' ')) { if (c.measureText(l + t).width > w && l) { c.fillText(l.trim(), x, y); y += lh; l = ''; if (++n >= max) return y; } l += t + ' '; } c.fillText(l.trim(), x, y); return y + lh; }
-export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFixed(0) : o.toFixed(1);
+export const oddsText = o => o >= 100 ? String(Math.round(o / 10) * 10) : o >= 40 ? String(Math.round(o / 2) * 2) : o >= 10 ? o.toFixed(0) : o.toFixed(1);
 
 // --- Portraits. The body system paints the real ones; these stand in until it does.
 const faces = new Map();

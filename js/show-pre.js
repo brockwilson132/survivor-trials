@@ -2,7 +2,7 @@
 // Three days: training from the morning, supper on your own floor, the private session on the third afternoon, the scores that evening, the interviews
 // the night after. The last morning (P.last) comes after the board: one room, one person who knows, one tube.
 import { createSupper } from './show-supper.js';
-export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 48], ['wings', 120], ['interview', 0]], LAST = 34;
+export const DAYS = [['arrival', 42], ['train', 86], ['supper', 0], ['train', 86], ['supper', 0], ['train', 86], ['wait', 30], ['trial', 0], ['after', 4], ['scores', 56], ['wings', 120], ['interview', 0]], LAST = 34;
 export function createPre(G, S) {
   let i = -1, t = 0, n = 0, go = null; const P = { DAYS, active: false, get stage() { return go ? 'launch' : i >= 0 ? DAYS[i]?.[0] : null; }, get session() { return n; }, get left() { return Math.max(0, t); }, hurry(s) { t = Math.min(t, s); } }, Z = () => S.scenes, U = S.supper = createSupper(G, S);
   const enter = (state, s) => { if (G.match?.enter) G.match.enter(state, state, s); else G.state = state; };
@@ -17,7 +17,7 @@ export function createPre(G, S) {
     if (k === 'scores') { S.trial.end(); S.hall.end(); enter('practice', s); Z().scores(); }
     if (k === 'wings') { enter('practice', s); Z().wings(); }
     if (k === 'interview') { enter('showcase', 0); t = 1e9; Z().interview(() => next()); } }
-  const expected = () => { const a = G.player?.actor, L = G.match?.actors || []; return 1 + L.filter(x => x !== a && S.rating(x) > S.rating(a)).length; };
+  const expected = () => { const a = G.player?.actor, L = G.match?.actors || []; return 1 + L.filter(x => x !== a && S.odds(x) < S.odds(a)).length; };
   function done() { P.active = false; i = -1; Z().clear(); S.rooms.leave(); G.events.emit('pre', { stage: 'done', session: n }); G.match.toBoard(); }
   /** The last morning, under the arena. match.js calls this when the board is over; f opens the doors. Returns false if there is nothing to show. */
   P.last = f => { if (P.active || !G.match?.enter || !n) return false; P.active = true; go = f; t = LAST; G.events.emit('pre', { stage: 'launch', session: n }); enter('showcase', LAST); Z().launch(); return true; };
