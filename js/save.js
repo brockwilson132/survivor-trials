@@ -4,11 +4,13 @@
 // Point at people with io.ref(actor) and io.actor(id), at items with io.uid(item) and io.item(uid), at places with io.v(vec) and io.to(vec, data).
 // Times: G.time, G.match.clock and G.rivals.now come back exactly as they were, so a stored time stays right. Never store Date.now() or performance.now().
 export const FORMAT = 1, KEY = 'survivortrials.match';
-const FIRST = ['match', 'water', 'weather', 'world', 'items'], n3 = v => Math.round(v * 1000) / 1000;
+const FIRST = ['match', 'water', 'weather', 'world', 'items', 'people', 'places', 'animals', 'public'], n3 = v => Math.round(v * 1000) / 1000;
+// Written on its own every couple of minutes, at nightfall and dawn, and whenever the game is paused or the headset comes off. Winning or dying removes it.
+export const EVERY = 120, CALM = 8;
 const pack = (k, v) => v === Infinity ? { $: '+' } : v === -Infinity ? { $: '-' } : v, open = (k, v) => v && typeof v === 'object' && v.$ !== undefined ? (v.$ === '+' ? Infinity : -Infinity) : v;
 
 export function create(G) {
-  const parts = new Map(), items = new Map(); let last = null;
+  const parts = new Map(), items = new Map(), E = G.events; let last = null, next = 0, hot = -99;
   const all = () => { const l = (G.rivals?.list || []).slice(), p = G.player?.actor; if (p) l.push(p); return l; };
   const io = {
     ref: a => a ? a.isPlayer ? 'player' : a.id ?? null : null, actor: id => id == null ? null : all().find(a => id === 'player' ? a.isPlayer : a.id === id && !a.isPlayer) || null,
@@ -28,10 +30,18 @@ export function create(G) {
       const names = [...FIRST.filter(n => parts.has(n)), ...[...parts.keys()].filter(n => !FIRST.includes(n))]; for (const n of names) { const p = d.parts[n]; if (p) parts.get(n).load(p.d, io, p.v); }
       G.seed(d.rng); G.events.emit('loaded', { day: G.days?.day }); return true; },
     text: () => JSON.stringify(S.capture(), pack), parse: s => JSON.parse(s, open),
-    write() { if (!S.can) return false; try { const s = S.text(); localStorage.setItem(KEY, s); last = null; S.error = null; S.size = s.length; G.events.emit('saved', { size: s.length }); return true; } catch (e) { S.error = e; console.warn('save', e.message); return false; } },
+    write() { if (!S.can) return false; try { const s = S.text(); localStorage.setItem(KEY, s); last = null; next = G.time + EVERY; S.error = null; S.size = s.length; G.events.emit('saved', { size: s.length }); return true; } catch (e) { S.error = e; console.warn('save', e.message); return false; } },
     read() { if (last) return last; try { const s = localStorage.getItem(KEY); return last = s ? S.parse(s) : null; } catch (e) { S.error = e; return null; } },
     /** What the menu needs to offer a saved match, or null. */ info() { const d = S.read(); return d && d.format === FORMAT ? { pick: d.pick, mode: d.mode, days: d.days, day: d.day, hour: d.hour, alive: d.alive, at: d.at } : null; },
     resume() { const d = S.read(); if (!d) return false; try { return S.apply(d); } catch (e) { S.error = e; console.error('resume', e); G.match?.toMenu?.(); return false; } },
     clear() { last = null; try { localStorage.removeItem(KEY); } catch {} } };
+  // --- by itself
+  S.auto = true; const now = () => { if (S.auto && !G.headless) { job = null; S.write(); } }; let job = null;
+  /** The same as write, spread over many frames: the state is copied in one, then turned into text a part at a time, so the headset never misses a beat. */
+  const step = () => { const j = job, n = j.names.shift(); if (n) { j.out.push(JSON.stringify(n) + ':' + JSON.stringify(j.d.parts[n], pack)); return; } job = null; if (!S.can) return; try { const { parts: _, ...head } = j.d, s = JSON.stringify(head, pack).slice(0, -1) + ',"parts":{' + j.out.join(',') + '}}'; localStorage.setItem(KEY, s); last = null; S.error = null; S.size = s.length; E.emit('saved', { size: s.length }); } catch (e) { S.error = e; console.warn('save', e.message); } };
+  /** Begins such a save; update carries it on. */ S.begin = () => { if (!S.can) return false; try { const d = S.capture(); job = { d, names: Object.keys(d.parts), out: [] }; } catch (e) { S.error = e; console.warn('save', e.message); return false; } return true; };
+  S.init = () => { E.on('hit', ({ target, by }) => { if (target?.isPlayer || by?.isPlayer) hot = G.time; }); for (const e of ['nightfall', 'dawn']) E.on(e, () => { next = 0; }); E.on('leave', now); E.on('match-end', () => { job = null; S.clear(); }); E.on('death', ({ actor }) => { if (actor?.isPlayer) { job = null; S.clear(); } }); if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') now(); }); };
+  S.reset = () => { next = EVERY; hot = -99; job = null; };
+  S.update = () => { if (job) return step(); if (G.time < next || G.time - hot < CALM || !S.can) return; next = G.time + EVERY; if (S.auto && !G.headless) S.begin(); }; // never in the middle of a fight
   return S;
 }

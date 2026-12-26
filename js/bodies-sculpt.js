@@ -1,7 +1,7 @@
-// Builds one adult human as signed distance fields and turns them into skinned meshes. Pure maths, so it also runs in a worker.
+// Builds one adult human as signed distance fields and turns them into skinned meshes. Pure maths, so it also runs in a worker (bodies-worker.js).
 // (three.js is never loaded here.)
 // Rest pose: standing, facing -z, right side +x, arms 42 degrees out from the body.
-import { scalp, beard, thick, meshHair, styleOf } from './bodies-hair.js';
+import { scalp, beard, thick, styleOf } from './bodies-hair.js';
 import { faceOf } from './bodies-faces.js';
 const { min, max, abs, sqrt, sin, cos, exp, PI, floor, hypot } = Math;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -176,7 +176,7 @@ export function sculpt(spec) {
   const fing = i => { const g = FG[i], a = [.001, g[1] + .012, g[0]], b = [-.002, g[1], g[0]], L = g[2], c = [-.006, b[1] - L * .45, b[2] + L * .45 * g[4]], e = [-.017, c[1] - L * .30, c[2] + L * .30 * g[4]], h = [-.029, e[1] - L * .20, e[2] + L * .2 * g[4]]; return [a, b, c, e, h]; };
   const FP = [0, 1, 2, 3].map(fing); FP.push([[-.004, -.022, -.022], [-.010, -.038, -.036], [-.017, -.062, -.050], [-.021, -.084, -.057], [-.024, -.096, -.0590]]);
   const FR = [0, 1, 2, 3].map(i => { const r = FG[i][3] * hw; return [r * 1.05, r * 1.06, r * .98, r * .90, r * .74]; }); FR.push([.0165 * hw, .0145 * hw, .0112 * hw, .0110 * hw, .0085 * hw]);
-  const finger = (x, y, z, i) => { const p = FP[i], r = FR[i]; let d = 9; for (let k = 0; k < 4; k++) d = min(d, cap(x, y, z, ...p[k], ...p[k + 1], r[k], r[k + 1])); return d; };
+  const finger = (x, y, z, i) => { const p = FP[i], r = FR[i]; let d = 9; for (let k = 0; k < 4; k++) { const a = p[k], b = p[k + 1]; d = min(d, cap(x, y, z, a[0], a[1], a[2], b[0], b[1], b[2], r[k], r[k + 1])); } return d; };
   function palm(x, y, z) {
     let d = ell(x, y, z, 0, -.055, .002, .0145 * hw, .058, .0405 * hw); d = smin(d, cap(x, y, z, .002, -.030, 0, .001, -.086, -.028 * hw, .0125, .0105), .02); d = smin(d, cap(x, y, z, .002, -.030, .006, .001, -.080, .029 * hw, .0125, .0095), .02);
     d = smin(d, cap(x, y * 1, z * .82, 0, .02, 0, 0, -.022, 0, .0205 * hw, .0185 * hw), .02); d = smin(d, ell(x, y, z, -.010, -.040, -.022, .012, .026, .014), .012); return smin(d, ell(x, y, z, -.009, -.050, .022, .010, .026, .011), .01); }
@@ -301,4 +301,3 @@ function hands(o, S, L, k, lod) {
 }
 function pack(o) { const n = new Int8Array(o.n.length); for (let i = 0; i < n.length; i++) n[i] = Math.round(cl(o.n[i], -1, 1) * 127); return { p: new Float32Array(o.p), n, si: new Uint8Array(o.si), sw: new Uint8Array(o.sw), r: new Uint8Array(o.r), i: o.p.length / 3 > 65535 ? new Uint32Array(o.i) : new Uint16Array(o.i) }; }
 export { mkOut, vert, grad, pack, nets, occ, hr, smin, smax, ell, cap, ss, cl, lerp, hash };
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) self.onmessage = e => { const { key, spec, lods } = e.data, S = sculpt(spec); for (const lod of lods) { const me = lod === 'self', g = me ? meshSelf(S) : meshBody(S, lod), h = me ? null : meshHair(S, lod); self.postMessage({ key, lod, g, h, last: lod === lods[lods.length - 1] }, [...Object.values(g), ...(h ? Object.values(h) : [])].map(a => a.buffer)); } };

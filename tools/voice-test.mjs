@@ -1,4 +1,5 @@
 // node tools/voice-test.mjs [-v] : reads every line in tools/voice and compares it with what a person expected.
+// Since the word model, dev, held, fresh, tune2 and everyday are learned from, so their scores only show nothing broke: the fair figures come from tools/voice-blind.mjs.
 // dev.txt tuned the rules. held.txt scored 73% on the first try, before later vocabulary was added by the same author. fresh.txt scored 61% unseen and then became tuning data. fresh2.txt and everyday2.txt were scored once after the rules were final. everyday.txt scored 65% on its first run; its later score is flattered, because its author also wrote the rules.
 import fs from 'fs'; import { read, manner } from '../js/voice-sense.js'; const V = process.argv.includes('-v'), dir = new URL('./voice/', import.meta.url); let total = 0, ms = 0, worst = 0; const all = {};
 for (const f of ['dev', 'held', 'fresh', 'fresh2', 'tune2', 'everyday', 'everyday2']) {
