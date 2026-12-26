@@ -45,13 +45,13 @@ export function create(G) {
     /** One shot. pos makes it positional; without it the sound sits in the listener's head. */
     play(name, o = {}) {
       if (!ctx || ctx.state !== 'running') return null; if (SEXED[name]) name += o.sex === 'f' || o.actor?.sex === 'f' ? '_f' : '_m'; const id = resolve(name); if (!id) return null; const list = bufs[id]; if (!list) return null; const def = SOUNDS[id], p = vec(o.pos), now = ctx.currentTime;
-      let dist = 0; if (p) { dist = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (dist > def[3] * 1.15) return null; }
+      let dist = 0; if (p) { dist = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z); if (dist > def[3] * (1.15 + .5 * (A.listen || 0))) return null; }
       const last = recent.get(id); if (last && now - last.t < .045 && (!p || Math.hypot(p.x - last.x, p.z - last.z) < 1.5)) return null; // two systems reporting the same thing
       if (last) { last.t = now; last.x = p?.x || 0; last.z = p?.z || 0; } else recent.set(id, { t: now, x: p?.x || 0, z: p?.z || 0 });
       const value = def[4] * 10 - dist * .4; if (voices.length >= MAXV) { let w = null; for (const v of voices) if (!w || v.value < w.value) w = v; if (w.value > value) return null; end(w, .02); }
       let n = list.length, buf = null; for (let k = 0, s = Math.random() * n | 0; k < n && !buf; k++) buf = list[(s + k) % n]; if (!buf) return null;
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = (o.rate || 1) * (.95 + Math.random() * .1);
-      const v = { id, src, value, dist, node: null, g: ctx.createGain(), done: false }; v.g.gain.value = Math.min(1.6, (o.gain ?? 1) * def[2]) * (p && A.quiet ? 1 - A.quiet * .9 * Math.min(1, Math.max(0, (dist - 4) / 8)) : 1); let head = src;
+      const v = { id, src, value, dist, node: null, g: ctx.createGain(), done: false }; v.g.gain.value = Math.min(1.6, (o.gain ?? 1) * def[2]) * (p && A.quiet ? 1 - A.quiet * .9 * Math.min(1, Math.max(0, (dist - 4) / 8)) : 1) * (p ? 1 + (A.listen || 0) * Math.min(1.4, dist / 16) : 1); /* quiet: a hush falls. listen: you stood still, and far sounds come clear */ let head = src;
       if (p && dist > 12) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, 16000 / (1 + dist * .055)); head.connect(f); head = f; }
       head.connect(v.g); if (p) { v.node = panner(p, def[3], dist < 14 && voices.filter(x => x.hr).length < HRTF); v.hr = v.node.panningModel === 'HRTF'; v.g.connect(v.node).connect(bus.sfx); } else v.g.connect(o.dry ? bus.master : bus.sfx);
       src.onended = () => { if (!v.done) { v.done = true; const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); } v.g.disconnect(); v.node?.disconnect(); };

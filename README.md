@@ -1,6 +1,6 @@
 # Survivor Trials
 
-A survival game for Quest 3 that runs in the headset's browser. Twenty adults enter a flooded forest below a failing dam, alone and with nothing in their hands. The water rises three times. One person leaves. You are one of the twenty; the other nineteen think, talk, make deals and fight for themselves.
+A survival game for Quest 3 that runs in the headset's browser. Twenty adults enter an arena, alone and with nothing in their hands. It is a flooding forest below a failing dam, or a frozen valley where the cold comes down the slopes. Nobody is told which before the doors open. It closes in three times. One person leaves. You are one of the twenty; the other nineteen think, talk, make deals and fight for themselves.
 
 Play: https://brockwilson132.github.io/survivor-trials/
 
@@ -18,7 +18,7 @@ Play: https://brockwilson132.github.io/survivor-trials/
 1. Open the Browser app in the headset and go to the address above.
 2. Wait for the title page to finish loading, then choose **Enter VR** and allow it if the browser asks.
 3. If the title page shows a microphone button and you want to answer out loud, press it before you enter VR. It is optional. See **Microphone and speech**.
-4. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger.
+4. Point a controller at the wall of twenty faces, choose who you are, and pull the trigger. Or choose **Build your own**: name, looks, home town and where your points go.
 5. Choose **Practice first** to play the days before the match (about 15 minutes), or **Straight to release** to start at the doors. The clock button on the card sets the length: half an hour, or 3, 4 or 5 days. A day lasts about 40 minutes, so leave whenever you like and choose **Go on** next time.
 
 After the first complete visit the game is kept on the device and also opens without a connection. When you are online it checks for a new version each time it opens and downloads only the files that changed.
@@ -123,7 +123,7 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 4. Drink early, but river water can make you sick. Boil it in a bottle at a fire, or filter it.
 5. Carry cloth or a bandage. A bleeding wound is more urgent than anything else.
 6. Put warm clothes in your pack. They count as worn from there.
-7. Look at the wrist display for the time to the next rise, and climb before the siren, not after it.
+7. Look at the wrist display for the time to the next change, and move before the siren, not after it. In the flooded forest go up. In the frozen valley go down.
 8. Stand still with your hands low when someone comes near. Not everyone wants a fight.
 
 ## The days before
@@ -132,6 +132,7 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 
 1. **Arrival.** The twenty of you meet.
 2. **Practice.** Three sessions on the training floor, with a supper after some of them on your own floor above the city, with the three from your town and your coach. What you tell them, promise them and share with them is remembered in the forest.
+    Six quick tests on the floor raise your attributes a little: strength, endurance, agility, stealth, survival and charm. A failed test costs nothing.
     Rivals train too, and some come over to talk. What you show, others see.
 3. **The wait.** You sit outside while others are called in.
 4. **The trial.** You are alone in the hall with producers behind the glass. Nobody tells you what they want, and no marks appear. Do anything, or nothing, and leave when you like.
@@ -190,6 +191,12 @@ Settings and records are saved in the browser on your device. So is the match yo
 - No licence has been chosen yet for the game's own code and content.
 
 ## What is new
+- **Build your own contestant.** Choose looks, a home town and six attributes, then raise them in quick tests before the match.
+- **A second arena.** The Frozen Valley has snow, a lake you can walk on and cold that closes in from above. Each arena favours some attributes a little. None is needed to win.
+- **Uniforms.** Everyone trains in the same dark suit and goes out in the same clothes, made for that arena, with a number on them.
+- **The pack's store.** The strongest group piles up its supplies and guards them. Raid it, or watch who does.
+- **Footprints.** People leave tracks in mud and snow. Follow them, read how old they are, or sweep yours away. Rivals follow yours and search where they lost you.
+- **Cameras in the trees.** Look for the small lenses. You can cover one or break it, and somebody will notice.
 - **The facility.** A polished training floor with targets made of light, your own floor above the city, scores read live, a stage with an audience, and a last minute with your coach in the room under the arena.
 - **Talk freely.** Walk up and say anything to anyone, before the match and in it. Ask for food, offer a truce, lie, send an ally ahead.
 - **Better questions.** The interview and the suppers ask open questions that fit what happened, and do not repeat within a match.

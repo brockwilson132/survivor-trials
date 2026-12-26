@@ -24,7 +24,7 @@ export function createPractice(G, api) {
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3)); const rope = new THREE.Line(rg, new THREE.LineBasicMaterial({ color: 0xf0a636, toneMapped: false })); rope.frustumCulled = false; group.add(rope);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = V(), c3 = new THREE.Color(), a1 = V(), a2 = V(), a3 = V(), eye = V(), fwd = V(), up = V(0, 1, 0);
   const X = { group, get stations() { return st; }, get mode() { return mode; }, best: {}, counts: {}, boost: 1, get at_() { return X.at; }, lights: SPONSORS.map(() => 0), arrows: [], watching: null }, tests = X.tests = createTests(G);
-  const mat = () => anchor(G.world?.hall?.tests) || { pos: a1.copy(anchor(G.world?.hall?.spawn)?.pos || G.world?.hall?.center || G.match?.home?.().pos || V()).add(a2.set(6.4, 0, -1.6)), yaw: -.35 }; // the hall may say where it wants them
+  const mat = () => anchor(G.world?.hall?.tests) || { pos: a1.copy(anchor(G.world?.hall?.spawn)?.pos || G.world?.hall?.center || G.match?.home?.().pos || V()).add(a2.set(6.4, 0, 4)), yaw: 0 }; // the hall may say where it wants them
 
   const hall = new Panel(G, 2.6, .5, 1280, drawHall, { parent: group, mips: true, transparent: true }), booth = new Panel(G, 3.4, .9, 1536, drawBooth, { parent: group, interactive: false, mips: true }); card = new Panel(G, .56, .42, 512, drawCard, { interactive: false, depth: false, order: 25, parent: group });
   let targets = NEAR, bell = TOP;
