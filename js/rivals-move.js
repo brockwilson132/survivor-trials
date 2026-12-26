@@ -24,13 +24,14 @@ export function createMove(G, R, X) {
   V.speed = (r, gait) => { const f = r.fx, st = r.vitals.stamina ?? 1; let s = GAIT[gait] * (.9 + .22 * r.skill.stamina) * (f?.speed ?? 1); if (s > 2 && st < .22) s = 1.4 + s * .25; if (r.tangled > 0) s *= .12; if (r.age > 50) s *= .93; return s; };
   /** One frame of motion. near: collide and stand on real ground. */
   V.step = (r, dt, near) => {
-    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger') { r.vel.set(0, 0, 0); r.exertion = .4; V.stand(r, dt, near); return; }
+    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger' || r.flinch > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; V.stand(r, dt, near); return; }
     let tx, tz, ty = null, sp, rung = false, q;
     if (m.direct) { tx = m.sx; tz = m.sz; sp = m.sv * (r.fx?.speed ?? 1) * (r.tangled > 0 ? .15 : 1); if ((r.vitals.stamina ?? 1) < .15) sp *= .7; }
     else { if (!m.path || !m.hasDest) { r.vel.set(0, 0, 0); r.exertion = m.act ? .3 : .05; V.stand(r, dt, near); return; }
       q = m.path[m.pi]; const last = m.pi >= m.path.length - 1, dh = Math.hypot(q.x - p.x, q.z - p.z), dv = Math.abs(q.y - p.y);
       if (dh < (last ? Math.max(.4, m.near) : .55) && (dv < 1 || r.swimming)) { if (last) { if (!r.swimming && dv > .3) { const g = X.ground(p.x, q.y + .2, p.z); if (g !== null && Math.abs(g - q.y) < .7) p.y = m.gy = g; } m.arrived = true; m.hasDest = false; m.path = null; r.vel.set(0, 0, 0); m.gait = 'still'; return; } m.pi++; q = m.path[m.pi]; m.prog = 1e9; m.progT = R.now; }
       tx = q.x; tz = q.z; ty = q.y; rung = q.kind === 'climb'; sp = V.speed(r, m.gait); }
+    if (R.now - (r.flinchAt ?? -9) < 2.5) sp *= .5; // nobody runs at once from a blow
     d.set(tx - p.x, 0, tz - p.z); const h = d.length(), dy = ty === null ? 0 : ty - p.y, dep = X.depth(p.x, p.y, p.z);
     // up a trunk, down a ladder
     if (ty !== null && (rung && Math.abs(dy) > .35 || Math.abs(dy) > .9 && Math.abs(dy) > h * 1.15) && !(dep > 1.1 && dy < 0)) {
