@@ -28,7 +28,7 @@ export const ARM_ANGLE = .38;
 export function person(spec = {}) {
   const L = { ...spec, ...(spec.looks || {}) }, id = spec.id ?? L.seed ?? 'x'; let h = hash(id); const r = () => (h = Math.imul(h ^ h >>> 15, 2246822519) + 0x9E3779B9 | 0, h ^= h >>> 13, (h >>> 0) / 4294967296);
   for (let i = 0; i < 4; i++) r();
-  const f = /^(f|w)/i.test(L.sex ?? (r() < .5 ? 'm' : 'f')), age = cl(L.age ?? 22 + r() * 38, 22, 75), F = L.face || {}, C = L.clothes || {};
+  const f = /^(f|w)/i.test(L.sex ?? (r() < .5 ? 'm' : 'f')), age = cl(L.age ?? 22 + r() * 38, 18, 75), F = L.face || {}, C = L.clothes || {};
   const tones = [0xf0d0bd, 0xe0b79c, 0xc89a78, 0xb07e5b, 0x8a5a3c, 0x6f4a33, 0x4a2f21], hairs = [0x15100d, 0x2a1e19, 0x4a3426, 0x7a5a3a, 0xa8845a, 0x8a8076];
   const skin = L.skin ?? tones[floor(r() * 7)], lum = ((skin >> 16) * .3 + (skin >> 8 & 255) * .59 + (skin & 255) * .11) / 255, dark = ss(.7, .25, lum);
   const top = C.top ?? ['tee', 'henley', 'shirt', 'flannel', 'sweater', 'hoodie'][floor(r() * 6)], layer = C.layer === undefined ? [null, 'jacket', 'vest', 'shell'][floor(r() * 4)] : C.layer;
