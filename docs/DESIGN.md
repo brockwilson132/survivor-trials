@@ -24,7 +24,7 @@ It should feel as close to the Hunger Games as it can, with the game's own names
 
 "Straight to release" skips practice, showcase and board.
 
-`PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, cut bridges or real animals, always after a warning.
+`PLAN.alive` is the wanted number of living people by minute. When the match drifts from it, the producers (`show-producers.js`) push with fires, walls of fire, cut bridges or real animals, always after a warning, and draw the people on both sides toward each other. Their other tool is need: see Producers in CONTRACT.md. Pushes and offers are spaced out by `G.days.pick`, about twice as far apart in a long match and more at night.
 
 ### Showcase
 
