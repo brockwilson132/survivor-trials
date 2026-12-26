@@ -1,5 +1,5 @@
 {
- "version": "6e2f6196beb44a89",
+ "version": "ad815b4c5ba68e5b",
  "files": {
   "index.html": "a3a9f49291b34382acadaa25200d6fdfc020cfc304172b62edc60bdf5c007738",
   "js/arena.js": "e94fb98d5e31facf22886213f3a97d41ae659276f1fdd738324667fafefc7967",
@@ -68,8 +68,8 @@
   "js/minds-api.js": "5633834919380033e744ba048637d31c4e794f6e3f3de37ab3e4cede926d11e5",
   "js/minds-before.js": "b5eae4e38b5628c669d0a8f4fbf457bc61af8610febe34b2821e194464604788",
   "js/minds-note.js": "d3403fad7dc86d6dd28ec91ef2f2d70380996329464ff1f43cef3b13b9017232",
-  "js/minds-pair.js": "de7dee7246158db483073591582c918620eab6ac8283e98ea5ad7997abb5095c",
-  "js/minds-send.js": "1595858616d6babcd774f7260a81f3f4970ec2690f5efaa4e4e9389bcfba3a3c",
+  "js/minds-pair.js": "3ee0d281b4e01c296a262e076a809872ef327b7c700f6053ec8bf622332f324a",
+  "js/minds-send.js": "ebb1e911b7f68d1f8bde63bd09b4b5cf81a4b466a8f415e702a0294353726c4c",
   "js/minds.js": "0e05d7d6678de88120f54f5f7850e40c23474a6f2e67f6df740c37cf714a8057",
   "js/player-bag.js": "6b9362260684c497168f39cbaa40fc9d80b1c6184a60be11d6b30451ec599620",
   "js/player-body.js": "ec06f20621db89935686d21ac6afd32081761ba453037d95b353679ac89212f9",
