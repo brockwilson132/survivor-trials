@@ -113,9 +113,9 @@ export function createMinds(G, R, X, V, M) {
   // --- asking
   async function ask(r, model, { wait = PACE.wait, spoken = false } = {}) {
     const h = head(r), my = epoch, why = h.why, seq = h.seq = (h.seq || 0) + 1; h.busy?.abort(); const c = h.busy = new AbortController(); h.why = []; h.hot = 0; h.last = R.now; flying++; Q.stats.asked++; const by = Q.stats.by[model.by] ||= { asked: 0, ok: 0, tokens: 0, ms: 0 }; by.asked++; used++;
-    let d = null, o; try { o = await line.ask({ model, system: RULES, user: note(G, R, X, r, h, why), schema: SCHEMA, tokens: 320, wait, signal: c.signal }); d = o.ok ? parse(o.text, r, R) : null; } catch (e) { console.error('mind', e); o = { why: 'broken', tokens: [0, 0, 0], ms: 0 }; } finally { flying--; }
+    let d = null, o; try { o = await line.ask({ model, system: RULES, user: note(G, R, X, r, h, why), schema: SCHEMA, tokens: 320, wait, signal: c.signal, read: s => parse(s, r, R) }); d = o.value; } catch (e) { console.error('mind', e); o = { why: 'broken', tokens: [0, 0, 0], ms: 0 }; } finally { flying--; }
     if (my !== epoch) return null; const S = Q.stats; for (let i = 0; i < 3; i++) S.tokens[i] += o.tokens[i]; S.ms += o.ms; by.tokens += o.tokens[0] + o.tokens[1]; by.ms += o.ms; if (h.seq !== seq) return null; h.busy = null;
-    if (!d) { S[o.ok ? 'unusable' : o.why === 'slow' ? 'late' : 'failed']++; S.why[o.why || 'unusable'] = (S.why[o.why || 'unusable'] || 0) + 1; h.next = R.now + 12; if (why.length && !spoken) h.why = why; return null; }
+    if (!d) { S[o.why === 'unusable' ? 'unusable' : o.why === 'slow' ? 'late' : 'failed']++; S.why[o.why || 'unusable'] = (S.why[o.why || 'unusable'] || 0) + 1; h.next = R.now + 12; if (why.length && !spoken) h.why = why; return null; }
     by.ok++; if (!r.alive) return null; apply(r, d, { spoken }); h.next = R.now + gap(r); return d; }
   /** Seconds until somebody thinks again of their own accord. It stretches when the match is using its share too fast, so that it lasts to the end. */
   const gap = r => { const p = P(), d = p?.alive ? p.pos.distanceTo(r.pos) : 60, long = G.days?.long, plan = long ? PACE.long : PACE.short, over = used / plan - (G.days?.progress || 0); return (d < 45 ? PACE.near : d < 100 ? PACE.mid : PACE.far) * (long ? 2 : 1) * (1 + cl(over, 0, .5) * 6) * (.8 + rnd() * .4); };

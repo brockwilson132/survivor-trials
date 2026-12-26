@@ -80,14 +80,15 @@ const pool = m => m.pool || m.id;
 const use = { get day() { try { const d = JSON.parse(read(SPEND) || '{}'); const mon = today().slice(0, 7), m = d.mon === mon ? { mon, spent: d.spent || 0 } : { mon, spent: 0 }; return d.day === today() ? { ...d, ...m } : { day: today(), usd: 0, by: {}, more: d.more, ...m }; } catch { return { day: today(), usd: 0, by: {}, mon: today().slice(0, 7), spent: 0 }; } },
   put(f) { const d = use.day; f(d); write(SPEND, JSON.stringify(d)); }, get more() { return !!use.day.more; }, set more(v) { use.put(d => { d.more = !!v; }); } };
 const recent = new Map(), minute = m => { const L = (recent.get(pool(m)) || []).filter(x => now() - x.t < 61); recent.set(pool(m), L); return L; };
-const health = new Map(), state = m => { let h = health.get(m.id); if (!h) health.set(m.id, h = { bad: 0, until: 0, plain: 0 }); return h; };
+const health = new Map(), state = m => { let h = health.get(m.id); if (!h) health.set(m.id, h = { bad: 0, until: 0, plain: 0, junk: 0, sulk: 0 }); return h; };
 const rpd = m => m.pool === 'orfree' && use.more ? 1000 : m.rpd;
 export const meter = { match: { n: 0, usd: 0, by: {} }, get day() { return use.day; }, /** dollars this month, by our own count */ get month() { return use.day.spent; }, reset() { meter.match = { n: 0, usd: 0, by: {} }; },
   count(m, tokens, usd) { const p = pool(m), a = meter.match; a.n++; a.usd += usd; a.by[m.id] = (a.by[m.id] || 0) + 1; const x = { t: now(), n: tokens }; minute(m).push(x); use.put(d => { const u = d.by[p] ||= [0, 0]; u[0]++; u[1] += tokens; d.usd += usd; d.spent += usd; }); return x; },
   fix(m, x, was, tokens, usd) { x.n = tokens; meter.match.usd += usd - was[1]; use.put(d => { const u = d.by[pool(m)] ||= [0, 0]; u[1] += tokens - was[0]; d.usd += usd - was[1]; d.spent += usd - was[1]; }); } };
 
+const JUNK = 3; // answers in a row that make no sense before a model is left alone
 export const line = {
-  services: SERVICES, reset() { for (const h of health.values()) { h.bad = 0; if (!h.day) h.until = 0; } },
+  services: SERVICES, reset() { for (const h of health.values()) { h.bad = h.junk = h.sulk = 0; if (!h.day) h.until = 0; } },
   /** Models that could be asked with the keys there are. `talk`: a Claude key alone has always been enough for conversation. */
   models: talk => MODELS.filter(m => keys()[m.on] && !broken[m.on] && (m.on !== 'claude' || (aiKey.paid || talk) && (!m.few || aiKey.fine))),
   /** How many more requests this model can take today. */
@@ -98,13 +99,15 @@ export const line = {
   choose(own, talk, keep = 0) { const L = line.models(talk).filter(m => line.room(m, 1100, keep)); if (own && L.includes(own)) return own; return L.filter(m => !m.few).sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / rpd(b) - line.left(a) / rpd(a))[0] || null; },
   ready: talk => line.models(talk).some(m => line.left(m) > 0),
 
-  /** One request. Never throws. {ok, text, why, ms, usd, tokens: [in, out, cached]}. `why` is 'slow', 'dropped' or a sentence. */
-  async ask({ model: m, system, user, schema, tokens = 220, wait = 8000, signal }) {
-    const h = state(m), t0 = now(), out = { ok: false, text: '', why: '', ms: 0, usd: 0, tokens: [0, 0, 0] }, a = new AbortController(), drop = () => a.abort(); let late = false; const timer = setTimeout(() => { late = true; a.abort(); }, wait); signal?.addEventListener('abort', drop);
+  /** One request. Never throws. {ok, text, value, why, ms, usd, tokens: [in, out, cached]}. `why` is 'slow', 'dropped', 'unusable' or a sentence.
+   *  read: turns the text into what the caller can use, or null when it makes no sense. Always pass it: a model that keeps answering nonsense is left alone for a while, longer each time. */
+  async ask({ model: m, system, user, schema, tokens = 220, wait = 8000, signal, read }) {
+    const h = state(m), t0 = now(), out = { ok: false, text: '', value: null, why: '', ms: 0, usd: 0, tokens: [0, 0, 0] }, a = new AbortController(), drop = () => a.abort(); let late = false; const timer = setTimeout(() => { late = true; a.abort(); }, wait); signal?.addEventListener('abort', drop);
     // until the answer says what it used, count it as if it had used the most it can
     // (Claude: about 2.5 characters to a token, and the form of the answer is explained to it at our cost)
     const size = Math.ceil((system.length + user.length + (schema && m.price ? JSON.stringify(schema).length : 0)) / (m.price ? 2.5 : 4)), most = [size + tokens + m.think, m.price ? (size * m.price[0] + (tokens + m.think) * m.price[1]) / 1e6 : 0], entry = meter.count(m, ...most); let real = most;
     const rest = (why, s) => { out.why = why; if (s) h.until = now() + s; else if (++h.bad >= 3) { h.bad = 0; h.until = now() + 60; } };
+    const junk = why => { out.ok = false; out.why = why; if (++h.junk >= JUNK) { h.junk = 0; h.until = now() + Math.min(900, 60 * 2 ** h.sulk++); } return out; };
     try {
       const strict = schema && h.plain < 1 && !m.loose, body = m.on === 'claude' ? { model: m.id, max_tokens: tokens + m.think, ...(!m.think && { thinking: { type: 'disabled' } }), output_config: { effort: 'low', ...(schema && { format: { type: 'json_schema', schema } }) }, system: schema ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system, messages: [{ role: 'user', content: user }] }
         : { model: m.id, [m.on === 'groq' ? 'max_completion_tokens' : 'max_tokens']: tokens + m.think, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], ...(h.plain < 2 && (m.on === 'openrouter' ? { reasoning: { effort: m.effort, exclude: true } } : { reasoning_effort: m.effort })), ...(strict && { response_format: { type: 'json_schema', json_schema: { name: 'decision', strict: true, schema } } }) };
@@ -116,8 +119,8 @@ export const line = {
       out.tokens = cl ? [(u.input_tokens || 0) + hit + (u.cache_creation_input_tokens || 0), u.output_tokens || 0, hit] : [u.prompt_tokens || 0, Math.max(u.completion_tokens || 0, (u.total_tokens || 0) - (u.prompt_tokens || 0)), hit];
       if (out.tokens[0]) real = [out.tokens[0] + out.tokens[1], m.price ? ((out.tokens[0] - hit * (1 - (m.hit ?? 1)) + (u.cache_creation_input_tokens || 0) * .25) * m.price[0] + out.tokens[1] * m.price[1]) / 1e6 : 0];
       const end = cl ? b?.stop_reason : c?.finish_reason; out.text = cl ? (b?.content || []).filter(x => x.type === 'text').map(x => x.text).join(' ') : typeof c?.message?.content === 'string' ? c.message.content.replace(/<think>[\s\S]*?<\/think>/g, '') : '';
-      if (cl ? end !== 'end_turn' && end !== 'max_tokens' : end === 'content_filter' || c?.message?.refusal) { out.text = ''; out.why = end || 'refused'; return out; }
-      out.ok = !!out.text.trim(); if (!out.ok) out.why = 'empty'; return out;
+      if (cl ? end !== 'end_turn' && end !== 'max_tokens' : end === 'content_filter' || c?.message?.refusal) { out.text = ''; return junk(end || 'refused'); }
+      if (!out.text.trim()) return junk('empty'); if (read) { try { out.value = read(out.text); } catch (e) { console.error('reading an answer', e); } if (out.value == null) return junk('unusable'); } h.junk = h.sulk = 0; out.ok = true; return out;
     } catch { if (signal?.aborted) out.why = 'dropped'; else rest(late ? 'slow' : 'no connection'); return out; }
     finally { clearTimeout(timer); signal?.removeEventListener('abort', drop); meter.fix(m, entry, most, ...real); out.usd = real[1]; out.ms = Math.round((now() - t0) * 1000); }
   },
