@@ -43,9 +43,9 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 
 ## Good to know
 
-- **Who gets a mind:** the other 23 people, and your coach. You can talk freely with the coach at supper, when the scores are read, backstage and in the last room.
+- **Who gets a mind:** the other 23 people, your coach, and the host of the interview. You can talk freely with the coach at supper, when the scores are read, backstage and in the last room.
 - **What it costs:** nothing with the free keys. If Claude did everything, a match would be about 5 to 12 cents by estimate, the coach included. Beside the free companies it is about a cent.
-- **When the free use runs out,** people go back to playing the way the game plays them without AI. The game never waits. It spreads what is left over the whole match and keeps the last part for talking with you, and your wrist tells you once when it is low or gone.
+- **When the free use runs out,** people go back to playing the way the game plays them without AI. The host of the interview, who otherwise hears what you said and answers that, goes back to written questions chosen to fit your answers. The game never waits. It spreads what is left over the whole match and keeps the last part for talking with you, and your wrist tells you once when it is low or gone.
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
 - **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ppng.io and piping.onrender.com, two free public servers made for sending things between devices. They run the open program Piping Server, which stores nothing, and they never get the code.

@@ -61,7 +61,7 @@ export function createBrain(G) {
     get ready() { return line.ready(true) && G.settings?.ai !== false && used < LIMITS.match && now() >= until && globalThis.navigator?.onLine !== false && day() < LIMITS.day; } };
   const stop = why => { if (!told && !G.rivals?.minds?.told) { told = true; G.ui?.toast?.(why + '. People still talk, in written lines', { icon: 'person', seconds: 7 }); } };
   B.reply = async q => {
-    if (!B.ready) return null; const model = line.choose(G.rivals?.minds?.model?.(q.r), true); if (!model) return null;
+    if (!B.ready) return null; const model = line.speaker(G.rivals?.minds?.model?.(q.r)); if (!model) return null;
     busy?.abort(); const a = busy = new AbortController(); count(); B.last = { ok: false, why: '', ms: 0 };
     const o = await line.ask({ model, system: RULES, user: brief(q, G), tokens: LIMITS.tokens, wait: LIMITS.wait, signal: a.signal, read: s => speech(s) || null }); if (busy !== a) return null; busy = null; B.last.ms = o.ms;
     if (!o.ok) { B.last.why = o.why; if (aiKey.why) stop(aiKey.why); else if (/^Too many/.test(o.why) || /^(slow|no connection)$|not answering/.test(o.why) && ++bad >= LIMITS.trouble) { if (!line.choose(null, true)) until = now() + LIMITS.rest; bad = 0; } return null; }

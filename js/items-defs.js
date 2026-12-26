@@ -4,11 +4,14 @@
 const D = {}, T = (type, id, name, mass, length, value, o = {}) => { D[id] = { id, name, type, mass, length, value, dmg: { cut: 0, blunt: 0, pierce: 0, ...(o.dmg || {}) }, reach: length * .5, dens: 1.4, hold: 'grip', ...o, dmg: { cut: 0, blunt: 0, pierce: 0, ...(o.dmg || {}) } }; };
 const d = (cut, blunt, pierce) => ({ cut, blunt, pierce });
 // Weapons
-T('bow', 'recurve', 'Recurve bow', 1.05, 1.56, .82, { dmg: d(0, .12, 0), dens: .8, hold: 'aim', reach: .2, ammo: 'arrow', grip: { axis: [0, 1, 0], edge: [0, 0, -1] } });
-T('bow', 'compound', 'Compound bow', 1.85, .86, .95, { dmg: d(0, .16, 0), dens: 1.6, hold: 'aim', reach: .2, ammo: 'arrow', grip: { axis: [0, 1, 0], edge: [0, 0, -1] } });
-T('bow', 'slingshot', 'Slingshot', .22, .22, .42, { dmg: d(0, .06, 0), hold: 'grip', reach: .13, ammo: 'stone' });
-T('bow', 'blowgun', 'Blowgun', .30, 1.12, .48, { dmg: d(0, .10, 0), dens: .7, hold: 'aim', reach: .92, ammo: 'dart' });
+const BOW = 'Close your other hand on the string, pull back, let go';
+T('bow', 'recurve', 'Recurve bow', 1.05, 1.56, .82, { dmg: d(0, .12, 0), dens: .8, hold: 'aim', reach: .2, ammo: 'arrow', tip: BOW, grip: { axis: [0, 1, 0], edge: [0, 0, -1] } });
+T('bow', 'compound', 'Compound bow', 1.85, .86, .95, { dmg: d(0, .16, 0), dens: 1.6, hold: 'aim', reach: .2, ammo: 'arrow', tip: BOW, grip: { axis: [0, 1, 0], edge: [0, 0, -1] } });
+T('bow', 'slingshot', 'Slingshot', .22, .22, .42, { dmg: d(0, .06, 0), hold: 'grip', reach: .13, ammo: 'stone', tip: 'Close your other hand behind the fork, pull back, let go' });
+T('bow', 'crossbow', 'Crossbow', 2.3, .70, .90, { dmg: d(0, .30, 0), dens: 1.3, hold: 'aim', reach: .36, ammo: 'bolt', tip: 'Pull the string back with your other hand, then trigger' });
+T('bow', 'blowgun', 'Blowgun', .30, 1.12, .48, { dmg: d(0, .10, 0), dens: .7, hold: 'aim', reach: .92, ammo: 'dart', tip: 'Hold it to your mouth, then trigger' });
 T('throw', 'throwknife', 'Throwing knife', .24, .27, .62, { dmg: d(.34, .05, .58), dens: 7, reach: .17 });
+T('throw', 'throwaxe', 'Throwing axe', .52, .34, .66, { dmg: d(.70, .34, .10), dens: 1.8, reach: .27 });
 T('melee', 'combatknife', 'Combat knife', .29, .30, .72, { dmg: d(.52, .08, .74), dens: 5, reach: .185 });
 T('melee', 'machete', 'Machete', .58, .62, .74, { dmg: d(.78, .24, .34), dens: 5, reach: .50 });
 T('melee', 'sword', 'Sword', 1.12, .94, .92, { dmg: d(.88, .26, .80), dens: 6, reach: .79, two: .13 });
@@ -18,6 +21,7 @@ T('melee', 'hatchet', 'Hatchet', .82, .38, .70, { dmg: d(.76, .50, .10), dens: 1
 T('melee', 'fellingaxe', 'Felling axe', 2.35, .84, .80, { dmg: d(1, .74, .12), dens: 1.4, reach: .62, two: .20 });
 T('melee', 'sickle', 'Sickle', .42, .46, .52, { dmg: d(.62, .08, .40), dens: 3, reach: .33 });
 T('melee', 'mace', 'Mace', 1.62, .62, .78, { dmg: d(.04, .96, .12), dens: 5, reach: .50 });
+T('melee', 'club', 'Spiked club', 1.25, .72, .56, { dmg: d(.06, .72, .22), dens: .9, reach: .56 });
 T('throw', 'net', 'Weighted net', 1.55, .46, .58, { dmg: d(0, .10, 0), dens: 1.6, reach: .2 });
 T('melee', 'stake', 'Sharpened stake', .55, .82, .20, { dmg: d(.02, .22, .56), dens: .7, reach: .58 });
 T('melee', 'rock', 'Rock', .85, .12, .06, { dmg: d(.03, .52, 0), dens: 2.6, reach: .05 });
@@ -27,6 +31,7 @@ T('melee', 'shard', 'Steel shard', .11, .17, .22, { dmg: d(.36, 0, .34), dens: 7
 T('light', 'torch', 'Torch', .62, .62, .32, { dmg: d(0, .24, 0), dens: .7, reach: .46 });
 // Ammunition
 T('material', 'arrow', 'Arrow', .028, .774, .48, { dmg: d(.10, 0, .74), dens: .9, reach: .5, stack: 1 });
+T('material', 'bolt', 'Crossbow bolt', .034, .40, .46, { dmg: d(.08, 0, .80), dens: 1.1, reach: .25, stack: 1 });
 T('material', 'dart', 'Dart', .004, .12, .25, { dmg: d(0, 0, .12), dens: .8, reach: .08, stack: 1 });
 T('material', 'stone', 'Sling stone', .035, .026, .05, { dmg: d(0, .40, 0), dens: 2.6, reach: .01, stack: 1 });
 // Medicine
@@ -37,7 +42,7 @@ T('tool', 'bottle', 'Water bottle', .16, .24, .66, { dens: .5 }); T('tool', 'fil
 T('food', 'ration', 'Ration bar', .12, .15, .60, { dens: .9, food: .30, packed: true }); T('food', 'can', 'Tinned stew', .44, .11, .62, { food: .42, water: .06, packed: true }); T('food', 'jerky', 'Jerky', .09, .14, .50, { dens: .9, food: .20, packed: true }); T('food', 'nuts', 'Bag of nuts', .10, .13, .48, { dens: .8, food: .18, packed: true }); T('food', 'apple', 'Apple', .17, .08, .34, { dens: .8, food: .10, water: .06, packed: true });
 T('food', 'rawmeat', 'Raw meat', .5, .18, .30, { food: .12, raw: true }); T('food', 'cookedmeat', 'Cooked meat', .38, .17, .56, { food: .42 }); T('food', 'rawfish', 'Fish', .42, .27, .32, { dens: .98, food: .12, raw: true }); T('food', 'cookedfish', 'Cooked fish', .34, .26, .54, { food: .34 });
 // Wild food. It stands where it grows until somebody pulls it up or the water takes it. A toxin of 1 kills.
-T('food', 'berries', 'Bilberries', .06, .30, .16, { dens: .8, food: .08, water: .04, wild: true }); T('food', 'nightberries', 'Nightberries', .06, .30, .02, { dens: .8, food: .02, wild: true, toxin: .9 }); T('food', 'mushroom', 'Mushrooms', .09, .12, .14, { dens: .7, food: .09, wild: true }); T('food', 'cattail', 'Cattail root', .30, .95, .20, { dens: .7, food: .15, water: .03, wild: true });
+T('food', 'berries', 'Bilberries', .06, .30, .16, { dens: .8, food: .08, water: .04, wild: true }); T('food', 'nightberries', 'Nightberries', .06, .30, .02, { dens: .8, food: .02, wild: true, toxin: .9 }); T('food', 'mushroom', 'Mushrooms', .09, .12, .14, { dens: .7, food: .09, wild: true }); T('food', 'palecap', 'Palecaps', .09, .12, .02, { dens: .7, food: .02, wild: true, toxin: .8 }); T('food', 'cattail', 'Cattail root', .30, .95, .20, { dens: .7, food: .15, water: .03, wild: true });
 T('food', 'hare', 'Hare', 1.4, .46, .34, { dens: .9, food: .12, raw: true }); T('tool', 'fishline', 'Fishing line', .05, .13, .40, { dens: 1.2 });
 // Tools and materials
 T('tool', 'rope', 'Rope', 1.1, .30, .64, { dens: .9 }); T('material', 'wire', 'Snare wire', .10, .10, .52, { dens: 5 }); T('material', 'cloth', 'Cloth', .16, .24, .34, { dens: .7 }); T('material', 'tape', 'Duct tape', .24, .11, .50, { dens: .9 }); T('tool', 'lighter', 'Lighter', .02, .08, .74, { dens: .9 }); T('material', 'tinder', 'Tinder', .04, .11, .32, { dens: .3 });
@@ -48,4 +53,7 @@ T('material', 'resin', 'Pine resin', .06, .06, .16, { dens: 1.05 }); T('material
 T('wear', 'jacket', 'Warm jacket', .85, .36, .66, { dens: .5, warmth: .30 }); T('wear', 'blanket', 'Wool blanket', 1.1, .42, .54, { dens: .7, warmth: .24 }); T('wear', 'thermals', 'Thermal layer', .30, .28, .56, { dens: .6, warmth: .18 }); T('wear', 'padding', 'Forearm padding', .30, .28, .44, { dens: .6 }); T('wear', 'pack', 'Pack', .95, .50, .66, { dens: .5 });
 // Fixed things, here for their looks
 T('fixed', 'crate', 'Locked crate', 24, .74, .8, { fixed: true, dens: .8 }); T('fixed', 'drum', 'Sponsor drum', 11, .62, .9, { fixed: true, dens: .6 });
+// One short line on how a thing is used, for the label over your hand and for the pack.
+const TIPS = { stick: 'Burn it, or make something of it', tinder: 'Trigger near the ground: start a fire', log: 'Burns for a long time', bough: 'Roof for a shelter, smokes on a fire', vine: 'Twist two together into cord', resin: 'Makes a torch burn longer', herb: 'Crush with a rock for wounds', bitterroot: 'Crush with a rock for poison', rock: 'Hit, throw or crush with it', cordage: 'Ties things together', rope: 'Tie it to a tree and climb', cloth: 'Wrap a wound with it', tape: 'Wrap a wound with it', wire: 'For a snare', snare: 'Set it on the ground with the trigger', lighter: 'Pull the trigger to light it', bottle: 'Dip in water, tip at your mouth', filter: 'Hold to a full bottle to clean it', bandage: 'Wrap it round the wound', tourniquet: 'Tie above a bleeding wound', splint: 'Tie to a broken limb', antiseptic: 'Hold to a wound to clean it', suture: 'Hold to a wound to close it', poultice: 'Hold to a wound', antibiotic: 'Hold at your mouth', painkiller: 'Hold at your mouth', antivenom: 'Hold to the bite', torch: 'Light it at a fire', tarp: 'Roof for a shelter', charcoal: 'With cloth, a water filter', fishline: 'Hold still over water', feather: 'For arrows and darts', hide: 'Wrap round an arm or leg', lockpick: 'Turn it in a crate lock', paddle: 'Moves a raft', flashlight: 'Trigger turns it on' };
+for (const k in TIPS) if (D[k]) D[k].tip = TIPS[k];
 export const DEFS = D;

@@ -13,7 +13,7 @@ export function createHands(G, P) {
   const S = { H, near: { left: null, right: null } }; let near = 0; const slip = { left: 0, right: 0 };
   S.init = () => { for (const s of SIDES) { const h = H[s].vis = makeHand(s === 'left'); rig.add(h.root); } S.look(A.looks); };
   /** worn: {top, layer} when a stylist has put you in something of your own. */
-  S.look = (l, worn) => { const c = worn ? sleeveOf(G, { cut: uniformOf(G).cut, colors: worn }) : sleeveOf(G); for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, c.color, weaveOf(c.cut)); };
+  S.look = (l, worn) => { const c = worn?.cut ? sleeveOf(G, worn) : worn ? sleeveOf(G, { cut: uniformOf(G).cut, colors: worn }) : sleeveOf(G); for (const s of SIDES) H[s].vis?.colours(l?.skin ?? 0xc6906e, c.color, weaveOf(c.cut)); };
   S.wrist = s => H[s].vis ? H[s].vis.wrist : G.input.hands[s].pos; S.palm = s => H[s].vis ? H[s].vis.palm : G.input.hands[s].pos;
   S.load = () => { let m = 0; for (const s of SIDES) if (H[s].item) m += H[s].shape.mass; return m + (P.gear?.mass?.() || 0); };
   S.reset = () => { S.look(A.looks); for (const s of SIDES) { const h = H[s]; if (h.item) { G.items?.remove?.(h.item); h.item.mesh?.removeFromParent(); } Object.assign(h, { item: null, shape: null, support: null, over: null, stuck: null, grab: null, latch: false, fresh: true, flip: false }); if (h.vis) { h.vis.U.uBlood.value = h.vis.U.uMud.value = h.vis.U.uWet.value = 0; } } };
