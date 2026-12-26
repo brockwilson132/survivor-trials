@@ -19,7 +19,7 @@ const CITY = /* glsl */`varying vec2 u; varying vec3 w; uniform float t;
   }`;
 export function createRooms(G) {
   const M = {}, solids = {}, time = { value: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = V(1, 1, 1); let room = null, built = false, making = null, btn = null, ring = null, glass = null, crowd = null, beams = null, press = 0, shut = 0;
-  const R = { get room() { return room; }, get air() { return AIR[room || 'hall']; }, STAGE, live: false, pressed: false, level: 0, closed: false, lift: 0 };
+  const R = { get room() { return room; }, get air() { return AIR[room || 'hall']; }, STAGE, live: false, pressed: false, level: 0, closed: false };
   const flat = (w, h, frag, uni = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: { t: time, ...uni }, toneMapped: false, vertexShader: FLAT, fragmentShader: frag }));
   // One room a frame, so nothing stops while they are made. Whoever walks in early sees the room as soon as it stands.
   const build = () => making ||= (async () => { for (const k in ROOMS) if (!M[k]) { one(k); await new Promise(r => setTimeout(r)); } built = true; })();
@@ -31,7 +31,7 @@ export function createRooms(G) {
   function floor(m) { const w = FLOOR.window, c = flat(w.w, w.h, CITY); c.position.copy(w.pos); m.add(c); }
   function launch(m) { glass = new THREE.Mesh(new THREE.CylinderGeometry(LAUNCH.r + .06, LAUNCH.r + .06, 2.5, 40, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying float k; varying vec2 u; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); k = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying float k; varying vec2 u; void main(){ float e = smoothstep(.985, 1., u.y) + smoothstep(.015, 0., u.y), a = .05 + .55 * k * k * k + e * .7; gl_FragColor = vec4(mix(vec3(.55, .78, .88), vec3(.7, 1., 1.1), e), a); }' })); glass.position.copy(LAUNCH.tube).y = 3.9; glass.renderOrder = 6; m.add(glass); }
   const see = name => { for (const k in M) M[k].visible = k === name; if (G.world?.hallGroup) G.world.hallGroup.visible = name ? false : G.rig.position.x > 500; const a = AIR[name || 'hall'].room, c = name ? X[name] : 1000; LOOK.room.value.set(a.slice(0, 4)); LOOK.roomB.value.set([c, a[4], a[5], a[6]]); };
-  R.build = build; R.enter = name => { room = name; if (!M[name]) one(name); if (name === 'launch') { R.closed = false; R.lift = shut = 0; } see(name); if (G.world?.hallGroup) G.world.hallGroup.visible = false; if (!built) return build(); };
+  R.build = build; R.enter = name => { room = name; if (!M[name]) one(name); if (name === 'launch') { R.closed = false; shut = 0; } see(name); if (G.world?.hallGroup) G.world.hallGroup.visible = false; if (!built) return build(); };
   R.leave = () => { room = null; see(null); };
   R.cheer = () => { if (crowd) crowd.material.uniforms.up.value = 1; };
   /** Floors and walls for these rooms; everything else goes to the world. */

@@ -89,7 +89,7 @@ export function create(G) {
   M.update = dt => {
     if (G.show?.pre?.active) { if (t > 0) t -= dt; return; }
     if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
-    if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; } if (phase === 'board') { t -= dt; if (t <= 0) toDoors(); return; }
+    if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; } if (phase === 'board') { t -= dt; if (t <= 0 && !G.show?.pre?.last?.(toDoors)) toDoors(); return; }
     if (G.state === 'dead' || G.state === 'won') { if (endT > 0 && (endT -= dt) <= 0) G.ui?.menu?.show('results'); return; } if (G.state !== 'play') return;
     const c0 = M.clock; M.clock += dt; const a = me();
     if (M.locked) { const n = Math.ceil(-M.clock); if (n < Math.ceil(-c0) && n <= 10 && n > 0) { G.audio?.play('tick', { gain: 2, rate: n <= 3 ? 1.5 : 1 }); G.input.hands.left.pulse(.2, 20); G.input.hands.right.pulse(.2, 20); } if (held && a?.pos && Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z) > .9) { const k = .85 / Math.hypot(a.pos.x - held.pos.x, a.pos.z - held.pos.z); G.rig.position.x += (held.pos.x + (a.pos.x - held.pos.x) * k) - a.pos.x; G.rig.position.z += (held.pos.z + (a.pos.z - held.pos.z) * k) - a.pos.z; } if (M.clock >= 0) open(); return; }
