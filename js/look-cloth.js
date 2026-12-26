@@ -113,14 +113,13 @@ vA=aR; vec2 oc=floor(aT/2.); vT=aT-oc*2.-1.; vP=position; oc=oc/127.-1.; vec3 sd
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vA; varying vec2 vT; varying vec3 vP,vStr; uniform vec3 uHairC,uHatC; 
 #ifdef PHOTO
-uniform sampler2D uSheetT,uLashT;
+uniform sampler2D uLashT;
 #endif
  uniform float uCurl,uGrey,uSoak; uniform vec4 uCond; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.,gThin=0.,gFuzz=0.,gLift=0.,gTone=.5; vec2 gS=vec2(0.); ${SURF_PARS}`)
       .replace('#include <color_fragment>', `{ float k=floor(vA.w*255./8.+.5)/4.,dist=length(vViewPosition),px=max(length(dFdx(vViewPosition)),length(dFdy(vViewPosition))); vec3 col; float al=1.;
 #ifdef PHOTO
-        if(k>4.25){ vec2 w=(vT+.95)/1.9; gRough=.55; // lashes, and hair that comes as a painted sheet
-          if(k<4.75){ al=min(1.,texture2D(uLashT,w,-.5).g*1.25); if(al<.12) discard; col=vec3(.010,.007,.006)+uHairC*.03; }
-          else { vec2 t=texture2D(uSheetT,w).rg; al=smoothstep(.12,.72,t.g); if(al<.12) discard; float s=t.r,pale=smoothstep(.22,.55,dot(uHairC,vec3(.3,.6,.1))); col=uHairC*mix(.22+1.45*s,.55+.70*s,pale); gAO=mix(.25,1.,vA.z); gLift=1.; gTone=s; gS=vec2((s-.5)*1.1,0.); } }
+        if(k>4.25){ vec2 w=(vT+.95)/1.9; gRough=.55; // lashes
+          al=min(1.,texture2D(uLashT,w,-.5).g*1.25); if(al<.12) discard; col=vec3(.010,.007,.006)+uHairC*.03; }
         else
 #endif
         if(k<1.5||k>2.8){ bool card=k>.6&&k<1.5; vec2 w=vT; vec4 n=surf(w*vec2(1.,.6),0,px); w.x+=(n.r-.5)*(.004+uCurl*.012); vec4 a=surf(w*vec2(1.,.45),17,px); float s=mix(.5,a.w,smoothstep(7.,2.,dist)*.8+.2);

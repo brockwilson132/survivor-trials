@@ -175,7 +175,7 @@ export function create(G) {
     /** Lets go of a shape nobody wears any more. */ drop(spec) { for (const kit of [trainingOf(), arenaKit(G)]) { const e = cache.get(keyOf(spec, kit)); if (!e || e.pend || e.busy || e.selfT) continue; let used = false; for (const o of live) if (o.e === e) used = true; if (used) continue; for (const l of e.lod) { l?.body?.dispose(); l?.hair?.dispose(); } e.self?.dispose?.(); cache.delete(e.key); for (const k of ports.keys()) if (k.startsWith(e.key)) ports.delete(k); } },
     /** False while somebody could not yet change into the arena's uniform. */
     get prepared() { if (!pool.length && !todo.length && !jobs) return true; if (ahead.length) return false; for (const s of people) { const e = cache.get(keyOf(s, arenaKit(G))); if (!e || e.pend && !e.lod[1]) return false; } return true; },
-    async init() { try { people = (await import('./rivals-roster.js')).ROSTER; warm(people); } catch {} },
+    async init() { if (G.renderer) sendPictures(G.renderer); try { people = (await import('./rivals-roster.js')).ROSTER; warm(people); } catch {} },
     // spec: an id plus looks (see rivals-roster.js), or an actor carrying the same. Anything missing is made up from the id.
     create(spec = {}) { const e = entry(spec); for (const o of live) if (o.key === e.key && o.epoch !== epoch) { o.epoch = epoch; return o; } const o = new Body(spec, e); o.epoch = epoch; live.add(o); return o; },
     /** The player's own torso, legs and boots. Whoever asks for it poses it; the mesh shows once its shape has been made. */

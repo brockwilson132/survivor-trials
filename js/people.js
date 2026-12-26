@@ -2,18 +2,17 @@
 //   use(buffer)            takes art/people.bin; ready() says whether it is there
 //   faceShape(P)           which face shapes a person has, from the same numbers that shape the older sculpted face
 //   photoHead(S)           measures for the shader: where eyes and mouth are, which skin picture
-//   headMesh(o, S, lod)    adds head, eyes, teeth and neck to a body being built; hairMesh(S, lod) gives lashes and hair
+//   headMesh(o, S, lod)    adds head, eyes, teeth and neck to a body being built; handMesh the hands; sheetMesh gives lashes
 let D = null, B = null; const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, { max, min, abs, hypot, round } = Math;
 export function use(buf) { const n = new DataView(buf).getUint32(0, true); D = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); B = 4 + n; D.buf = buf; return D; }
 export const ready = () => !!D;
 const arr = (T, [at, n]) => new T(D.buf, B + at, n);
-export const HAIR = { bob: 'hair-bob02', fringe: 'hair-short03' };
 
 /** Face shapes, -1..1 each. K comes from bodies-faces.js, so a face keeps its character. */
 export function faceShape(P) {
   const K = P.K, thin = max(0, -K.cf), full = max(0, K.cf), F = {
-    width: K.w * .30, fat: (P.fat - .40) * .8 - .15 + K.cf * .30, square: K.js * .30 + K.j * .10, round: full * .30 - thin * .2, young: P.age < 22 ? .85 : P.age < 30 ? .2 : 0, jaw: K.j * .45, chinW: K.c * .5, chinH: K.l * .45, chinP: K.cp * .5, cleft: P.marks.includes('cleft') ? .8 : 0,
-    cheek: K.cb * .55, cheekV: K.cf * .35, noseW: K.nw * .5, noseL: K.nl * .4, noseP: K.np * .45, noseH: K.nh * .5, noseT: K.nt * .5, noseB: K.nw * .3, mouthW: K.mw * .5, lips: K.lf * .5, lipH: K.lf * .35, eyeS: K.es * .30, eyeH: K.es * .35, eyeT: K.et * .7, fold: K.hd * .5, bags: K.ag * .3, browY: K.by * .45, browA: K.ba * .5, browF: K.br * .4, fore: K.br * .2, ears: (K.w * 7.3 % 1) * .4, earS: (K.c * 5.1 % 1) * .3, neck: (P.muscle - .4) * .5 };
+    width: K.w * .30, fat: (P.fat - .40) * .8 - .15 + K.cf * .30, square: K.js * .30 + K.j * .10, round: full * .30 - thin * .2, young: P.age < 24 ? 1 : P.age < 30 ? .3 : 0, jaw: K.j * .45, chinW: K.c * .5, chinH: K.l * .45, chinP: K.cp * .5, cleft: P.marks.includes('cleft') ? .8 : 0,
+    cheek: K.cb * .55, cheekV: K.cf * .35, noseW: K.nw * .5, noseL: K.nl * .4, noseP: K.np * .45, noseH: K.nh * .5, noseT: K.nt * .5, noseB: K.nw * .3, mouthW: K.mw * .5, lips: K.lf * .5, lipH: K.lf * .35, eyeS: K.es * .30 + (P.age < 24 ? .12 : 0), eyeH: K.es * .35, eyeT: K.et * .7, fold: K.hd * .5, bags: K.ag * .3, browY: K.by * .35 - .15, browA: K.ba * .3, browF: K.br * .4, fore: K.br * .2, ears: (K.w * 7.3 % 1) * .4, earS: (K.c * 5.1 % 1) * .3, neck: (P.muscle - .4) * .5 };
   for (const k in F) if (!(F[k] === F[k])) F[k] = 0; return F;
 }
 // Whose face leans which way; everybody else goes by skin.
@@ -21,16 +20,18 @@ const KIN = { murata: { asian: 1 }, truong: { asian: .85, caucasian: .15 }, tesf
 /** How much of each of the six faces is in somebody. */
 function mixOf(P) { const s = P.f ? 'female' : 'male', r = KIN[P.id] || (P.dark > .72 ? { african: 1 } : P.dark > .42 ? { african: .55, caucasian: .45 } : { caucasian: 1 }), o = []; for (const k in r) o.push([D.bases.indexOf(k + '-' + s), r[k]]); const t = o.reduce((a, b) => a + b[1], 0); return o.map(([i, w]) => [i, w / t]); }
 export function photoHead(S) {
-  if (!D) return null; if (S.photo) return S.photo; const { P } = S, mix = mixOf(P), k = Math.pow(P.H / (P.f ? 1.605 : 1.748), .6), m = D.parts.head.marks, avg = f => mix.reduce((a, [i, w]) => a + f(m[i]) * w, 0), top = mix.reduce((a, b) => b[1] > a[1] ? b : a)[0], [race, sex] = D.bases[top].split('-');
+  if (!D) return null; if (S.photo) return S.photo; const { P } = S, { K } = P, mix = mixOf(P), k = Math.pow(P.H / (P.f ? 1.605 : 1.748), .6), m = D.parts.head.marks, avg = f => mix.reduce((a, [i, w]) => a + f(m[i]) * w, 0), top = mix.reduce((a, b) => b[1] > a[1] ? b : a)[0], [race, sex] = D.bases[top].split('-');
   const skin = P.photo && D.skins['young_' + P.photo] ? P.photo : race + '_' + sex + (race === 'caucasian' && P.K.w > 0 ? '2' : ''), E = [0, S.O[1], S.O[2] - S.F.ez * S.hs];
   const F = faceShape(P), mw = abs(avg(q => q.corner[0])) * k * (1 + F.mouthW * .08), my = avg(q => q.corner[1]) * k, ex = abs(avg(q => q.eye[0])) * k;
-  return S.photo = { mix, k, E, F, skin, mean: D.skins['young_' + skin], my: my / S.hs, mw: mw / S.hs, ex: ex / S.hs, ball: avg(q => q.ball) * k };
+  // A calm face at rest, a little different for everybody: heavier or lighter lids, lower brows, corners of the mouth
+  const lid = cl(.09 + K.hd * .05 - K.es * .04 + (K.c * 3.7 % 1) * .03 - (mix.some(([i]) => /^asian/.test(D.bases[i])) ? .06 : 0), 0, .17), rest = { blink: lid, browDn: cl(.30 - K.by * .14 - K.ba * .08 + K.br * .08, .10, .5), smile: cl(.05 + (K.mw * 2.3 % 1) * .06 + K.cf * .03, 0, .13) };
+  return S.photo = { rest, mix, k, E, F, skin, mean: D.skins['young_' + skin], my: my / S.hs, mw: mw / S.hs, ex: ex / S.hs, ball: avg(q => q.ball) * k };
 }
 const move = (part, name) => part.shapes['>' + name];
 /** Every place of a part for one person, in rest space. */
 function places(part, S) {
   const H = photoHead(S), n = part.places * 3, p = new Float32Array(n); for (const [i, w] of H.mix) { const b = arr(Int16Array, part.base[i]), q = w * part.step; for (let j = 0; j < n; j++) p[j] += b[j] * q; }
-  for (const k in H.F) { const v = H.F[k], s = part.shapes[(v < 0 ? '-' : '+') + k]; if (!s || !v) continue; const ix = arr(Uint16Array, s.idx), d = arr(Int8Array, s.d), q = abs(v) * s.step; for (let j = 0; j < ix.length; j++) for (let c = 0; c < 3; c++) p[ix[j] * 3 + c] += d[j * 3 + c] * q; }
+  for (const k of [...Object.keys(H.F), ...Object.keys(H.rest)]) { const v = H.F[k] ?? H.rest[k], s = part.shapes[k in H.F ? (v < 0 ? '-' : '+') + k : '>' + k]; if (!s || !v) continue; const ix = arr(Uint16Array, s.idx), d = arr(Int8Array, s.d), q = abs(v) * s.step; for (let j = 0; j < ix.length; j++) for (let c = 0; c < 3; c++) p[ix[j] * 3 + c] += d[j * 3 + c] * q; }
   for (let j = 0; j < n; j += 3) for (let c = 0; c < 3; c++) p[j + c] = p[j + c] * H.k + H.E[c]; return p;
 }
 function normals(part, p) { const at = arr(Uint16Array, part.at), ix = arr(Uint16Array, part.lods[0]), n = new Float32Array(p.length); for (let t = 0; t < ix.length; t += 3) { const a = at[ix[t]] * 3, b = at[ix[t + 1]] * 3, c = at[ix[t + 2]] * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], u = p[c] - p[a], v = p[c + 1] - p[a + 1], w = p[c + 2] - p[a + 2], N = [y * w - z * v, z * u - x * w, x * v - y * u]; for (const i of [a, b, c]) for (let q = 0; q < 3; q++) n[i + q] += N[q]; }
@@ -39,24 +40,33 @@ function normals(part, p) { const at = arr(Uint16Array, part.at), ix = arr(Uint1
 export const REACH = { blink: .014, jaw: .040, smile: .014, browUp: .012, browDn: .012 };
 const deltas = (part, name, k) => { const s = move(part, name), o = new Int8Array(part.places * 3); if (!s) return o; const ix = arr(Uint16Array, s.idx), d = arr(Int8Array, s.d), q = s.step * k / REACH[name] * 127; for (let j = 0; j < ix.length; j++) for (let c = 0; c < 3; c++) o[ix[j] * 3 + c] = round(cl(d[j * 3 + c] * q, -127, 127)); return o; };
 /** moves -> three attributes of four small numbers: blink.xyz + brows up, jaw.xyz + brows down, smile.xyz + brows in */
-function moves(part, k) { const b = deltas(part, 'blink', k), j = deltas(part, 'jaw', k), s = deltas(part, 'smile', k), u = deltas(part, 'browUp', k), d = deltas(part, 'browDn', k), n = part.places, o = [new Int8Array(n * 4), new Int8Array(n * 4), new Int8Array(n * 4)]; for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { o[0][i * 4 + c] = b[i * 3 + c]; o[1][i * 4 + c] = j[i * 3 + c]; o[2][i * 4 + c] = s[i * 3 + c]; } o[0][i * 4 + 3] = u[i * 3 + 1]; o[1][i * 4 + 3] = d[i * 3 + 1]; o[2][i * 4 + 3] = d[i * 3]; } return o; }
+function moves(part, k, lid = 0, lips = 1) { const b = deltas(part, 'blink', k * (1 - lid)), j = deltas(part, 'jaw', k * lips), s = deltas(part, 'smile', k * lips), u = deltas(part, 'browUp', k), d = deltas(part, 'browDn', k), n = part.places, o = [new Int8Array(n * 4), new Int8Array(n * 4), new Int8Array(n * 4)]; for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { o[0][i * 4 + c] = b[i * 3 + c]; o[1][i * 4 + c] = j[i * 3 + c]; o[2][i * 4 + c] = s[i * 3 + c]; } o[0][i * 4 + 3] = u[i * 3 + 1]; o[1][i * 4 + 3] = d[i * 3 + 1]; o[2][i * 4 + 3] = d[i * 3]; } return o; }
 
 /** Adds the head to a body in the making. extra(q) gives [hairline, beard] at a point in head units. */
 export function headMesh(o, S, lod, B, vert, extra) {
-  const part = D.parts.head, H = photoHead(S), p = places(part, S), n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), kind = arr(Uint8Array, part.kind), mv = moves(part, H.k), { O, hs } = S; let top = 0; for (const i of ix) top = max(top, i + 1);
+  const part = D.parts.head, H = photoHead(S), p = places(part, S), n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), kind = arr(Uint8Array, part.kind), mv = moves(part, H.k, H.rest.blink, lod > 1 ? 0 : 1) /* far away the lips stay shut: nothing is behind them */, { O, hs } = S; let top = 0; for (const i of ix) top = max(top, i + 1);
   const base = o.p.length / 3; o.uv ||= []; o.m ||= [[], [], []]; while (o.uv.length < base * 2) o.uv.push(0, 0); for (const a of o.m) while (a.length < base * 4) a.push(0);
   for (let i = 0; i < top; i++) { const v = at[i], q = [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], h = [q[0] / hs, (q[1] - O[1]) / hs, (q[2] - O[2]) / hs], kd = kind[v];
     // Below the collar the neck narrows, so that it never shows through the clothes.
     const c = -.128 - .030 * ss(.02, -.05, h[2]) - .012 * ss(.02, .06, abs(h[0])), tuck = ss(c, c - .030, h[1]); if (tuck > 0 && !kd) { const r = hypot(h[0], h[2] - .030) || 1, want = min(r, lerp(r, min(r, .050), tuck)); q[0] *= want / r; q[2] = O[2] + (.030 + (h[2] - .030) * want / r) * hs; }
     const k = kd ? 1 : ss(-.155, -.075, h[1] + max(0, h[2]) * .35), m = kd === 0 ? extra(h) : [0, 0], w = [[B.head, k], [B.neck, (1 - k) * ss(-.215, -.15, h[1])], [B.chest, (1 - k) * (1 - ss(-.215, -.15, h[1]))]];
-    vert(o, ...q, n[v * 3], n[v * 3 + 1], n[v * 3 + 2], w, .5 + m[0] * 12, m[1], sh[v] / 255, kd === 1 ? 5.5 : kd === 2 ? 6 : 5); o.uv.push(uv[i * 2], uv[i * 2 + 1]); for (let a = 0; a < 3; a++) for (let c = 0; c < 4; c++) o.m[a].push(mv[a][v * 4 + c]); }
+    vert(o, ...q, n[v * 3], n[v * 3 + 1], n[v * 3 + 2], w, .5 + m[0] * 12, m[1], lod > 1 ? .45 + .55 * sh[v] / 255 : sh[v] / 255, kd === 1 ? 5.5 : kd === 2 ? 6 : 5); o.uv.push(uv[i * 2], uv[i * 2 + 1]); for (let a = 0; a < 3; a++) for (let c = 0; c < 4; c++) o.m[a].push(mv[a][v * 4 + c]); }
   for (const i of ix) o.i.push(base + i);
 }
 const lerp = (a, b, t) => a + (b - a) * t;
-/** A fringe stops above the brows, so that both eyes show. */
-function combed(name, p, S) { if (name === 'lash') return p; const { O, hs } = S; for (let i = 0; i < p.length; i += 3) { const y = (p[i + 1] - O[1]) / hs, f = -(p[i + 2] - O[2]) / hs, x = abs(p[i]) / hs, k = ss(.035, .062, f) * ss(.075, .050, x), at = .036; if (k > 0 && y < at) p[i + 1] += (at - y) * .80 * k * hs; } return p; }
-/** Lashes, and a hair style that comes as a painted sheet, for the hair mesh. put(q, n, u, v, shade, kind, moves) adds a vertex and returns its number. */
-export function sheetMesh(S, name, lod, kind, put, tri) { const part = D.parts[name]; if (!part || !part.lods[lod]) return false; const H = photoHead(S), p = combed(name, places(part, S), S), n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), b = deltas(part, 'blink', H.k), id = new Map();
+/** One hand, k 1 right or -1 left. */
+export function handMesh(o, S, k, lod, B, vert) {
+  const part = D.parts.hand, H = photoHead(S), P = part.places, p = new Float32Array(P * 3); for (const [i, w] of H.mix) { const b = arr(Int16Array, part.base[i]), q = w * part.step; for (let j = 0; j < p.length; j++) p[j] += b[j] * q; }
+  const n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), wt = arr(Uint8Array, part.w), s = k > 0 ? 'R' : 'L', g = S.hg, c = Math.cos(.38), e = Math.sin(.38); let top = 0; for (const i of ix) top = max(top, i + 1); const f = part.flip ? -1 : 1;
+  const base = o.p.length / 3; while (o.uv.length < base * 2) o.uv.push(0, 0); for (const a of o.m) while (a.length < base * 4) a.push(0);
+  for (let i = 0; i < top; i++) { const v = at[i], x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2], q = S.handToRest(x * g, y * g, z * g), nx = n[v * 3] * f, ny = n[v * 3 + 1] * f, nZ = n[v * 3 + 2] * f, kn = wt[v * 3] / 255, tp = wt[v * 3 + 1] / 255, th = wt[v * 3 + 2] / 255, a = ss(0, .018, y + .004), r = max(0, 1 - kn - tp - th);
+    vert(o, q[0] * k, q[1], q[2], (nx * c - ny * e) * k, nx * e + ny * c, nZ, [[B['hand' + s], r * (1 - a)], [B['farm' + s], r * a], [B['fing' + s], kn], [B['tip' + s], tp], [B['thumb' + s], th]], 0, .5, sh[v] / 255, 6.5); o.uv.push(uv[i * 2], uv[i * 2 + 1]); for (const m of o.m) m.push(0, 0, 0, 0); }
+  const turn = (k < 0) !== (f < 0); for (let i = 0; i < ix.length; i += 3) o.i.push(base + ix[i], base + ix[i + (turn ? 2 : 1)], base + ix[i + (turn ? 1 : 2)]);
+}
+/** A spot of the skin picture on top of the head, for hair that is part of the body far away. */
+export const crown = () => { const h = D.parts.head; if (!h.crown) { const b = arr(Int16Array, h.base[0]), at = arr(Uint16Array, h.at), uv = arr(Uint16Array, h.uv); let m = 0; for (let i = 0; i < at.length; i++) if (b[at[i] * 3 + 1] > b[at[m] * 3 + 1]) m = i; h.crown = [uv[m * 2], uv[m * 2 + 1]]; } return h.crown; };
+/** Lashes, for the hair mesh. put(q, n, u, v, shade, kind, moves) adds a vertex and returns its number. */
+export function sheetMesh(S, name, lod, kind, put, tri) { const part = D.parts[name]; if (!part || !part.lods[lod]) return false; const H = photoHead(S), p = places(part, S), n = normals(part, p), at = arr(Uint16Array, part.at), uv = arr(Uint16Array, part.uv), ix = arr(Uint16Array, part.lods[lod]), sh = arr(Uint8Array, part.shade), b = deltas(part, 'blink', H.k * (1 - H.rest.blink)), id = new Map();
   for (const i of ix) { if (!id.has(i)) { const v = at[i]; id.set(i, put([p[v * 3], p[v * 3 + 1], p[v * 3 + 2]], [n[v * 3], n[v * 3 + 1], n[v * 3 + 2]], uv[i * 2] / 65535, uv[i * 2 + 1] / 65535, sh[v] / 255, kind, [b[v * 3], b[v * 3 + 1], b[v * 3 + 2]])); } tri(id.get(i)); } return true; }
 
 /** Distance to the real head in head units, on a grid of 6 mm, so that combed hair, beards and hats grow from this face and no other. */

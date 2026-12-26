@@ -1,9 +1,9 @@
 // Builds one adult human as signed distance fields and turns them into skinned meshes. Pure maths, so it also runs in a worker (bodies-worker.js).
 // (three.js is never loaded here.)
 // Rest pose: standing, facing -z, right side +x, arms 42 degrees out from the body.
-import { scalp, beard, thick, styleOf } from './bodies-hair.js';
+import { scalp, beard, thick, styleOf, farHair } from './bodies-hair.js';
 import { faceOf } from './bodies-faces.js';
-import { ready as photo, headMesh, photoHead } from './people.js';
+import { ready as photo, headMesh, handMesh, photoHead, crown } from './people.js';
 const { min, max, abs, sqrt, sin, cos, exp, PI, floor, hypot } = Math;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -256,7 +256,7 @@ export function meshBody(S, lod) {
   nets(S.body, [-half, .055 * H, -.27], [half, .885 * H, .25], L.body, (x, y, z) => {
     const [w, aw, lw] = W(x, y, z); curA = aw; grad(S.body, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, lod ? .012 : .006); const n = [...nrm]; return vert(o, x, y, z, ...n, w, aw, lw, occ(S.body, x, y, z, n, .035), 0); }, o);
   // Head: the real one when its file has arrived, else the sculpted one
-  if (photo()) { headMesh(o, S, lod, B, vert, q => [scalp(S, ...q), beard(S, ...q)]); collars(o, S, lod); for (const k of [1, -1]) hands(o, S, L, k, lod); boots(o, S, L.boot); return pack(o); }
+  if (photo()) { headMesh(o, S, lod, B, vert, q => [scalp(S, ...q), beard(S, ...q)]); if (lod > 1) { const [u, v] = crown(); farHair(S, (q, n) => { const l = hypot(...n) || 1, i = vert(o, q[0] * hs, q[1] * hs + O[1], q[2] * hs + O[2], n[0] / l, n[1] / l, n[2] / l, [[B.head, 1]], 1, 0, .85, 5); o.uv.push(u, v); for (const m of o.m) m.push(0, 0, 0, 0); return i; }, (a, b, c, both) => { o.i.push(a, b, c); if (both) o.i.push(a, c, b); }); } collars(o, S, lod); for (const k of [1, -1]) handMesh(o, S, k, lod, B, vert); boots(o, S, L.boot); return pack(o); }
   const R = L.rows, C = L.cols, hv = [], hd = S.head, base = o.p.length / 3;
   for (let i = 0; i <= R; i++) for (let j = 0; j < (i ? C : 1); j++) {
     const u = j / C * 2 - 1, a = PI * (.42 * u + .58 * u * u * u), t = warp(i / R), q = headRay(S, t, a); const sm = scalp(S, q[0], q[1], q[2]), bm = beard(S, q[0], q[1], q[2]); if (i === R) { q[0] *= .84; q[2] = (q[2] - .034) * .84 + .034; }
@@ -270,9 +270,9 @@ export function meshBody(S, lod) {
 // Collars and hoods give the neckline a real edge. Profiles are [out from the neck, up] in metres.
 const COL = { fold: [[-.002, -.010], [-.008, .020], [-.004, .034], [.004, .035], [.014, .020], [.024, -.006], [.018, -.012]], stand: [[-.002, -.012], [-.007, .022], [-.003, .044], [.003, .045], [.009, .022], [.012, -.014]], rib: [[-.006, -.004], [-.004, .007], [.002, .009], [.007, .004], [.008, -.007]], hood: [[-.004, -.01], [-.010, .030], [.002, .052], [.030, .050], [.052, .020], [.050, -.030], [.020, -.050]] };
 function collars(o, S, lod) {
-  if (lod > 1) return; const { P, H, O } = S, top = { shirt: 'fold', flannel: 'fold', hoodie: 'hood' }[P.top] || 'rib', lay = P.layer && ({ shell: 'stand', vest: 'stand', cardigan: 0, coat: 'fold', jacket: 'fold' })[P.layer];
+  if (lod > 1 && !photo()) return; const { P, H, O } = S, top = { shirt: 'fold', flannel: 'fold', hoodie: 'hood' }[P.top] || 'rib', lay = P.layer && ({ shell: 'stand', vest: 'stand', cardigan: 0, coat: 'fold', jacket: 'fold' })[P.layer];
   const list = [[top, 0, top === 'fold' ? .30 : top === 'hood' ? .05 : 0, P.layer ? .72 : 1, 0]]; if (lay) list.push([lay, 1, P.layer === 'coat' ? .95 : .62, lay === 'fold' ? 1.2 : 1, .016]);
-  for (const [kind, id, gap, sc, ext] of list) { const pr = COL[kind], n = lod ? 14 : 28, m = pr.length, ids = [], cz = O[2] + .036, pos = [];
+  for (const [kind, id, gap, sc, ext] of list) { const pr = COL[kind], n = lod > 1 ? 10 : lod ? 14 : 28, m = pr.length, ids = [], cz = O[2] + .036, pos = [];
     for (let j = 0; j <= n; j++) { const a = lerp(gap, 2 * PI - gap, j / n), c = cos(a), s = sin(a), v = ss(1, .3, c), y = H * ((kind === 'rib' ? .836 : .832) - .0085 * c * (kind === 'rib' ? 1.5 : 1)); const r0 = S.nr * S.hs, r = r0 + (kind === 'rib' ? .010 : .008) + ext * .7 + .010 * Math.abs(s) + (c > 0 ? .008 * c : 0); let yy0 = y; { let hi = y + .06, lo = y - .09; for (let q = 0; q < 12; q++) { const mid = (lo + hi) / 2; S.body(s * r, mid, cz - c * r) < 0 ? lo = mid : hi = mid; } yy0 = lerp(lo, y, .25) + .002; }
       const big = kind === 'hood' ? lerp(.22, 1, ss(.75, -.15, c)) : kind === 'fold' ? lerp(1.15, 1, v) : 1, en = gap ? ss(0, .06, j / n) * ss(1, .94, j / n) * .25 + .75 : 1; for (const [q, u] of pr) { const rr = r + q * sc * big, yy = yy0 + u * sc * big * en; pos.push([s * rr, yy, cz - c * rr]); } }
     for (let j = 0; j <= n; j++) for (let i = 0; i < m; i++) { const q = (a, b) => pos[cl(a, 0, n) * m + cl(b, 0, m - 1)], a = q(j - 1, i), b = q(j + 1, i), c = q(j, i - 1), d = q(j, i + 1), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]]; let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = hypot(...N) || 1; N = N.map(e => e / l);
