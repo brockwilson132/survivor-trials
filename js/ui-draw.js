@@ -1,12 +1,15 @@
 // Drawing kit for every screen, sign and wrist gauge: colours, icons, portraits, and flat panels in the world that redraw only when told to.
 import * as THREE from 'three';
 import { trainingOf, sleeveOf } from './uniform.js';
+import { byN } from './districts.js';
 export const C = { ink: '#0c1412', panel: '#13201d', raise: '#1f302b', line: '#3a5049', bone: '#f2ead8', dim: '#a9b3a4', amber: '#f0a636', water: '#5cc0d6', blood: '#e2503a', moss: '#93bd5c', violet: '#b79ad6', warm: '#ff8c4a' };
-export const AREA_COL = { fight: '#e0694f', hunt: '#cdb04e', water: '#5cb4d0', height: '#8cc070', city: '#b79ad6', make: '#e0a04a' };
+/** The color a district has on every screen. */
+export const districtCol = n => byN(n)?.color || '#a9b3a4', districtIcon = n => byN(n)?.icon || 'person';
 export const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
 export const FONT = 'Roboto, "Segoe UI", system-ui, sans-serif', NARROW = '"Roboto Condensed", "Arial Narrow", Roboto, "Segoe UI", system-ui, sans-serif';
 // Icons in a 24 x 24 box. Leading '-' means stroked, otherwise filled.
 const I = {
+  stone: '-M3 20h18M5 20v-6h7v6M12 20v-6h7v6M8.500 14V8h7v6', crate: '-M4 4h16v16H4zM4 4l16 16M20 4L4 20', tree: 'M12 2l6 8h-3l4 6h-5.500v6h-3v-6H5l4-6H6z', wheat: '-M12 22V5M12 9c-3 0-4-2-4-4 3 0 4 2 4 4zM12 9c3 0 4-2 4-4-3 0-4 2-4 4zM12 15.500c-3 0-4-2-4-4 3 0 4 2 4 4zM12 15.500c3 0 4-2 4-4-3 0-4 2-4 4z', horns: '-M4 4c0 4 2 6 5 6h6c3 0 5-2 5-6M8 10v4c0 4 2 7 4 7s4-3 4-7v-4', fruit: '-M12 8c-2-2-7-1.500-7 4 0 5 3.500 9.500 7 8.500 3.500 1 7-3.500 7-8.500 0-5.500-5-6-7-4zM12 8c0-2.500 1-4.500 3-5',
   fist: 'M5 10V7a1.6 1.6 0 0 1 3.3 0V6a1.6 1.6 0 0 1 3.4 0v-.4a1.6 1.6 0 0 1 3.4 0V7a1.6 1.6 0 0 1 3.2 0v6.2c0 3-1.8 4.4-2.3 5.3V21H8v-2.6C6.4 17 4.4 15 4.4 12.400c0-1.500 1.300-2.200 2.600-1.800l5 .7c1.300.3 1.200 2.200-.2 2.200l-2.600-.1z', track: 'M8 3c2.200 0 3.200 2.400 3 5.200-.2 2.400-1 4-3 4s-3.200-1.800-3.200-4.400C4.800 5 6 3 8 3zM5.300 14l5 .3c.2 2.300-.6 3.700-2.300 3.700s-2.800-1.500-2.700-4zM16 7c2 0 3.200 2 3.200 4.600s-1.100 4.200-3 4.200-2.900-1.600-3.100-4C12.900 9 13.900 7 16 7zM13.600 17.500l5-.4c.1 2.400-.8 4-2.600 4s-2.500-1.300-2.400-3.600z',
   wave: '-M2 9c2.500 0 2.500-3 5-3s2.500 3 5 3 2.500-3 5-3 2.500 3 5 3M2 14.500c2.500 0 2.500-3 5-3s2.500 3 5 3 2.500-3 5-3 2.500 3 5 3M2 20c2.500 0 2.500-3 5-3s2.500 3 5 3 2.500-3 5-3 2.500 3 5 3', climb: '-M4 21L11 6l4 7M9 10.500l3 2 1.500-1M11 21l5-8 5 8M17 3v5M14.800 5.200L17 3l2.200 2.200', key: '-M12.500 11.500L21 3M17.500 6.500l2.500 2.500M15 9l2 2M9 11a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z',
   drop: 'M12 2.500c3.500 4.500 6.500 8 6.500 11.700a6.500 6.500 0 0 1-13 0C5.500 10.500 8.500 7 12 2.500z', food: 'M14.500 2.500c3.800 0 6.500 2.800 6.500 6.300 0 3.600-3.200 6-6.700 6-1.200 0-2-.2-2.800-.6l-4 4c.3 1.300-.3 2.600-1.600 2.800-.9.100-1.600-.4-1.800-1.100-.7-.2-1.200-.9-1.100-1.800.200-1.300 1.500-1.900 2.800-1.600l4-4c-.4-.8-.6-1.600-.6-2.700 0-3.900 2-7.300 5.300-7.300z', fire: 'M12 1.500c.5 3.200 5 4.800 5 9.300a5 5 0 0 1-10 0c0-2.200 1-3.400 1.800-4.700.5 1 .8 1.600 1.500 2.100C10 5.700 10.500 3.400 12 1.500zM3 16.200L12 18.600 21 16.200 21.600 18.300 16.500 19.700 21.600 21.100 21 23.200 12 20.800 3 23.200 2.400 21.100 7.500 19.700 2.400 18.300z', warm: 'M12.300 2c.6 3.600 5.900 5.600 5.900 11.300A6.300 6.300 0 0 1 12 20.500a6.300 6.300 0 0 1-6.200-6.700c0-2.600 1.300-4 2.200-5.600.6 1.300 1 2 1.900 2.600C9.700 7.500 10.300 4.300 12.300 2zM12 12c-1.300 1.500-2.300 2.700-2.300 4.200A2.400 2.400 0 0 0 12 18.700a2.400 2.400 0 0 0 2.400-2.500c0-1.500-1.200-2.700-2.400-4.200z', bolt: 'M13.500 2L5 13.500h5.500L9.500 22 19 9.500h-6z',
@@ -32,8 +35,8 @@ export const oddsText = o => o >= 100 ? String(Math.round(o)) : o >= 10 ? o.toFi
 // --- Portraits. The body system paints the real ones; these stand in until it does.
 const faces = new Map();
 /** Whatever picture we have now: the painted stand-in until the real one is ready. */
-const faceOf = a => a.trade !== 'own' ? a.trade || a.id : 'own' + JSON.stringify([a.looks, a.age]); // your own contestant can change between two looks at the screen
-export function portrait(G, a) { const id = faceOf(a), got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a, sleeveOf(G, trainingOf()).color); if (a.trade === 'own') { const old = [...faces.keys()].filter(k => k.startsWith('own')); if (old.length > 2) faces.delete(old[0]); } faces.set(id, { cv, real: false, tries: 0 }); return cv; }
+const faceOf = a => (a.spec?.id || a.id) !== 'own' ? a.rosterId || a.id : 'own' + JSON.stringify([a.looks, a.age]); // your own contestant can change between two looks at the screen
+export function portrait(G, a) { const id = faceOf(a), got = faces.get(id); if (got) return got.cv; const cv = paint(a.looks || {}, a, sleeveOf(G, trainingOf()).color); if ((a.spec?.id || a.id) === 'own') { const old = [...faces.keys()].filter(k => k.startsWith('own')); if (old.length > 2) faces.delete(old[0]); } faces.set(id, { cv, real: false, tries: 0 }); return cv; }
 /** Makes the real portraits one after another, a small step per call. `due` allows a new one to start. Returns true if a picture changed. */
 let job = null;
 export function pumpPortrait(G, list, due = true) {

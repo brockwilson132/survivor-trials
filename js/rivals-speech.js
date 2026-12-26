@@ -36,7 +36,7 @@ const LINES = {
   pactShare: { any: ['Here. Yours, like we said.', 'One for you. I keep my side.', 'Take it before I think about it.'] },
   pactGreed: { any: ['We agreed what happens to that. You nodded.', 'You have got more than your half in there.', 'I am bleeding and you are carrying bandages. Say something.'] },
   pactLiar: { any: ['The whole country heard you promise.', 'That is not what you told me.', 'So your word is good until it costs you.'] },
-  betray: { any: ['It was always going to be one of us.', 'I\'m sorry. Don\'t turn round.'], hard: ['This is as far as we go.', 'Thank you for the help. I mean that.'], warm: ['Forgive me, forgive me, forgive me.', 'I waited as long as I could.'], sly: ['You really should have asked what I did for a living.', 'Lesson\'s free.'], quiet: ['Sorry.', 'Now, then.'], scared: ['You were going to do it first! You were!', 'I can\'t wait any more! I can\'t!'] },
+  betray: { any: ['It was always going to be one of us.', 'I\'m sorry. Don\'t turn round.'], hard: ['This is as far as we go.', 'Thank you for the help. I mean that.'], warm: ['Forgive me, forgive me, forgive me.', 'I waited as long as I could.'], sly: ['You really should have asked where I learned this.', 'Lesson\'s free.'], quiet: ['Sorry.', 'Now, then.'], scared: ['You were going to do it first! You were!', 'I can\'t wait any more! I can\'t!'] },
   watch: { any: ['Sleep. I\'ve got this one.', 'Two hours. Then you.'], warm: ['Shut your eyes. Nobody\'s getting past me.'], sly: ['Sweet dreams.'], quiet: ['My watch.'], scared: ['What if I fall asleep? What if they come?'] },
   wake: { any: ['Up. Get up. Somebody\'s close.', 'Your turn.'], scared: ['Wake up! Wake up, I heard something!'] },
   thirst: { any: ['I\'d kill for a cup of water. Funny thing to say.', 'My tongue feels like wood.'], scared: ['I\'m so thirsty I can\'t think.'], quiet: ['Water first.'] },
@@ -59,7 +59,7 @@ const LINES = {
 // Lines only one person would say.
 const OWN = {
   wielgosz: { attack: ['Down you go.'], held: ['Wrong person to hold on to!'], alone: ['Nine people\'s money. Nine people.'], yield: ['I tapped. That means stop. That has always meant stop.'] },
-  achterberg: { attack: ['Your guard is low.', 'Again.'], hurt: ['Touch. Well done.'], spot: ['That\'s my distance. Don\'t cross it.'], alone: ['No judge. No judge. Only the point.'] },
+  achterberg: { attack: ['Your guard is low.', 'Again.'], hurt: ['Touch. Well done.'], spot: ['That\'s my distance. Don\'t cross it.'], alone: ['No officer. No officer. Only the point.'] },
   mabuza: { warn: ['You\'re in my line. Move out of it.'], fire: ['Not here. I\'m not there. I\'m here.'], allyask: ['I\'ll take first watch. I don\'t sleep anyway.'], killed: ['Name, face, place. I keep them all.'] },
   monteiro: { attack: ['It\'s quick if you let me.'], hurt: ['I\'ve held a knife since I was six and it\'s you who cuts me.'], tradeask: ['I\'ll show you where to cut. You give me the bread.'], killed: ['I always thanked the animal. Thank you.'] },
   brandvold: { spot: ['Stay broadside. Just like that.'], alone: ['Breathe out. Hold. She\'s watching. Breathe out.'], hurt: ['Not the arm. Not the arm.'] },

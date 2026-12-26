@@ -30,7 +30,7 @@ G.reset(+(params.get('seed') || 7));
 // Draw everything once behind the title, map and hall, with and without shadows, so nothing compiles or uploads in the middle of a match.
 const warm = () => {
   const sun = G.weather?.sun, cast = sun?.castShadow, was = [], extra = []; try {
-    const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name, trade: r.trade, area: r.area }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const own = G.bodies?.shades?.(); if (own) { scene.add(own); extra.push(own); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
+    const r = G.rivals?.list?.[0], b = r && G.bodies?.create?.({ ...r.looks, id: r.id, name: r.name }); if (b && !b.root.parent) { scene.add(b.root); extra.push(b.root); } const own = G.bodies?.shades?.(); if (own) { scene.add(own); extra.push(own); } const it = G.items?.mesh?.('machete'); if (it) { scene.add(it); extra.push(it); }
     scene.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); for (const on of sun ? [true, false] : [false]) { if (sun) { sun.castShadow = on; renderer.shadowMap.needsUpdate = on; } renderer.render(scene, camera); }
   } catch (e) { console.warn('warm', e.message); } finally { for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const o of extra) o.removeFromParent(); if (sun) sun.castShadow = cast; renderer.shadowMap.needsUpdate = true; } };
 if (!params.has('still')) { warm(); G.look?.warm?.(); }
