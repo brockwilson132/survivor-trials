@@ -8,6 +8,7 @@ import { createShots } from './combat-shot.js';
 import { createBows } from './combat-bow.js';
 import { createArmor } from './combat-armor.js';
 import { createGrapple } from './combat-grapple.js';
+import { workFrom, haft, heft, jolts } from './combat-ways.js';
 const V = () => new THREE.Vector3(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, UP = new THREE.Vector3(0, 1, 0);
 const TOUGH = { head: 1.25, neck: 1.5, chest: .85, belly: .85, armL: 1, armR: 1, handL: 1.25, handR: 1.25, legL: .9, legR: .9, footL: 1.1, footR: 1.1 };
 const SHOCK = { cut: .75, pierce: .85, blunt: 1, bite: .8, burn: 1, cold: .1, drown: .35 };
@@ -70,9 +71,10 @@ export function create(G) {
   /** Whoever is struck by the player shows it at once: they recoil from the blow, and lose the stroke they were making. */
   function feel(a, o, sev) {
     if (!o.by?.isPlayer || a.isPlayer || a.isCreature || !(sev > .02)) return; const d = o.dir?.isVector3 ? o.dir : UP, hall = !lethal();
-    if (a.down > 0 || a.sleeping) return; const b = a.body, c = Math.cos(a.yaw || 0), s = Math.sin(a.yaw || 0); if (b?.kick) { const x = d.x * c - d.z * s, z = d.x * s + d.z * c, l = Math.hypot(x, z) || 1, k = .45 + cl(sev * 1.6, 0, .9); b.kick[0] = x / l * k; b.kick[1] = z / l * k; }
-    const now = G.time, fresh = now - (a.flinchAt ?? -9) > .28; if (fresh) { a.flinchAt = now; a.flinch = now + .3 + cl(sev) * .5; b?.pose?.('stagger', .05, { restart: true, rate: 1.5 - cl(sev) * .6 }); a.poseNow = 'stagger'; }
-    const f = !hall && a.mind?.fight; if (f && f.phase !== 'grip' && f.phase !== 'held' && (sev > .3 || now - (a.reelT ?? -9) > 1.3)) { a.reelT = now; f.phase = 'stagger'; f.t = (.22 + sev * .7) * (1.25 - .5 * (a.skill?.block ?? .5)); /* a good fighter is back behind the blade sooner */ f.answer = null; } }
+    if (a.down > 0 || a.sleeping) return; const f = !hall && a.mind?.fight, on = f && (f.phase === 'strike' || f.phase === 'wind' && f.t > f.dur * .45), held = a.held?.right, hurt = jolts(o.part || 'chest', o.kind, sev, /R$/.test(o.part || '') && /^(arm|hand)/.test(o.part)), carry = on && hurt < heft(held?.def?.mass ?? .1, sk(a, 'steady')) * (1 - .5 * cl(a.shock || 0)); // a stroke with weight behind it is not called off for a scratch
+    const b = a.body, c = Math.cos(a.yaw || 0), s = Math.sin(a.yaw || 0); if (b?.kick) { const x = d.x * c - d.z * s, z = d.x * s + d.z * c, l = Math.hypot(x, z) || 1, k = .45 + cl(sev * 1.6, 0, .9); b.kick[0] = x / l * k; b.kick[1] = z / l * k; }
+    const now = G.time, fresh = now - (a.flinchAt ?? -9) > .28; if (carry) return; if (fresh) { a.flinchAt = now; a.flinch = now + .3 + cl(sev) * .5; b?.pose?.('stagger', .05, { restart: true, rate: 1.5 - cl(sev) * .6 }); a.poseNow = 'stagger'; }
+    if (f && f.phase !== 'grip' && f.phase !== 'held' && (sev > .3 || now - (a.reelT ?? -9) > 1.3)) { a.reelT = now; f.phase = 'stagger'; f.t = (.22 + sev * .7) * (1.25 - .5 * (a.skill?.block ?? .5)); /* a good fighter is back behind the blade sooner */ f.answer = null; } }
 
   function splash(point, dir, am) { if (!G.world?.decal) return; u.copy(dir).setY(0); if (u.lengthSq() < .01) u.set(Math.random() - .5, 0, Math.random() - .5); u.normalize().multiplyScalar(.5).setY(-.8).normalize(); const h = G.world.ray?.(point, u, 3); if (h) G.world.decal(h.point, h.normal, 'blood', .12 + am * .4); const wl = G.water?.at?.(point.x, point.z); if (wl !== undefined && wl > point.y - 1.6) G.water?.stain?.(point, am); }
   /** Puts someone on the ground for a while. */
@@ -90,8 +92,10 @@ export function create(G) {
     let best = null, bd = 1e9, who = null; const T = o.target ? [o.target] : C.targets(); for (const a of T) { if (a === attacker || a.alive === false) continue; const h = C.hitActor(a, from, dd, L + .05); if (h && h.dist < bd) { bd = h.dist; who = a; best = { part: h.part, point: h.point.clone() }; } }
     // a blade in the way stops it before it reaches anyone
     const me = G.player?.actor; if (me?.alive && me !== attacker && (who === me || !who && from.distanceTo(me.pos) < 4)) { const b = blades.block(attacker, o.blade?.[0] || from, o.blade?.[1] || to, D, speed); if (b) { if (b.left <= .02 || !who) return { hit: false, blocked: true, parried: b.parried, point: b.point, actor: me }; o = { ...o, k: b.left }; if (who === me) best.blocked = true; } }
-    if (!who) return null; let kind = o.kind, base = o.amount; if (base === undefined) { if (!D || !D.dmg) { kind ||= 'blunt'; base = .14; } else { const c = dmg(D, 'cut'), b = dmg(D, 'blunt'), p = dmg(D, 'pierce'); if (!kind) kind = p > c && p >= b ? 'pierce' : c >= b ? 'cut' : 'blunt'; base = kind === 'cut' ? c : kind === 'pierce' ? p : b; } base *= (kind === 'pierce' ? cl(speed / 5, .15, 1.2) : cl((speed - 1.5) / 6.5, .05, 1.25)); base *= .8 + .3 * sk(attacker, 'melee'); } kind ||= 'blunt';
-    const amount = base * (o.k ?? 1); C.damage(who, { part: best.part, kind, amount, point: best.point, dir: dd, by: attacker }); return { hit: true, actor: who, part: best.part, kind, amount, point: best.point, blocked: !!best.blocked, parried: false }; };
+    if (!who) return null; let kind = o.kind, base = o.amount, shaft = false; if (!kind && o.line === 'thrust' && dmg(D, 'pierce') > .2) kind = 'pierce'; if (base === undefined) { if (!D || !D.dmg) { kind ||= 'blunt'; base = .14; } else { const c = dmg(D, 'cut'), b = dmg(D, 'blunt'), p = dmg(D, 'pierce'); if (!kind) kind = p > c && p >= b ? 'pierce' : c >= b ? 'cut' : 'blunt'; base = kind === 'cut' ? c : kind === 'pierce' ? p : b; } base *= (kind === 'pierce' ? cl(speed / 5, .15, 1.2) : cl((speed - 1.5) / 6.5, .05, 1.25)); base *= .8 + .3 * sk(attacker, 'melee');
+      // only the working end does that: whoever is past it is struck by the handle, which shoves more than it hurts
+      if (o.blade && D?.dmg) { const g = o.blade[0], u = best.point.distanceTo(g) / Math.max(.05, D.reach || g.distanceTo(o.blade[1])); if (u < workFrom(D.id) - .05) { kind = 'blunt'; shaft = true; base = haft(D.mass || .5) * cl(speed / 7, .3, 1.2); if (who.isPlayer) G.player.shove(w.copy(dd).setY(0).multiplyScalar(.3 + .25 * Math.min(2.4, D.mass || .5))); else (who.push ||= V()).addScaledVector(w.copy(dd).setY(0), .6 + .5 * (D.mass || .5)); } } } kind ||= 'blunt';
+    const amount = base * (o.k ?? 1); C.damage(who, { part: best.part, kind, amount, point: best.point, dir: dd, by: attacker }); return { hit: true, actor: who, part: best.part, kind, amount, point: best.point, blocked: !!best.blocked, parried: false, shaft }; };
 
   const blades = C.blades = createBlades(G, C), shots = C.shots = createShots(G, C), bows = C.bows = createBows(G, C), armor = C.armor = createArmor(G, C), grip = C.grip = createGrapple(G, C);
   C.arrow = o => shots.arrow(o); C.throwItem = (it, vel, ang, by, thrown) => shots.throwItem(it, vel, ang, by, thrown); C.release = it => shots.forget(it); C.shape = shapeOf; C.draw = () => bows.draw;

@@ -18,7 +18,7 @@ export function createMinds(G, R, X, V, M) {
   const E = G.events, rnd = Math.random, t1 = new THREE.Vector3(); let heads = new Map(), spare = 1e9, sums = 0, flying = 0, tick = 0, look = 0, epoch = 0, used = 0;
   const stats = () => ({ asked: 0, decided: 0, late: 0, failed: 0, unusable: 0, tokens: [0, 0, 0], ms: 0, by: {}, do: {}, said: 0, why: {} });
   const Q = { stats: stats(), get on() { return G.settings?.ai !== false && G.settings?.minds !== false && line.ready(false); }, heads, log: null };
-  const live = () => G.state === 'play', P = () => R.player, near = (a, b, d) => a.pos.distanceToSquared(b.pos) < d * d;
+  const live = () => G.state === 'play' && G.match?.phase !== 'spar' /* fight practice never asks an AI */, P = () => R.player, near = (a, b, d) => a.pos.distanceToSquared(b.pos) < d * d;
   const head = r => { let h = heads.get(r.id); if (!h) { heads.set(r.id, h = { log: [], notes: [], feel: {}, scare: {}, gone: new Set(), bent: bent(r, hash(r.id + (G.matchSeed ?? G.match?.seed ?? 0)) / 4294967296), model: null, next: 0, why: [], hot: 0, last: -99, busy: null, will: null, offer: null, talks: new Map(), met: new Map(), doing: '', n: 0 }); } return h; };
   Q.head = head;
 
