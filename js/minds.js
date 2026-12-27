@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { cl } from './rivals-bridge.js';
 import { MODELS, NAMES, aiKey, line, meter } from './minds-api.js';
 import { createBefore } from './minds-before.js';
-import { RULES, SCHEMA, note, parse, bent, nameOf } from './minds-note.js';
+import { rulesOf, SCHEMA, note, parse, bent, nameOf } from './minds-note.js';
 export const PACE = { near: 30, mid: 60, far: 95, urgent: 5, normal: 16, atOnce: 4, short: 350, long: 750, keep: .15, last: .06, wait: 9000, talk: 4000, hall: 7000 };
 // what a decision is carried out by. FORCE goals look after themselves when there is nothing to do; the rest are only pressed when they can be done.
 const GOAL = { drink: 'drink', eat: 'eat', warm: 'warm', sleep: 'sleep', treat: 'treat', gear: 'scavenge', craft: 'craft', drum: 'drum', ambush: 'lie', explore: 'spread', hunt: 'hunt', betray: 'betray' }, FORCE = new Set(['scavenge', 'eat', 'drink', 'lie', 'spread']);
@@ -55,7 +55,7 @@ export function createMinds(G, R, X, V, M) {
 
   // --- carrying it out: the things no older goal does
   const at = (r, p, d) => Math.hypot(p.x - r.pos.x, p.z - r.pos.z) < d && Math.abs(p.y - r.pos.y) < 3, rest = (r, name, s, done) => { if (r.mind.act?.name !== name) M.act(r, name, s, done); };
-  const places = { 'high ground': r => M.highSpot(r, Math.max(X.level() + 3, 4))?.clone(), water: r => M.shore(r)?.clone(), bridges: () => R.arena()?.clone(), dam: r => way(r, 0, -1), south: r => way(r, 0, 1), east: r => way(r, 1, 0), west: r => way(r, -1, 0) };
+  const places = { 'high ground': r => M.highSpot(r, Math.max(X.level() + 3, 4))?.clone(), water: r => M.shore(r)?.clone(), bridges: () => R.arena()?.clone(), middle: () => R.arena()?.clone(), north: r => way(r, 0, -1), dam: r => way(r, 0, -1), south: r => way(r, 0, 1), east: r => way(r, 1, 0), west: r => way(r, -1, 0) };
   function way(r, x, z) { let b = null, bs = -1e9; for (let i = 0; i < 12; i++) { const q = X.randomSpot(X.level() + .3); if (!q) continue; const dx = q.x - r.pos.x, dz = q.z - r.pos.z, d = Math.hypot(dx, dz) || 1, s = (dx * x + dz * z) / d * 60 - Math.abs(d - 55); if (s > bs) { bs = s; b = q; } } return b?.clone() || null; }
   function clear(r, from) { let b = null, bs = -1e9; for (let i = 0; i < 12; i++) { const q = X.randomSpot(X.level() + .3); if (!q) continue; const d = q.distanceTo(r.pos), s = Math.min(90, q.distanceTo(from)) * 1.2 - d * .35 + X.cover(q.x, q.z) * 12; if (s > bs) { bs = s; b = q; } } return b?.clone() || null; }
   function finish(r, w, ok, s) { const h = head(r); if (h.will !== w) return; h.will = null; if (w.done) return; w.done = true; if (s) tell(r, s); stir(r, s || (ok ? `You have done what you set out to do (${h.doing}).` : `It did not work out (${h.doing}).`), false); }
@@ -116,7 +116,7 @@ export function createMinds(G, R, X, V, M) {
   // --- asking
   async function ask(r, model, { wait = PACE.wait, spoken = false } = {}) {
     const h = head(r), my = epoch, why = h.why, seq = h.seq = (h.seq || 0) + 1; h.busy?.abort(); const c = h.busy = new AbortController(); h.why = []; h.hot = 0; h.last = R.now; flying++; Q.stats.asked++; const by = Q.stats.by[model.by] ||= { asked: 0, ok: 0, tokens: 0, ms: 0 }; by.asked++; used++;
-    let d = null, o; try { o = await line.ask({ model, system: RULES, user: note(G, R, X, r, h, why), schema: SCHEMA, tokens: 320, wait, signal: c.signal, read: s => parse(s, r, R) }); d = o.value; } catch (e) { console.error('mind', e); o = { why: 'broken', tokens: [0, 0, 0], ms: 0 }; } finally { flying--; }
+    let d = null, o; try { o = await line.ask({ model, system: rulesOf(G), user: note(G, R, X, r, h, why), schema: SCHEMA, tokens: 320, wait, signal: c.signal, read: s => parse(s, r, R) }); d = o.value; } catch (e) { console.error('mind', e); o = { why: 'broken', tokens: [0, 0, 0], ms: 0 }; } finally { flying--; }
     if (my !== epoch) return null; const S = Q.stats; for (let i = 0; i < 3; i++) S.tokens[i] += o.tokens[i]; S.ms += o.ms; by.tokens += o.tokens[0] + o.tokens[1]; by.ms += o.ms; if (h.seq !== seq) return null; h.busy = null;
     if (!d) { S[o.why === 'unusable' ? 'unusable' : o.why === 'slow' ? 'late' : 'failed']++; S.why[o.why || 'unusable'] = (S.why[o.why || 'unusable'] || 0) + 1; h.next = R.now + 12; if (why.length && !spoken) h.why = why; return null; }
     by.ok++; if (!r.alive) return null; apply(r, d, { spoken }); h.next = R.now + gap(r); return d; }

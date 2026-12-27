@@ -152,6 +152,8 @@ const L = {
   foodwhere: { any: ['There are berries, but learn which ones. The dark shiny ones will kill you.', 'Fish, if you’re patient. Or set a snare and walk away from it.', 'I’ve been eating anything a bird eats. It’s not a good system.'] },
   flood: { any: ['When the siren goes, you go up. Don’t stop for your things.', 'Every time it rises it comes higher. I sleep as high as I can.', 'I keep looking at the tide marks on the trees. Then I climb some more.'] },
   cold: { any: ['When the siren goes, you go down. Don’t stop for your things.', 'Every time it comes lower. I sleep as low as I dare.', 'I looked back up once and I couldn’t see the ridge any more. Just white.'] },
+  smoke: { any: ['When the siren goes, you go down. Don’t stop for your things.', 'Every time it hangs lower. I sleep down here, under the seats.', 'I looked up and the top rows were just gone. Black, and red underneath.'] },
+  smokesoon: { any: ['Any minute. Get down low, now.', 'Soon. Can’t you smell it? We have to get off these stands.'] },
   coldsoon: { any: ['Any minute. Get down low, now.', 'Soon. Can’t you hear it? We have to get off this hill.'] },
   floodsoon: { any: ['Any minute. Get up high, now.', 'Soon. Can’t you hear it? We have to climb.'] },
   floodpre: { any: ['Water one year, cold the next. They won’t say which one we get.', 'I asked the coach what it’ll be out there. He just looked at the doors.', 'Someone said flood. Someone else said snow. Nobody knows.'] },
@@ -342,7 +344,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
       case 'news_seen': { if (!live) return fin(S('seenpre')); const b = w.believe('seen', o); return fin(b ? S('told', { d: o.dir || 'that way' }) : S('tolddoubt')); }
       case 'news_bad': { const b = w.believe('bad', o); return fin(S(b ? 'toldbad' : 'tolddoubt')); }
       case 'water_where': return fin(!live ? S('floodpre') : /\b(food|eat)\b/.test(o.t) ? S('foodwhere') : S('water_where'));
-      case 'flood': return fin(S(!live ? 'floodpre' : (w.cold?.() ? 'cold' : 'flood') + (w.floodIn?.() < 70 ? 'soon' : '')));
+      case 'flood': return fin(S(!live ? 'floodpre' : (w.about?.()?.ask || (w.cold?.() ? 'cold' : 'flood')) + (w.floodIn?.() < 70 ? 'soon' : '')));
       case 'time': return fin(S(!live ? 'timepre' : w.night?.() ? 'timenight' : 'time'));
       case 'sleepq': return fin(S(live ? 'tired' : 'tiredpre'));
       case 'hungryq': { if (!live) return fin(S('hungrypre')); const n = w.needs?.(); return fin(S(/\bcold\b/.test(o.t) ? n?.cold ? 'cold' : 'fedok' : n?.food ? 'hungry' : 'fedok')); }

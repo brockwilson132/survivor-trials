@@ -15,7 +15,7 @@ export function createWild(G) {
   function survey(p) {
     const cold = G.arena?.cold ? 2 : 1, s = seed(), r = Math.ceil(NEAR / CELL), ci = Math.round(p.x / CELL), cj = Math.round(p.z / CELL);
     for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) { let u = hash(i, j, s + 1), f = null; for (const k of FLOOR) if ((u -= k[cold]) < 0) { f = k; break; } if (!f) continue;
-      const x = (i + hash(i, j, s + 2) - .5) * CELL, z = (j + hash(i, j, s + 3) - .5) * CELL; if (hyp(x - p.x, z - p.z) > NEAR || Math.abs(x) > 118 || z > 118 || z < -69 && Math.abs(x) < 54) continue; const y = G.world.height(x, z); if (!Number.isFinite(y) || Math.abs(y - p.y) > 9 || !free(x, y, z)) continue;
+      const x = (i + hash(i, j, s + 2) - .5) * CELL, z = (j + hash(i, j, s + 3) - .5) * CELL; if (hyp(x - p.x, z - p.z) > NEAR || Math.abs(x) > 118 || z > 118 || !(G.world.start?.grows(x, z) ?? true)) continue; const y = G.world.height(x, z); if (!Number.isFinite(y) || Math.abs(y - p.y) > 9 || !free(x, y, z)) continue;
       const yaw = hash(i, j, s + 4) * 6.283, h = y + lift(x, z), id = f[0], up = /mushroom|palecap/.test(id); let pitch = Math.PI / 2; if (!up) { const g = .3, dx = -Math.sin(yaw), dz = -Math.cos(yaw); pitch = Math.atan2(G.world.height(x + dx * g, z + dz * g) - G.world.height(x - dx * g, z - dz * g), g * 2); if (Math.abs(pitch) > .7) continue; }
       want(`${i},${j}`, id, x, h + ({ mushroom: .05, palecap: .05, rock: .03, tinder: .025 }[id] ?? .026), z, yaw, pitch); }
     // vine hangs in coils on the trunks, at chest height

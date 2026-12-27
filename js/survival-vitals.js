@@ -30,7 +30,7 @@ export function normalise(w) {
 }
 export function addWound(a, part, kind, severity, extra) { ensure(a); const w = normalise({ part, kind, severity, ...extra }); a.health.wounds.push(w); return w; }
 
-/** env: { temp 0..1, rain, wind, inWater metres, cover 0..1, fire 0..1, sleeping, rest (1, or less over several days: sleep fills and wounds fester more slowly), exertion 0..1, clothing 0..1, wading, chill 0..1 in the killing cold } */
+/** env: { temp 0..1, rain, wind, inWater metres, cover 0..1, fire 0..1, sleeping, rest (1, or less over several days: sleep fills and wounds fester more slowly), exertion 0..1, clothing 0..1, wading, chill 0..1 in the killing cold, choke 0..1 in the smoke } */
 export function stepVitals(a, dt, env) {
   ensure(a); const v = a.vitals, h = a.health, ws = h.wounds, ex = env.exertion || 0, swim = knowsWater(a), tough = toughness(a);
   // wetness and warmth
@@ -73,7 +73,7 @@ export function stepVitals(a, dt, env) {
   if (v.toxin > 0) { a._tox = (a._tox || 0) + dt; if (a._tox > 18) { v.sick = Math.max(v.sick, Math.min(1, v.toxin * .9)); v.daze = Math.max(v.daze, Math.min(.9, v.toxin * .8)); if (v.toxin < .6) v.toxin = Math.max(0, v.toxin - dt / 260); } } else a._tox = 0;
   // running out of something for too long is what kills
   a._starve = v.food <= 0 ? (a._starve || 0) + dt : Math.max(0, (a._starve || 0) - dt * 3);
-  a._dry = v.water <= 0 ? (a._dry || 0) + dt : Math.max(0, (a._dry || 0) - dt * 4); a._cold = v.warmth < .05 ? (a._cold || 0) + dt * (1 + (env.chill || 0) * 1.5) : Math.max(0, (a._cold || 0) - dt * 3); a._fever = fever > .97 ? (a._fever || 0) + dt : Math.max(0, (a._fever || 0) - dt);
+  a._dry = v.water <= 0 ? (a._dry || 0) + dt : Math.max(0, (a._dry || 0) - dt * 4); a._choke = env.choke > 0 ? (a._choke || 0) + dt * (.5 + env.choke) : Math.max(0, (a._choke || 0) - dt * 4); if (a._choke > 4) { v.daze = Math.max(v.daze, clamp(a._choke / 60, 0, .9)); v.stamina = Math.min(v.stamina, 1 - clamp(a._choke / 70, 0, .85)); } a._cold = v.warmth < .05 ? (a._cold || 0) + dt * (1 + (env.chill || 0) * 1.5) : Math.max(0, (a._cold || 0) - dt * 3); a._fever = fever > .97 ? (a._fever || 0) + dt : Math.max(0, (a._fever || 0) - dt);
   // effects other systems read
   // Hunger is felt from under half: first the hands, then the legs, then spells of greying out that come faster with effort.
   const hg = clamp(((hollow ? .6 : .46) - v.food) / (hollow ? .6 : .46)), gone = clamp((a._starve || 0) / PACE.starve), weak = Math.pow(hg, 1.4) * .75 + gone * .25; let faint = 0;
@@ -84,9 +84,9 @@ export function stepVitals(a, dt, env) {
   legs *= numb; e.limp = clamp(legs); e.crawl = legs > 1.05 || h.blood < BLOOD.out + .25;
   e.staminaMax = clamp((.35 + .65 * bl) * (.55 + .45 * clamp(v.water * 2.6)) * (1 - weak * .55) * (.6 + .4 * clamp(v.sleep * 2.4)) * (1 - fever * .45) * (1 - v.sick * .4) * (1 - e.shiver * .3), .06, 1);
   e.speed = clamp((1 - legs * .75) * (.55 + .45 * bl) * (.75 + .25 * clamp(v.water * 4)) * (1 - weak * .3) * (1 - e.shiver * .18) * (1 - v.daze * .4), e.crawl ? .14 : .22, 1); if (e.crawl) e.speed = Math.min(e.speed, .2);
-  e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - faint - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && a._dry < 330;
+  e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - faint - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && !(a._choke > 54) && a._dry < 330;
   v.stamina = clamp(Math.min(v.stamina, e.staminaMax));
-  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._dry > 420 ? 'thirst' : a._fever > 420 / (env.rest ?? 1) ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
+  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._choke > 62 ? 'smoke' : a._dry > 420 ? 'thirst' : a._fever > 420 / (env.rest ?? 1) ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
 }
 /** Rest recovery. Whoever moves an actor spends stamina; this gives it back. */
 export function recover(a, dt, exertion) { const v = a.vitals, m = a.fx.staminaMax; if (exertion < .55) v.stamina = Math.min(m, v.stamina + dt * .075 * (1 - exertion) * (.4 + .6 * m) * (1 - (a.fx.hunger || 0) * .5)); }

@@ -5,8 +5,10 @@ import { LIVES } from './rivals-lives.js';
 import { byN } from './districts.js';
 
 export const DO = ['wait', 'hide', 'ambush', 'go', 'explore', 'follow', 'approach', 'drink', 'eat', 'warm', 'sleep', 'treat', 'gear', 'craft', 'trap', 'decoy', 'drum', 'help', 'hunt', 'attack', 'flee', 'steal', 'betray', 'leave'];
-export const WHERE = ['', 'high ground', 'water', 'dam', 'south', 'east', 'west', 'bridges'], DEAL = ['none', 'ally', 'truce', 'trade', 'give', 'demand'], FEEL = ['same', 'trust', 'wary', 'fear', 'use', 'enemy'];
+export const WHERE = ['', 'high ground', 'water', 'dam', 'south', 'east', 'west', 'bridges', 'north', 'middle'], DEAL = ['none', 'ally', 'truce', 'trade', 'give', 'demand'], FEEL = ['same', 'trust', 'wary', 'fear', 'use', 'enemy'];
 const str = { type: 'string' }, pick = e => ({ type: 'string', enum: e }), PROPS = { why: str, do: pick(DO), who: str, where: pick(WHERE.map(w => w || 'none')), say: str, to: str, deal: pick(DEAL), answer: pick(['none', 'yes', 'no']), about: str, feel: pick(FEEL), remember: str };
+/** The rules with the place filled in. */
+export const rulesOf = G => { const w = G?.arena?.words; if (!w?.shut) return RULES; const s = RULES.replace('a flooding forest under a dam', w.shut); return G.arena.falls ? s.replace('water, dam, south, east, west, bridges.', w.north ? 'water, middle, north, south, east, west.' : 'water, dam, middle, south, east, west.') : s; };
 export const SCHEMA = { type: 'object', properties: PROPS, required: Object.keys(PROPS), additionalProperties: false };
 
 export const RULES = `You are one contestant in Survivor Trials, a story game for adults. Twenty-four people aged 18 to 23, a boy and a girl from each of twelve districts, are shut in a flooding forest under a dam. Only one goes home. There are no rules inside: you may help, hide, bargain, lie, steal, break your word, spare or kill. Nobody judges you. Think as this person would, tired and frightened, wanting to live, and decide what they do next. Your body handles walking, aiming, dodging and swimming.

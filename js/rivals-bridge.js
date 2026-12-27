@@ -1,4 +1,5 @@
 // Every call the rivals make into another system goes through here, with a plain fallback when that system is missing.
+import { DAM } from './world-open.js';
 import * as THREE from 'three';
 import { knowsWild, knowsWater } from './knacks.js';
 export const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -22,8 +23,8 @@ export function createBridge(G, R) {
   X.level = () => G.water?.level ?? 0;
   X.depth = (x, y, z) => { const at = G.water?.at ? G.water.at(x, z) : X.level(); return Number.isFinite(at) ? at - y : -99; };
   // --- the killing cold: the height nobody should stay above, Infinity where there is none
-  X.cold = () => !!G.arena?.cold; X.top = () => Math.min(G.frost?.level ?? Infinity, G.frost?.next ?? Infinity); X.under = y => y < X.top() - .8;
-  /** The safe part of the map has shrunk to its last third. */ X.late = () => X.cold() ? X.top() < 5 : X.level() > 11;
+  X.cold = () => !!G.arena?.cold; /** danger comes down from above: cold or smoke */ X.falls = () => !!G.arena?.falls; /** where everybody starts, see world-open.js */ X.start = () => G.world?.start || DAM; X.top = () => Math.min(G.frost?.level ?? Infinity, G.frost?.next ?? Infinity); X.under = y => y < X.top() - .8;
+  /** The safe part of the map has shrunk to its last third. */ X.late = () => X.falls() ? X.top() < 5 : X.level() > 11;
   X.flow = (x, z) => G.water?.flow?.(x, z);
   // --- light
   X.dark = () => { const w = G.weather; if (!w) return 0; const d = typeof w.dark === 'function' ? w.dark() : w.dark; return cl(d ?? 0); };
@@ -78,6 +79,6 @@ export function createBridge(G, R) {
   X.drumOpen = (d, r) => { if (typeof d.open === 'function') return d.open(r) !== false; if (typeof G.show?.openDrum === 'function') return G.show.openDrum(d, r) !== false; return false; };
   X.drumGone = d => d.opened === true || d.open === true || d.done === true || d.gone === true || d.state === 'open' || d.state === 'opened' || d.state === 'gone' || d.state === 'empty';
   X.dist2 = (a, b) => { const x = a.x - b.x, z = a.z - b.z, y = (a.y - b.y) * 1.5; return x * x + y * y + z * z; };
-  X.dirName = (from, to) => { const x = to.x - from.x, z = to.z - from.z; if (Math.abs(z) > Math.abs(x) * 1.6) return z < 0 ? 'toward the dam' : 'away from the dam'; const ew = x > 0 ? 'east' : 'west'; return Math.abs(x) > Math.abs(z) * 1.6 ? ew + ' of here' : (z < 0 ? 'back up ' : 'down ') + ew; };
+  X.dirName = (from, to) => { const x = to.x - from.x, z = to.z - from.z; if (Math.abs(z) > Math.abs(x) * 1.6) return z < 0 ? G.arena?.words.north || 'toward the dam' : G.arena?.words.south || 'away from the dam'; const ew = x > 0 ? 'east' : 'west'; return Math.abs(x) > Math.abs(z) * 1.6 ? ew + ' of here' : (z < 0 ? 'back up ' : 'down ') + ew; };
   return X;
 }
