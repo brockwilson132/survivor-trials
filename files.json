@@ -1,5 +1,5 @@
 {
- "version": "c0d53b99143a1d44",
+ "version": "25cb76a1f055e7fe",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -154,7 +154,7 @@
   "js/look-wheat.js": "59cb98916f15408f4b33245546ead8450b7bddbc4bf8f40e15a0e92f9f285881",
   "js/look.js": "d89dddc8a8a1e0af5001be1dd199223bd276f90f238c2263c8537c46a52ee3b2",
   "js/main.js": "ce3400dd846df60047d8abe8d7f39f96617feef7f51efc8a705850177cbceb28",
-  "js/match.js": "1e92ce9844b7a83373738d5e93cebd424e5e83bb9a84b7bde1b03516a49049f7",
+  "js/match.js": "2e8aac52b1e03f7af50aa60dee5deb1050e5ed87bbe02b8495876ac6d7b09f2d",
   "js/minds-api.js": "61eea09c0ed7f5f8dea47c710757dbaf45c284117bc8c4df226dbd98da0d39e6",
   "js/minds-before.js": "b5eae4e38b5628c669d0a8f4fbf457bc61af8610febe34b2821e194464604788",
   "js/minds-note.js": "73ff24a463bccace2152f836bdcef8fad2294ac81fed4882436856fd8f4cb317",
@@ -228,8 +228,8 @@
   "js/show-pre.js": "5722f18caa97007ef9df0d6c93e3220ad1d9aaa261beb95d3a58c5de61020c30",
   "js/show-producers-offer.js": "d6908f5e3cd76e01910c9046a0b45be953d33f1fb0fe4cebbf0718a7ed587860",
   "js/show-producers-props.js": "dee60c28472af535ec2f6d4f25c77c116c6899e2e65a5d434a49ad32a91f0d5f",
-  "js/show-producers-voice.js": "bb9d34c6e002f17b180d66d61fb6845aa24a222b8f7ef8adc85aa84505a9b756",
-  "js/show-producers.js": "de00f3deb59636f5981d81c78240f48262d2c6ded6d5efb815ce3604df6383ba",
+  "js/show-producers-voice.js": "58b3f3caac058b982a7dec45945b102adb1b0c41fd735b7e2897681aa6c28300",
+  "js/show-producers.js": "f9f0d6b291997fccdfad1187846438c1aa3f355f3f50f55fd4a33e5acf1885c1",
   "js/show-release.js": "d805663278fa220f417efea9c2ef56fa4b17261624eada3ffa1a0625dced72a2",
   "js/show-rooms.js": "77f4215a531a1301486ad6ffcc50f720aad3d4ff859802bfa07a3285ca338ce6",
   "js/show-rulings.js": "abc9d21f979529ab64ee1bcf660ed7c5191dec25f40b2358d7c3734751119eb3",
