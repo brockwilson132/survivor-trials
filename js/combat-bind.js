@@ -59,11 +59,13 @@ export function createBind(G, segSeg) {
     // while they touch: neither goes through the other
     D = segSeg(A.a, A.b, B.a, B.b, c1, c2); w.subVectors(c1, c2); n.copy(s.n); nn.crossVectors(t.subVectors(A.b, A.a).normalize(), u.subVectors(B.b, B.a).normalize()); if (nn.length() > .2) { nn.normalize(); if (nn.dot(n) < 0) nn.negate(); if (nn.dot(n) > .3) n.lerp(nn, .5).normalize(); } s.n.copy(n);
     const deep = R - w.dot(n), fa = cl(c1.distanceTo(A.a) / A.len), fb = cl(c2.distanceTo(B.a) / B.len), end = fa > .995 || fb > .995 || fa < .005 || fb < .005; if (end && D > R || deep > .45) { s.on = false; s.skip = deep > 0 && D < R; done(); return res; } // slid off the end
-    if (deep < -.012) { if ((s.off += dt) > .06 || deep < -.04) s.on = false; done(); return res; } s.off = 0; if (deep > 0) { const la = give2(A, c1), lb = give2(B, c2), sa = la / (la + lb); const h = A.h; if (h) { move(A, c1, deep * sa, dt); } else move(A, c1, deep * sa, dt); move(B, c2, -deep * (1 - sa), dt);
+    if (deep < -.012) { if ((s.off += dt) > .06 || deep < -.04) s.on = false; done(); return res; } s.off = 0; if (deep > 0) { const la = give2(A, c1) / carry(A, s.a1, dt), lb = give2(B, c2) / carry(B, s.b1, dt), sa = la / (la + lb); const h = A.h; if (h) { move(A, c1, deep * sa, dt); } else move(A, c1, deep * sa, dt); move(B, c2, -deep * (1 - sa), dt);
       for (const e of [A, B]) if (e.h) { t.copy(e.h.tp).sub(e.h.p); const an = e.h.q.angleTo(e.h.tq); if (an > BEND + .3 * e.sh.mass || t.length() > SHIFT) { s.on = false; s.skip = true; } else buzz(e, cl(.05 + an * .28 + t.length() * .8, 0, .4), 18); } }
     // sliding along each other, and catching
     const P = pairOf(madeOf(A.sh.id, at(A, c1)), madeOf(B.sh.id, at(B, c2))), sp = Math.abs(fa - s.u) * A.len / dt; s.u = fa; s.slide += (sp - s.slide) * .3; if (s.slide > .35 && (s.sT -= dt) < 0 && G.time - s.hitT > .05) { s.sT = .11; G.audio?.play?.(P[3], { pos: c1, gain: cl(.12 + s.slide * .16, 0, .7), rate: .85 + cl(s.slide * .12, 0, .5) }); for (const e of [A, B]) buzz(e, cl(.10 + s.slide * .09, 0, .5), 26); }
     for (const e of [A, B]) if (e.h) { const c = Math.exp(-dt * 26 * P[1]); e.h.v.multiplyScalar(c); e.h.w.multiplyScalar(c); } done(); return res; }
+  /** What is heavy and already moving goes on moving: an axe carries a knife along with it. */
+  const carry = (e, was, dt) => 1 + 1.1 * e.sh.mass * cl(e.b.distanceTo(was) / dt / 6);
   const give2 = (e, p) => ((r.subVectors(p, e.grip).lengthSq()) + .06) / Math.max(.08, e.k); // pressed together it is strength and leverage that count: near the grip one holds, near the tip one is moved
 
   /** Everything that is crossed now. near: the people within reach. met(result) is called for each new meeting. */
