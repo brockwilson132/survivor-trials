@@ -36,7 +36,7 @@ export function createMove(G, R, X) {
       q = m.path[m.pi]; const last = m.pi >= m.path.length - 1, dh = Math.hypot(q.x - p.x, q.z - p.z), dv = Math.abs(q.y - p.y);
       if (dh < (last ? Math.max(.4, m.near) : .55) && (dv < 1 || r.swimming)) { if (last) { if (!r.swimming && dv > .3) { const g = X.ground(p.x, q.y + .2, p.z); if (g !== null && Math.abs(g - q.y) < .7) p.y = m.gy = g; } m.arrived = true; m.hasDest = false; m.path = null; r.vel.set(0, 0, 0); m.gait = 'still'; return; } m.pi++; q = m.path[m.pi]; m.prog = 1e9; m.progT = R.now; }
       tx = q.x; tz = q.z; ty = q.y; rung = q.kind === 'climb'; sp = V.speed(r, m.gait); }
-    if (R.now - (r.flinchAt ?? -9) < 2.5) sp *= .5; // nobody runs at once from a blow
+    if (R.now - (r.flinchAt ?? -9) < 2.5) sp *= m.fight?.foe?.isPlayer ? .5 + .45 * r.skill.steady : .5; // nobody runs at once from a blow
     d.set(tx - p.x, 0, tz - p.z); const h = d.length(), dy = ty === null ? 0 : ty - p.y, dep = X.depth(p.x, p.y, p.z);
     // up a trunk, down a ladder
     if (ty !== null && (rung && Math.abs(dy) > .35 || Math.abs(dy) > .9 && Math.abs(dy) > h * 1.15) && !(dep > 1.1 && dy < 0)) {
