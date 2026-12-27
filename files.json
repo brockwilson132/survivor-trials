@@ -1,5 +1,5 @@
 {
- "version": "7b948901791eea5a",
+ "version": "b0f9d7688036143f",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -72,7 +72,7 @@
   "art/skin-caucasian_male.jpg": "8538079a993ff5243fa63a00ac1d24da66122158333781fa710793fc5ff10717",
   "art/skin-caucasian_male2.jpg": "f58f5271a0dcae29daf10cfe1272d79c37d614e04b396b5bbfba169d2f07d398",
   "art/sky.bin": "2a2380204ea5aa45fbe396e08bd1005c369acf7ae0739519785a17ee3bc01001",
-  "index.html": "54c284b6556a658ebddd67b515e314338cd0c7433d918dc6166cda313fb84ed5",
+  "index.html": "8b76bd97c52064fcb788336c9639bc7c0c3f515c74bda26d8701bbd9061bf557",
   "js/arena.js": "d15918349aeebf020e47110cb1a6478ad12e20f2d4d1ccd774ae3fd831b917dd",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
   "js/audio-synth.js": "8547a6891e55492e5943d64eccb3470779dbcf868029e208de0d52557c7a0f07",
@@ -119,6 +119,7 @@
   "js/folk.js": "e0c933ea298bb9180024bbeaf2f8273cadfa593bcc7614f6cea587ddf2b581ae",
   "js/frost.js": "40bd3250e5584bbfef2e2a485ea0df04cb8ca15bf46048a2fc7d7b7d288f453a",
   "js/fx.js": "21fef8a97404665698f1cb02bad0fcc5b79f67452763a3c1f40d1d2fd374faa2",
+  "js/gauge.js": "6c19d9d4c928475fa0b2eaa5773b36fa00f9c2ffe45e27558bb5bf659da89bbc",
   "js/input.js": "8432266f010876de9a7342db9ece95635bb51dfae61070a4360ee08b6fcbfd61",
   "js/items-defs.js": "2df27bc740692d4812f620e9563532ee74246c96d73ff6376adcd528e9613861",
   "js/items-models.js": "d4d78602f928bbfce219f5ec096dbc387b71ebf968443f4268e428c1b045b142",
@@ -153,7 +154,7 @@
   "js/look-water.js": "c163241363c77b24ef8fd03b3fddfd3ae3cafca729ed8b2f4a61aee8220ea804",
   "js/look-wheat.js": "59cb98916f15408f4b33245546ead8450b7bddbc4bf8f40e15a0e92f9f285881",
   "js/look.js": "d89dddc8a8a1e0af5001be1dd199223bd276f90f238c2263c8537c46a52ee3b2",
-  "js/main.js": "ce3400dd846df60047d8abe8d7f39f96617feef7f51efc8a705850177cbceb28",
+  "js/main.js": "df72a62e5f12a8b7ebc90fae3eacc9dbf57725ba50c591f7725f5309250a5233",
   "js/match.js": "2e8aac52b1e03f7af50aa60dee5deb1050e5ed87bbe02b8495876ac6d7b09f2d",
   "js/minds-api.js": "61eea09c0ed7f5f8dea47c710757dbaf45c284117bc8c4df226dbd98da0d39e6",
   "js/minds-before.js": "b5eae4e38b5628c669d0a8f4fbf457bc61af8610febe34b2821e194464604788",
@@ -302,6 +303,6 @@
   "js/world.js": "95d7bbb79419d91ea2b36c4e661035b3afe05b87c2db9eb4610cf82362374105",
   "vendor/BufferGeometryUtils.js": "1e71a2491abc142aab041f3086aa8924f32de6e6d5559ff5508144ee94b9b1ae",
   "vendor/three.core.js": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
-  "vendor/three.module.js": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d"
+  "vendor/three.module.js": "a1ba6386840f903a16f167039a83c1e9d0f877e93b340c8eb0b101a8ecc6330d"
  }
 }

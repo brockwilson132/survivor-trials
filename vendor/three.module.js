@@ -14984,6 +14984,40 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
+		// Survivor Trials: not part of three.js. Gives a running session a sharper or softer picture, for the graphics test (js/gauge.js).
+		// Call it at the end of a frame: the new layer is used from the next one on. Returns the width and height of one eye.
+		this.resize = function ( scale ) {
+
+			const old = newRenderTarget, layered = glProjLayer !== null;
+			let w, h, depthTexture = null;
+
+			if ( layered ) {
+
+				const next = glBinding.createProjectionLayer( { colorFormat: gl.RGBA8, depthFormat: attributes.depth ? ( attributes.stencil ? gl.DEPTH24_STENCIL8 : gl.DEPTH_COMPONENT24 ) : null, scaleFactor: scale } );
+				session.updateRenderState( { layers: [ next ] } );
+				glProjLayer = next;
+				w = next.textureWidth;
+				h = next.textureHeight;
+				depthTexture = new DepthTexture( w, h, old.depthTexture.type, undefined, undefined, undefined, undefined, undefined, undefined, old.depthTexture.format );
+
+			} else {
+
+				const next = new XRWebGLLayer( session, gl, { antialias: attributes.antialias, alpha: true, depth: attributes.depth, stencil: attributes.stencil, framebufferScaleFactor: scale } );
+				session.updateRenderState( { baseLayer: next } );
+				glBaseLayer = next;
+				w = next.framebufferWidth;
+				h = next.framebufferHeight;
+
+			}
+
+			renderer.setRenderTarget( null );
+			newRenderTarget = new WebGLRenderTarget( w, h, { format: RGBAFormat, type: UnsignedByteType, depthTexture, colorSpace: renderer.outputColorSpace, stencilBuffer: attributes.stencil, samples: layered && attributes.antialias ? 4 : 0, resolveDepthBuffer: old.resolveDepthBuffer, resolveStencilBuffer: old.resolveStencilBuffer, storeMultisampledDepthBuffer: old.storeMultisampledDepthBuffer, storeMultisampledStencilBuffer: old.storeMultisampledStencilBuffer } );
+			newRenderTarget.isXRRenderTarget = true;
+			this.setFoveation( foveation );
+			return [ w / 2, h ];
+
+		};
+
 		/**
 		 * Returns `true` if depth sensing is supported.
 		 *
