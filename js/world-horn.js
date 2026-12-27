@@ -6,7 +6,7 @@ import { boxMat, spanMat } from './world-geo.js';
 import * as THREE from '../vendor/three.core.js';
 import { HALF, STEP, GN, DAM_Z, SPILL, DOORS, RINGS, trunkR, V, pd } from './world-layout.js';
 import { openGround } from './world-open.js';
-import { crates } from './look-shape.js';
+import { crates, mixed, worn } from './look-shape.js';
 /** Water stands this high in the lake and the stream when the match starts. */
 export const POOL = -.5;
 export const KINDS = [{ name: 'horn plain', giants: 46, mids: 400, rocks: 64, logs: 24 }, { name: 'horn plain, deep woods', giants: 56, mids: 440, rocks: 50, logs: 30 }];
@@ -75,7 +75,7 @@ function shape(g, S, spots, Y, F, near) {
     for (let i = 0; i <= n * 5; i++) { const t = Math.min(i / 5, n - 1e-6), k = t | 0, f = t - k, a = K[Math.max(0, k - 1)], b = K[k], c = K[k + 1], d = K[Math.min(n, k + 2)]; P.push(b.map((v, q) => v + .5 * f * (c[q] - a[q] + f * (2 * a[q] - 5 * v + 4 * c[q] - d[q] + f * (3 * (v - c[q]) + d[q] - a[q]))))); P[i][3] = Math.max(.04, P[i][3]); } // a smooth curve through the corners
     g.tube(P.flat(), 16, { layer: metal.layer, col: [.22, .145, .05], us: 1, vs: .35, cap: false }); for (let i = 0; i < n; i++) S.capsule(...K[i].slice(0, 3), ...K[i + 1].slice(0, 3), (K[i][3] + K[i + 1][3]) / 2, { kind: 'metal', walk: false }); }
   // Crates in the mouth and spilled out of it
-  for (const [x, z, y, hx, hy, hz, yaw] of CRATES) { const m = boxMat(x, y + hy + .08, z, yaw), c = rr(.62, .82) + .3; crates(near(x, z), m, hx, hy, hz, 'case', x * 7 + z * 3 + 50, [c, c, c]); S.box(m, hx, hy, hz, { kind: 'metal', climb: true, walk: true }); }
+  for (const [x, z, y, hx, hy, hz, yaw] of CRATES) { const m = boxMat(x, y + hy + .08, z, yaw), c = rr(.62, .82) + .3; crates(near(x, z), m, hx, hy, hz, mixed(x, z, ['case', 'case', 'crate', 'crate']), x * 7 + z * 3 + 50, worn(x, z, c)); S.box(m, hx, hy, hz, { kind: 'metal', climb: true, walk: true }); }
   for (const p of Y.start.plates) { const n = 14, f = g.count, y0 = p.y - .14; for (const [r, y, s] of [[.72, y0 - .1, .5], [.66, p.y, 1]]) for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; g.vert(p.x + Math.cos(a) * r, y, p.z + Math.sin(a) * r, Math.cos(a) * .7, s > .9 ? .7 : .2, Math.sin(a) * .7, i / n * 3, y * 3, s, s, s, L.STEEL, 0); } for (let i = 0; i < n; i++) g.quad(f + i + 1, f + i, f + n + 1 + i, f + n + 2 + i); const c = g.vert(p.x, p.y, p.z, 0, 1, 0, .5, .5, 1, 1, 1, L.STEEL, 0), t = g.count; for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; g.vert(p.x + Math.cos(a) * .66, p.y, p.z + Math.sin(a) * .66, 0, 1, 0, .5 + Math.cos(a) * .4, .5 + Math.sin(a) * .4, .9, .92, .92, L.STEEL, 0); } for (let i = 0; i < n; i++) g.tri(c, t + i + 1, t + i); S.box(boxMat(p.x, p.y - .12, p.z), .5, .12, .5, { kind: 'metal', walk: true }); }
   // The big screen on the north ridge, and a mast at each end of the gift lines
   { const { y, z } = F.board, gy = Y.height(0, z); g.box(boxMat(0, y, z - .4), 12.6, 7.4, .3, { ...steel, col: [.36, .36, .35] }); for (const x of [-9, 9]) { const h = (y - gy) / 2 + 1; g.box(boxMat(x, gy + h - 1, z - 1), .4, h, .4, steel); S.box(boxMat(x, gy + h - 1, z - 1), .4, h, .4, { kind: 'metal' }); } for (const x of [-12.9, 12.9]) g.box(boxMat(x, y, z - .2), .3, 7.8, .45, { ...steel, col: [.45, .44, .42] }); for (const s of [-1, 1]) g.box(boxMat(0, y + s * 7.6, z - .2), 13.2, .3, .45, { ...steel, col: [.45, .44, .42] }); for (const x of [-10, -5, 5, 10]) g.box(boxMat(x, y + 8.4, z + .3), .8, .4, .3, { layer: L.PANEL, glow: 1.4, col: [1.2, 1.1, .85] }); }
