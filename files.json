@@ -1,5 +1,5 @@
 {
- "version": "abf82e17da22a122",
+ "version": "9ce15d21d4a9e59d",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -145,7 +145,7 @@
   "js/look-rock.js": "1c6eb485515540e99c07a3ec012269cccb039121ba312b524c4424fce8dc8cfe",
   "js/look-shadow.js": "fa4735b4d61f6e08eef724f7687d6957b2ce635309747361aed96ab4e7303e3c",
   "js/look-shape-data.js": "43b96584d9e83e3562b5d9cae2882b91038afe0de6532469bf8c1cfc9c032863",
-  "js/look-shape.js": "e995ff6e9efbe2c3e115d376d4fa1d80344766f55c8808c204c3432b5602dbc1",
+  "js/look-shape.js": "4ca96686ebfbbfcf893f321a4bd6ea601db58ae100a28e35edd8509528482ce2",
   "js/look-skin.js": "1586df6b8ab47ddce572171abbc7a4c3e4a3edd5b9c9a6b6c31f634cd3643d07",
   "js/look-tex.js": "240761c60d61383405a3c63f11de66a8df0193436774a45dc8ef8175a6c0cc4a",
   "js/look-tree.js": "446e970c1e830147fd172b2defb2d80d6154baae6687191cfdcd18300988e69f",
@@ -275,7 +275,7 @@
   "js/warm.js": "23f13df347ed3c16151121c607ba424eba2d84145e2ac269d6ae82eb00af3168",
   "js/water.js": "d8efae30d79e82c73ed36a3ca585564d34af2cf95556722a67d149232cdea739",
   "js/weather.js": "6555097240784784c1dadd33cdfe5e1be6698867fb598729be3d5c93729fa941",
-  "js/world-build.js": "b75e1be23e120d46ed58ec723d8c9b3207099e088d7c9a0a3c5f65a162540445",
+  "js/world-build.js": "24477d2104dca1d584aea8ee8742f6e00457a8c4c263a8193c58a4620a1b6574",
   "js/world-clock.js": "2bfb57112fa439740c3278e2d8a41bd281e42cb4a56834f7fdbff52897735f0c",
   "js/world-frost.js": "30717f86e5bea71198d80dc2c5047a19755d7b7153ef744ec6846a94e976e95d",
   "js/world-geo.js": "f5a642a967ea4255d8519405b9a38f86cf11e2906186d3bb58790426508c8422",
@@ -288,7 +288,7 @@
   "js/world-meadow.js": "225f4db1121dee8d08172279f265e3a513ffe0fe356d83b7c19d8c77b8d2dc79",
   "js/world-nav.js": "3fa85701005804f3caef955db295b4ddd3acde7bd959b1571e63b74be0ab71b3",
   "js/world-open.js": "a2a0136dfedb2338d07a81d5b0173f3726e3eca8575c7ce6dfa3a3b0281b801f",
-  "js/world-stadium.js": "28b39097e296775adddcf615f3d745fea43a16895719c265b657bf99baf7c1da",
+  "js/world-stadium.js": "56fa06f08efc070c17d272c7831419572653842b686060e408689fb24db0a6e5",
   "js/world-tex.js": "eb476b38aa1237f0cce492f73a446322f8b4a9f785081efa90a766c1c70d5fe0",
   "js/world-util.js": "fedddbefe0bc845c04d2aca01234762c47baeb05b9cf7046d2007c977906a761",
   "js/world-worker.js": "4913fcb035a256bc59cc4c453b56d8faf19e2af9ce9dd761e8d69dcbc1535155",
