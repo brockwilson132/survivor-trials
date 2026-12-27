@@ -185,6 +185,13 @@ A match started quickly has the person you played last already chosen (`G.match.
 - **The board** opens with a short press of B on the right controller (I on a keyboard), by closing a hand over the left shoulder, or on the belt buckle with bare hands. `gear.bag.open()`, `.close()`, `.on`. Event `bag {on}`. The game does not stop. Pointing at something with `wears` puts it straight on.
 - **The lesson** (`js/player-lesson.js`, `gear.lesson`): a card with a shelf at the start of the first training session, until `settings.kitDone` is 2 (true was the lesson before the ring). `start()`, `finish()`, `step`. `node tools/player-bag.mjs` plays all of this with hands.
 
+## Fight practice
+`js/spar.js`, `G.spar`. "Fight practice" on the title page or "Just fight" on the contestant's card starts it: the middle of the training hall, a weapon in each hand, one to three opponents. Y on the left hand (P on a keyboard) stops time and shows the board (menu screen `spar`): both hands, their weapon, stand still / only guard / fight, skill, how many, armor on either side, and a sign that says where each of your hits landed and how hard. Choices are kept in `G.settings.spar`. A round ends when somebody falls and starts again by itself.
+- It uses the arena's own fighting and never copies a rule. State is `play`, phase is `spar`, and `match.locked` stays true, so the show, saving, deals and AI minds stay out of it. Anything new that listens for `hit` or `death` in state `play` must check `match.locked` too. Records and the saved match are never touched.
+- `G.rivals.bout = { who, mode, wait }` runs only those rivals, through the same `F.step` and `V.step` as in a match. They never give up or run.
+- A new weapon goes in `ARMS` in spar.js to appear on the board.
+- For tests: `G.spar.start()`, `.choose(key, value)`, `.fight()` (a fresh round), `.leave()`, `.who`, `.won`, `.lost`. Checks: `node tools/player-test.mjs practice --real --file=tools/spar-cases.js` and `node tools/spar-xr.mjs`.
+
 ## Saving
 `js/save.js`, as `G.save`. Each system keeps its own part and reads only that:
 ```js

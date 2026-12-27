@@ -64,7 +64,7 @@ export function createMarket(G, S) {
   E.on('toll', () => notes.push(now()));
   E.on('match-start', () => { B.scores(); B.settle(1); for (const a of all()) { const p = rec(a); p.open = p.odds; p.paid = false; mark(p); } });
   E.on('hit', ({ target: v, by: a }) => { if (!live() || !v?.vitals || !a?.vitals || a === v) return; if (!B.filmed(a) && !B.filmed(v)) return; const p = B.see(a); p.rev = cl(p.rev + .2); p.fight = Math.min(.36, p.fight + .06); p.say.fight = v.isPlayer ? 'Hit you' : `Hit ${v.short || v.name}`; if (v.alive !== false) B.see(v); });
-  E.on('death', ({ actor: v, by: a }) => { if (G.state !== 'play' || !v?.vitals || !a?.vitals || a === v) return; kills.push({ a, v, film: B.filmed(a) || B.filmed(v) }); });
+  E.on('death', ({ actor: v, by: a }) => { if (!live() || !v?.vitals || !a?.vitals || a === v) return; kills.push({ a, v, film: B.filmed(a) || B.filmed(v) }); });
   E.on('ally', ({ a, b }) => { if (!live()) return; for (const [x, y] of [[a, b], [b, a]]) if (x && y && B.filmed(x)) B.see(x).fight = Math.min(.36, rec(x).fight + .02); });
   E.on('betray', ({ a, b }) => { if (!live() || !a || !B.filmed(a)) return; const p = B.see(a); p.fight = Math.min(.36, p.fight + .12); p.say.fight = `Turned on ${b?.isPlayer ? 'you' : b?.short || 'a friend'}`; if (b?.alive) B.see(b); });
   E.on('drum', ({ drum, actor: a }) => { if (!live() || !a?.vitals || !B.filmed(a)) return; const p = B.see(a); p.gift = Math.min(.16, p.gift + .08); p.say.gift = drum?.sponsor?.name ? `A gift from ${drum.sponsor.name}` : 'Got a gift'; });

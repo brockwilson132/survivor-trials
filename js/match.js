@@ -80,7 +80,7 @@ export function create(G) {
     const kind = G.arena?.def.pressure.harm?.[last ? 1 : 0] || 'cold', n = (w._judged = (w._judged || 0) + 1); if (n < (last ? 2 : 5) && G.combat?.damage) G.combat.damage(w, { part: 'chest', kind, amount: .2 + n * .08, by: null }); else if (G.combat?.kill) G.combat.kill(w, kind, null); else { w.alive = false; E.emit('death', { actor: w, by: null, cause: kind }); } }
 
   function fallen({ actor, by, cause }) {
-    if (!actor || dead.has(actor) || G.state !== 'play') return; dead.add(actor); actor.alive = false; const A = M.alive; actor.finish = A + 1; if (by?.isPlayer && !actor.isPlayer) M.stats.kills++; E.emit('left', { alive: A });
+    if (!actor || dead.has(actor) || G.state !== 'play' || phase === 'spar') return; dead.add(actor); actor.alive = false; const A = M.alive; actor.finish = A + 1; if (by?.isPlayer && !actor.isPlayer) M.stats.kills++; E.emit('left', { alive: A });
     if (actor.isPlayer) M.end({ won: false, place: A + 1, by, cause }); else if (A === 1 && me()?.alive) M.end({ won: true, place: 1 }); }
   M.end = r => { if (M.result) return; const a = me() || {}, s = M.stats ||= fresh(), time = Math.max(0, M.clock); M.result = { won: !!r.won, place: r.place || (r.won ? 1 : M.alive + 1), by: r.by && !r.by.isPlayer && !r.by.isCreature && r.by.name ? r.by : null, cause: r.cause, causeText: r.by?.isCreature ? CAUSE.bite : CAUSE[r.cause] || 'Killed', time, stats: s, build: G.build?.summary(), newRecords: [] };
     const N = M.result.newRecords, top = (k, v) => { if (v > (rec[k] || 0)) { if (v > .5 && rec.matches > 1) N.push(k); rec[k] = v; } }; top('longest', time); top('kills', s.kills); top('walked', s.walked); top('highest', s.highest); top('drums', s.drums); top('treated', s.treated); rec.best = Math.min(rec.best || 24, M.result.place); if (r.won) { rec.wins = (rec.wins || 0) + 1; rec.streak = (rec.streak || 0) + 1; rec.fastest = Math.min(rec.fastest || 1e9, time); } else rec.streak = 0; save();
@@ -98,6 +98,7 @@ export function create(G) {
     load(d, io) { wear(who(M.pick)); M.clock = d.clock; phase = d.phase; surge = d.surge; warned = d.warned; ns.at = d.at; ns.of = d.of; const s = PLAN.surges[surge]; ns.index = surge; ns.level = s?.level; ns.in = s ? ns.at - M.clock : Infinity; M.rising = d.rising; creeping = M.closing = d.creeping; closeAt = d.closeAt; attrition = d.attrition; flooded = d.flooded; litT = d.litT; opts = { quick: d.quick }; M.stats = { ...fresh(), ...d.stats }; io.to(last, d.last); M.locked = false; for (const [id, finish, cause, by] of d.out) { const a = io.actor(id); if (a) { a.alive = false; a.finish = finish; a.cause = cause; a.killer = io.actor(by); dead.add(a); } } } });
   M.update = dt => {
     if (G.show?.pre?.active) { if (t > 0) t -= dt; return; }
+    if (phase === 'spar') return; // fight practice: spar.js starts and ends the rounds
     if (phase === 'practice') { t -= dt; if (t <= 0) { if (!resting) { G.show?.practice?.rest?.(session); G.audio?.play('buzzer'); if (session >= PLAN.sessions) nextSession(); else { resting = true; t = PLAN.gap; } } else nextSession(); } return; }
     if (phase === 'showcase') { t -= dt; if (t <= 0) toBoard(); return; }
     if (G.state === 'dead' || G.state === 'won') { if (endT > 0 && (endT -= dt) <= 0) G.ui?.menu?.show('results'); return; } if (G.state !== 'play') return;
