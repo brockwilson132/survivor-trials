@@ -16,6 +16,6 @@ r = w('neck cut', 'neck', 'cut', .8); ok('neck cut is fast', r.t < 2.5, r.t);
 r = w('small cut', 'armL', 'cut', .25); ok('small cut clots', !r.dead && r.a.health.blood > 4.4);
 r = w('dirty bite', 'armR', 'bite', .5); ok('ignored bite infects', r.a.fx.fever > .6 || r.dead === 'infection', r.a.fx.fever);
 r = w('bite, late antibiotics', 'armR', 'bite', .5, (x, t, a) => { if (t === 900) a.vitals.antibiotic = 240; if (x && t === 900) x.clean = true; }); ok('antibiotics clear it', !r.dead && r.a.fx.fever < .1);
-r = w('broken leg', 'legR', 'blunt', .8, null, 2); ok('broken leg makes you crawl or limp badly', r.a.fx.speed < .45, r.a.fx.speed);
+r = w('broken leg', 'legR', 'blunt', .8, null, 2); ok('broken leg makes you limp, not crawl', r.a.fx.speed > .4 && r.a.fx.speed < .75 && !r.a.fx.crawl, r.a.fx.speed);
 r = w('.. splinted', 'legR', 'blunt', .8, x => { x.splinted = true; }, 2); ok('splint helps', r.a.fx.speed > .5, r.a.fx.speed);
 console.log(fail ? fail + ' FAILED' : 'ALL PASS'); process.exit(fail ? 1 : 0);
