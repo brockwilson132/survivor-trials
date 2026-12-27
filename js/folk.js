@@ -25,7 +25,7 @@ export function donorOf(P) {
 /** Where this person's features are, in the units the shader uses. */
 export function fit(S) {
   if (S.folk) return S.folk; const { P, hs } = S, id = donorOf(P), q = D.people[id], k = cl((P.H / (P.f ? 1.71 : 1.82)) ** .7 * (P.f ? 1.0 : .985), .9, 1.06), whole = wholeOf(P);
-  return S.folk = { id, k, body: whole || 'uniform-' + (P.f ? 'f' : 'm'), whole: !!whole, E: [0, S.O[1], S.O[2] - .0905 * k], my: q.my * k / hs, mw: q.mw * k / hs, ex: q.ex * k / hs, ball: .0125 * k / hs, iris: q.iris.map(v => v / k), mean: info.heads[id].mean, hand: info.bodies[whole || 'uniform-' + (P.f ? 'f' : 'm')].hand };
+  return S.folk = { id, k, body: whole || 'uniform-' + (P.f ? 'f' : 'm'), whole: !!whole, E: [0, S.O[1], S.O[2] - .0905 * k], my: q.my * k / hs, mw: q.mw * k / hs, ex: q.ex * k / hs, ball: .0125 * k / hs, iris: q.iris.map(v => v / k), mean: info.heads[id].mean, light: LOOK[id] && lum(LOOK[id][2]) > .55 ? LOOK[id][2] : 0 /* the color of light hair */, hand: info.bodies[whole || 'uniform-' + (P.f ? 'f' : 'm')].hand };
 }
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => hypot(a[0], a[1], a[2]), unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** A frame along a limb: first direction kept, second as close as it can be. */
