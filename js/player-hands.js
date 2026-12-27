@@ -89,6 +89,9 @@ export function createHands(G, P) {
     let k = Math.exp(-w * dt); a.subVectors(h.p, h.tp); b.copy(h.v).addScaledVector(a, w).multiplyScalar(dt); h.v.addScaledVector(b, -w).multiplyScalar(k); h.p.copy(h.tp).add(a.add(b).multiplyScalar(k));
     q.copy(h.q).multiply(q2.copy(h.tq).invert()); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); const s = Math.sqrt(Math.max(0, 1 - q.w * q.w)), an = 2 * Math.acos(Math.min(1, q.w)); a.set(q.x, q.y, q.z).multiplyScalar(s > 1e-5 ? an / s : 2);
     k = Math.exp(-wr * dt); b.copy(h.w).addScaledVector(a, wr).multiplyScalar(dt); h.w.addScaledVector(b, -wr).multiplyScalar(k); a.add(b).multiplyScalar(k); const l = a.length(); q.setFromAxisAngle(l > 1e-6 ? b.copy(a).divideScalar(l) : FX, l); h.q.copy(q).multiply(h.tq).normalize(); }
+  /** Puts the weapon where h.p and h.q say. */
+  const seat = h => { rig.getWorldQuaternion(rq); h.wp.copy(h.p).applyMatrix4(rig.matrixWorld); h.wq.copy(rq).multiply(h.q); const sh = h.shape, it = h.item; if (it.mesh) { if (it.mesh.parent !== rig) rig.attach(it.mesh); if (it.def?.free) { it.mesh.quaternion.copy(h.q).multiply(h.relQ); it.mesh.position.copy(h.relP).applyQuaternion(h.q).add(h.p); } else { it.mesh.quaternion.copy(h.q).multiply(sh.q); it.mesh.position.copy(h.p).addScaledVector(t.copy(FX).applyQuaternion(h.q), -h.gripT); } it.mesh.updateMatrixWorld(true); } };
+  S.seat = side => seat(H[side]);
   S.update = dt => {
     const I = G.input, xr = I.xr, latch = latchMode(); inv.copy(rig.matrixWorld).invert(); rig.getWorldQuaternion(rq); riq.copy(rq).invert(); const tm = G.time, steady = P.steady(), alive = A.alive && G.state !== 'dead';
     // desktop: tell the mouse what the hands are doing
@@ -111,8 +114,8 @@ export function createHands(G, P) {
       const m = sh.mass, arm = Math.max(P.arm(s), two ? P.arm(other(s)) : 0), str = (two ? 1.75 : sh.use.both ? .8 : 1) * (.45 + .55 * arm) * (.62 + .38 * (A.vitals.stamina ?? 1)) * (A.tangled > 0 ? .35 : 1) * (1 - cl(A.shock || 0) * .4), lev = sh.com - h.gripT, In = sh.I + m * lev * lev; let w = Math.min(75, 62 / Math.sqrt(m + .5) * str), wr = Math.min(80, 11.4 / Math.sqrt(In + .02) * str); h.load = In;
       if (h.stuck) { // lodged: the weapon stays, the hand strains, a hard enough pull frees it
         const k = h.stuck; k.node.updateWorldMatrix(true, false); t.copy(k.p).applyMatrix4(k.node.matrixWorld).applyMatrix4(inv); k.node.getWorldQuaternion(q); q.multiply(k.q).premultiply(riq); h.p.copy(t); h.q.copy(q); h.v.set(0, 0, 0); h.w.set(0, 0, 0); const pull = a.subVectors(h.tp, h.p).length(), c = I.hands[s]; k.t += dt; if (pull > .05) c.pulse(cl(pull * 2), 20); if (pull > k.hold || k.t > .12 && c.vel.length() > 2.2 && pull > k.hold * .5 || k.gone?.()) { h.stuck = null; c.pulse(.7, 45); k.out?.(); } }
-      else { if (h.fresh) { h.fresh = false; } spring(h, w, wr, dt); if (h.p.distanceTo(h.tp) > .8) { h.p.copy(h.tp); h.q.copy(h.tq); h.v.set(0, 0, 0); h.w.set(0, 0, 0); } }
-      h.wp.copy(h.p).applyMatrix4(rig.matrixWorld); h.wq.copy(rq).multiply(h.q); const it = h.item; if (it.mesh) { if (it.mesh.parent !== rig) rig.attach(it.mesh); if (it.def?.free) { it.mesh.quaternion.copy(h.q).multiply(h.relQ); it.mesh.position.copy(h.relP).applyQuaternion(h.q).add(h.p); } else { it.mesh.quaternion.copy(h.q).multiply(sh.q); it.mesh.position.copy(h.p).addScaledVector(t.copy(FX).applyQuaternion(h.q), -h.gripT); } it.mesh.updateMatrixWorld(true); } }
+      else { if (h.fresh) { h.fresh = false; } spring(h, w, wr, dt); if (h.p.distanceTo(h.tp) > .8) { h.p.copy(h.tp); h.q.copy(h.tq); h.v.set(0, 0, 0); h.w.set(0, 0, 0); } G.combat?.blades?.contact.hold(s, h, dt); /* a body in the way holds the weapon back */ }
+      seat(h); }
     // the hands you see
     for (const s of SIDES) { const h = H[s], c = I.hands[s], vis = h.vis; if (!vis) continue; let p = h.tp, qq = h.tq, pose = null, k = 1 - Math.exp(-dt * 20); const hold = P.move.holds[s];
       if (h.item) { p = h.p; qq = h.q; if (h.flip) { q.copy(h.q).multiply(FLIP); qq = q; } pose = h.item.def?.id === 'rock' || h.shape.r > .032 ? POSES.palm : /arrow|dart/.test(h.shape.id) ? POSES.pinch : gripPose(h.shape.r); }
