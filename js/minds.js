@@ -10,7 +10,7 @@ import { rulesOf, SCHEMA, note, parse, bent, nameOf } from './minds-note.js';
 export const PACE = { near: 30, mid: 60, far: 95, urgent: 5, normal: 16, atOnce: 4, short: 350, long: 750, keep: .15, last: .06, wait: 9000, talk: 4000, hall: 7000 };
 // what a decision is carried out by. FORCE goals look after themselves when there is nothing to do; the rest are only pressed when they can be done.
 const GOAL = { drink: 'drink', eat: 'eat', warm: 'warm', sleep: 'sleep', treat: 'treat', gear: 'scavenge', craft: 'craft', drum: 'drum', ambush: 'lie', explore: 'spread', hunt: 'hunt', betray: 'betray' }, FORCE = new Set(['scavenge', 'eat', 'drink', 'lie', 'spread']);
-/** The body's own business, whatever the mind wants. */ const BODY = new Set(['climb', 'swim', 'beast', 'gather', 'grab', 'break', 'pact', 'order', 'lure', 'fight', 'flee']);
+/** The body's own business, whatever the mind wants. */ const BODY = new Set(['climb', 'swim', 'beast', 'gather', 'grab', 'break', 'pact', 'order', 'lure', 'fight', 'flee', 'stand']);
 /** Left out unless the mind asked for them: these are choices about people. */ const CHOICE = new Set(['talk', 'betray', 'steal', 'hunt', 'raid']);
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; return (Math.imul(h, 2246822519) ^ h >>> 13) >>> 0; };
 
@@ -49,9 +49,12 @@ export function createMinds(G, R, X, V, M) {
     if (BODY.has(n)) return s; if (CHOICE.has(n)) return 0; if (s > 1.15) return s; /* dying of it */ return s * .45; };
   /** Who to fight: undefined leaves it to the body, null is nobody. */
   Q.foe = r => { const w = will(r); if (!w || settledHere()) return undefined; const m = r.mind, h = head(r), want = target(w); let b = null, bs = 0;
-    for (const k of m.know) { const a = k.a; k.score = 0; if (!k.see || !a.alive || a === r || r.allies.has(a) || k.d > 46 || k.unreach > R.now || a.isPlayer && G.match?.locked) continue; let s = 0; if (a === want && w.do !== 'betray') s = 1.3 - k.d / 200; else if (k.yielded > R.now) continue; else if (k.foe === r && k.d < (w.do === 'flee' ? 3 : 9)) s = 1; else if (h.feel[a.id] === 'enemy' && k.d < 15 && !['flee', 'hide', 'approach'].includes(w.do) && m.fear < .6) s = .85; k.score = s; if (s > bs) { bs = s; b = k; } } return b; };
+    for (const k of m.know) { const a = k.a; k.score = 0; if (!k.see || !a.alive || a === r || r.allies.has(a) || k.d > 46 || k.unreach > R.now || a.isPlayer && G.match?.locked) continue; let s = 0; if (a === want && w.do !== 'betray') s = 1.3 - k.d / 200; else if (k.yielded > R.now) continue; else if (R.late.comes(r, k) && k.d < (w.do === 'flee' ? 3 : 9) || R.late.firm(r) && k.d < 9 && (k.foe === r || r.mind.last?.k === k)) s = 1; else if (h.feel[a.id] === 'enemy' && k.d < 15 && !['flee', 'hide', 'approach'].includes(w.do) && m.fear < .6) s = .85; k.score = s; if (s > bs) { bs = s; b = k; } } return b; };
   /** What somebody has made up their mind about, for the older code that weighs offers. */
   Q.lean = (r, a) => { const w = will(r), f = heads.get(r.id)?.feel[a.id]; if (!w && !f) return 0; return (w?.a === a && ['attack', 'hunt', 'betray', 'steal'].includes(w.do) ? -.8 : 0) + ({ trust: .35, use: .3, wary: -.1, fear: -.2, enemy: -.9 }[f] || 0); };
+
+  /** They set out to run and have run enough: the plan is over, and they are asked again. */
+  Q.ranOut = (r, a) => { const w = will(r); if (w?.do !== 'flee') return; finish(r, w, false, `You ran until you had no more running in you${a ? `, and ${nameOf(a)} is still out there` : ''}.`); stir(r, null, true); };
 
   // --- carrying it out: the things no older goal does
   const at = (r, p, d) => Math.hypot(p.x - r.pos.x, p.z - r.pos.z) < d && Math.abs(p.y - r.pos.y) < 3, rest = (r, name, s, done) => { if (r.mind.act?.name !== name) M.act(r, name, s, done); };
