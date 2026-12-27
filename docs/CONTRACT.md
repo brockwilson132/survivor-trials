@@ -53,6 +53,9 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 - Edit only files you own. Guard other systems with `?.`; never crash if absent. Prefix extra files with your system name.
 - Match-shaping randomness uses `G.rng()`, cosmetic uses Math.random.
 
+### Loading
+The script in `index.html` gives every title button its press at once: until `boot.done` a press is remembered and a bar shows how far loading is (`boot.at(0 to 1)` from main.js). A browser only opens VR on a fresh press, so in a headset the page asks for a second one. Never hang a title button's `onclick` on something that loads late, and give a new button in `#go` an entry in the `boot.done` call.
+
 ## G
 `scene, camera, rig` (player's feet; move the rig, never the camera), `input, events, rng, time, settings, state` ('menu'|'practice'|'showcase'|'play'|'dead'|'won'), `reset(seed), step(dt), draw(), paused`.
 `G.input.hands.left|right`: `pos, quat, vel, angVel` (world), `obj` (parent held things here), `aim` (-z ray), `trigger, squeeze, stick{x,y}`, `down|pressed|released.{trigger,squeeze,stick,a,b}`, `pulse(strength, ms)`. Tests set `G.input.script = (input, raw, dt) => {}`.
