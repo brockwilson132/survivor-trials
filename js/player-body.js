@@ -10,7 +10,7 @@ const I = Object.fromEntries(BONES.map((b, i) => [b, i])), X = new THREE.Vector3
 export function createBody(G, P) {
   const A = P.actor, B = { shown: false, body: null, shoulder: { left: null, right: null } }, root = V(), eye = V(), neck = V(), hip = V(), hipF = V(), hipG = V(), hang0 = V(), d = V(), t = V(), u = V(), pole = V(), vel = V(), old = V(), at = V(), q = Q(), q1 = Q(), q2 = Q(), hq = Q(), inv = Q(), m = new THREE.Matrix4(), joint = { left: V(), right: V() };
   const foot = s => ({ s, p: V(), from: V(), to: V(), yaw: 0, yaw0: 0, yaw1: 0, t: 1, dur: .3, slope: 0, look: false, free: V(), pit: 0, fpit: 0, ank: V(), kn: V(), w: V() }), F = [foot(-1), foot(1)];
-  let looks = null, cloth = null, fitted = null, scale = 1, hipYaw = 0, turn = false, gw = 1, wade = 0, low = 0, tick = 0, clock = 0, kick = 0, floor = 0, floorT = 0, first = true, arrows = null, stuckN = 0, lastBridge = null, deck = 0, roll = 0, belt = null;
+  let looks = null, cloth = null, fitted = null, scale = 1, hipYaw = 0, turn = false, gw = 1, wade = 0, low = 0, tick = 0, clock = 0, kick = 0, floor = 0, floorT = 0, first = true, arrows = null, stuckN = 0, lastBridge = null, deck = 0, roll = 0, belt = null, strap = null; const chest = [V(), V(), V()];
   const ground = (x, y, z) => { const g = G.world?.ground ? G.world.ground(x, y, z) : 0; return g > -500 ? g : null; };
 
   // ---- having a body at all ----
@@ -20,7 +20,11 @@ export function createBody(G, P) {
     const b = B.body = G.bodies.self({ ...looks, id: A.rosterId || A.spec?.id }); b.root.matrixAutoUpdate = false; b.root.name = 'own body'; b.mesh.renderOrder = -1; G.scene.add(b.root); b.nodes = b.nodes.filter(([o]) => /^(chest|belly|leg|foot)/.test(o.name)); for (const [s, k] of [['L', 'shinL'], ['R', 'shinR']]) { b.parts['shin' + s] = b[k]; b.nodes.push([b[k], I[k]]); }
     fit(b.S); first = true; A.body = face; }
   /** How wide the waist is, so that the belt goes round it. */
-  function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; }
+  function fit(S) { fitted = S; const y = .545 * S.H, out = (ax, sg) => { let r = .05; for (let i = 0; i < 40; i++) { const k = S.trunk(ax ? 0 : r * sg, y, ax ? r * sg : 0); if (k > -.001) break; r += Math.max(.002, -k * .7); } return r; }; belt = { w: out(0, 1), f: -S.slim(y, -out(1, -1)), b: out(1, 1), y }; sash(S); }
+  /** The strap across the chest, cut to the body it lies on, and the three places on it. In the space of the body at rest; the chest bone carries it. */
+  function sash(S) { const front = (x, y) => { let z = -.02; for (let i = 0; i < 60; i++) { const k = S.trunk(x, y, z); if (k > -.001) break; z -= Math.max(.002, -k * .7); } return S.slim(y, z) - .014; }, H = S.H, N = 16, pos = [], idx = [], X0 = -.13, X1 = .15, Y0 = .775 * H, Y1 = .60 * H; for (let i = 0; i <= N; i++) { const k = i / N, x = lerp(X0, X1, k), y = lerp(Y0, Y1, k); for (const s of [-1, 1]) { const px = x + s * .013, py = y + s * .021; pos.push(px, py, front(px, py)); } if (i) { const a = i * 2 - 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); if (strap) { strap.geometry.dispose(); strap.geometry = g; } else { strap = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: .8, side: THREE.DoubleSide })); strap.name = 'chest strap'; strap.frustumCulled = false; strap.visible = false; G.rig.add(strap); }
+    [.3, .52, .74].forEach((k, i) => { const x = lerp(X0, X1, k), y = lerp(Y0, Y1, k); chest[i].set(x, y, front(x, y) - .02); }); }
   /** A stylist's colors on your own clothes and sleeves, or null for the uniform again. */
   B.paint = l => { B.body?.paint?.(l); P.hands.look(A.looks, l); };
   /** Clothes of your own for one evening (a whole uniform, see uniform.js), or null for the uniform again. */
@@ -35,7 +39,7 @@ export function createBody(G, P) {
   B.init = () => { arrows = new THREE.InstancedMesh(geometry('arrow'), material(1), ARROWS); arrows.count = 0; arrows.visible = false; arrows.frustumCulled = false; arrows.name = 'arrows in the player'; G.scene.add(arrows);
     // Rafts carry planted feet along.
     const M = P.move, ride = M.ride; M.ride = (x, y, z) => { ride(x, y, z); for (const f of F) { f.p.x += x; f.p.y += y; f.p.z += z; f.from.x += x; f.from.y += y; f.from.z += z; f.to.x += x; f.to.y += y; f.to.z += z; } old.x += x; old.y += y; old.z += z; }; };
-  function hide() { B.shown = false; B.shoulder.left = B.shoulder.right = null; if (B.body) B.body.root.visible = false; if (arrows) arrows.visible = false; }
+  function hide() { B.shown = false; if (strap) strap.visible = false; B.shoulder.left = B.shoulder.right = null; if (B.body) B.body.root.visible = false; if (arrows) arrows.visible = false; }
   /** Blood thrown back at the player lands on their clothes. */
   B.stain = k => { const b = B.body; if (!b || !B.shown || k < .06) return; for (let i = 0; i < 1 + k * 4; i++) if (Math.random() < .6) { const r = b.S, y = (.56 + Math.random() * .22) * r.H, x = (Math.random() - .5) * .22; u.set(x, y, -.25); for (let j = 0; j < 12; j++) u.z += Math.max(0, r.trunk(u.x, u.y, u.z)); b.rig.fromRest(I.spine, u, t).applyMatrix4(b.root.matrixWorld); b.splash(t, k * (.4 + Math.random() * .6)); } };
 
@@ -109,6 +113,7 @@ export function createBody(G, P) {
       const c = b.u.uCond.value; c.x = cl((3.8 - A.health.blood) / 2.2) * .8; if (A.wet > .3) c.y = Math.max(c.y, cl(A.wet)); }
     if (pin.length || stuckN) { stuckN = pin.length; let n = 0; for (const a of pin) { b.rig.fromRest(a.w.bone, a.w.rest, t); toWorld(t, u); q.setFromUnitVectors(at.set(0, 0, -1), a.d).premultiply(b.rig.q[a.w.bone]).premultiply(hq); const k = a.kind === 'dart' ? .16 : 1; t.set(0, 0, .44 * k).applyQuaternion(q).add(u); if (t.distanceTo(eye) < .3 || at.set(0, 0, .5 * k).applyQuaternion(q).add(t).distanceTo(eye) < .22) continue; arrows.setMatrixAt(n++, m.compose(t, q, at.setScalar(k))); } arrows.count = n; arrows.visible = n > 0; arrows.instanceMatrix.needsUpdate = true; } }
   function wearBelt(b) { // the belt keeps its place and its reach; it is only fitted to the waist it goes round
-    const w = P.gear.belt; if (!w || !belt) return; const k = scale; w.scale.set((belt.w * k + .016) / .185, 1, ((belt.f + belt.b) * .5 * k + .016) / .137); u.set(0, .545 * b.S.H, (belt.b - belt.f) * .5); b.rig.fromRest(0, u, t); toWorld(t, u); G.rig.worldToLocal(u); w.position.copy(u); G.rig.getWorldQuaternion(q1).invert(); w.quaternion.copy(q1).multiply(hq).multiply(b.rig.q[0]); }
+    const w = P.gear.belt; if (!w || !belt) return; const k = scale; w.scale.set((belt.w * k + .016) / .185, 1, ((belt.f + belt.b) * .5 * k + .016) / .137); u.set(0, .545 * b.S.H, (belt.b - belt.f) * .5); b.rig.fromRest(0, u, t); toWorld(t, u); G.rig.worldToLocal(u); w.position.copy(u); G.rig.getWorldQuaternion(q1).invert(); w.quaternion.copy(q1).multiply(hq).multiply(b.rig.q[0]);
+    b.rig.fromRest(I.chest, u.set(0, 0, 0), t); toWorld(t, u); G.rig.worldToLocal(u); strap.position.copy(u); strap.quaternion.copy(q1).multiply(hq).multiply(b.rig.q[I.chest]); strap.scale.setScalar(k); strap.visible = B.shown; if (B.shown) { P.gear.chestT = G.time; chest.forEach((c, i) => { b.rig.fromRest(I.chest, c, t); toWorld(t, P.gear.chest[i]); G.rig.worldToLocal(P.gear.chest[i]); }); } }
   return B;
 }

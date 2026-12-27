@@ -48,8 +48,9 @@ Hands do the work. Buttons are few.
 | Turn a knife, shard or stake over in the hand | Trigger |
 | Flashlight, lighter | Trigger |
 | Put away or take from the back | Reach over the right shoulder. Holds one long item |
-| Open the pack | Grip over the left shoulder with an empty hand, keep holding and bring it forward, then take or place things with the other hand |
-| Hip and belt | Reach to the left hip for one long item, or the front and right side of the belt for four small ones |
+| Switch weapons quickly | Hold B. A ring shows what you carry. Move your hand toward a thing and let go of B. An empty place takes what you hold |
+| Open the pack | A short press of B, or grip over the left shoulder with an empty hand |
+| Hips and chest | Let your arm hang and squeeze: the weapon at that hip is in your hand, and a quick squeeze puts it back. Three small things are on the strap across your chest |
 | Shoot a bow | Hold the bow, take an arrow from over the right shoulder, set it on the string, hold grip or trigger, pull back, let go |
 | Shoot a slingshot | Grip the pouch, pull back, let go |
 | Shoot a blowgun | Bring the near end to your mouth and pull the trigger |
@@ -105,7 +106,7 @@ People respond to gestures:
 | Swim | W A S D, in the direction you look |
 | Eat, drink, treat, make, build, pick a lock, search | Hold G. It uses what is in your hands or in front of you |
 | Flashlight, lighter | Left click |
-| Back, hip, four belt loops | 1, 2, 3 to 6. The same key puts away what is in the right hand |
+| Back, left hip, right hip, chest | 1, 2, 3, 4 to 6. The same key puts away what is in the right hand |
 | First four things in the pack | 7, 8, 9, 0. With something small in the right hand, these put it in the pack |
 | Open a landed drum, use a cable box | Stand at it and hold E |
 | Wrist display | Hold Tab |
@@ -119,7 +120,7 @@ The game is made for hands. On a screen some gestures, such as asking your coach
 ## First things to try
 
 1. Choose **Practice first**. There are three sessions of about 85 seconds. Try the bow and the climbing wall, and look steadily at a rival to see how good they are. To leave any part early, pause and choose **Skip this part**.
-2. Reach over each shoulder and to your belt until it is automatic. You will need it in the dark.
+2. Practice the ring on B, and drawing from your hips with your arms down, until it is automatic. You will need it in the dark.
 3. When the doors open, decide quickly: run for the gear marked with orange flags, farthest out and best, or take what is near and get into the trees.
 4. Drink early, but river water can make you sick. Boil it in a bottle at a fire, or filter it.
 5. Carry cloth or a bandage. A bleeding wound is more urgent than anything else.
