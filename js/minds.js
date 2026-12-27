@@ -42,14 +42,14 @@ export function createMinds(G, R, X, V, M) {
   const settledHere = () => R.gather || R.now < R.t0 + 100;
   const target = w => ['attack', 'hunt', 'betray'].includes(w.do) ? w.a : null;
   /** How much a goal weighs, given what has been decided. Called for each goal each time somebody thinks. */
-  Q.weigh = (r, m, n, s) => { const w = will(r); if (!w || settledHere()) return n === 'will' ? 0 : s;
+  Q.weigh = (r, m, n, s) => { const own = R.side?.weigh(r, m, n, s); if (own !== undefined) return own; const w = will(r); if (!w || settledHere()) return n === 'will' ? 0 : s;
     if (n === 'will') return w.g === 'will' ? .98 : 0;
     if (n === w.g) { if (n === 'hunt') { const k = m.know[w.a?.ix]; if (k && w.a.alive && k.t > -1e8 && !k.see) { m.quarry = k; return .98; } if (k?.see) return 0; w.a = null; return s; } if (s > 0) { w.idle = 0; return Math.max(s, .98); } if (FORCE.has(n) && !(n === 'eat' && r.vitals.food > .85) && !(n === 'drink' && r.vitals.water > .85)) return .9; w.idle ||= R.now; if (R.now - w.idle > 3) finish(r, w, false); return 0; }
     if (n === 'flee') { const k = m.dread || m.threat; if (k && k.foe !== r && (w.a === k.a && w.do !== 'flee')) return 0; return w.do === 'attack' ? s * .4 : s; }
     if (BODY.has(n)) return s; if (CHOICE.has(n)) return 0; if (s > 1.15) return s; /* dying of it */ return s * .45; };
   /** Who to fight: undefined leaves it to the body, null is nobody. */
   Q.foe = r => { const w = will(r); if (!w || settledHere()) return undefined; const m = r.mind, h = head(r), want = target(w); let b = null, bs = 0;
-    for (const k of m.know) { const a = k.a; k.score = 0; if (!k.see || !a.alive || a === r || r.allies.has(a) || k.d > 46 || k.unreach > R.now || a.isPlayer && G.match?.locked) continue; let s = 0; if (a === want && w.do !== 'betray') s = 1.3 - k.d / 200; else if (k.yielded > R.now) continue; else if (R.late.comes(r, k) && k.d < (w.do === 'flee' ? 3 : 9) || R.late.firm(r) && k.d < 9 && (k.foe === r || r.mind.last?.k === k)) s = 1; else if (h.feel[a.id] === 'enemy' && k.d < 15 && !['flee', 'hide', 'approach'].includes(w.do) && m.fear < .6) s = .85; k.score = s; if (s > bs) { bs = s; b = k; } } return b; };
+    for (const k of m.know) { const a = k.a; k.score = 0; if (!k.see || !a.alive || a === r || r.allies.has(a) || k.d > 46 || k.unreach > R.now || a.isPlayer && G.match?.locked) continue; let s = 0; if (a === want && w.do !== 'betray') s = 1.3 - k.d / 200; else if (k.yielded > R.now) continue; else if (R.late.comes(r, k) && k.d < (w.do === 'flee' ? 3 : 9) || R.late.firm(r) && k.d < 9 && (k.foe === r || r.mind.last?.k === k)) s = 1; else if (h.feel[a.id] === 'enemy' && k.d < 15 && !['flee', 'hide', 'approach'].includes(w.do) && m.fear < .6) s = .85; s = Math.max(s, R.side?.defends(r, k) || 0); k.score = s; if (s > bs) { bs = s; b = k; } } return b; };
   /** What somebody has made up their mind about, for the older code that weighs offers. */
   Q.lean = (r, a) => { const w = will(r), f = heads.get(r.id)?.feel[a.id]; if (!w && !f) return 0; return (w?.a === a && ['attack', 'hunt', 'betray', 'steal'].includes(w.do) ? -.8 : 0) + ({ trust: .35, use: .3, wary: -.1, fear: -.2, enemy: -.9 }[f] || 0); };
 
