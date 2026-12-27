@@ -1,5 +1,5 @@
 {
- "version": "d22f5f96e8b8dece",
+ "version": "db90b43665b1cd98",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -60,7 +60,7 @@
   "js/creatures-rig.js": "d8905293e42af10a0afb2523cd3e3aa97b96f1ac4534e5005319524c2c5869b8",
   "js/creatures-small.js": "23e2b8782f37db6def1df469181dec492bc186ae0a0fb8ec1330fdfc98f56f33",
   "js/creatures-wasps.js": "2a630b34ae195450ba77ea93773c622b4d5c89ded25525be202c90101d8a0250",
-  "js/creatures.js": "99f8a44588fec715c9bf722456205a372e4394a0c09ee6a37f28790e03efb3ab",
+  "js/creatures.js": "0d0ad1ec3e79be47533755e0544c0571ec321633d41248d3596933293be44647",
   "js/days.js": "55fc58ac8912ec4bd0b93fccf2e643d4aef9ba13fd803b6a0b534eafeb369bad",
   "js/districts-ways.js": "d23e3b88165a46daaa475d341ad8da1c78690b6d43986f4c57de844a673dfce7",
   "js/districts.js": "ca8f224a75973e01761bfdf2e922ed1d45ecb156eef9d267d3b1efe3df970396",
