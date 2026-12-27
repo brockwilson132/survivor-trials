@@ -1,4 +1,4 @@
-import { walkOn, standOn, talkOn, seatOn } from './bodies-motion.js';
+import { walkOn, runOn, standOn, talkOn, seatOn } from './bodies-motion.js';
 // Poses as flat vectors. Side values mirror: x is outward, f is forward, units are arm or leg lengths.
 export const I = { hx: 0, hy: 1, hf: 2, hp: 3, hw: 4, hr: 5, sp: 6, sw: 7, sr: 8, dp: 9, dw: 10, dr: 11, RH: 12, LH: 15, RE: 18, LE: 21, RT: 24, LT: 27, RF: 30, LF: 35, RK: 40, LK: 43, RG: 46, LG: 47, gnd: 48, aim: 49, two: 50, shr: 51, bow: 52, N: 53 };
 const { sin, cos, PI, max, min, abs, exp } = Math, TAU = PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
@@ -32,7 +32,7 @@ export const BASE = {
   stepin(v, c) { stand(v, c); const s = cl(c.seat ?? 1), leg = c.leg || .84, gone = OVER * stepped(s), one = ss(.10, .44, s), two = ss(.48, .84, s), far = OVER + .42 * leg, F = (k, u, x) => { const y = sin(u * PI) ** .7 * .60; foot(v, k, x + sin(u * PI) * .06, y, (lerp(k === I.RF ? -.02 : .03, far, u) - gone) / leg, u > 0 && u < 1 ? .35 * sin(u * PI) : 0, .14); };
     F(I.RF, one, .11); F(I.LF, two, .12); const low = ss(.50, .96, s); v[I.hy] = -.02 - .435 * low - .05 * sin(one * PI); v[I.hx] = -.07 * sin(cl(s / .5) * PI) + .06 * sin(cl((s - .42) / .48) * PI); v[I.hr] = v[I.hx] * .8; v[I.sp] = .10 + .30 * sin(cl((s - .05) / .95) * PI); v[I.dp] = .10 * sin(s * PI) - .04; set3(v, I.RK, lerp(.12, .3, sin(one * PI)), .3 * low, 1); set3(v, I.LK, lerp(.15, .35, sin(two * PI)), .3 * low, 1);
     const t = ss(.12, .40, s); set3(v, I.LH, lerp(.15, .06, t), lerp(-.94, -.42, t), lerp(.13, .72, t)); set3(v, I.LE, .6, -.7, -.5); set3(v, I.LT, -.6, .1, .8); set3(v, I.RH, lerp(.15, .02, low), lerp(-.93, -.50, low) + .10 * sin(s * PI), lerp(.10, .58, low)); set3(v, I.RE, .6, -.7, -.5); },
-  run(v, c) { stand(v, c); gait(v, c, ss(1.4, 3.2, c.sp)); },
+  run(v, c) { stand(v, c); gait(v, c, ss(1.4, 3.2, c.sp)); if (c.way) runOn(v, c); },
   limp(v, c) { stand(v, c); if (!c.limp) { c.limp = .7; } gait(v, c, 0); },
   guard(v, c) { stand(v, c); const m = cl(c.sp / .5), b = sin(c.t * 2.3 + c.seed); if (m > .05) gait(v, c, 0); v[I.hy] = -.085 + b * .006; v[I.sp] = .16; v[I.sw] = .12; v[I.dp] = -.12; v[I.dw] = -.1; if (m < .4) { foot(v, I.RF, .13, 0, -.17, .06, .5); foot(v, I.LF, .11, 0, .20, 0, .05); } set3(v, I.RH, .02, -.42 + b * .01, .52); set3(v, I.RE, .55, -1, -.4); set3(v, I.RT, -.18, .75, .65); set3(v, I.LH, -.04, -.18 - b * .01, .56); set3(v, I.LE, .5, -1, -.2); set3(v, I.LT, -.5, .85, .2); v[I.RG] = .9; v[I.LG] = .35;
     // Spent, they stoop, heave for breath and let the weapon sink. Hurt, they keep off the bad leg and hold what bleeds.
