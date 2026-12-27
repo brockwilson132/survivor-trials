@@ -1,5 +1,5 @@
 {
- "version": "25c752781dfdabce",
+ "version": "c18705c55332a737",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -141,7 +141,7 @@
   "js/look-ground.js": "aa528fe7c2762f361a9e52013ac2360c4ed770d7848fa287da5022c71b463a53",
   "js/look-hair.js": "0c8e541914d48c3097c4d49032baea7968b95acdf1aff627fdebf7a8e28941f5",
   "js/look-land.js": "31c04941023883f598854ce0fddd9cbf368324b8c51e9f302154d0f2dcf3a19a",
-  "js/look-light.js": "aecb60f85b6875e7288feecdc5c341bc86dc63ea21c6243734158177da56b898",
+  "js/look-light.js": "d74613d13813f8a42358ad6d1666b569508067f3d99893383e9cebcb8eaea203",
   "js/look-mat.js": "9fb4a39c5324116a86dfc24d781fb0368c016eaf0a3356e0742ad4b1e76fffb8",
   "js/look-props.js": "1c81d82e09a797cc0506c29a24c6b6fd10226c8303fdbc3ff7bbd6bc4f495fcf",
   "js/look-rock.js": "2cfcc200803ca93b742f24aea2d47205b098367b697b565524f642665734f620",
@@ -298,7 +298,7 @@
   "js/world-meadow.js": "bfb5e485cf2f340c92b4d0651737eddc4028c5c22479e82fbb0c03ad271207dd",
   "js/world-nav.js": "cbd472c6e0eb7dfa88ca73593ea64bcc98385b46a6239d50eb3717cb99ed73a5",
   "js/world-open.js": "a2a0136dfedb2338d07a81d5b0173f3726e3eca8575c7ce6dfa3a3b0281b801f",
-  "js/world-stadium.js": "7c378be44faed41548a139757b8645be3e4c37df0d61cc8e0ce2634ec1f5e4f8",
+  "js/world-stadium.js": "0a37a565d4c3bfe37f844796e53efd3477269622a57f77e6391431dd7fa35ecd",
   "js/world-tex.js": "eb476b38aa1237f0cce492f73a446322f8b4a9f785081efa90a766c1c70d5fe0",
   "js/world-util.js": "fedddbefe0bc845c04d2aca01234762c47baeb05b9cf7046d2007c977906a761",
   "js/world-worker.js": "4db51ffb8b9b4e5bfafcbd81d833dfbfafc38dd29b53ae42ca56c0238ed97d11",
