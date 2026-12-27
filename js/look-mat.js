@@ -83,8 +83,8 @@ export function materials(renderer, { quality = shared(), packed = true } = {}) 
         #endif
         vec4 A = texture(tMap, vec3(uv, l1)), B = A; if (!alone) B = texture(tMap, vec3(uv, l2)); float b = (w2 - w3) / max(w1 + w2 - 2. * w3, .001), k = smoothstep(-.10, .10, (b - .5) + (B.a - A.a) * .38) * (1. - rule); vec4 nr = texture(tNor, vec3(uv, k > .5 ? l2 : l1)), c = mix(A, B, k); float isMud = mix(l1 == 3. ? 1. : 0., l2 == 3. ? 1. : 0., k), isMoss = mix(l1 == 1. ? 1. : 0., l2 == 1. ? 1. : 0., k);
         gN = (nr.xy * 2. - 1.) * 1.15; float far2 = distance(cameraPosition.xz, vWp.xz); gAO = mix(1., nr.a, .8) * mix(1., vSurf.w, .7); gRough = nr.z; c.rgb *= (.66 + .68 * mc.r) * (.80 + .4 * mc.b);
-        { // Farther than plants are drawn, the ground takes their colour: clumps of fern and moss with the bare floor between them
-          float gr = smoothstep(lookTurf.w, lookTurf.w * 2.1, far2) * smoothstep(.40, .60, mc.a * .62 + mc.b * .38 + (c.a - .5) * .22 + vSurf.z * .12) * smoothstep(-.02, .5, edge) * (1. - smoothstep(.2, .5, vSurf.y)) * (1. - min(1., snow.x)); c.rgb = mix(c.rgb, lookTurf.rgb * (.45 + 1.1 * c.a), gr * .82); gN *= 1. + gr; }
+        { // Farther than plants are drawn, the ground takes their colour: clumps of fern and moss with the bare floor between them. A dry field starts near, so there it is wide, soft patches: small ones look like spots
+          float gr = smoothstep(lookTurf.w, lookTurf.w * 2.1, far2) * (lookTurf.w < 10. ? .42 + .58 * smoothstep(.15, .85, mc.r * .72 + mc.a * .14 + mc.b * .14 + (c.a - .5) * .15) : smoothstep(.40, .60, mc.a * .62 + mc.b * .38 + (c.a - .5) * .22 + vSurf.z * .12)) * smoothstep(-.02, .5, edge) * (1. - smoothstep(.2, .5, vSurf.y)) * (1. - min(1., snow.x)); c.rgb = mix(c.rgb, lookTurf.rgb * (.45 + 1.1 * c.a), gr * .82); gN *= 1. + gr; }
         float pud = smoothstep(.52, .60, isMud * .22 + (1. - mc.a) * .52 + env.y * .24 + (1. - c.a) * .12 - .10) * flat1 * smoothstep(-.05, .12, edge) * (1. - isMoss) * smoothstep(.12, .4, env.y + isMud * .35);
         gWet = clamp(max(low * .85, env.y * (.45 + isMud * .5)) * (1. - isMoss * .5) + isMud * .30, 0., 1.);
         #ifdef LOOK_HIGH
