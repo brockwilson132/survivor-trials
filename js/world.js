@@ -12,6 +12,7 @@ import { Geo, boxMat, fill } from './world-geo.js';
 import { createNav } from './world-nav.js';
 import { patchFog, materials, U } from './world-mat.js';
 import { L, mulberry } from './world-util.js';
+import { detail } from './detail.js';
 import { materials as lookMaterials } from './look-mat.js';
 const V = THREE.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 export function create(G) {
@@ -97,7 +98,7 @@ export function create(G) {
 
   // --- growing the next forest
   let worker = null, asked = null, want = null, wantA = 'flood', job = null, next = null, fresh = true, moved = 0, holding = null; const other = () => sets[live === sets[0] ? 1 : 0], fair = () => G.state !== 'play';
-  const wanted = m => m.seed === want && m.arena === wantA, landOf = seed => G.arena?.of?.(seed) || 'flood', ask = (seed, arena = landOf(seed)) => { if (asked !== null || worker === false) return; try { worker ||= Object.assign(new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }), { onmessage: ({ data }) => { asked = null; if (data.error) { console.warn('forest', data.error); worker = false; } else if (want === null ? data.map.arena === landOf(data.map.seed) : wanted(data.map)) { next = null; job = { steps: steps(other(), data.map), i: 0, set: other() }; } }, onerror: e => { console.warn('forest worker', e.message); asked = null; worker = false; } }); asked = seed; worker.postMessage({ seed, arena }); } catch (e) { console.warn('forest worker', e.message); worker = false; } };
+  const wanted = m => m.seed === want && m.arena === wantA, landOf = seed => G.arena?.of?.(seed) || 'flood', ask = (seed, arena = landOf(seed)) => { if (asked !== null || worker === false) return; try { worker ||= Object.assign(new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }), { onmessage: ({ data }) => { asked = null; if (data.error) { console.warn('forest', data.error); worker = false; } else if (want === null ? data.map.arena === landOf(data.map.seed) : wanted(data.map)) { next = null; job = { steps: steps(other(), data.map), i: 0, set: other() }; } }, onerror: e => { console.warn('forest worker', e.message); asked = null; worker = false; } }); asked = seed; worker.postMessage({ seed, arena, detail: detail() }); } catch (e) { console.warn('forest worker', e.message); worker = false; } };
   const swap = () => { if (!next) return; stand(next); next = null; };
   const grow = () => { if (holding) { holding.setDrawRange(0, holding.userData.count ?? Infinity); holding = null; stage.visible = false; } if (!fair()) return;
     if (job) { const t0 = performance.now(); while (job.i < job.steps.length && performance.now() - t0 < 2) { const m = job.steps[job.i++](); if (m) { holding = m.geometry; holding.setDrawRange(0, 0); stage.geometry = holding; stage.material = m.material; stage.visible = true; break; } } if (job.i >= job.steps.length) { next = job.set; job = null; } return; } // drawn with no triangles: only the upload happens
