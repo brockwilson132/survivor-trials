@@ -1,0 +1,13 @@
+{
+  "heads": {
+    "rademaker": "Male_Adult_06", "achterberg": "Male_Adult_01", "murata": "Male_Adult_10", "truong": "Business_Male_02", "asare": "Male_Adult_12", "whitlock": "Sports_Male_03",
+    "quispe": "Male_Adult_09", "solvang": "Male_Adult_11", "gilchrist": "Male_Adult_16", "zabaleta": "Male_Adult_02", "varghese": "Medical_Male_01", "brandvold": "Police_Male_06",
+    "crewe": "Female_Adult_12", "mabuza": "Female_Adult_11", "tesfaye": "Female_Party_02", "haddou": "Female_Adult_03", "ochoa": "Business_Female_04", "wielgosz": "Female_Adult_14",
+    "petkova": "Female_Adult_08", "boudreaux": "Female_Adult_15", "arroyo": "Sports_Female_02", "monteiro": "Female_Adult_05", "quarrington": "Female_Adult_13", "kowalchuk": "Female_Adult_01",
+    "m-crest": "Male_Adult_08", "m-curls": "Male_Adult_04", "f-knot": "Female_Adult_17", "f-back": "Female_Adult_07",
+    "m-grey": "Male_Adult_03", "m-bald": "Business_Male_04", "m-suit": "Business_Male_05", "f-suit": "Business_Female_01", "f-grey": "Business_Female_02"
+  },
+  "female": ["crewe", "mabuza", "tesfaye", "haddou", "ochoa", "wielgosz", "petkova", "boudreaux", "arroyo", "monteiro", "quarrington", "kowalchuk", "f-knot", "f-back", "f-suit", "f-grey"],
+  "whole": { "m-grey": 1, "m-bald": 1, "m-suit": 1, "f-suit": 1, "f-grey": 1 },
+  "uniforms": { "uniform-m": "Medical_Male_02", "uniform-f": "Medical_Female_03" }
+}

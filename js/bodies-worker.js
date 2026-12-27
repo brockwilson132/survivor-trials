@@ -3,7 +3,9 @@
 import { sculpt, meshBody, meshSelf } from './bodies-sculpt.js';
 import { meshHair } from './bodies-hair.js';
 import { use, ready } from './people.js';
+import { use as useFolk, ready as folk } from './folk.js';
 let heads; const load = () => heads ||= fetch(new URL('../art/people.bin', import.meta.url)).then(r => { if (!r.ok) throw new Error('people.bin'); return r.arrayBuffer(); }).then(use);
+const get_ = async (f, as) => { const r = await fetch(new URL('../art/' + f, import.meta.url)); if (!r.ok) throw new Error(f); return r[as](); }; let crowd; const loadFolk = () => crowd ||= Promise.all([get_('folk.bin', 'arrayBuffer'), get_('folk/people.json', 'json')]).then(a => useFolk(...a));
 const DB = 'survivortrials.shapes', T = 'shapes', MADE_BY = ['bodies-sculpt.js', 'bodies-hair.js', 'bodies-faces.js', 'people.js', '../art/people.bin'];
 const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = e => { e.preventDefault?.(); no(r.error); }; r.onblocked = () => no(new Error('blocked')); });
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
@@ -19,7 +21,7 @@ const get = async id => { const s = await store; if (!s) return null; try { retu
 const put = async (id, val) => { const s = await store; if (!s) return; try { const t = s.db.transaction(T, 'readwrite'); t.onabort = t.onerror = e => e.preventDefault?.(); t.objectStore(T).put(val, s.v + id); } catch {} };
 const buffers = o => o ? Object.values(o).map(a => a.buffer) : [];
 self.onmessage = async e => {
-  const { key, spec, lods, keep, real } = e.data; if (real && !ready()) { try { await load(); } catch (err) { setTimeout(() => { throw err; }); return; } } store ||= keep && typeof indexedDB !== 'undefined' ? within(open(), 4000).catch(() => null) : Promise.resolve(null);
+  const { key, spec, lods, keep, real } = e.data; if (real && !ready() && !folk()) { try { await (real === 'folk' ? loadFolk() : load()); } catch (err) { setTimeout(() => { throw err; }); return; } } store ||= keep && real !== 'folk' /* these are fitted faster than they are read back */ && typeof indexedDB !== 'undefined' ? within(open(), 4000).catch(() => null) : Promise.resolve(null);
   try { let S; for (const lod of lods) {
     const id = lod + (real ? '|real|' : '|') + key; /* sculpted and real heads are never mixed up */ let m = await get(id); const kept = !!m;
     if (!m) { S ||= sculpt(spec); m = lod === 'self' ? { g: meshSelf(S), h: null } : { g: meshBody(S, lod), h: meshHair(S, lod) }; await put(id, m); }

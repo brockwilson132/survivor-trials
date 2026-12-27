@@ -1,0 +1,55 @@
+// The pictures of the photographed people (js/folk.js), and the parts of the people shader that read them. Pictures are in ASTC, made by tools/folk-pictures.py: change sizes and order there too.
+//   loadFolk(ms)          shapes and measures; false where the graphics chip cannot read ASTC or a file is missing
+//   headPics(id)          { skin, relief, hair } as uniforms, shared by everybody with that head. A plain color stands in until the picture is there
+//   pictured(id, body)    whether everything somebody needs has arrived; fetchHeads(ids) asks for more
+import * as THREE from 'three';
+import { use, ready } from './folk.js';
+const ART = new URL('../art/', import.meta.url), heads = new Map(), bodies = new Map(); let info = null;
+const get = async (name, stop, as) => { for (let i = 0; ; i++) try { const r = await fetch(new URL(name, ART), { signal: stop }); if (!r.ok) throw new Error(name + ' ' + r.status); return await r[as](); } catch (e) { if (i || stop?.aborted) throw e; } };
+const astc = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2'), ok = !!g?.getExtension('WEBGL_compressed_texture_astc'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; } };
+export async function loadFolk(ms = 30000) {
+  if (ready()) return true; if (new URLSearchParams(globalThis.location?.search || '').has('sculpted') || !astc()) return false;
+  try { const stop = AbortSignal.timeout(ms), [b, i] = await Promise.all([get('folk.bin', stop, 'arrayBuffer'), get('folk/people.json', stop, 'json')]); info = i; use(b, i); return true; } catch (e) { console.warn('photographed people not loaded: ' + e.message); return false; }
+}
+const plain = (r, g, b, a = 255) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); t.needsUpdate = true; return t; }; let FLAT, NONE, GREY; const s8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
+function picture(d, at, size, block, color, wrap) { const mips = []; for (let w = size; w >= 1; w >>= 1) { const n = Math.ceil(w / block) ** 2 * 16; mips.push({ data: d.subarray(at, at + n), width: w, height: w }); at += n; }
+  if (at > d.length) throw Error('a picture is cut short'); const t = new THREE.CompressedTexture(mips, size, size, block === 8 ? THREE.RGBA_ASTC_8x8_Format : THREE.RGBA_ASTC_6x6_Format); t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.generateMipmaps = false; t.needsUpdate = true; void wrap; return [t, at]; }
+const queue = []; let busy = 0; const pump = () => { while (busy < 5 && queue.length) { busy++; queue.shift()().finally(() => { busy--; pump(); }); } };
+function load(o, name, parts) { return () => get(name, undefined, 'arrayBuffer').then(b => { const d = new Uint8Array(b); let at = 0; for (const [k, ...p] of parts) { if (at >= d.length) break; const [t, n] = picture(d, at, ...p); o[k].value = t; at = n; } o.there = true; o.fresh = true; }).catch(e => { o.failed = (o.failed || 0) + 1; if (o.failed < 3) setTimeout(() => { queue.push(load(o, name, parts)); pump(); }, 2000 * o.failed); else { console.warn(e.message); o.there = true; } }); }
+export function headPics(id, first) { let o = heads.get(id); if (o) return o; FLAT ||= plain(128, 128, 255); NONE ||= plain(60, 45, 35, 0); const m = info.heads[id].mean, t = plain(...m.map(s8)); t.colorSpace = THREE.SRGBColorSpace; heads.set(id, o = { skin: { value: t }, relief: { value: FLAT }, hair: { value: NONE }, there: false }); queue[first ? 'unshift' : 'push'](load(o, `folk/${id}.bin`, [['skin', 1024, 8, true], ['relief', 512, 8, false], ['hair', 512, 6, true]])); pump(); return o; }
+export function bodyPics(id) { let o = bodies.get(id); if (o) return o; FLAT ||= plain(128, 128, 255); GREY ||= (() => { const t = plain(188, 0, 0); t.colorSpace = THREE.SRGBColorSpace; return t; })(); bodies.set(id, o = { cloth: { value: GREY }, relief: { value: FLAT }, there: false }); queue.unshift(load(o, `folk/body-${id}.bin`, [['cloth', 1024, 6, true], ['relief', 1024, 6, false]])); pump(); return o; }
+export const pictured = (id, body) => headPics(id, true).there && bodyPics(body).there;
+export const fetchHeads = ids => { for (const i of ids) headPics(i); };
+/** One picture a frame goes to the graphics chip ahead of time, so that nobody's first sight costs more. */
+export function sendOne(renderer) { for (const m of [bodies, heads]) for (const o of m.values()) if (o.fresh) { o.fresh = false; for (const k of ['skin', 'cloth', 'relief', 'hair']) if (o[k]?.value.isCompressedTexture) renderer.initTexture(o[k].value); return true; } return false; }
+
+// ---------------------------------------------------------------- shader. uSkinT and uSkinN: head; uClothT and uClothN: body. uEyeM: how the eye's picture lies. uWhole: clothes as photographed
+export const FOLK_VARS = 'uniform sampler2D uSkinN,uClothT,uClothN; uniform vec3 uEyeM,uHandT; uniform float uWhole; vec4 gTx=vec4(0.);';
+/** Reads the picture and its relief once, before everything else. */
+export const FOLK_READ = `
+  { bool hd=vK>.5&&vK<1.5; vec2 u=vU; if(hd&&vE>.5&&vE<1.5) u-=vec2(uFx.y*.0125*(p.x>0.?uEyeM.x:uEyeM.y),uFx.z*.0125*uEyeM.z); vec2 da=dFdx(vU),db=dFdy(vU); vec3 q; if(hd){ float sq=length(da),st=length(db); float lid=smoothstep(.4,.9,uFx.x)*(1.-step(.5,vE))*smoothstep(.45,.15,min(sq,st)/max(max(sq,st),1e-7)); da*=1.+7.*lid; db*=1.+7.*lid; /* a closed lid is stretched: no streaks */ gTx=textureGrad(uSkinT,u,da,db); q=textureGrad(uSkinN,u,da,db).xyz; } else { gTx=textureGrad(uClothT,u,da,db); q=textureGrad(uClothN,u,da,db).xyz; } gFolk=(q.xy*2.-1.)*vec2(1.,-1.); gFA=da; gFB=db; }`;
+export const FOLK_CLOTH = `
+    cloth=1.; vec3 c; float legs=step(.5,vA.y)*step(vA.x,.1); gRough=.90; gS=gFolk*1.15; gDA=gFA; gDB=gFB;
+    vec4 D=surf(cu,${'TWILL'},px); float df=smoothstep(3.5,.6,dist);
+    if(uWhole>.5) c=gTx.rgb*mix(1.,.72+.56*D.w,df*.5);
+    else { float sh=min(1.35,gTx.r*2.),band=gTx.g,dk=gTx.b; vec3 b=mix(uSt.y>.5?uLayC:uTopC,uLegC,legs); b=mix(b,b*.42+.004,dk); // dark shoulders and cuffs
+      vec3 tc=mix(b*1.5+.02,uTrimC,uKit.x*(legs>.5?.35:.85)); c=mix(b,tc,band)*mix(.35,1.,smoothstep(0.,.5,sh))*(.30+.70*sh); gRough=mix(gRough,.55,band*uKit.x); c*=mix(1.,.66+.68*D.w,df*.7); gRough+=uKit.y*.6; gGloss=max(gGloss,uKit.z*.6); gFuzz=uKit.w; }
+    c*=.90+.20*nA.r; gAO*=mix(.62,1.,smoothstep(.0,.45,gTx.r*2.+uWhole)); if(!gl_FrontFacing){ c*=.25; gAO*=.3; }
+    { float in_=smoothstep(.088,.066,length(vec2(p.x,p.z-.012)))*step(.80*uGeo.w,p.y); c*=1.-.70*in_; gAO*=1.-.70*in_; } // down inside the collar no sun gets in
+    c=mix(c,c*vec3(.70,.62,.52),smoothstep(.55,.85,nA.b*.7+nB.b*.3)*.35); col=c;
+    vec2 nq=vec2(-1.); float nw=.17,mk=0.; if(vK<.5&&legs<.5&&uWhole<.5){ if(arm){ if(vRN.x*sgx>.35){ nw=.060; mk=uPut.z; nq=vec2(.5-sgx*(p.z-.008)/nw,(.200-armS)/.052); } } else if(p.z>0.){ if(vRN.z>.3){ mk=uPut.y; nq=vec2(.5+p.x/nw,(p.y-.705*uGeo.w)/.13); } } else if(vRN.z<-.2){ nw=.056; mk=uPut.x; nq=vec2(.5-(p.x+.085)/nw,(p.y-.755*uGeo.w+.024)/.048); } }
+    if(mk!=0.&&nq.x>0.&&nq.x<1.&&nq.y>0.&&nq.y<1.){ bool two=mk<0.; float dg=!two?mk:nq.x<.5?floor(uNum/10.):mod(uNum,10.),cx=two?(fract(nq.x*2.)-.5)*1.06+.5:nq.x; float m=textureLod(uDig,vec2((dg+clamp(cx,.03,.97))/16.,nq.y),log2(max(px*(two?128.:80.)/nw,1.))).r; m*=smoothstep(.10,.32,nB.r*.7+nA.r*.4+D.z*.25); col=mix(col,(two?uNumC:uBadgeC)*(.45+.55*min(1.3,gTx.r*2.)),m*.88); }`;
+export const FOLK_SKIN = `
+    cloth=0.; gSkin=1.; vec3 h=vH; float f=-h.z,hx=abs(h.x),lum=dot(uSkin,vec3(.3,.6,.1)),pale=uCond.x,old=uEx.w,dk=smoothstep(.16,.04,lum); vec3 tx=gTx.rgb; gS=gFolk; gDA=gFA; gDB=gFB; float pores=1.; gAO=1.;
+    if(vK<1.5){ if(vE<.5){ float tl=dot(tx,vec3(.3,.59,.11)),hair=smoothstep(.46,.26,tl/uPh.y)*max(smoothstep(.024,.034,h.y),max(smoothstep(-.020,.010,h.z),smoothstep(.050,.058,hx))); /* the scalp's hair is part of the picture */
+        col=mix(tx*uTint,tx*1.05,hair); float mu=hx/uMouth.y,lp=smoothstep(1.05,.80,mu)*smoothstep(.0125,.0085,abs(h.y-uMouth.x))*step(.05,f),er=smoothstep(.066,.076,hx)*smoothstep(-.02,.0,-f+.01)*step(-.06,h.y)*step(h.y,.05);
+        float T=exp(-pow(hx/.020,2.)-pow((h.y+.030)/.030,2.))+.8*exp(-pow(hx/.036,2.)-pow((h.y-.055)/.022,2.)); T*=step(.02,f); gRough=.60-.13*T+.08*(nB.g-.5)-.12*lp; gThin=(1.-.8*dk)*er*.12; gSkin=1.-hair; gRough=mix(gRough,.85,hair); pores=1.-hair; gGloss=.0;
+        gAO=mix(1.,.45,smoothstep(.115,.165,-h.y))*mix(1.,mix(.12,1.,smoothstep(.10,.55,tl/uPh.y)),smoothstep(-.02,-.03,h.y)*smoothstep(.045,.035,hx)); float ear=smoothstep(.060,.068,hx)*step(-.075,h.y)*step(h.y,.05)*step(f,.055)*(1.-hair)*smoothstep(.12,.28,1.-tx.b/max(tx.r,.01)); gRough=mix(gRough,.95,ear); col*=1.-.06*ear; gAO*=(1.-.60*hair)*(1.-.20*ear); /* what is dark in the picture (nostrils, between the lips) is a hollow */ }
+      else if(vE<1.5){ vec2 d=vec2(hx-uEye.x,h.y)/uPh.x; col=tx*mix(1.05,.70,smoothstep(.5,1.05,length(d))); float open=1.-uFx.x; col*=mix(.42,1.,smoothstep(.62*open+.12,.05*open-.10,d.y)); col=mix(col,col*vec3(1.05,.80,.76),uEx.z*.4); gRough=.10; gGloss=.45; gSkin=0.; pores=0.; gEye=1.; gAO=.9; gS=vec2(0.); float sg=h.x<0.?-1.:1.; vec3 en=normalize(vec3(d*.92,-sqrt(max(.05,1.-dot(d,d)*.85)))); en.x*=sg; gEN=uHM*en; }
+      else { float in_=mix(.10,1.,smoothstep(.02,.20,uFx.w))*mix(.25,1.,smoothstep(.030,.072,f)); col=tx*in_*.42; gRough=.75; gSkin=.3*in_; pores=0.; gAO=in_*.4; } }
+    else { float cuff=smoothstep(.80,1.02,tx.b/max(tx.r,.01)); col=mix(tx*uHandT,uTopC*.35,cuff); gSkin=1.-cuff; pores=1.-cuff; gRough=.58+.08*(nB.g-.5); gThin=(1.-.8*dk)*.08; col=mix(col,col*vec3(.55,.42,.36),uCond.z*.25); }
+    col=mix(col,vec3(dot(col,vec3(.33,.5,.17)))*vec3(1.04,1.,1.),pale*.55*pores); col*=mix(1.,.82,uCond.z*.3);
+    { vec2 su=vK<1.5?vec2(atan(h.x,f+.02)*.09,h.y):cu; vec4 Dp=surf(su,PORES,px); float q=pores*smoothstep(1.6,.35,dist); col*=1.+(Dp.w-.5)*.16*q-(1.-Dp.z)*.08*q; gRough+=(1.-Dp.z)*.10*q; }
+    float film=clamp(max(uCond.y,uLk.x*(.45+.55*nA.r))*(1.-gEye),0.,1.); float bead=smoothstep(.62,.70,nB.g*.8+nB.r*.2)*film*smoothstep(4.,1.,dist); gRough=mix(gRough,.24,film*.75); gS+=(nB.gr-.5)*bead*1.3; gGloss=max(gGloss,film*.30+bead*.2); col*=1.-.10*film;
+    if(bruise>.0&&gEye<.5){ float ctr=smoothstep(.35,.95,bruise+(nB.r-.5)*.3); vec3 bc=mix(vec3(.88,.62,.60),mix(vec3(.50,.26,.38),vec3(.30,.13,.22),ctr),smoothstep(.10,.5,bruise)); bc=mix(bc,vec3(.92,.82,.42),smoothstep(.02,.16,bruise)*smoothstep(.34,.18,bruise)*.6); col=mix(col,col*bc*mix(1.05,1.25,dk),min(1.,bruise*1.4)); gH+=bruise*.0012; col=mix(col,vec3(.20,.022,.018),graze*.75); gRough=mix(gRough,.34,graze); }`;
+export const FOLK_BOOT = `if(vK>2.5&&vK<3.5){ gS=gFolk*1.1; gDA=gFA; gDB=gFB; float so=smoothstep(.027,.0245,p.y); col=uWhole>.5?gTx.rgb:uBootC*(.35+.85*min(2.2,gTx.r*2.))*(.75+.4*nA.r); gRough=.55; gGloss=.05; cloth=.6; gAO=mix(.4,1.,smoothstep(.0,.05,p.y)); void_(so); }`.replace(' void_(so);', '');
