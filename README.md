@@ -70,12 +70,13 @@ Hands do the work. Buttons are few.
 | Search a body | Empty hand on it, hold the trigger |
 | Open a landed drum | Grip its latches for about a second |
 | Turn a drum on the lines toward you | Hold grip at a cable control box while a drum is passing |
-| Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch |
+| Read the wrist display | Raise the back of your left wrist toward your face and look at it, like a watch. The line at the bottom is what to do next, with an arrow and the distance |
 | Call the drum you earned | Look at the wrist display and hold X, or touch the drum symbol with the right hand |
 | Talk to anyone about anything | Walk up, face them and speak. In a noisy room, hold X while you speak. Without a microphone, X offers things to say |
 | Turn the microphone off or on | Press X twice quickly (M on a keyboard) |
 | Menus and offers | Point and pull the trigger |
 | Pause and settings | Y |
+| What the controls are, during a match | Y, then **Controls** |
 
 People respond to gestures:
 
@@ -85,7 +86,7 @@ People respond to gestures:
 | Hold an item out to someone close | Offer it |
 | Empty hand held out and gripped | Point an ally toward a place. The direction is the line out of the thumb side of your fist |
 | Both empty hands above your eyes for a second | Give up |
-| One empty hand held over your head, the other low, alone and still | Ask your coach for water or food. No answer means it is close |
+| One empty hand held over your head, the other low, alone and still | Ask your coach what to do now. They say what, why, which way and how |
 
 ## Controls with keyboard and mouse
 
