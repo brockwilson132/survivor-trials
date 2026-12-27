@@ -154,6 +154,8 @@ const L = {
   cold: { any: ['When the siren goes, you go down. Don’t stop for your things.', 'Every time it comes lower. I sleep as low as I dare.', 'I looked back up once and I couldn’t see the ridge any more. Just white.'] },
   smoke: { any: ['When the siren goes, you go down. Don’t stop for your things.', 'Every time it hangs lower. I sleep down here, under the seats.', 'I looked up and the top rows were just gone. Black, and red underneath.'] },
   smokesoon: { any: ['Any minute. Get down low, now.', 'Soon. Can’t you smell it? We have to get off these stands.'] },
+  ash: { any: ['When the siren goes, you go down. Don’t stop for your things. And don’t eat a thing in here.', 'The mountain goes off and the ash comes down after it. Lower every time.', 'It’s the prettiest place I’ve ever seen and all of it wants to kill you. Drink rain. Nothing else.'] },
+  ashsoon: { any: ['Any minute. Get down low, now.', 'Soon. Can’t you feel the ground? We have to get off this hill.'] },
   coldsoon: { any: ['Any minute. Get down low, now.', 'Soon. Can’t you hear it? We have to get off this hill.'] },
   floodsoon: { any: ['Any minute. Get up high, now.', 'Soon. Can’t you hear it? We have to climb.'] },
   floodpre: { any: ['Water one year, cold the next. They won’t say which one we get.', 'I asked the coach what it’ll be out there. He just looked at the doors.', 'Someone said flood. Someone else said snow. Nobody knows.'] },

@@ -41,14 +41,14 @@ export function createFood(G, S, props) {
   // ---- rivals live off the same supply ----
   const far = p => { const a = me(); return !a?.pos || hyp(a.pos.x - p.x, a.pos.z - p.z) > 22; };
   function game(kind, r, reach) { for (const g of G.creatures?.groups || []) if (g.kind === kind && hyp(g.pos.x - r.pos.x, g.pos.z - r.pos.z) < reach && far(g.pos)) { const m = g.m.find(m => m.alive); if (m) { m.alive = false; m.hidden = true; m.meat = 0; return true; } } return false; }
-  F.provide = r => { const sk = r.skill || {}, wise = knowsWild(r); let got = 0;
+  F.provide = r => { if (S.poison?.on && S.poison.knows(r)) return S.poison.nibble(r); const sk = r.skill || {}, wise = knowsWild(r); let got = 0;
     for (const it of plants.filter(i => Math.abs(i.pos.y - r.pos.y) < 2.5 && hyp(i.pos.x - r.pos.x, i.pos.z - r.pos.z) < 7).sort((a, b) => (a.def.toxin ? 1 : 0) - (b.def.toxin ? 1 : 0))) { if (it.gone || it.holder || got >= 2) continue; if (it.def.toxin) { if (wise || got || r.vitals.food > .2 || G.rng() > .04) continue; } const id = it.id; pull(it); S.gain(r, id, 1); got++; if (S.use(r, id)) say('eat', r.pos, .5); }
     if (got) return true; const p = .14 + (sk.track ?? sk.snare ?? .3) * .3 + (wise ? .2 : 0);
     if (G.rng() < (knowsWater(r) ? p + .25 : p * .6) && game('fish', r, 60)) { S.gain(r, 'rawfish', 1); return true; }
     if (G.rng() < p && (game('bird', r, 55) || F.hares > 0 && far(r.pos) && F.hares-- > 0)) { S.gain(r, 'rawmeat', 1); return true; } return false; };
 
   /** A hungry rival picks what grows beside the way it is going. */
-  function passing(r) { if (r.isPlayer || r.sleeping || r.climbing || !(r.vitals?.food < .62) || r.mind?.fight) return; for (const it of plants) if (!it.gone && !it.holder && it.def.toxin === undefined && Math.abs(it.pos.y - r.pos.y) < 2 && hyp(it.pos.x - r.pos.x, it.pos.z - r.pos.z) < 2.6) { const id = it.id; pull(it); S.gain(r, id, 1); return; } }
+  function passing(r) { if (r.isPlayer || r.sleeping || r.climbing || !(r.vitals?.food < .62) || r.mind?.fight || S.poison?.on && S.poison.knows(r)) return; for (const it of plants) if (!it.gone && !it.holder && it.def.toxin === undefined && Math.abs(it.pos.y - r.pos.y) < 2 && hyp(it.pos.x - r.pos.x, it.pos.z - r.pos.z) < 2.6) { const id = it.id; pull(it); S.gain(r, id, 1); return; } }
 
   // ---- hares in snares ----
   function snares(dt) { for (const x of [...(S.placed || [])]) { if (x.kind !== 'snare' || x.sprung || x.arm > 0 || x.t < 40 || F.hares <= 0 || deep(x.pos.x, x.pos.z) > 0 || watched(x.pos, 11) || S.flame(x.pos.x, x.pos.z) > .1) continue; const good = .5 + (G.world?.cover?.(x.pos.x, x.pos.z) || 0) * .6 + (x.by?.skill?.snare ?? x.by?.skill?.trap ?? .3) * .7; if (G.rng() > dt * good / SUPPLY.snare) continue;
