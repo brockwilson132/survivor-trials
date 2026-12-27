@@ -65,6 +65,8 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 
 - Recorded: walking, standing, running, sneaking (`walk_sneak`), getting up off the ground (`rise`), sitting, talking. Made in code: climbing, crawling, swimming, limping, falling and everything in fights. The one good recorded limp swings its arms so much that it reads as waving, so limping stays in code. The CMU library has no ladder.
 - Getting up: the last 1.3 s of `r.down` (`getUp` in js/rivals-move.js). `r.up` goes from 0 to 1 and the root moves half a metre, from under the hips to under the feet. How long somebody is down has not changed.
+- Getting up from the face (`risefront`, clip `rise_front`, after `r.prone`): the root moves .7 m back instead, because people stand up over their feet. `node tools/fall-film.mjs back|front|leg [run]` films falls and getting up.
+- A wound of the head or neck is held with the palm on it (`headHand` in js/bodies.js), and not while running: a raised arm on somebody who runs reads as waving.
 - Climbing: `cling` in js/rivals.js draws a climber against the trunk or ladder, facing it. Where they are for the rules stays on the path beside it.
 - Crawling (`crawlStep`, `crawlHand` in js/bodies-poses.js): a knee and the opposite hand stay put while the body goes over them. The hands are placed on the ground (`o.palm` in js/bodies-rig.js), not measured from the chest.
 - Footwork on guard (`shuffle`): the foot on the side they are going steps first and the other closes up, so the feet never cross. Step length and timing follow the boxers in the CMU recordings. Above 2.6 m/s, or lame, they walk or run.
