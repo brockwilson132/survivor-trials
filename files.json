@@ -1,5 +1,5 @@
 {
- "version": "16e0ebfa619ae304",
+ "version": "5660a6ddd04b4925",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -64,7 +64,7 @@
   "js/days.js": "55fc58ac8912ec4bd0b93fccf2e643d4aef9ba13fd803b6a0b534eafeb369bad",
   "js/districts-ways.js": "d23e3b88165a46daaa475d341ad8da1c78690b6d43986f4c57de844a673dfce7",
   "js/districts.js": "ca8f224a75973e01761bfdf2e922ed1d45ecb156eef9d267d3b1efe3df970396",
-  "js/eruption.js": "69fe608ef3147445535016909abdb76ae081664079fb5d60caa7548d3140dcb9",
+  "js/eruption.js": "2393b43bd6bf8e693ddfe3fd98fe643f88d73e68b1d2e1127ce4ad1dc18aa8d5",
   "js/facility-kit.js": "8f36677f9bf28daf5a1fa2cf05dc13ffd57b7d3d7690bd72db582825588aa97b",
   "js/fireballs.js": "d3afde1633b1bd9d95140316fd2660d4914dc27d34e819d289b859cfa8672ceb",
   "js/frost.js": "40bd3250e5584bbfef2e2a485ea0df04cb8ca15bf46048a2fc7d7b7d288f453a",

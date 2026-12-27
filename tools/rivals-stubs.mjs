@@ -15,7 +15,7 @@ const STUB = {
   fx: () => ({ blood() {}, spark() {}, smoke() {}, leaves() {}, fire: p => ({ stop() {}, pos: p?.clone?.() || p }) }),
   water: G => { const W = { level: 0, to: 0, k: 0, at: () => W.level, depth: (x, y) => Math.max(0, W.level - y), flow: () => null, raise(t, s) { W.to = t; W.k = (t - W.level) / s; }, splash() {}, stain() {}, reset() { W.level = W.to = 0; }, update(dt) { if (W.level < W.to) W.level = Math.min(W.to, W.level + W.k * dt); } }; return W; },
 };
-const ORDER = ['world', 'water', 'frost', 'weather', 'fx', 'fireballs', 'items', 'combat', 'survival', 'creatures', 'clock', 'rivals', 'show', 'match'];
+const ORDER = ['world', 'water', 'frost', 'weather', 'fx', 'fireballs', 'items', 'combat', 'survival', 'eruption', 'creatures', 'clock', 'rivals', 'show', 'match'];
 export async function boot({ stub = [], skip = [], player = null, arena = 'flood' } = {}) {
   const L = {}, events = { on(n, f) { (L[n] ||= []).push(f); return () => {}; }, emit(n, d = {}) { for (const f of L[n] || []) f(d); } }; let seed = 1; const rng = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const V = () => new THREE.Vector3(), hand = side => ({ side, pos: V(), quat: new THREE.Quaternion(), vel: V(), angVel: V(), stick: { x: 0, y: 0 }, down: {}, pressed: {}, released: {}, obj: new THREE.Object3D(), aim: new THREE.Object3D(), pulse() {} });
