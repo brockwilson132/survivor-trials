@@ -64,6 +64,8 @@ export function createNav(G, W) {
   const random = (minY = -Infinity, opt) => { const L = lvl(), re = tide(L); for (let k = 0; k < 400; k++) { const i = G.rng() * n | 0; if (!main[i] || !re[i] || T[i] === 2 || tc[i] === 2 || !alive(i, L) || PY[i] < minY || PY[i] > N.lid || PY[i] < L + .1 && k < 300 || k < 300 && N.shun && N.shun(PX[i], PZ[i])) continue; if (opt?.deck && T[i] !== 1) continue; return new V(PX[i], eff(i, L), PZ[i]); } return null; };
   const list = (test) => { const o = []; for (let i = 0; i < n; i++) if (main[i] && T[i] !== 2 && test(PY[i], T[i], PX[i], PZ[i], TAGS[tc[i]])) o.push(new V(PX[i], PY[i], PZ[i])); return o; };
   // Everything reachable from node a at water level L, without going above top.
+  /** The place people can get to with the lowest score, or null. score(x, y, z, floor) is Infinity for places that will not do; floor is true on the ground itself. */
+  N.best = score => { let b = -1, bs = Infinity; const L = lvl(); for (let i = 0; i < n; i++) { if (!main[i] || T[i] === 2 || !alive(i, L)) continue; const s = score(PX[i], PY[i], PZ[i], T[i] === 0); if (s < bs) { bs = s; b = i; } } return b < 0 ? null : new V(PX[b], PY[b], PZ[b]); };
   N.flood = (L, a, top = Infinity) => { const o = new Uint8Array(n), st = [a]; o[a] = 1; while (st.length) { const u = st.pop(); for (let k = first[u]; k < first[u + 1]; k++) { const v = to[k]; if (o[v] || PY[v] > top || !alive(v, L) || eb[k] >= 0 && W.bridges[eb[k]].broken) continue; if (T[u] === 0 && T[v] === 0 && L - PY[u] > WADE && L - PY[v] > WADE && ek[k] === WALK && !swims(k, u, v, L)) continue; o[v] = 1; st.push(v); } } return o; };
   N.isAlive = alive; return Object.assign(N, { path, random, list });
 }
