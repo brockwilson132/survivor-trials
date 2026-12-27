@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
- "version": "a124521469bf63c4",
-=======
- "version": "bddf4c489ff45223",
->>>>>>> origin/integrate
+ "version": "64131cae7a887c82",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -55,7 +51,7 @@
   "js/combat-grapple.js": "08b2dc190128167e5fef714657c4b4c3c010785f7d95558778f55e5d2210adf5",
   "js/combat-shape.js": "7daaf6849ba297e72f88af9ee4a62b4a45a234030d9c217f51cadc7368abc420",
   "js/combat-shot.js": "6b921f7d88756c7b97e347309f3465fc4ae66f8844afb22bfea405e4a12b3637",
-  "js/combat.js": "3a7a80bc923cdec295f03cc1b2e64f6ffe7579e88e95855a7c9f6a5cda58d66c",
+  "js/combat.js": "af5d959c619e809d42d2e20d18ed37c7a15c52b9f70358ead9c7f369231fa476",
   "js/creatures-ai.js": "0bab1c2c48fd071d6a420013312b681e5f6d2a6ec18c446f0e8aefbb8a1f7b96",
   "js/creatures-models.js": "a776da6488c6350c98a00a235d79a8058d343c1c7d5df0dc5a841784ddbe5616",
   "js/creatures-rig.js": "d8905293e42af10a0afb2523cd3e3aa97b96f1ac4534e5005319524c2c5869b8",
@@ -124,7 +120,7 @@
   "js/rivals-bridge.js": "017a1462def0df4f06353ccb6bb7603779b61c6047fe523b29d21a54e96ec49e",
   "js/rivals-deals.js": "703cc5ba9e37bae394cc81838d690477d8c9bbc057b03c95da1f775a9d52efe3",
   "js/rivals-drill.js": "3fbc69f336e3b5a33b447db797e9eda97a531eba9da10dd63b6e8ff46a14429b",
-  "js/rivals-fight.js": "fe1cecea30525ef1b4402bf4e9a98694749f19ea5184a68a6edb17d6639237be",
+  "js/rivals-fight.js": "0f3f0868d54e1cf28e46a1a16323b15d623d2b1d5c9ac579476c181b903056e9",
   "js/rivals-kin.js": "4410a1ed532848e7a6f795c4d61e2673846beeccaf7291c928cdabf2cc4605ec",
   "js/rivals-lives.js": "fe1ff13ed133b4e6acc04b8a2e28a80fba4303146e666bdc3a88495a87b4fd60",
   "js/rivals-mind.js": "3b9c06c9ff783082122da41a0069c115d122155ef8564fb38d2efeba4ab41a83",
