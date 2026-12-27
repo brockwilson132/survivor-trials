@@ -1,5 +1,5 @@
 {
- "version": "62e98d9b42dad338",
+ "version": "649f598235d408c4",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -83,7 +83,7 @@
   "js/bodies-poses.js": "ae4bdeff0d2bbaf999c0dc15276dfadb86009451c4706837e6d7e48b6b1f0384",
   "js/bodies-rig.js": "dd6529ead9f06e7f94f1130a20a171ef6ed94d6f307f083baedfb4ad80c07b45",
   "js/bodies-sculpt.js": "267eb348284f0d50325c8ca31b664849efa90ad99929e001e12fcb7e18b94dc7",
-  "js/bodies-shade.js": "60eaf141f6c05d6025897d152cea450db2e3a94e6e949d2358ca63c26a52bd47",
+  "js/bodies-shade.js": "2345375d05774fe953ce7eab38f0308b834d7a18d687257577379a7e100e6b90",
   "js/bodies-worker.js": "594a47978946696dc69553f4e2ef9fe2fb99919bb7476cc2d48a4116aed9eaf7",
   "js/bodies.js": "7a8b858a90a3deb7a09c6e54693673bd5f3774f07241a934518db138ced01757",
   "js/build.js": "743588b708b825350a03a0ae690d9aad1f53e58cdb3ca28a2b0169b4eec2aa4e",
@@ -111,8 +111,8 @@
   "js/eruption.js": "2393b43bd6bf8e693ddfe3fd98fe643f88d73e68b1d2e1127ce4ad1dc18aa8d5",
   "js/facility-kit.js": "8f36677f9bf28daf5a1fa2cf05dc13ffd57b7d3d7690bd72db582825588aa97b",
   "js/fireballs.js": "d3afde1633b1bd9d95140316fd2660d4914dc27d34e819d289b859cfa8672ceb",
-  "js/folk-shade.js": "de0e29a9eb3ecc03cdf00827e010b25ecc258aa0b93fd98bd6111b148cb001c5",
-  "js/folk.js": "b5ec34fb697d26fd9f9becadb90a0e19a7430327f707b43c81d31dce1b8b4e4b",
+  "js/folk-shade.js": "f2eafd8f4c05c360047e0daefedbd5252f66b108749695a6be27aab1e5700cb8",
+  "js/folk.js": "e0c933ea298bb9180024bbeaf2f8273cadfa593bcc7614f6cea587ddf2b581ae",
   "js/frost.js": "40bd3250e5584bbfef2e2a485ea0df04cb8ca15bf46048a2fc7d7b7d288f453a",
   "js/fx.js": "21fef8a97404665698f1cb02bad0fcc5b79f67452763a3c1f40d1d2fd374faa2",
   "js/input.js": "8432266f010876de9a7342db9ece95635bb51dfae61070a4360ee08b6fcbfd61",
