@@ -1,5 +1,5 @@
 {
- "version": "fa8ced3e52e3dcce",
+ "version": "deaab543e12b445a",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -224,10 +224,10 @@
   "js/show-outfits.js": "dd7f6b4d11ffb1779211ecf6c55ac405694739cf3624f265ab6de5638ab7b172",
   "js/show-practice.js": "c9b5fea4b4cc6a97f758bb057bd05832b7b279c306430e2f27521f0e4beddc2f",
   "js/show-pre.js": "5722f18caa97007ef9df0d6c93e3220ad1d9aaa261beb95d3a58c5de61020c30",
-  "js/show-producers-offer.js": "d6908f5e3cd76e01910c9046a0b45be953d33f1fb0fe4cebbf0718a7ed587860",
+  "js/show-producers-offer.js": "a758d86b44a346c627ac45fd202b0772024a981489ae359e3f74ad77b46becd5",
   "js/show-producers-props.js": "dee60c28472af535ec2f6d4f25c77c116c6899e2e65a5d434a49ad32a91f0d5f",
-  "js/show-producers-voice.js": "659559a14cc40f79aa45ab70cb5010bffb06e24e393d53492c129c187fdd5be5",
-  "js/show-producers.js": "5ebf2a60fb54185c2df4f041248b3d42564e29665fa6562d6cdf503f8827a958",
+  "js/show-producers-voice.js": "7db57389d9f0860da263501331d67c4415bc183b621bf27eabc6ae2632e188bf",
+  "js/show-producers.js": "cfd424ad18a9b1ed36b84e2bdeb09151c63b351a6d321aa9295690298e224384",
   "js/show-release.js": "d805663278fa220f417efea9c2ef56fa4b17261624eada3ffa1a0625dced72a2",
   "js/show-rooms.js": "77f4215a531a1301486ad6ffcc50f720aad3d4ff859802bfa07a3285ca338ce6",
   "js/show-rulings.js": "abc9d21f979529ab64ee1bcf660ed7c5191dec25f40b2358d7c3734751119eb3",
