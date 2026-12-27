@@ -9,6 +9,7 @@
 import * as THREE from '../vendor/three.core.js';
 import { fbm as noiseField, cells as cellField, cl, sm, rand, finish } from './look-bake.js';
 const { min, max, abs, floor, sin, cos, sqrt, hypot, PI, exp, round } = Math;
+export { detail } from './detail.js';
 let Q; export const quality = () => { if (Q) return Q; let q; try { q = new URLSearchParams(location.search).get('quality') || JSON.parse(localStorage.getItem('survivortrials.settings') || '{}').quality; } catch {} return Q = q === 'high' ? 'high' : 'low'; };
 export const LAYER = { noise: 0, skin: 1, crease: 2, jersey: 3, twill: 4, plain: 5, rib: 6, leather: 7, fold: 8, metal: 9, wood: 10, rubber: 11, bark: 12, stone: 13, rope: 14, fur: 15, scale: 16, hair: 17 };
 /** Metres covered by one tile of each layer. */

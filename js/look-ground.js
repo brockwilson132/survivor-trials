@@ -8,6 +8,7 @@ import { LOOK } from './look-mat.js';
 import { fbm3, noise3, sm, cl } from './look-bake.js';
 import { PLANTS, SOLIDS } from './look-rock.js';
 import { skyAt } from './look-shade.js';
+import { detail } from './detail.js';
 const GN = 105, STEP = 2.5, HALF = 130;
 const hs = (i, j, k) => { let n = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 974711) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 export function createGround(G, mats, { high = true } = {}) {
@@ -36,12 +37,15 @@ export function createGround(G, mats, { high = true } = {}) {
   // Who has that grass, and where: the old field of the stadium; the plain round the horn outside the wheat, and the clearings of its woods; the floor of the jungle behind the beach.
   const field = (x, z) => { const a = W().arena; if (a === 'stadium') return dry(x, z); if (a === 'horn') { const w = W().start.wheat, y = W().height(x, z); return Math.hypot((x - w.x) / w.a, (z - w.z) / w.b) < .98 || y < .02 ? 0 : (.12 + .88 * sm(.36, .56, n3(x * .1, 51, z * .1) * .6 + n3(x * .45, 52, z * .45) * .4)) * (.2 + .8 * heap(x, z)) * (.35 + .65 * way(x, z)); } return (.1 + .7 * sm(.42, .6, n3(x * .12, 51, z * .12) * .6 + n3(x * .5, 52, z * .5) * .4)) * sm(.9, 1.8, W().height(x, z)) * way(x, z); };
   const blade = (x, z, u, T, o) => { const a = W().arena; if (a === 'stadium') return straw(x, z, u, T, o); const g = sm(.3, .72, n3(x * .08, 53, z * .08) * .7 + u * .3), b = (.72 + (u * 7 % 1) * .42) * (.3 + .7 * skyAt(x, z)), c = a === 'horn' ? [1.42 - .62 * g, 1.16 - .14 * g, .74 - .14 * g] : [.62 - .1 * g, .98 - .1 * g, .5]; for (let i = 0; i < 3; i++) T[o + i] = b * c[i]; };
-  const FIELDS = ['stadium', 'horn', 'clock'], kinds = [
+  const FIELDS = detail() ? ['horn', 'clock'] : ['stadium', 'horn', 'clock'], kinds = [
     /* the meadow: grass and flowers, see beds in world-meadow.js. First, so that they keep up with somebody who runs. Short round the ring, where the gear lies. */
     { s: .56, R: 9, k: [.75, 1.25], sink: .02, id: 8, own: 'meadow', p: (x, z) => bed('grass', x, z), low, m: make(PLANTS.grass, mats.leafWith([-2, -1, 7, 9]), 1, 860) }, { s: .7, R: 8.8, k: [.85, 1.35], sink: .01, id: 10, own: 'meadow', p: (x, z) => bed('flowers', x, z) * .85, tint: petal, low, m: make(PLANTS.bloom, mats.leafWith([-2, -1, 7, 8.8]), 1, 360) },
     { s: 1.25, R: 27, k: [1.15, 1.9], sink: .03, id: 9, own: 'meadow', p: (x, z) => bed('grass', x, z), low, m: make(PLANTS.grass, mats.leafWith([5.5, 7.5, 22, 27]), 0, 1800), from: 5.5 }, { s: 1.4, R: 46, k: [1.3, 2], sink: .01, id: 11, own: 'meadow', p: (x, z) => bed('flowers', x, z) * .9, tint: petal, low, m: make(PLANTS.bloom, mats.leafWith([5.8, 7.6, 40, 46]), 0, 1300), from: 5.8 },
     /* dry grass, in the stadium grown through the old field, thick round whatever stands there and thin where people walk */
     { s: .42, R: 9, k: [.55, 1.15], sink: .02, id: 12, own: FIELDS, p: field, tint: blade, low: short, m: make(PLANTS.grass, mats.leafWith([-2, -1, 7, 9]), 1, 1100) }, { s: .85, R: 34, k: [.8, 1.6], sink: .03, id: 13, own: FIELDS, p: field, tint: blade, low: short, m: make(PLANTS.grass, mats.leafWith([5.5, 7.5, 28, 34]), 0, 2600), from: 5.5 },
+    /* "High detail" draws the stadium's grass blade by blade in place of the clumps. Farther off fewer and broader blades, so the field does not change its look where one kind ends. */
+    ...(detail() ? [...[14, 15].map(id => ({ s: .43, R: 8.5, k: [.7, 1.5], sink: .015, id, own: 'stadium', p: (x, z) => dry(x, z) * .95, tint: straw, low: short, m: make((g, d) => PLANTS.blades(g, d, id - 13), mats.leafWith([-2, -1, 6.6, 8.5]), 1, 1100) })),
+      { s: .80, R: 34, k: [.8, 1.6], sink: .015, id: 13, own: 'stadium', p: (x, z) => dry(x, z) * .95, tint: straw, low: short, m: make((g, d) => PLANTS.blades(g, d, 3, 15, 1.7), mats.leafWith([5.2, 7.4, 27, 34]), 0, 3200), from: 5.2 }] : []),
     { ...fern, m: make(PLANTS.fern, NL, 1, 250), to: 10.6 }, { ...fern, m: make(PLANTS.fern, FL, 0, 640), from: 1.4 }, { ...shrub, m: make(PLANTS.shrub, NL, 1, 130), to: 10.6 }, { ...shrub, m: make(PLANTS.shrub, FL, 0, 240), from: 1.4 }, { ...young, m: make(PLANTS.sapling, NL, 1, 50), to: 10.6 }, { ...young, m: make(PLANTS.sapling, FL, 0, 120), from: 1.4 },
     { s: 1.4, R: 8, p: () => .5, k: [.6, 1.3], sink: -.012, id: 4, m: make(PLANTS.litter, mats.leaf, 1, 90) }, { s: 1.7, R: 6, p: (x, z) => G.survival ? 0 : .6 * sm(.50, .62, n3(x * .3, 13, z * .3)) + .4 * edge(x, z), k: [.8, 1.7], sink: .005, id: 5, m: make(PLANTS.mushrooms, mats.leaf, 1, 10) },
     { s: 2.6, R: 12 * F, p: (x, z, y, w) => .14 + .55 * sm(1.2, .2, y - w), k: [.6, 1.7], sink: .02, id: 6, m: make(SOLIDS.stones, mats.surface, 1, 26) }, { s: 3.1, R: 13 * F, p: () => G.survival ? 0 : .38, k: [.6, 1.6], sink: 0, id: 7, m: make(SOLIDS.stick, mats.surface, 1, 24) },
