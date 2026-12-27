@@ -26,7 +26,7 @@ export function createHands(G, P) {
   /** Fingers open round something that stays. True if it is still in the hand. */
   function holdOn(side) { const h = H[side], it = h.item, c = G.input.hands[side], v = fast(h), first = !h.kept, tap = !first && G.time - h.gripAt < .4; if (h.pinch || !stays(it)) return false;
     if (v > 2.4) { const along = a.copy(FX).applyQuaternion(h.wq).dot(b.copy(c.vel).normalize()), lance = h.shape.use.slide && along > .75 && S.palm(side).y > A.eye.y - .28; if (FLUNG(it) || lance || c.down.trigger || G.time - h.trigAt < .2) return false; h.kept = true; return true; }
-    if (tap) return false; const z = P.gear.zone(S.palm(side)); if (v < 1.2 && (z !== null && z !== 'buckle' || P.gear.bag.under(S.palm(side))) && P.gear.stash(side, z)) return true; if (first) c.pulse(.15, 20); h.kept = true; return true; }
+    if (first && h.drew) { h.kept = true; return true; } /* just drawn: opening the hand at the hip does not put it straight back */ if (tap) return false; const z = P.gear.zone(S.palm(side)); if (v < 1.2 && (z !== null && z !== 'buckle' || P.gear.bag.under(S.palm(side))) && P.gear.stash(side, z)) return true; if (first) c.pulse(.15, 20); h.kept = true; return true; }
   /** Puts an item (or an item id) in a hand. */
   S.equip = (it, side = 'right') => { const h = H[side]; if (typeof it === 'string') it = G.items?.spawn?.(it, G.input.hands[side].pos.clone()); if (!it) return null; if (h.item) S.drop(side); take(h, it, 0); return it; };
   // Everyday things stay the way they were found: the palm closes on the nearest side and nothing jumps into place.
@@ -34,7 +34,7 @@ export function createHands(G, P) {
   function take(h, it, gripT) {
     G.items?.lifted?.(it);
     if (it.holder && it.holder !== A && it.holder.held) { for (const s of SIDES) if (it.holder.held[s] === it) it.holder.held[s] = null; } const mesh = it.mesh; if (mesh) { rig.updateMatrixWorld(true); if (it.sprung) it.sprung = null; rig.attach(mesh); mesh.visible = true; }
-    h.item = it; h.shape = shapeOf(it); h.gripT = gripT; h.flip = false; h.latch = true; h.stuck = null; h.support = null; h.act = 0; h.kept = false; h.aimDir = h.pointDir = null; it.holder = A; it.state = 'held'; A.held[h.side] = it; G.combat?.release?.(it); const s = h.shape;
+    h.item = it; h.shape = shapeOf(it); h.gripT = gripT; h.flip = false; h.latch = true; h.stuck = null; h.support = null; h.act = 0; h.kept = h.drew = false; h.aimDir = h.pointDir = null; it.holder = A; it.state = 'held'; A.held[h.side] = it; G.combat?.release?.(it); const s = h.shape;
     if (mesh) { // start the spring from where the thing lies so it comes up into the hand
       h.q.copy(mesh.quaternion).multiply(q.copy(s.q).invert()); h.p.copy(mesh.position).add(t.copy(FX).applyQuaternion(h.q).multiplyScalar(gripT)); if (h.p.distanceTo(h.tp) > .7) { h.p.copy(h.tp); h.q.copy(h.tq); } if (it.def?.free) hug(h, it); } h.v.set(0, 0, 0); h.w.set(0, 0, 0); h.fresh = true;
     G.input.hands[h.side].pulse(.3 + cl(s.mass * .2, 0, .4), 35);
@@ -51,6 +51,8 @@ export function createHands(G, P) {
   function reach(side) { // a standing player should not have to touch the floor for everything: point the hand down at it
     const it = pickNear(side, .36); if (it && S.nearD < .3) return it; if (G.input.xr ? !G.settings.reachAssist && !G.settings.seated : false) return null; const h = G.input.hands[side]; if (G.input.xr) { d.set(0, -1, 0).addScaledVector(t.set(0, -1, 0).applyQuaternion(h.quat), .8).normalize(); } else d.copy(P.lookDir); const o = G.input.xr ? h.pos : A.eye, far = G.input.xr ? 1.0 : 2.4; let best = null, bs = 1e9; const L = G.items?.near?.(e.copy(o).addScaledVector(d, far * .55), far * .75); if (L) for (const x of L) { const i = x.item || x; if (!i?.mesh || i.holder || i.state === 'flying' || i.def?.fixed) continue; i.mesh.getWorldPosition(t); u.subVectors(t, o); const al = cl(u.dot(d), 0, far), off = u.addScaledVector(d, -al).length(); if (off < .32 && off + al * .15 < bs) { bs = off + al * .15; best = i; } } return best; }
 
+  /** Is the hand going for something loose that the player is looking at? Then it comes before what hangs at the hip. */
+  function eyed(side) { if (!G.input.xr) return false; const w = reach(side); if (!w?.mesh) return false; w.mesh.getWorldPosition(t); return t.sub(A.eye).normalize().dot(P.lookDir) > .9; }
   const onTouch = (side, w) => { const h = H[side], sh = shapeOf(w); take(h, w, gripAt(w, S.palm(side), sh)); G.events.emit('pickup', { item: w, actor: A }); };
   /** What the other hand holds, if this hand is on it. */
   function fromOther(side, hp) { const o = H[other(side)], it = o.item; if (!it?.mesh || o.shape.bow || o.stuck) return false; it.mesh.getWorldPosition(t); it.mesh.getWorldQuaternion(q); let D; if (it.def?.free) D = boxDist(it, hp); else { a.copy(o.shape.axis).applyQuaternion(q); D = t.addScaledVector(a, cl(u.subVectors(hp, t).dot(a), o.shape.back, o.shape.tip)).distanceTo(hp); } if (D > .1) return false; S.pop(other(side)); o.latch = o.pinch = false; onTouch(side, it); return true; }
@@ -64,7 +66,7 @@ export function createHands(G, P) {
     const touch = climbing ? null : pickNear(side, .2); if (touch && S.nearD < .07 && !(touch.n > 1)) { onTouch(side, touch); return; } // what the palm is on comes before the person behind it
     if (!climbing && G.input.hands[side].vel.length() < 2.2 /* faster than this is a punch */ && G.combat?.seize?.(side, hp)) { h.grab = true; return; }
     const shaft = o.item && o.support === null && !o.shape.bow && o.shape.len > .55 && o.wp.distanceTo(hp) < o.shape.len + .2 && t.copy(o.wp).addScaledVector(a.copy(FX).applyQuaternion(o.wq), cl(u.subVectors(hp, o.wp).dot(a), o.shape.back - o.gripT, o.shape.tip - o.gripT)).distanceTo(hp) < .15;
-    if (!climbing) { const got = P.gear.reach(side, hp, shaft || touch && S.nearD < .2); if (got) { if (got === 'bag') h.latch = false; return; } }
+    if (!climbing) { const got = P.gear.reach(side, hp, eyed(side) ? 2 : shaft || touch && S.nearD < .2); if (got) { if (got === 'bag') h.latch = false; return; } }
     if (o.item && o.support === null && !o.shape.bow && !o.item.def?.free && o.shape.len > .55) { const s = o.shape; a.copy(FX).applyQuaternion(o.wq); t.copy(o.wp).addScaledVector(a, -o.gripT); const lo = s.use.slide ? s.back + .05 : -.16, hi = s.use.slide ? s.from - .06 : .05, k = cl(u.subVectors(hp, t).dot(a), lo, hi); if (t.addScaledVector(a, k).distanceTo(hp) < .15) { let g = k; if (Math.abs(g - o.gripT) < .09) g = o.gripT + (g >= o.gripT && o.gripT + .1 < hi ? .1 : -.1); h.support = other(side); h.gripT = g; I.pulse(.35, 30); return; } }
     if (o.item && o.support === null && fromOther(side, hp)) return;
     const R = G.input.xr ? .17 : climbing ? .5 : .8, c = P.mode !== 'mantle' && (G.input.xr || !climbing ? climbable(hp, G.input.xr ? R : .28) : climbable(hp, R)), it = climbing ? null : pickNear(side, .34); if (c && !(it && S.nearD < Math.max(.2, c.point.distanceTo(hp)))) { /* a thing on the ground or on a table comes before the ground or the table */ G.player.move.grab(side, c); return; }
