@@ -1,4 +1,5 @@
 // Hair, beards and hats: a thin undercoat over the scalp, then combed cards of strands, curls, locks and braids. Pure maths, shared with the worker.
+import { ready as folk, folkHair } from './folk.js';
 import { headRay, noise, grad, ss, cl, lerp, hash } from './bodies-sculpt.js';
 import { ready as photo, headField, sheetMesh, crown } from './people.js';
 const { PI, sin, cos, abs, max, min, hypot, atan2, round } = Math;
@@ -30,6 +31,7 @@ const even = u => { let i = 0; while (i < AREA.length - 2 && AREA[i + 1][0] < u)
 // Which way strands run at a point on the head, before they are laid along the surface.
 const runOf = (st, x, y, z) => { const f = -z, k = st[4], s = x < 0 ? -1 : 1; if (k === 'back') return [x * 2, -.35 * ss(.02, -.06, f) - .75 * ss(.085, .045, y) * ss(.035, -.01, f), 1]; if (k === 'side') return y > .055 ? [-1, .1, .25] : [s * .1, -1, .35]; if (k === 'part') return [s * ss(0, .02, abs(x)) + .001, -1.1 * ss(.09, .03, y) - .2, .15]; const l = hypot(x, f + .035) || 1; return [x / l, -.7, -(f + .035) / l]; };
 export function meshHair(S, lod) {
+  if (folk()) return lod > 1 ? null : folkHair(S, lod);
   if (lod > 1) return null; const real = photo(); if (real) S = { ...S, head: headField(S) }; const st = styleOf(S), o = { p: [], n: [], a: [], t: [], i: [] }, { hs, O } = S, hat = S.P.hat, clamp1 = v => v < -.98 ? -.98 : v > .98 ? .98 : v;
   // Texture coordinates carry the strand direction in their whole part (see hairHooks in look-cloth.js).
   const V = (x, y, z, n, u, v, la, den, sh, kind, dir) => { o.p.push(x * hs + O[0] - S.J.head[0], y * hs + O[1] - S.J.head[1], z * hs + O[2] - S.J.head[2]); o.n.push(...n); let [a, b, c] = dir || runOf(st || ST.short, x, y, z); const d = a * n[0] + b * n[1] + c * n[2]; if (!dir) { a -= n[0] * d; b -= n[1] * d; c -= n[2] * d; } const l = abs(a) + abs(b) + abs(c) || 1; a /= l; b /= l; c /= l; if (c < 0) { const q = (1 - abs(b)) * (a < 0 ? -1 : 1); b = (1 - abs(a)) * (b < 0 ? -1 : 1); a = q; } o.t.push(round(a * 127 + 127) * 2 + 1 + clamp1(u), round(b * 127 + 127) * 2 + 1 + clamp1(v)); o.a.push(round(cl(la) * 255), round(cl(den) * 255), round(cl(sh) * 255), round(kind * 32)); return o.p.length / 3 - 1; };

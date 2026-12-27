@@ -47,3 +47,12 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 - From https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip (281 MB; the script reads only the parts it needs), saved under `pack/`:
   - `skins/young_{african,asian,caucasian}_{male,female}` and `young_caucasian_{male,female}2`
   - `eyelashes/eyelashes02`, `teeth/teeth_base`
+
+## Photographed people (since 2026-12-27)
+- Everybody you see is now a person from the Microsoft Rocketbox library (MIT): head, hair, hands and clothes with photographed pictures and relief, fitted to the game's 27 bones. The MakeHuman heads above, and the sculpted ones before them, stay as the fallback where the graphics chip has no ASTC or a file is missing. `?sculpted` shows the fallback.
+- `js/folk.js` fits shapes to a body (also in the worker), `js/folk-shade.js` loads pictures and holds the shader parts, `tools/folk-people.json` says who has which head. Contestants not in that list, such as one you build, get the closest head by skin, hair cut and hair color (`LOOK` in folk.js). Never use the library's child models.
+- Pictures load in the background, asked for one person at a time; a plain skin color stands in. Portraits wait for them.
+- The uniform is one real jacket and trousers per sex, stored as shade, reflecting bands and dark parts, so every arena's colors still apply. The cut (tee, coat and so on) no longer changes the shape. The host, stylist and coaches wear their own photographed clothes.
+- Remake: `node tools/folk-make.mjs <library>/Assets/Avatars <folder with three and meshoptimizer>` (35 s), then `python3 -I tools/folk-pictures.py <library>/Assets/Avatars <folder with the Python packages> [ids]` (45 s).
+- Look: `node tools/people-close.mjs <folder> 6 face,body [first]`, `node tools/people-face.mjs <folder> [id]` (blink, talk, smile, frown, wounds).
+- Never put a `//` comment inside a shader string that continues on the same line, and never let a triangle join two kinds of surface: the kind is blended across it and turns into a third one.

@@ -3,6 +3,7 @@
 // Rest pose: standing, facing -z, right side +x, arms 42 degrees out from the body.
 import { scalp, beard, thick, styleOf, farHair } from './bodies-hair.js';
 import { BUILD, faceOf } from './bodies-faces.js';
+import { ready as folk, fit, folkBody } from './folk.js';
 import { ready as photo, headMesh, handMesh, photoHead, crown } from './people.js';
 const { min, max, abs, sqrt, sin, cos, exp, PI, floor, hypot } = Math;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -35,7 +36,7 @@ export function person(spec = {}) {
   const top = C.top ?? ['tee', 'henley', 'shirt', 'flannel', 'sweater', 'hoodie'][floor(r() * 6)], layer = C.layer === undefined ? [null, 'jacket', 'vest', 'shell'][floor(r() * 4)] : C.layer;
   
   const K = faceOf(id, r, F, dark);
-  return { id, f, age, K, H: L.height ?? (f ? 1.60 + r() * .15 : 1.70 + r() * .18), muscle: L.muscle ?? r() * .7, fat: L.fat ?? r() * .5, skin, dark, eyes: L.eyes ?? [0x3a2618, 0x5b7a8c, 0x5a6a44, 0x4a3222][floor(r() * 4)],
+  return { id, f, age, K, civil: !!spec.civil, own: !!F.kind, H: L.height ?? (f ? 1.60 + r() * .15 : 1.70 + r() * .18), muscle: L.muscle ?? r() * .7, fat: L.fat ?? r() * .5, skin, dark, eyes: L.eyes ?? [0x3a2618, 0x5b7a8c, 0x5a6a44, 0x4a3222][floor(r() * 4)],
     hair: { style: L.hair?.style ?? (f ? ['ponytail', 'bob', 'bun', 'shoulder'] : ['short', 'fade', 'side-part', 'curly'])[floor(r() * 4)], color: L.hair?.color ?? hairs[floor(r() * 6)] }, beard: L.beard ?? null, hat: L.hat ?? null, marks: L.marks || [],
 noseW: .4 + K.nw * .4, nose: .4 + K.np * .5, lips: cl((f ? .66 : .42) + K.lf * .40), eyeX: .0312 + K.ex * .0024, eyeOpen: (f ? 1.02 : .97) + K.es * .13 - K.hd * .06 - ss(40, 65, age) * .06, tilt: K.et * .22 - ss(40, 65, age) * .04, brow: .5 + K.by, asym: (r() - .5) * .028, crook: (r() - .5) * .004,
     top, layer, closed: !!C.closed, topColor: C.topColor ?? 0x55606a, layerColor: C.layerColor ?? 0x3c4238, legs: C.legs ?? 0x35302e, boots: C.boots ?? 0x2c241f, number: L.number ?? spec.number ?? 0 };
@@ -196,7 +197,7 @@ export function sculpt(spec) {
   const S = { P, H, J, F, O, hs, sh, el, wr, ad, ul, fl, hl, hg, hp, kn, an, to, hem, sleeveEnd, sl, open, layerSleeve: !!(Y && Y[1]), body, trunk, slim, arm, leg, torso, head, hand, palm, finger, FP, FR, boot, fold, handToRest, armS, armR, legR, nr, fg, tk,
     // Distance in rest space for the whole person; used to put wounds on the surface.
     full(x, y, z) { const h = head(x / hs, (y - O[1]) / hs, (z - O[2]) / hs) * hs; return min(h, body(x, y, z), boot(abs(x), y, z)); } };
-  if (photo()) { const h = photoHead(S); F.my = h.my; F.mw = h.mw; F.ex = h.ex; } return S;
+  if (folk()) { const h = fit(S); F.my = h.my; F.mw = h.mw; F.ex = h.ex; } else if (photo()) { const h = photoHead(S); F.my = h.my; F.mw = h.mw; F.ex = h.ex; } return S;
 }
 
 // --- Meshing
@@ -253,6 +254,7 @@ export function meshSelf(S) { const o = mkOut(), { H, sh } = S, W = weigher(S), 
   nets(f, [-r, .055 * H, -.27], [r, .885 * H, .25], .0240 * H / 1.75, (x, y, z) => { const [w, aw, lw] = W(x, y, z); aw0 = aw; for (const b of w) b[0] = up[b[0]] ?? b[0]; grad(f, x, y, z, .004); const v = S.fold(x, y, z, aw); x += nrm[0] * v; y += nrm[1] * v; z += nrm[2] * v; grad(folded, x, y, z, .007); const n = [...nrm]; return vert(o, x, y, S.slim(y, z), ...n, w, aw, lw, occ(f, x, y, z, n, .035), 0); }, o);
   boots(o, S, .0165); return pack(o); }
 export function meshBody(S, lod) {
+  if (folk()) return folkBody(S, lod);
   const o = mkOut(), L = LODS[lod], { H, O, hs } = S, W = weigher(S);
   const folded = (x, y, z) => S.body(x, y, z) - S.fold(x, y, z, curA); let curA = 0;
   const half = Math.ceil((S.wr[0] + .09) / L.body) * L.body; // a column of samples always falls on the middle, between the legs
