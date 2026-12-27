@@ -2,7 +2,7 @@
 // and whoever is in the way is shoved along. Nothing is swung through anybody, unless the arm goes on so far that holding it back would feel worse.
 import * as THREE from 'three';
 const V = () => new THREE.Vector3(), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, FX = new THREE.Vector3(0, 0, -1);
-const BEND = 1.35, SHIFT = .32; // how far the weapon may turn (radians) or stay behind (metres) before it slips past
+const BEND = 1.35, SHIFT = .32, FAR = .55; // how far the weapon may turn (radians), how far a point may be pushed in or a blade stay behind the hand (metres) before it slips past
 export function createContact(G) {
   const K = { left: null, right: null }, W = { K }, wp = V(), wq = new THREE.Quaternion(), rq = new THREE.Quaternion(), rr = new THREE.Quaternion(), tq = new THREE.Quaternion(), ax = V(), tax = V(), o = V(), to = V(), P = V(), q = V(), r = V(), c = V(), inv = new THREE.Matrix4(), g0 = V(), g1 = V(), gq = new THREE.Quaternion();
   /** Can the weapon go from where it is held to where the hand would have it without passing through them? */
@@ -24,7 +24,7 @@ export function createContact(G) {
           r.copy(ax).multiplyScalar(u - h.gripT); const lever = Math.abs(u - h.gripT); let rest = far; if (lever > .1 && ax.angleTo(tax) < BEND) { c.crossVectors(r, k.n); const l = c.length() / lever; if (l > .2) { const an = Math.min(far / (lever * l), .5); rr.setFromAxisAngle(c.normalize(), an); wq.premultiply(rr); rest = 0; } } if (rest) { wp.addScaledVector(k.n, rest); break; } }
         // it may rest on an arm and still turn into the chest behind it: then it is the chest that holds it
         const x = k.a?.alive !== false && !k.steel && G.combat.hitActor(k.a, g0.copy(wp).addScaledVector(ax, .05 - h.gripT).addScaledVector(k.n, deep), ax, len); if (!x || len - x.dist < .04) break; const nd = k.a.body?.parts?.[x.part]; if (nd) { k.node = nd; nd.updateWorldMatrix(true, false); } P.copy(x.point); k.p.copy(k.node.worldToLocal(g1.copy(P))); }
-      if (q.copy(h.tp).applyMatrix4(rig.matrixWorld).distanceTo(wp) > SHIFT) { K[side] = null; return; } }
+      if (q.copy(h.tp).applyMatrix4(rig.matrixWorld).distanceTo(wp) > FAR) { K[side] = null; return; } }
     h.p.copy(wp).applyMatrix4(inv.copy(rig.matrixWorld).invert()); h.q.copy(rq).invert().multiply(wq).normalize();
     // the arm that goes on pushing is felt, and moves whoever is in its way
     if (push > .04) { if ((k.buzz -= dt) < 0) { k.buzz = .05; G.input.hands[side].pulse(cl(.12 + push * .8, 0, .6), 30); } if (k.a?.pos && !k.steel && k.a.alive !== false) { q.copy(k.pierce ? ax : k.n).multiplyScalar(k.pierce ? 1 : -1).setY(0); (k.a.push ||= V()).addScaledVector(q, Math.min(.5, push) * 14 * dt); if (k.a.push.length() > 1.6) k.a.push.setLength(1.6); } } };

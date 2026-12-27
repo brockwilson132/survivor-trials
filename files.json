@@ -1,5 +1,5 @@
 {
- "version": "94c254aa434f7b2e",
+ "version": "a124521469bf63c4",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -47,7 +47,7 @@
   "js/combat-armor.js": "87b8df7103ca7ec6e436cf6902379a42252aadaf9069df0eb0d44f53e874186b",
   "js/combat-blade.js": "4c57bc9c0ffa45319626227c90e89d33f78ecf267caa67f7b35b445c28aed2e4",
   "js/combat-bow.js": "35744f3bb896c464021b1bfb027d52db07166366cc904093dc8c68a58dfc0983",
-  "js/combat-contact.js": "106e9be7c93408c797e8f69419e4c7c64c619b9f27a28a3c67fc6ff51229caba",
+  "js/combat-contact.js": "ad7d80c1b2f40927abc55c439b1a7dd129aa8572d6ad0aa9e1903ff61a387ba1",
   "js/combat-grapple.js": "08b2dc190128167e5fef714657c4b4c3c010785f7d95558778f55e5d2210adf5",
   "js/combat-shape.js": "7daaf6849ba297e72f88af9ee4a62b4a45a234030d9c217f51cadc7368abc420",
   "js/combat-shot.js": "6b921f7d88756c7b97e347309f3465fc4ae66f8844afb22bfea405e4a12b3637",
