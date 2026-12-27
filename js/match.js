@@ -1,7 +1,6 @@
 // The match from first choice to last person standing: phases, the water clock, pacing, results and saved records.
 import * as THREE from 'three';
 import { byId, FIRST_PICK } from './rivals-roster.js';
-import { merge } from './ui-geo.js';
 import { MIN, SHORT } from './days.js';
 export { MIN };
 export const PLAN = {
@@ -49,7 +48,13 @@ export function create(G) {
   // Gear lying flat on forty metres of concrete cannot be seen from the doors. The good pieces are stood up against the baffle blocks instead, where the outline shows.
   let flags = null; const GOOD = /^(sword|spear|trident|recurve|compound|fellingaxe|mace|machete|hatchet|combatknife|paddle|sickle)$/;
   // Made at the start, so its shader is ready long before the doors.
-  function makeFlags() { if (flags) return; const g = merge([new THREE.CylinderGeometry(.012, .012, 2.3, 5).translate(0, 1.15, 0), new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 2.28, 0, .62, 2.08, .05, 0, 1.86, 0], 3))].map(x => { x.deleteAttribute('normal'); x.deleteAttribute('uv'); return x; })); flags = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xf06a1c, emissive: 0x5a1c00, side: THREE.DoubleSide }), 40); flags.count = 0; flags.visible = false; flags.frustumCulled = false; G.scene.add(flags); }
+  // A strip of orange cloth on a thin steel stake: it sags from the stake in folds and is torn along its free edge.
+  function makeFlags() { if (flags) return; const P = [], N = [], C = [], tri = (a, b, c, k) => { const u = new THREE.Vector3().subVectors(b.p, a.p), w = new THREE.Vector3().subVectors(c.p, a.p), n = u.cross(w).normalize(); for (const q of [a, b, c]) { P.push(...q.p.toArray()); N.push(...(q.n || n).toArray()); C.push(...k(q)); } }, v = (x, y, z) => ({ p: new THREE.Vector3(x, y, z) });
+    const NX = 8, NY = 4, at = (i, j) => { const u = i / NX, t = j / NY, tear = i === NX ? [-.02, -.10, .01, -.14, -.04][j] : 0, x = u * .50 + tear; return v(x * (1 - .10 * u), 2.24 - t * (.34 - .07 * u) - u * u * .17, Math.sin(u * 8.5 + t * 1.1) * .055 * u + t * u * .05); }, cloth = q => { const f = .78 + .3 * Math.sin(q.p.x * 17 + q.p.y * 4) * .5; return [.42 * f, .085 * f, .014 * f]; }, X = Array.from({ length: NX + 1 }, (_, i) => Array.from({ length: NY + 1 }, (_, j) => at(i, j)));
+    for (let i = 0; i <= NX; i++) for (let j = 0; j <= NY; j++) { const a = X[Math.min(NX, i + 1)][j].p.clone().sub(X[Math.max(0, i - 1)][j].p), b = X[i][Math.min(NY, j + 1)].p.clone().sub(X[i][Math.max(0, j - 1)].p); X[i][j].n = b.cross(a).normalize(); }
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { tri(X[i][j], X[i][j + 1], X[i + 1][j + 1], cloth); tri(X[i][j], X[i + 1][j + 1], X[i + 1][j], cloth); }
+    for (let i = 0; i < 5; i++) { const q = (k, y) => { const a = k / 5 * 6.2832; return { p: new THREE.Vector3(Math.cos(a) * .011, y, Math.sin(a) * .011), n: new THREE.Vector3(Math.cos(a), 0, Math.sin(a)) }; }, steel = () => [.10, .085, .07]; tri(q(i, 0), q(i, 2.3), q(i + 1, 2.3), steel); tri(q(i, 0), q(i + 1, 2.3), q(i + 1, 0), steel); }
+    const g = new THREE.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); flags = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x080200, side: THREE.DoubleSide }), 40); flags.count = 0; flags.visible = false; flags.frustumCulled = false; G.scene.add(flags); }
   function display() {
     const I = G.items, W = G.world; if (!I?.all || !I.geometry || !W?.ground || !W.doors) return; const edge = [], used = [], st = W.start, [x0, x1, z0, z1] = st.ring ? [-7, 7, -7, 7] : [-48, 48, -111, -68]; for (let x = x0; x <= x1; x += .5) for (let z = z0; z < z1; z += .5) { const h = W.ground(x, 2, z), f = W.ground(x, 2, z - .5); if (h - f > .4 && h < 3) edge.push([x, f, z - .5]); }
     for (const it of [...I.all]) { const p = it.pos; if (it.holder || !GOOD.test(it.id) || (st.ring ? !st.has(p.x, p.z) : p.z > -66 || p.z < -116 || Math.abs(p.x) > 50)) continue; let b = null, bd = 160; for (const e of edge) { if (e[2] < p.z - 1.5) continue; const d = (e[0] - p.x) ** 2 + (e[2] - p.z) ** 2; if (d < bd && used.every(u => (u[0] - e[0]) ** 2 + (u[2] - e[2]) ** 2 > 2)) { bd = d; b = e; } } if (!b) continue; used.push(b);
