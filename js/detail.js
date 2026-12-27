@@ -1,0 +1,4 @@
+// detail(): whether "High detail" is on, a choice in Settings that is off at first. It is for anything that takes an arena past 400,000 triangles (?detail=high, or settings.detail).
+// Read once, so it stays the same until the page is loaded again. Only for what is drawn: solids, routes and the order of random calls must be the same either way, or saved matches change.
+// It has no imports, so everything can use it. A worker can't read the settings and is told by whoever asks it for something: detail(true).
+let on; export const detail = told => { if (told !== undefined) on = !!told; if (on === undefined) { on = false; try { on = (new URLSearchParams(location.search).get('detail') || (JSON.parse(localStorage.getItem('survivortrials.settings') || '{}').detail ? 'high' : '')) === 'high'; } catch {} } return on; };

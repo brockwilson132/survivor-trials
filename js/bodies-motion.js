@@ -18,7 +18,7 @@ const creep = sp => 1.2 * sqrt(max(.2, sp / CLIPS.walk_sneak.sp));
 export const sneakStride = (sp, legL) => CLIPS.walk_sneak.L * legL * creep(sp);
 export function sneakOn(v, c) { const C = CLIPS.walk_sneak, k = cl(c.sp / .4) * cl((c.df - .1) / .4) * (1 - cl(c.limp * 2)); if (!C || k <= 0) return; const g = creep(c.sp); mix(v, 'walk_sneak', c.ph * C.n, k); const q = 1 + (g - 1) * k; for (const f of [I.RF, I.LF]) { v[f + 2] *= q; v[f + 1] *= 1 + 2 * k; } v[I.hy] -= .17 * k; v[I.dp] -= .06 * k; }
 /** Getting up off the ground, u from 0 to 1. */
-export function riseOn(v, u) { mix(v, 'rise', cl(u) * (CLIPS.rise.n - 1), 1, true); /* whoever was recorded threw their arms out for balance; that reads as waving */ for (const h of [I.RH, I.LH]) { v[h] = min(v[h], .30); v[h + 1] = min(v[h + 1], -.42); } }
+export function riseOn(v, u, front) { const n = front ? 'rise_front' : 'rise'; mix(v, n, cl(u) * (CLIPS[n].n - 1), 1, true); if (front) return; /* whoever was recorded threw their arms out for balance; that reads as waving */ for (const h of [I.RH, I.LH]) { v[h] = min(v[h], .30); v[h + 1] = min(v[h + 1], -.42); v[h + 2] = max(v[h + 2], -.10); } }
 /** The length of one full stride at a run. */
 export const runStride = (way, sp, legL) => { const C = CLIPS[way.run]; return C.L * legL * sqrt(max(.35, sp / C.sp)); };
 /** A run, on top of the one made by code. Faster is longer and higher: the legs reach farther, the heel comes up, the arms drive and the body leans. */

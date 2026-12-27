@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 const N = 512, SIZE = 264, S = SIZE / N, TALL = 3.4, REACH = [1, 2, 4, 8], DIRS = 12;
 export const SHADE = { map: { value: null }, on: { value: 0 } };
-/** Arenas that use it. */
+
 const open = new Float32Array(N * N).fill(1);
 /** How much sky the ground sees here, 0 to 1. For things that are set out on it. */
 export const skyAt = (x, z) => SHADE.on.value ? open[Math.max(0, Math.min(N - 1, Math.floor((z + SIZE / 2) / S))) * N + Math.max(0, Math.min(N - 1, Math.floor((x + SIZE / 2) / S)))] : 1;
-export const SHADED = new Set(['stadium']);
+/** Arenas that use it. */
+export const SHADED = new Set(['stadium', 'horn', 'meadow', 'flood', 'frost', 'clock']);
 export function createShade(G) {
   const data = new Uint16Array(N * N * 4), half = THREE.DataUtils.toHalfFloat, tex = SHADE.map.value = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const low = new Float32Array(N * N), top = new Float32Array(N * N), ways = []; for (let d = 0; d < DIRS; d++) for (const r of REACH) { const a = d / DIRS * 6.2832, i = Math.round(Math.cos(a) * r), j = Math.round(Math.sin(a) * r); ways.push(i, j, 1 / (Math.hypot(i, j) * S)); }

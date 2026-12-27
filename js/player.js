@@ -19,8 +19,8 @@ export function create(G) {
   /** 0..1. Skills change speed, steadiness, noise and stamina. They never lock an action. */
   P.skill = k => { const v = actor.skill?.[k]; return typeof v === 'number' ? cl(v) : .3; };
   P.steady = () => { const f = actor.fx?.steady ?? 1; return cl(f + (1 - f) * P.skill('steady') * .5, .05, 1); };
-  P.arm = side => { const p = actor.health.parts, s = side === 'left' ? 'L' : 'R'; return cl(Math.min(actor.fx?.grip?.[side] ?? 1, .25 + .75 * (p['arm' + s] ?? 1), .1 + .9 * (p['hand' + s] ?? 1)) * (1 - .6 * (actor.numb?.[side] || 0)), .05, 1); };
-  P.legs = () => { const p = actor.health.parts, l = Math.min(p.legL ?? 1, .3 + .7 * (p.footL ?? 1)), r = Math.min(p.legR ?? 1, .3 + .7 * (p.footR ?? 1)); return cl(Math.min(actor.fx?.speed ?? 1, .28 + .72 * Math.min(l, r)) * (l + r < .5 ? .5 : 1), .12, 1); };
+  P.arm = side => { const p = actor.health.parts, s = side === 'left' ? 'L' : 'R'; return cl(Math.min(actor.fx?.grip?.[side] ?? 1, .25 + .75 * (p['arm' + s] ?? 1), .2 + .8 * (p['hand' + s] ?? 1)) * (1 - .6 * (actor.numb?.[side] || 0)), .05, 1); };
+  P.legs = () => { const p = actor.health.parts, l = Math.min(p.legL ?? 1, .3 + .7 * (p.footL ?? 1)), r = Math.min(p.legR ?? 1, .3 + .7 * (p.footR ?? 1)); return cl(Math.min(actor.fx?.speed ?? 1, .5 + .5 * Math.min(l, r)) * (l + r < .5 ? .75 : 1), .14, 1); };
   P.spend = n => { actor.vitals.stamina = cl((actor.vitals.stamina ?? 1) - n * (1.35 - .7 * P.skill('stamina'))); };
   P.noise = (loudness, pos = actor.pos) => { if (loudness > .02) G.events.emit('noise', { pos, loudness: Math.min(1, loudness), by: actor }); };
 
@@ -57,7 +57,7 @@ export function create(G) {
   P.elbow = side => (side === 'left' ? C.aL : C.aR).b;
 
   P.reset = () => {
-    actor.alive = true; actor.health.blood = 5; actor.health.wounds.length = 0; for (const p of PART_NAMES) actor.health.parts[p] = 1; actor.vitals = { water: .92, food: .9, warmth: .85, stamina: 1 }; actor.fx = undefined; actor.inv = {}; actor.held.left = actor.held.right = null; actor.allies.clear(); actor.shock = 0; actor.breath = 1; actor.down = 0; actor.tangled = 0; actor.grabbed = null; actor.mortal = 0; actor.health.lastBy = null; actor.health.bleeding = 0;
+    actor.alive = true; actor.health.blood = 5; actor.health.wounds.length = 0; actor.health.strips = 0; for (const p of PART_NAMES) actor.health.parts[p] = 1; actor.vitals = { water: .92, food: .9, warmth: .85, stamina: 1 }; actor.fx = undefined; actor.inv = {}; actor.held.left = actor.held.right = null; actor.allies.clear(); actor.shock = 0; actor.breath = 1; actor.down = 0; actor.tangled = 0; actor.grabbed = null; actor.mortal = 0; actor.health.lastBy = null; actor.health.bleeding = 0;
     for (const k of ['drowned', 'stunned', 'choked', 'held_under', 'snared', 'cause', 'killer', 'hitBy', 'hitT', 'mortalBy', 'push', 'wet', 'searched', 'looted', 'spilled']) delete actor[k];
     for (const k of Object.keys(actor)) if (k[0] === '_') delete actor[k];
     hands.reset(); gear.reset(); view.reset(); move.reset(); body.reset(); P.torsoYaw = P.yaw = 0;
