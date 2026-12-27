@@ -36,8 +36,8 @@ export function createBlow(G) {
     hand.copy(T).addScaledVector(rod, -Math.min(.42, L * .55)); hand.y = Math.max(hand.y, S.y - .55); p.subVectors(hand, S); if (p.length() > arm) hand.copy(S).add(p.setLength(arm)); hand.z = Math.min(hand.z, -.16) + b.jolt; b.jolt *= Math.exp(-dt * 11);
     const k = b.fresh ? 1 : 1 - Math.exp(-dt * (7 + 13 * b.skill)); b.fresh = false; b.hand.lerp(hand, k); b.rod.lerp(rod, k).normalize(); b.pole.set(.7, -.9, 0); body.blow = b; }
   /** After the body moved: what the weapon went through on the way. Calls hit(result) once. */
-  W.sweep = (r, body, speed, hit) => { const b = r._blow; if (!b?.going || b.done) { if (b) b.has = false; return; } body.tip('right', tip); base.setFromMatrixPosition(body.grip.right.matrixWorld); const armed = !!r.held.right; if (!armed) tip.sub(base).setLength(.06).add(base);
-    if (b.has && b.u > .2) for (let i = PTS.length - 1; i >= 0; i--) { p.lerpVectors(base, tip, PTS[i]); const o = G.combat.strike({ attacker: r, item: r.held.right || null, from: b.pts[i], to: p, vel: speed, line: b.line, blade: armed ? [base, tip] : null, amount: armed ? undefined : .10 + .12 * r.looks.muscle }); if (!o) continue; b.done = true; if (o.hit) b.met = o; else { b.stop = true; b.back = .16; } hit(o); break; }
+  W.sweep = (r, body, speed, hit, only) => { const b = r._blow; if (!b?.going || b.done) { if (b) b.has = false; return; } body.tip('right', tip); base.setFromMatrixPosition(body.grip.right.matrixWorld); const armed = !!r.held.right; if (!armed) tip.sub(base).setLength(.06).add(base);
+    if (b.has && b.u > .2) for (let i = PTS.length - 1; i >= 0; i--) { p.lerpVectors(base, tip, PTS[i]); const o = G.combat.strike({ target: only, attacker: r, item: r.held.right || null, from: b.pts[i], to: p, vel: speed, line: b.line, blade: armed ? [base, tip] : null, amount: armed ? undefined : .10 + .12 * r.looks.muscle }); if (!o) continue; b.done = true; if (o.hit) b.met = o; else { b.stop = true; b.back = .16; } hit(o); break; }
     for (let i = 0; i < PTS.length; i++) b.pts[i].lerpVectors(base, tip, PTS[i]); b.has = true; };
   return W;
 }
