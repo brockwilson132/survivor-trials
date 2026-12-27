@@ -27,6 +27,8 @@ export function runOn(v, c) { const n = c.way.run, C = CLIPS[n], k = cl((c.df - 
 const FIT = { idle_hips: v => { for (const h of [I.RH, I.LH]) { v[h] -= .13; v[h + 1] += .04; v[h + 2] += .05; } }, idle_folded: v => { v[I.RH] += .12; v[I.RH + 1] += .02; v[I.RH + 2] -= .01; v[I.LH] += .06; v[I.LH + 2] -= .05; for (const e of [I.RE, I.LE]) { v[e] *= .55; v[e + 1] = -.8; } v[I.RG] = max(v[I.RG], .45); v[I.LG] = max(v[I.LG], .45); } }; let was;
 /** One way of standing, k strong. */
 const still = (v, n, t, k, from, to) => { const f = FIT[n]; if (!f || k <= 0) return mix(v, n, t * CLIPS[n].fps, k, false, from, to); (was ||= new Float32Array(I.N)).set(v); mix(v, n, t * CLIPS[n].fps, 1, false, from, to); f(v); if (k < 1) for (let i = 0; i < I.N; i++) v[i] = was[i] + (v[i] - was[i]) * k; };
+/** Arms folded. */
+export const foldOn = (v, c) => { if (c.way) still(v, 'idle_folded', c.t + c.way.off, 1, I.sp, I.RF); };
 /** Standing about. Now and then they change how they stand; not with something in their hands. */
 export function standOn(v, c) { const w = c.way, t = c.t + w.off, n = floor(t / w.every), u = t - n * w.every, e = n % 2 ? min(ss(u / 1.6), ss((w.every - u) / 1.6)) : 0, busy = c.full ? 0 : e, lean = v[I.sp] - .03; still(v, w.idle, t, 1); if (busy > 0) still(v, w.wait, t, busy, I.hx, I.RF); v[I.sp] += lean * .6; const bow = v[I.hp] + v[I.sp] + v[I.dp] - .14; if (bow > 0) v[I.dp] -= bow * .85; /* eyes up: nobody here studies the floor */ }
 /** Talking with their hands: small gestures close to the body, larger for warm people, with pauses in between. */
