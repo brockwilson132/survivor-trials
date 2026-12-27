@@ -1,5 +1,5 @@
 {
- "version": "07915918bfb8aa0e",
+ "version": "e9037ab548fefea9",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -101,7 +101,7 @@
   "js/combat-shot.js": "6b921f7d88756c7b97e347309f3465fc4ae66f8844afb22bfea405e4a12b3637",
   "js/combat-touch.js": "ecc73d8df9f2be7010f8df8ab8431e78a9a0ce996af704042069fff92e0c4e9f",
   "js/combat-ways.js": "86ad68469f7f9e1962eeccf448178f6cc7d03c463ebd54e0026501d66e5bb008",
-  "js/combat.js": "6b1f4082f34ef0c71a2879bdf28446a94e0e1662f3773a294b97e18aa17601f6",
+  "js/combat.js": "4382f67a405b32de72499d49e0608db1669f557ff4bccf9ce717eef3c629ab92",
   "js/creatures-ai.js": "0bab1c2c48fd071d6a420013312b681e5f6d2a6ec18c446f0e8aefbb8a1f7b96",
   "js/creatures-models.js": "a776da6488c6350c98a00a235d79a8058d343c1c7d5df0dc5a841784ddbe5616",
   "js/creatures-rig.js": "d8905293e42af10a0afb2523cd3e3aa97b96f1ac4534e5005319524c2c5869b8",
