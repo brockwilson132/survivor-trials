@@ -1,5 +1,5 @@
 {
- "version": "32a3f3cc24db27c9",
+ "version": "c79f02ab2ba1bb1b",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -28,7 +28,7 @@
   "art/skin-caucasian_male.jpg": "8538079a993ff5243fa63a00ac1d24da66122158333781fa710793fc5ff10717",
   "art/skin-caucasian_male2.jpg": "f58f5271a0dcae29daf10cfe1272d79c37d614e04b396b5bbfba169d2f07d398",
   "art/sky.bin": "2a2380204ea5aa45fbe396e08bd1005c369acf7ae0739519785a17ee3bc01001",
-  "index.html": "6afe4e64d30d75dca6e054f070ba10e85b85384e3c57152ca50f25e3c8f0aa59",
+  "index.html": "ac487ac17fb77b0060a8704e5a706aeefa6de6fda872185dfa659d41c987a1ec",
   "js/arena.js": "d15918349aeebf020e47110cb1a6478ad12e20f2d4d1ccd774ae3fd831b917dd",
   "js/audio-score.js": "cfba37bbf07d1a2f5d22f30dc75ebff0c3216b4a1f6e2556e0548a9ca98667d0",
   "js/audio-synth.js": "cd599c9096aef1a51ca273b5f59a5f5d6987b680b577071f50fa07b9cb86aae5",
