@@ -17,13 +17,16 @@ export function createSide(G, R, X, V, M) {
 
   // --- staying together
   M.addGoal('beside', { hold: 2, want: (r, m) => { if (!steady(r) || r.sleeping || m.order || R.watch?.on?.r === r) return 0; const p = P(), k = m.know[p.ix], d = apart(r); if (d < LOSE) { k.t = Math.max(k.t, R.now - 2); k.pos.copy(p.pos); } /* they walk in your steps */ return d > 30 ? 1.2 : d > FAR ? 1.08 : d > NEAR ? .8 : .56; },
-    run(r, m) { const p = P(), d = apart(r); if (m.act) return; if (d <= NEAR || m.failed && d < FAR) { m.failed = false; if (d < NEAR - 2 || !m.hasDest) V.stop(r); r.crouch = (p.crouch || 0) > .4 ? 1 : 0; S.carve(r); return; } r.crouch = 0; m.failed = false; V.go(r, p.pos, d > 26 && (r.vitals.stamina ?? 1) > .2 ? 'run' : d > 12 ? 'jog' : 'walk', 3.5); } });
+    run(r, m) { const p = P(), d = apart(r); if (m.act) return; if (d <= NEAR || m.failed && d < FAR) { m.failed = false; if (d < NEAR - 2 || !m.hasDest) V.stop(r); r.crouch = (p.crouch || 0) > .4 ? 1 : 0; S.carve(r); S.feed(r); return; } r.crouch = 0; m.failed = false; V.go(r, p.pos, d > 26 && (r.vitals.stamina ?? 1) > .2 ? 'run' : d > 12 ? 'jog' : 'walk', 3.5); } });
   /** What a wish weighs for somebody at your side; undefined leaves it as it was. Read by minds.weigh, so an AI's plans bend to it too. */
   S.weigh = (r, m, n, s) => { if (!steady(r)) return undefined; if (n === 'beside' || n === 'help') return s; if (n === 'flee') return m.threat && S.defends(r, m.threat) > 0 ? s * .4 : undefined; if (ROAM.has(n)) return 0; if (n === 'sleep' && P().sleeping) return 0; if (ERRAND.has(n)) return s > 1.15 || apart(r) < 11 ? s : s * .5;
     if (n === 'will') { const w = R.minds?.will(r); return w && (w.a === P() || w.do === 'help') ? undefined : 0; } return undefined; };
 
   /** Nobody is any use to you with empty hands: with nothing better, they cut a stake. */
   S.carve = r => { const m = r.mind; if (m.wep || m.act || m.fight || m.threat && m.threat.d < 20 || r.swimming || r.climbing || !G.items?.defs?.stake) return; M.act(r, 'craft', 12, () => { X.stash(r, 'stake', 1); R.arm(r); count('stake'); }); };
+  /** You are hungry and nothing is after you: they look through the bushes round about and bring you half. */
+  S.feed = r => { const m = r.mind, p = P(), id = X.rain() > .5 ? 'nuts' : 'berries'; if ((p.vitals?.food ?? 1) > .65 || G.survival?.poison?.on || m.act || m.fight || m.threat && m.threat.d < 25 || r.swimming || r.climbing || p.swimming || !G.items?.defs?.[id] || r.temper.honesty < .25 || R.now < (m.feedT ||= R.now + 25)) return; m.feedT = R.now + 200; const ground = G.arena?.falls && X.cold(); if (ground) return; /* nothing grows in the snow */
+    M.act(r, 'forage', 9 - r.skill.track * 3, () => { if (!steady(r) || apart(r) > FAR) { m.feedT = R.now + 20; return; } r.vitals.food = cl((r.vitals.food ?? 1) + .12); put(r, id); speak(r, 'talk', any(['Here. Half each. Eat it now, not later.', 'Found these. I tried one first.', 'You look worse than me. Eat.'])); count('feed'); E.emit('ally-act', { rival: r, what: 'feed', item: id }); }); };
 
   // --- fighting beside you
   /** How much they want to help against this one, 0 for not. Nobody is made brave by a promise: the frightened, the badly hurt and those you wronged hang back. */
