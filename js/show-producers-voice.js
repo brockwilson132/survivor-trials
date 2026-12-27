@@ -48,8 +48,8 @@ const L = {
   lastfield: { any: ['Come out onto the field, {me}. The middle, please, where everybody can see you.'], wren: ['Nearly done, {me}. The middle of the field, love. One way or the other, you can stop after that.'] },
   lastisland: { any: ['Come out to the island, {me}. All those stones lead to it. I would like to see everybody at once.'], wren: ['Nearly done, {me}. The island, love. One way or the other, you can stop after that.'] },
   lastmeadow: { any: ['Come out to the golden bowl, {me}. Among the flowers, please, where everybody can see you.'], wren: ['Nearly done, {me}. The golden bowl, love. One way or the other, you can stop after that.'] },
-  found: { any: ['{x} is {way} of you, {me}, a good way off, and knows you are here.', 'A camera has {x}, {me}. {way} of you. {He} is looking for you too.', 'Go {way}, {me}. {x} is out there and has nobody else left to look for.'] },
-  foundnear: { any: ['{x} is close now, {me}. {way} of you.', 'Listen, {me}. {x} is {way}, and not far.', 'You two are nearly in one picture. {x} is coming from the {way}, {me}.'] },
+  found: { any: ['{x} knows you are here, {me}, and has nobody else left to look for.', 'A camera has {x}, {me}. {He} is looking for you too.'] },
+  foundnear: { any: ['{x} is close now, {me}.', 'Listen, {me}. {x} is not far.', 'You two are nearly in one picture, {me}.'] },
   last: { any: ['Come to the lit bridge, {me}. I have waited all this time to see your face when you get there.'], wren: ['Nearly done, {me}. The lit bridge, love. One way or the other, you can stop after that.'] },
   day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
 };
