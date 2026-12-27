@@ -45,11 +45,12 @@ export const KINDS = {
   fir: { droop: .10, rise: .10, tip: .04, hang: .22, from: .05, n: 50, long: 3.0, taper: 1, col: [.80, 1, .92], bark: 9 },
   ragged: { droop: .46, rise: .06, tip: .12, hang: .75, from: .46, n: 26, long: 3.4, taper: .7, col: [1.0, 1, .84], bark: 0, lost: .35 },
   snag: { droop: .12, rise: .1, tip: 0, hang: 0, from: .3, n: 13, long: 1.6, taper: .5, dead: true, bark: 0 },
-  maple: { broad: true, col: [1.12, 1.08, .74], bark: 9 } };
+  maple: { broad: true, col: [1.12, 1.08, .74], bark: 9 },
+  palm: { palm: true, col: [.86, 1.1, .56], bark: 9 }, jungle: { broad: true, col: [.66, 1.04, .46], bark: 9 }, kapok: { tall: true, col: [.72, 1.06, .52], bark: 9 } };
 /** Grows one tree 18 m tall. wood gets displaced bark (surface material), leaf gets branches (leaf material). Pass wood = null for far trees: the trunk then goes in leaf. */
 export function tree(kind, seed, d, wood, leaf) {
   const K = KINDS[kind], R = rand(seed * 7919 + 13), H = 18, r = .30 * (K.girth || 1), lean = (R() - .5) * .9, lz = (R() - .5) * .9, light = R() * 6.28, px = k => lean * k * k + sin(k * 4 + seed) * .10 * k, pz = k => lz * k * k + cos(k * 3.4 + seed) * .10 * k, shadeAt = y => .46 + .54 * sm(-.2, 3.5, y), top = K.dead ? .62 + R() * .2 : 1;
-  if (K.broad) return broad(K, R, d, wood, leaf, shadeAt);
+  if (K.broad) return broad(K, R, d, wood, leaf, shadeAt); if (K.palm) return palm(K, R, d, wood, leaf); if (K.tall) return kapok(K, R, wood, leaf);
   const T = [], ks = d > 1 ? [0, .012, .035, .08, .2, .4, .7, 1] : [0, .04, .4, 1]; for (const k0 of ks) { const k = k0 * top; T.push(px(k), -.35 + (H + .35) * k, pz(k), r * (k0 < .01 ? 1.75 : k0 < .02 ? 1.36 : k0 < .05 ? 1.12 : 1 - k * .93)); }
   if (wood) barkTube(wood, T, d > 1 ? 11 : 6, { layer: K.bark, moss: .35 + R() * .3, seed: seed % 17, us: 1.2, relief: .045, step: d > 1 ? .7 : 9, flute: .1, fl: 3, shade: shadeAt, cap: !!K.dead }); else { const S = []; for (let i = 0; i < T.length; i += 4) S.push([T[i], T[i + 1], T[i + 2], T[i + 3], shadeAt(T[i + 1]) * .8]); stem(leaf, S, .15, seed, [1, 1, 1], d ? 4 : 3); }
   const n = d ? K.n : Math.ceil(K.n / 2.2), golden = 2.39996; for (let i = 0; i < n; i++) { const t = (i + R() * .6) / n, k = K.from + (top - .015 - K.from) * t, a = i * golden * (d ? 1 : 2.2) + R() * .7, dx = cos(a), dz = sin(a), y = H * k, sun = 1 + .22 * cos(a - light); if (K.lost && R() < K.lost) continue;
@@ -58,6 +59,17 @@ export function tree(kind, seed, d, wood, leaf) {
     const tint = K.col.map(c => c * (.93 + R() * .14)); if (d === 1 && i % 4 === 1) continue; // the middle version drops every fourth branch, the rest stay where they were
     branch(leaf, px(k) + dx * r * (1 - k) * .7, y, pz(k) + dz * r * (1 - k) * .7, dx, dz, len, { d: d > 1 && len > 1 ? (t > .75 ? 1 : 2) : d ? 1 : 0, rise: K.rise + t * .45, droop: K.droop * (1.1 - t * .5), tip: K.tip, hang: K.hang * (1 - t * .5), shade: .58 + t * .55, col: tint, sway: .45 + t * .6, cut: 1 - low * .5, seed: seed + i * 1.37 }); }
   { const x = px(top), z = pz(top), q = K.nod || 0; for (let i = 0; i < (d ? 3 : 1) && !K.dead; i++) { const a = i * 1.05 + seed; card(leaf, x, H * .945, z, .25 * q, 1 - q * .3, .1 * q, cos(a), 0, sin(a), 1.5, .8, CELL.sprayB, [0, .9, 0], .95, 1.25, .8, 1.3, seed, K.col, q * .5, q ? 2 : 1); } }
+}
+// A bare leaning trunk with one crown of long fronds: young ones stand up, old ones hang.
+function palm(K, R, d, wood, leaf) {
+  const a = R() * 6.28, lx = cos(a) * 1.5, lz = sin(a) * 1.5, at = k => [lx * k * k, -.3 + 15.2 * k, lz * k * k], T = [0, .05, .3, .6, .9, 1].map(k => [...at(k), k < .02 ? .34 : k > .85 ? .2 : .24 - k * .06, .5 + .5 * sm(0, .3, k)]), [tx, ty, tz] = at(1); if (wood) barkTube(wood, T.flatMap(p => p.slice(0, 4)), d > 1 ? 9 : 5, { layer: K.bark, moss: .1, seed: 3, us: 1.2, relief: .035, step: d > 1 ? .9 : 9, col: [1.15, 1.06, .9], shade: y => .5 + .5 * sm(-.2, 4, y) }); else stem(leaf, T, .12, 3, [1.15, 1.06, .9], 4);
+  const n = d > 1 ? 17 : d ? 13 : 8; for (let i = 0; i < n; i++) { const t = i / n, b = i * 2.39996 + R() * .4, dx = cos(b), dz = sin(b), up = 1.15 - t * 1.5 + (R() - .5) * .2, l = hypot(1, up), len = 4.5 * (.82 + R() * .22), k = .72 + .4 * (1 - t), roll = (R() - .5) * .5; card(leaf, tx, ty - .1, tz, dx / l, up / l, dz / l, -dz * cos(roll), sin(roll), dx * cos(roll), len, d ? 1.9 : 2.8, CELL.fern, [dx * .4, .8, dz * .4], k * .62, k * 1.18, .1, 1, b, K.col.map(c => c * (.9 + R() * .2)), .34 + t * .3, d > 1 ? 4 : d ? 3 : 2); }
+  if (d) for (let i = 0; i < 3; i++) { const b = i * 2.1 + R(), dx = cos(b), dz = sin(b); card(leaf, tx + dx * .15, ty - .2, tz + dz * .15, dx * .3, -.95, dz * .3, -dz, 0, dx, 2.6 + R(), 1.1, CELL.fern, [dx, .4, dz], .6, .5, .05, .3, b, [1.35, .95, .55], 0, 1); }
+}
+// The giant of the jungle as a far card: a pillar, spreading limbs and a flat crown. world-clock.js grows the real ones.
+function kapok(K, R, wood, leaf) {
+  const T = [[0, -.3, 0, .95], [0, 1.6, 0, .72], [0, 6, 0, .62], [0, 11.5, 0, .5], [0, 15, 0, .2]]; if (wood) barkTube(wood, T.flat(), 9, { layer: K.bark, moss: .2, step: 2, relief: .04, shade: y => .55 + .45 * sm(0, 8, y) }); else stem(leaf, T.map(p => [...p, .8]), .1, 1, [1, 1, 1], 4);
+  for (let i = 0; i < 15; i++) { const a = i * 2.4 + R() * .5, o = i ? .9 + (i / 15) ** .6 * 2.5 : 0, x = cos(a) * o, z = sin(a) * o, y = 15.4 + R() * 1.1 - o * .62; stem(leaf, [[0, 10.5 + R() * 2, 0, .22, .7], [x, y, z, .07, .8]], .1, i, [1, 1, 1]); for (let j = 0; j < 9; j++) { const b = j * 2.4 + R(), up = -.5 + R() * 1.5, l = hypot(1, up), s = 1.5 + R() * .7, e = .5 + .6 * sm(12.5, 16.6, y + up); card(leaf, x, y, z, cos(b) / l, up / l, sin(b) / l, -sin(b), 0, cos(b), s, s * 1.1, CELL.broad, [cos(b) * .4, .8, sin(b) * .4], e * .75, e * 1.15, .3, .8, i, K.col.map(c => c * (.88 + R() * .24)), .2); } }
 }
 // Space colonisation: buds grow toward free points in the crown, the oldest wood thickens, gravity bends the long limbs.
 function broad(K, R, d, wood, leaf, shadeAt) {

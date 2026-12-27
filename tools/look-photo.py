@@ -6,7 +6,7 @@
 import sys, os, numpy as np
 from PIL import Image
 import astc_encoder as astc
-a = [x for x in sys.argv[1:] if x[0] != '-']; src, raw = a[0], a[1]; only = [int(x) for x in a[2].split(',')] if len(a) > 2 else range(13); sheet = next((x[8:] for x in sys.argv if x.startswith('--sheet=')), None)
+a = [x for x in sys.argv[1:] if x[0] != '-']; src, raw = a[0], a[1]; only = [int(x) for x in a[2].split(',')] if len(a) > 2 else range(14); sheet = next((x[8:] for x in sys.argv if x.startswith('--sheet=')), None)
 S = 1024; out = os.path.join(os.path.dirname(__file__), '..', 'art', 'land'); os.makedirs(out, exist_ok=True)
 old = np.fromfile(raw + '/map.raw', np.uint8).reshape(-1, S, S, 4); oldn = np.fromfile(raw + '/normal.raw', np.uint8).reshape(-1, S, S, 4)
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
@@ -42,6 +42,8 @@ def pack(c, h, p, q, r, o, relief=1.): s = 1 / np.sqrt((p * relief) ** 2 + (q * 
 def rise(h, relief): return (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * relief * S / 512, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * relief * S / 512
 grey = lambda c, k: c + (lum(c)[..., None] - c) * k
 def layer(k):
+    if k == 13: # shell sand, evened out so the tile does not show, with nothing drawn to compare it with
+        P = photo('coast_sand_01'); c = P['c']; b = blur(c, 90); m = c.reshape(-1, 3).mean(0); c = grey(c * (m / b) ** .85, .1); c = c * (.30 / lum(c).mean()); h = P['h'] / P['h'].std(); return pack(c, cl(.5 + np.clip(h, -2.6, 2.6) * .15), P['p'], P['q'], .8 + P['r'] * .2, P['o'], 1.35)
     if k in (0, 9): # bark. The photograph has a pale and a mossy side; the game grows its own moss, so both are evened out
         P = photo('bark_brown_02', flip=k == 9); c = P['c']; m = blur(c, 60); c = c * (m.reshape(-1, 3).mean(0) / m) ** .8; c = grey(c, .35 if k == 9 else .1); f = 1 - .55 * (1 - sm(-1.4, .1, P['h'] / P['h'].std())); c = like(c, k, 1.0, .3) * f[..., None]; return pack(c, height(P['h'], k), P['p'], P['q'], P['r'], P['o'] ** 1.3, 1.25 if k == 0 else .9)
     if k == 2: # fallen needles
@@ -85,6 +87,6 @@ def press(v, col): C = enc[astc.ASTCProfile.LDR_SRGB if col else astc.ASTCProfil
 if __name__ == '__main__':
     made = []
     for k in only:
-        m, n = layer(k); made += [m, n]; print(k, 'mean', (m.reshape(-1, 4).mean(0) * 255).round(), 'was', old[k].reshape(-1, 4).mean(0).round(), flush=True)
+        m, n = layer(k); made += [m, n]; print(k, 'mean', (m.reshape(-1, 4).mean(0) * 255).round(), *(['was', old[k].reshape(-1, 4).mean(0).round()] if k < len(old) else []), flush=True)
         if '--dry' not in sys.argv: open(f'{out}/{k}.bin', 'wb').write(press(m, 1) + press(n, 0))
     if sheet: w = 420; im = Image.new('RGB', (w * 6, w * -(-len(made) // 6))); [im.paste(Image.fromarray((cl(v[::-1, :, :3]) * 255).astype(np.uint8)).resize((w, w)), (i % 6 * w, i // 6 * w)) for i, v in enumerate(made)]; im.save(sheet)

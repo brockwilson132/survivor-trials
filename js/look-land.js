@@ -2,7 +2,7 @@
 // Twice as sharp as the drawn ones in look-tex.js and a quarter of their memory. Made by tools/look-photo.py; where the pictures come from: art/land/SOURCES.md
 //   await loadLand(renderer)   before the world is made. land() -> { map, normal } like surfaces() in look-tex.js, or null: then the drawn ones are used.
 import * as THREE from 'three';
-export const LAYERS = 13; const S = 1024, B = 6; let got = null;
+/** 13 is sand; the drawn surfaces end before it. */ export const LAYERS = 14, SAND = 13; const S = 1024, B = 6; let got = null;
 export async function loadLand(renderer, base = new URL('../art/land/', import.meta.url)) {
   if (!renderer.extensions.has('WEBGL_compressed_texture_astc') || new URLSearchParams(globalThis.location?.search || '').has('drawn')) return null;
   const sizes = []; for (let w = S; w >= 1; w >>= 1) sizes.push(w); const bytes = sizes.map(w => Math.ceil(w / B) ** 2 * 16), all = bytes.reduce((a, b) => a + b, 0);

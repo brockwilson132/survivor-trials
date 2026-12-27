@@ -1,7 +1,7 @@
-// The killing line of the arenas where danger comes down from above: cold in the frozen valley, smoke in the broken stadium. Above it nobody lasts long. Where water rises instead it stays out of the way.
+// The killing line of the arenas where danger comes down from above: cold in the frozen valley, smoke in the broken stadium, poison fog over the jungle clock. Above it nobody lasts long. Where water rises instead it stays out of the way.
 //   level      height of the line now, Infinity when there is none        next   the height announced for the coming fall, Infinity if none
 //   lower(to, seconds) moves it; over(pos) metres above it, 0 or less below; bite(pos) 0..1, how bad it is there
-//   chill(pos), choke(pos)  the same, but only where it is cold, and only where it is smoke: what survival-vitals.js feels
+//   chill(pos), choke(pos)  the same, but only where it is cold, and only where it is something to breathe in: what survival-vitals.js feels
 import { FOG } from './world-mat.js';
 const FIRES = 9, TOP = 34, NONE = 1e4, /** world-mat.js draws the line as smoke instead of white cold when this is added to its height */ SMOKE = 2000, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v; // the line starts out of sight above the rim
 export function create(G) {
@@ -10,7 +10,7 @@ export function create(G) {
   const F = { level: Infinity, next: Infinity, falling: false, /** 0 to 1: how much of it is round the player's head */ around: 0,
     lower(l, s = 60) { if (!falls()) return; from = Number.isFinite(F.level) ? F.level : TOP; to = l; secs = Math.max(.01, s); prog = s <= 0 ? 1 : 0; F.level = at(); F.falling = prog < 1; F.next = Math.min(F.next, l); },
     over: p => p.x > 500 ? -NONE : F.level === Infinity ? -NONE : p.y + 1 - F.level,
-    bite(p) { const o = F.over(p); return o <= 0 ? 0 : cl(.3 + o / 9); }, chill: p => G.arena?.cold ? F.bite(p) : 0, choke: p => G.arena?.def.pressure.kind === 'smoke' ? F.bite(p) : 0,
+    bite(p) { const o = F.over(p); return o <= 0 ? 0 : cl(.3 + o / 9); }, chill: p => G.arena?.cold ? F.bite(p) : 0, choke: p => falls() && !G.arena.cold ? F.bite(p) : 0,
     reset() { from = to = F.level = F.next = Infinity; prog = secs = 1; F.falling = said = false; F.around = near = 0; FOG.glow.value[3] = NONE; for (const f of fires) f?.stop(); fires.fill(null); lids(); },
     update(dt) { if (prog < 1) { prog = Math.min(1, prog + dt / secs); if (prog >= 1) from = to; } F.level = at(); F.falling = prog < 1; lids(); const p = G.player?.actor, o = p?.pos && F.level < NONE ? F.over(p.pos) : -NONE; near = o; F.around += (cl((o + 1.5) / 3) - F.around) * Math.min(1, dt * 1.5); look(); front(dt);
       if (o > 0 && p.alive && G.state === 'play') { if (!said) { said = true; const w = G.arena.words; G.ui?.toast?.(w.above, { icon: w.icon, col: w.col, seconds: 4 }); } } else if (o < -3) said = false; } };

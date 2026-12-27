@@ -86,11 +86,11 @@ export function stepVitals(a, dt, env) {
   e.speed = clamp((1 - legs * .75) * (.55 + .45 * bl) * (.75 + .25 * clamp(v.water * 4)) * (1 - weak * .3) * (1 - e.shiver * .18) * (1 - v.daze * .4), e.crawl ? .14 : .22, 1); if (e.crawl) e.speed = Math.min(e.speed, .2);
   e.vision = clamp(.25 + .75 * bl - clamp(.18 - v.sleep) * 2.5 - v.daze * .4 - faint - clamp(.12 - v.water) * 2, .12, 1); e.awake = h.blood > BLOOD.out && !env.sleeping && a._cold < 70 && !(a._choke > 54) && a._dry < 330;
   v.stamina = clamp(Math.min(v.stamina, e.staminaMax));
-  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._choke > 62 ? 'smoke' : a._dry > 420 ? 'thirst' : a._fever > 420 / (env.rest ?? 1) ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
+  return h.blood <= BLOOD.dead ? (v.venom > .05 && loss < .001 ? 'venom' : 'blood loss') : a._cold > 100 ? 'cold' : a._choke > 62 ? env.fog ? 'fog' : 'smoke' : a._dry > 420 ? 'thirst' : a._fever > 420 / (env.rest ?? 1) ? 'infection' : v.toxin >= .6 && a._tox > 110 ? 'poison' : a._starve > PACE.starve ? 'hunger' : null;
 }
 /** Rest recovery. Whoever moves an actor spends stamina; this gives it back. */
 export function recover(a, dt, exertion) { const v = a.vitals, m = a.fx.staminaMax; if (exertion < .55) v.stamina = Math.min(m, v.stamina + dt * .075 * (1 - exertion) * (.4 + .6 * m) * (1 - (a.fx.hunger || 0) * .5)); }
-export function drink(a, amount, quality) { ensure(a); const v = a.vitals; v.water = clamp(v.water + amount); if (quality !== 'clean') { v.bug = Math.min(quality === 'filtered' ? .12 : .34, Math.max(v.bug || 0, 0) + amount * (quality === 'filtered' ? .08 : .9)); v.bugIn = v.bugIn > 0 ? v.bugIn : 200; } }
+export function drink(a, amount, quality) { ensure(a); const v = a.vitals; if (quality === 'salt') { v.water = clamp(v.water - amount * .6); v.sick = Math.max(v.sick || 0, .25); return; } /* it takes more than it gives */ v.water = clamp(v.water + amount); if (quality !== 'clean') { v.bug = Math.min(quality === 'filtered' ? .12 : .34, Math.max(v.bug || 0, 0) + amount * (quality === 'filtered' ? .08 : .9)); v.bugIn = v.bugIn > 0 ? v.bugIn : 200; } }
 export function eat(a, food, water = 0, risk = 0, toxin = 0) { ensure(a); const v = a.vitals; v.food = clamp(v.food + food); v.water = clamp(v.water + water); v.toxin = Math.min(1, v.toxin + toxin); if (risk) { v.bug = Math.min(.8, (v.bug || 0) + risk); v.bugIn = v.bugIn > 0 ? v.bugIn : 150; } }
 /** What this body needs most right now. Rivals use it to choose what to do. */
 export function advise(a) { ensure(a); const v = a.vitals; let need = 'none', urgency = 0; const t = (n, u) => { if (u > urgency) { need = n; urgency = u; } };

@@ -2,9 +2,9 @@
 import { AIR } from './show-facility.js';
 import * as THREE from 'three';
 import { FOG, FOG_GLSL, U } from './world-mat.js';
-import { KEYS, WINTER, DUST } from './look-light.js';
+import { KEYS, WINTER, DUST, TROPIC } from './look-light.js';
 import { sky as skyPhoto, SUNS } from './look-land.js';
-const on = K => [...K, [1.15, ...K[0].slice(1)]], SKIES = { flood: on(KEYS), frost: on(WINTER), dust: on(DUST) }; let SKY = SKIES.flood; // a morning that runs on into the next day
+const on = K => [...K, [1.15, ...K[0].slice(1)]], SKIES = { flood: on(KEYS), frost: on(WINTER), dust: on(DUST), tropic: on(TROPIC) }; let SKY = SKIES.flood; // a morning that runs on into the next day
 const V = THREE.Vector3, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // t, sun elevation, sun azimuth, sun rgb+power, sky rgb, ground rgb, hemi power, fog rgb (display), fog density, mist, zenith rgb (display), glow rgb, glow strength, rain, wind, cold, dark
 export function create(G) {

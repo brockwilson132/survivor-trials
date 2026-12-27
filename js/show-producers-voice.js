@@ -45,6 +45,7 @@ const L = {
   few: { any: ['{left} left, {me}. I know all your names now. I will only need to remember one.', '{left} of you. I have started on the letters, {me}. I have done yours.'] },
   lastice: { any: ['Come out onto the ice, {me}. The middle, please, where I can see your face.'], wren: ['Nearly done, {me}. The middle of the ice, love. One way or the other, you can stop after that.'] },
   lastfield: { any: ['Come out onto the field, {me}. The middle, please, where everybody can see you.'], wren: ['Nearly done, {me}. The middle of the field, love. One way or the other, you can stop after that.'] },
+  lastisland: { any: ['Come out to the island, {me}. All those stones lead to it. I would like to see everybody at once.'], wren: ['Nearly done, {me}. The island, love. One way or the other, you can stop after that.'] },
   last: { any: ['Come to the lit bridge, {me}. I have waited all this time to see your face when you get there.'], wren: ['Nearly done, {me}. The lit bridge, love. One way or the other, you can stop after that.'] },
   day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
 };

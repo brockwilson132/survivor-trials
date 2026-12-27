@@ -14,11 +14,14 @@ export function createWasps(G) {
     stir(pos, k, by) { for (const n of nests) { if (n.dead || n.angry > 0) continue; const d = n.pos.distanceTo(pos); if (d > WAKE + k * 3) continue; n.mood += k * (1.2 - d / (WAKE + k * 3)); if (n.mood > 1) wake(n, by); } },
     update(dt) {
       if (G.state !== 'play' || G.match?.locked || !nests.length) return; tick -= dt; const me = G.player?.actor, slow = tick <= 0; if (slow) tick = .25; let near = null, nd = 24;
+      for (let i = nests.length - 1; i >= 0; i--) if (nests[i].brief && !(nests[i].angry > 0)) nests.splice(i, 1);
       for (const n of nests) { if (n.dead) continue; if (wet(n.pos)) { n.dead = true; n.angry = 0; continue; } const d = me?.pos ? me.pos.distanceTo(n.angry > 0 ? n.swarm : n.pos) : 99; if (d < nd) { nd = d; near = n; }
         if (slow) { n.mood = Math.max(0, n.mood - .04); for (const a of actors()) if (a.alive !== false && a.pos && Math.abs(a.pos.y - n.pos.y) < 2 && a.pos.distanceToSquared(n.pos) < WAKE * WAKE) { const v = a.vel ? Math.hypot(a.vel.x, a.vel.z) : a.speed || 0; if (v > 2.4) n.mood += .3; else if (v > 1.1 && !((a.crouch || 0) > .4)) n.mood += .08; if (n.mood > 1 && !n.angry) wake(n, a); } }
         if (n.angry > 0) chase(n, dt); }
       if (near && (humT -= dt) <= 0) { humT = near.angry > 0 ? .5 : 1.7; G.audio?.play?.('wasps', { pos: near.angry > 0 ? near.swarm : near.pos, gain: near.angry > 0 ? 1.2 : .55 }); } draw(near); },
-    save: () => nests.map(n => ({ p: n.pos.toArray(), d: n.dead })), load(l) { nests.length = 0; for (const n of l || []) nests.push({ pos: new THREE.Vector3(...n.p), mood: 0, angry: 0, on: null, swarm: new THREE.Vector3(...n.p), sting: 0, dead: n.d }); build(); } };
+    /** A nest nobody put a foot near, already furious, for so many seconds. */
+    swarm(pos, secs = ANGRY) { nests.push({ pos: pos.clone(), mood: 0, angry: secs, on: null, swarm: pos.clone().setY(pos.y + 1), sting: 1.5, dead: false, brief: true }); if (!mesh) build(); G.events.emit('wasps', { pos, actor: null }); },
+    save: () => nests.filter(n => !n.brief).map(n => ({ p: n.pos.toArray(), d: n.dead })), load(l) { nests.length = 0; for (const n of l || []) nests.push({ pos: new THREE.Vector3(...n.p), mood: 0, angry: 0, on: null, swarm: new THREE.Vector3(...n.p), sting: 0, dead: n.d }); build(); } };
   function wake(n, a) { n.angry = ANGRY; n.mood = 0; n.on = a?.pos && a.vitals && !knowsHives(a) ? a : null; /* people from the hive country move slowly and are let be, unless they stand beside whoever the wasps are after */ n.swarm.copy(n.pos).y += .4; n.sting = .8; G.events.emit('wasps', { pos: n.pos, actor: n.on }); G.events.emit('noise', { pos: n.pos, loudness: .3, by: null }); if (n.on?.isPlayer) G.ui?.toast?.('Wasps. Get to water or smoke', { icon: 'no', col: '#f0a636', seconds: 5 }); }
   function smoked(p) { for (const f of G.survival?.fires || []) if (f.lit && f.pos.distanceToSquared(p) < 9) return true; return false; }
   function chase(n, dt) {

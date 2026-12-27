@@ -5,13 +5,14 @@ import { L, cl, noise, fbm } from './world-util.js';
 import { layout, KINDS, GN, STEP, SPILL } from './world-layout.js';
 import { layout as frost, HOLE } from './world-frost.js';
 import { layout as stadium } from './world-stadium.js';
+import { layout as clock } from './world-clock.js';
 import { build } from './world-build.js';
 import { Solids } from './world-grid.js';
 import { Geo, boxMat } from './world-geo.js';
 import { buildGraph, createNav } from './world-nav.js';
-const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8], CEILINGS = [15, 9, 4, 1.6], LANDS = { flood: layout, frost, stadium };
+const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8], CEILINGS = [15, 9, 4, 1.6], LANDS = { flood: layout, frost, stadium, clock };
 // Ground for an arena whose danger comes down from above is judged by judgeDown, the rest by judge. room: how many ground places there must be under each of CEILINGS.
-const DOWN = { frost: { room: [1100, 600, 260, 120], bridges: 8 }, stadium: { room: [900, 600, 450, 380], bridges: 0 } };
+const DOWN = { frost: { room: [1100, 600, 260, 120], bridges: 8 }, stadium: { room: [900, 600, 450, 380], bridges: 0 }, clock: { room: [1100, 750, 500, 330], bridges: 0 } };
 function terrain(Y) {
   const n = GN, P = new Float32Array(n * n * 3), N = new Int8Array(n * n * 4), C = new Uint8Array(n * n * 4), S = new Float32Array(n * n * 4), U2 = new Float32Array(n * n * 2), j0 = Y.open ? 0 : 5, I = new Uint16Array((n - 1 - j0) * (n - 1) * 6), near = Y.TREES.filter(t => !t.mid), ao = new Float32Array(n * n); let m = 0, hi = 0;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ao[j * n + i] = .5 + noise((i * STEP - 130) * .06 + Y.ox, (j * STEP - 130) * .06) * .45;
@@ -61,10 +62,10 @@ export function makeMap(seed, opts = {}) {
     const W = { height: Y.height, solids: S2, ground: (x, y, z) => { const lim = y + .6; let h = Y.height(x, z); if (h > lim) h = -Infinity; return Math.max(h, S2.ground(x, lim, z)); }, collide: (p, r, h) => S2.collide(p, r, h), bridges: Y.BRIDGES.map(() => ({ broken: false })) };
     const graph = buildGraph(W, Y, built), nav = createNav(G0, W).load(graph), { bad, info } = DOWN[arena] ? judgeDown(Y, W, graph, nav, DOWN[arena]) : judge(Y, W, graph, nav); if (bad.length && attempt < 60 - 1) { log.push(bad.slice(0, 3).join('; ')); continue; }
     if (opts.dry) return { seed, arena, Y, kind: Y.K.name, attempt, log, info, bad };
-    const pv = l => l.map(v => [v.x, v.y, v.z]), t3 = v => [v.x, v.y, v.z]; return { seed: seed | 0, arena, lake: Y.lake || null, holes: Y.holes || null, open: !!Y.open, start: Y.start || null, room: Y.room || null, board: Y.board ? [...Y.board.elements] : null, kind: Y.K.name, attempt, log, info, H: Y.H, cover: cover(Y), graph, solids: raw, count: S.list.length,
+    const pv = l => l.map(v => [v.x, v.y, v.z]), t3 = v => [v.x, v.y, v.z]; return { seed: seed | 0, arena, lake: Y.lake || null, holes: Y.holes || null, wells: Y.wells || null, wide: !!Y.wide, open: !!Y.open, start: Y.start || null, room: Y.room || null, board: Y.board ? [...Y.board.elements] : null, kind: Y.K.name, attempt, log, info, H: Y.H, cover: cover(Y), graph, solids: raw, count: S.list.length,
       terrain: terrain(Y), struct: built.struct.pack(), bridgeGeo: bridgeGeo(Y.BRIDGES), chunks: built.chunks.map(c => ({ x: c.cx, z: c.cz, hi: c.hi.pack(), lo: c.lo.pack(), leafHi: c.leafHi.pack('leaf'), leafLo: c.leafLo.pack('leaf') })),
       bridges: Y.BRIDGES.map(b => ({ a: t3(b.a), b: t3(b.b), len: b.len, sag: b.sag, low: b.low })), cables: Y.CABLES.map(c => ({ id: c.id, points: pv(c.points), posts: pv(c.posts) })), towers: Y.TOWERS.map(t => ({ id: t.id, x: t.x, z: t.z, y: t.y, yaw: t.yaw, screen: [...t.screen.elements], ladder: t3(t.ladder), deck: t.deck.map(d => ({ y: d.y, mid: t3(d.mid) })) })),
-      hubs: Y.HUBS.map(h => ({ id: h.id, x: h.x, z: h.z, r: h.r, h: h.h, y: h.y, gap: h.gap, tiers: h.tiers })), ruins: Y.RUINS.map(r => ({ id: r.id, x: r.x, y: r.y, z: r.z, yaw: r.yaw, w: r.w, d: r.d })), trees: Y.TREES.map(t => ({ id: t.id, x: t.x, z: t.z, r: t.r, y: t.y, h: t.h, mid: !!t.mid, stilt: !!t.stilt, hub: !!t.hub })), spots: { limbs: pv(built.spots.limbs), arches: pv(built.spots.arches), ruin: pv(built.spots.ruin), upper: pv(built.spots.upper) } }; }
+      hubs: Y.HUBS.map(h => ({ id: h.id, x: h.x, z: h.z, r: h.r, h: h.h, y: h.y, gap: h.gap, tiers: h.tiers })), ruins: Y.RUINS.map(r => ({ id: r.id, x: r.x, y: r.y, z: r.z, yaw: r.yaw, w: r.w, d: r.d })), trees: Y.TREES.map(t => ({ id: t.id, x: t.x, z: t.z, r: t.r, y: t.y, h: t.h, mid: !!t.mid, stilt: !!t.stilt, hub: !!t.hub, look: t.look })), spots: { limbs: pv(built.spots.limbs), arches: pv(built.spots.arches), ruin: pv(built.spots.ruin), upper: pv(built.spots.upper) } }; }
 }
 /** Every buffer in a map, so a worker can hand them over instead of copying. */
 export function buffers(m) { const s = new Set(), walk = v => { if (!v || typeof v !== 'object') return; if (ArrayBuffer.isView(v)) { s.add(v.buffer); return; } for (const k in v) walk(v[k]); }; for (const k of ['H', 'cover', 'graph', 'solids', 'terrain', 'struct', 'bridgeGeo', 'chunks']) walk(m[k]); return [...s]; }
