@@ -12,7 +12,7 @@ export const WINDUP = { high: 'windHigh', mid: 'windMid', low: 'windLow', thrust
 export function createFight(G, R, X, V, M) {
   const rnd = () => G.rng(), F = { arrows: 0, blows: 0 }, hard = () => cl(G.settings?.difficulty ?? 1, .3, 2);
   const blow = F.blow = createBlow(G), blowL = F.blowL = createBlow(G, 'left');
-  /** The hand that strikes: with two weapons they take it in turns, or not. */ const hb = f => f.hand === 'left' ? blowL : blow, slot = (r, f) => f.hand === 'left' ? r._blowL : r._blow, pair = r => r.held.left?.mine && r.held.right && !r.held.right.def?.two ? r.held.left : null, inHand = (r, f, wp) => f.hand === 'left' && r.held.left ? X.weapon(r.held.left.id) : wp;
+  /** The hand that strikes: with two weapons they take it in turns, or not. */ const hb = f => f.hand === 'left' ? blowL : blow, slot = (r, f) => f.hand === 'left' ? r._blowL : r._blow, pair = r => r.held.left?.mine && r.held.right && !X.weapon(r.held.right.id).two /* a sword needs one hand */ ? r.held.left : null, inHand = (r, f, wp) => f.hand === 'left' && r.held.left ? X.weapon(r.held.left.id) : wp;
   /** Is this fight close enough for its strokes to be seen? Then they are real ones, and land when the weapon arrives. */
   const seen = r => { const P = R.player; return !!(P && r.body?.rig && r.body.root.visible && !r.body.rag && G.combat?.strike && P.pos.distanceToSquared(r.pos) < 900); };
   // Difficulty is only ever reaction and accuracy.

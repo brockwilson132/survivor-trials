@@ -17,6 +17,12 @@ export const WAYS = {
   mace: W('commit', .45, .40, .15, 0, { again: .5, feint: .3 }), club: W('press', .45, .40, .15, 0, { again: .8, feint: .4 }), rock: W('dart', .75, .25, 0, 0, { again: 1.1, feint: .3 }), torch: W('press', .35, .55, .10, 0, { feint: .8 }), stick: W('press', .40, .40, .20, 0, { feint: .8, pair: true }),
   paddle: W('hold', .20, .45, .30, .05, { again: .7, feint: .4 }),
 };
+/** How deep a point can go before bone or the body behind it stops it, in metres. */
+const DEEP = { chest: .19, belly: .22, neck: .11, head: .07 };
+export const depth = (part, sh) => Math.min(DEEP[part] ?? (part[0] === 'l' ? .13 : .07), Math.max(.05, sh.tip - sh.from + .03));
+/** What an edge does when it is drawn along whatever it lies against. Long blades slice, a hook tears, an axe has nothing to draw. */
+const DRAW = { sword: 1, machete: .8, combatknife: 1.1, shard: 1, throwknife: .6, sickle: 1.8 };
+export const draws = id => DRAW[id] || 0;
 const FIST = W('press', .45, .35, .20, 0, { again: 1.4 }), PLAIN = W('press', .35, .40, .20, .05);
 export const wayOf = id => !id || id === 'fist' ? FIST : WAYS[id] || PLAIN;
 /** Where the part that wounds begins, 0 at the grip to 1 at the tip, and the part of it a cut is aimed with. */

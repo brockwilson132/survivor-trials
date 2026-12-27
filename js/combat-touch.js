@@ -13,9 +13,9 @@ export function createTouch(G) {
   /** What is worn over a part: 'plate', 'leather' or null. A coat is only cloth. */
   W.cover = (a, part) => { const w = a?.worn?.[PLACE(part)]; return w && w.hp > 0 && G.items?.defs?.[w.id]?.guard ? PLATE.test(w.id) ? 'plate' : 'leather' : null; };
   /** cover: what was over it before the blow, through: the share of the blow that got past it. Returns what stopped the weapon and how deep it goes. */
-  W.meet = (a, part, kind, amount, sh, cover, through = 1) => {
+  W.meet = (a, part, kind, amount, sh, cover, through = 1, far = 9) => {
     if (kind === 'pierce' && DULL.test(sh?.id)) kind = 'blunt'; const p = limb(part), e = cl(amount * through), m = sh?.mass ?? .4, flesh = BONE[p] ?? .06, narrow = sh?.id === 'trident' ? .3 : .65; let on = 'flesh', depth, max = 0;
-    if (kind === 'pierce') { const missed = flesh > .02 && rnd() < narrow; max = missed ? THROUGH[p] ?? .2 : flesh + .012; depth = .03 + .30 * e; if (depth > max) { depth = max; if (!missed) on = 'bone'; } }
+    if (kind === 'pierce') { const missed = flesh > .02 && rnd() < narrow; max = Math.min(far, missed || flesh > .02 && !/^(arm|leg)$/.test(p) ? THROUGH[p] ?? .2 : flesh + .012); depth = .025 + .17 * e; if (!missed && depth > flesh + .012) { depth = flesh + .012; on = 'bone'; } /* a push takes it past the rib, see hard */ depth = Math.min(depth, max); }
     else if (kind === 'cut') { depth = .010 + .085 * e * (1 + .3 * cl(m - .5, 0, 2)); if (depth > flesh && e > .1) { on = 'bone'; depth = flesh + (e > .6 ? .012 + .02 * cl(m / 2.4) : .002); /* a heavy head splits it, a light blade stops there */ } }
     else { depth = .004 + .016 * e; if (e > .04 && flesh < .02 || e > .3 && p === 'chest' || e > .45 && p !== 'belly') on = 'bone'; }
     if (cover === 'plate' && through < .75) { on = 'plate'; depth = kind === 'blunt' ? .004 : Math.min(depth, .012 + .05 * e); max = depth; } else if (cover && through < .8 && e < .4) { on = 'leather'; depth = Math.min(depth, .02); max = Math.max(depth, Math.min(max, .05)); }
