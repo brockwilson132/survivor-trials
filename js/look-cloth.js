@@ -160,7 +160,7 @@ export function handHooks(m, U) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float cloth; varying float vCloth; varying vec3 vB,vN0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCloth = cloth; vB = position; vN0 = normal;');
     s.fragmentShader = light(s.fragmentShader.replace('#include <common>', `#include <common>
 uniform float uBlood,uMud,uWet,uAge; uniform int uWeave; uniform vec3 uSkin,uCloth; varying float vCloth; varying vec3 vB,vN0; float gRough=.6,gGloss=0.,gAO=1.,gSkin=0.,gEye=0.,gThin=0.,gFuzz=0.; vec2 gS=vec2(0.),gDA,gDB; ${SURF_PARS}`)
-      .replace('#include <color_fragment>', `{ vec3 an=abs(vN0),dx=dFdx(vB),dy=dFdy(vB); bool xy=an.z>an.x; vec2 cu=xy?vB.xy:vB.zy; gDA=xy?dx.xy:dx.zy; gDB=xy?dy.xy:dy.zy; float px=max(length(dx),length(dy)); vec4 nA=surf(cu,0,px),nB=surf(cu*4.+.37,0,px*4.); vec3 c; float back=vN0.x;
+      .replace('#include <color_fragment>', `if(vCloth>.5&&length(vViewPosition)<mix(.17,.33,fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))) discard; /* a raised arm passes right by the eyes and must not hang in front of them like a curtain */ { vec3 an=abs(vN0),dx=dFdx(vB),dy=dFdy(vB); bool xy=an.z>an.x; vec2 cu=xy?vB.xy:vB.zy; gDA=xy?dx.xy:dx.zy; gDB=xy?dy.xy:dy.zy; float px=max(length(dx),length(dy)); vec4 nA=surf(cu,0,px),nB=surf(cu*4.+.37,0,px*4.); vec3 c; float back=vN0.x;
         if(vCloth>.5){ vec4 D=surf(cu,uWeave,px); gS=(D.xy*2.-1.)*.85; c=uCloth*min(vColor.rgb,vec3(1.1))*(.50+.88*D.w)*(.84+.30*nA.r)*(.72+.36*D.z); gRough=.92; gFuzz=uWeave==${L.rib}?1.:.3;
 #ifndef LOW
           vec4 F=surf(cu*vec2(1.15,.5),${L.fold},px); gS+=(F.xy*2.-1.)*.8; c*=.84+.25*F.z;
