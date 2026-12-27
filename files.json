@@ -1,5 +1,5 @@
 {
- "version": "262bb11491b566c3",
+ "version": "49628d89d5105158",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -266,7 +266,7 @@
   "js/voice-host.js": "1d84b96bf635cf2ca12e04588d2ac7e8875845abe0b984a0986e7815be3ffddd",
   "js/voice-hostmind.js": "ebf806dad938e33f035a792eec33cbd281aacb1f3144715f48b80aaf5837cd38",
   "js/voice-mind.js": "a6080b4e656d5a5309ed2e1a5f66d958fba25e4eb51caf443560aad2f3a102d1",
-  "js/voice-near.js": "26701ad334de77cc14a04f70361a896912cbff5664ddb3c21f006066392b3e87",
+  "js/voice-near.js": "112e5e5c5b871ef6eb5869f33f234932c5383db7ac9a14b192ef0a0ff43b7375",
   "js/voice-own.js": "3f81040daffc934d5a6c5d51833731e8a95443b83841c92f4c33e5d76c7ced91",
   "js/voice-questions.js": "6e7562e1a7ea70dcedf7f4aec6d277ab4cd7ffeadd3285e87ff2f14ddbe3acc0",
   "js/voice-sense.js": "e34c7ef9c7e6a41c13bdc5aaae109483af1b916160aedcd60229b5caba8b5622",
