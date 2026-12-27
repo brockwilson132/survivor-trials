@@ -68,8 +68,9 @@ export function createBridge(G, R) {
     if (healer !== pat) G.events.emit('treat', { actor: pat, by: healer }); };
   X.eat = r => { const id = X.first(r, X.isFood); if (!id) return false; const f = r.vitals.food; let ok; if (G.survival?.use) try { ok = G.survival.use(r, id); } catch {} if (!ok && r.vitals.food <= f) { if (r.inv[id]) X.spend(r, id); r.vitals.food = cl(r.vitals.food + .3); } return true; };
   X.forage = r => { if (G.survival?.forage) { r.mind.eatT = G.survival.forage.provide(r) ? 0 : R.now + 35; return; } r.vitals.food = cl(r.vitals.food + .16 + (knowsWild(r) || knowsWater(r) ? .12 : 0)); };
+  /** Everything here is poison and this person knows it. */ X.shuns = r => !!G.survival?.poison?.on && G.survival.poison.knows(r);
   X.snow = r => { const V = r.vitals; V.water = Math.max(V.water, Math.min(.85, V.water + .5)); V.warmth = Math.max(.1, V.warmth - .05); };
-  X.drink = r => { const f = r.inv.filter || r.inv.waterfilter || r.skill.fire > .7, V = r.vitals; if (G.survival?.drink) try { G.survival.drink(r, .6, f ? 'filtered' : 'raw'); } catch {} V.water = Math.max(V.water, .92); if (!f && !G.survival?.drink && rnd() < .12) { V.bug = .25; V.bugIn = 160; } };
+  X.drink = r => { if (G.survival?.poison?.on) { G.survival.poison.sip(r); return; } const f = r.inv.filter || r.inv.waterfilter || r.skill.fire > .7, V = r.vitals; if (G.survival?.drink) try { G.survival.drink(r, .6, f ? 'filtered' : 'raw'); } catch {} V.water = Math.max(V.water, .92); if (!f && !G.survival?.drink && rnd() < .12) { V.bug = .25; V.bugIn = 160; } };
   X.place = (r, kind, pos) => { let t = null; if (G.survival?.place) try { t = G.survival.place(kind, pos, r); } catch { t = null; } return t; };
   X.advise = r => G.survival?.advise?.(r) || null;
   // --- show

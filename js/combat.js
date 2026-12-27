@@ -72,7 +72,7 @@ export function create(G) {
     if (!o.by?.isPlayer || a.isPlayer || a.isCreature || !(sev > .02)) return; const d = o.dir?.isVector3 ? o.dir : UP, hall = !lethal();
     if (a.down > 0 || a.sleeping) return; const b = a.body, c = Math.cos(a.yaw || 0), s = Math.sin(a.yaw || 0); if (b?.kick) { const x = d.x * c - d.z * s, z = d.x * s + d.z * c, l = Math.hypot(x, z) || 1, k = .45 + cl(sev * 1.6, 0, .9); b.kick[0] = x / l * k; b.kick[1] = z / l * k; }
     const now = G.time, fresh = now - (a.flinchAt ?? -9) > .28; if (fresh) { a.flinchAt = now; a.flinch = now + .3 + cl(sev) * .5; b?.pose?.('stagger', .05, { restart: true, rate: 1.5 - cl(sev) * .6 }); a.poseNow = 'stagger'; }
-    const f = !hall && a.mind?.fight; if (f && f.phase !== 'grip' && f.phase !== 'held' && (sev > .3 || now - (a.reelT ?? -9) > 1.3)) { a.reelT = now; f.phase = 'stagger'; f.t = .22 + sev * .7; f.answer = null; } }
+    const f = !hall && a.mind?.fight; if (f && f.phase !== 'grip' && f.phase !== 'held' && (sev > .3 || now - (a.reelT ?? -9) > 1.3)) { a.reelT = now; f.phase = 'stagger'; f.t = (.22 + sev * .7) * (1.25 - .5 * (a.skill?.block ?? .5)); /* a good fighter is back behind the blade sooner */ f.answer = null; } }
 
   function splash(point, dir, am) { if (!G.world?.decal) return; u.copy(dir).setY(0); if (u.lengthSq() < .01) u.set(Math.random() - .5, 0, Math.random() - .5); u.normalize().multiplyScalar(.5).setY(-.8).normalize(); const h = G.world.ray?.(point, u, 3); if (h) G.world.decal(h.point, h.normal, 'blood', .12 + am * .4); const wl = G.water?.at?.(point.x, point.z); if (wl !== undefined && wl > point.y - 1.6) G.water?.stain?.(point, am); }
   /** Puts someone on the ground for a while. */
