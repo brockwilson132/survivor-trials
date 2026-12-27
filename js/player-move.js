@@ -8,7 +8,7 @@ const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, V = () => new THREE.V
 export function createMove(G, P) {
   const A = P.actor, pos = A.pos, rig = G.rig, cam = G.camera, H = V(), t = V(), u = V(), n = V(), old = V(), d = V(), probe = V(), last = V(), hv = V(), sv = V(), flow = V(), rigPrev = V(), Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
   const M = { holds: { left: null, right: null }, lean: 0, blocked: false, vel: V(), depth: 0, stroke: 0, moving: 0, turning: 0, grip: 1, mantle: null, wade: 0 };
-  let vy = 0, lastYaw = 0, turnReady = true, fallFrom = 0, stepAcc = 0, sprint = false, spin = 0, bal = 0, balV = 0, warned = 0, side = 1, airT = 0, gasp = 0, jump = 0, wasUnder = { left: false, right: false }, hung = 0;
+  let vy = 0, tore = 0, lastYaw = 0, turnReady = true, fallFrom = 0, stepAcc = 0, sprint = false, spin = 0, bal = 0, balV = 0, warned = 0, side = 1, airT = 0, gasp = 0, jump = 0, wasUnder = { left: false, right: false }, hung = 0;
   const lift = () => (G.settings.height || 0) + (G.settings.seated ? .45 : 0) - M.sit.drop, yes = o => { for (const k in o) if (o[k]) return true; return false; };
   const groundAt = (x, y, z) => { const g = G.world?.ground ? G.world.ground(x, y, z) : 0; return g === undefined || Number.isNaN(g) ? 0 : g; };
   /** Height of the open ground here. Nothing in the game lies under it, so feet below it are always wrong. -Infinity where there is none. */
@@ -27,12 +27,18 @@ export function createMove(G, P) {
     M.holds[s] = { point: V().copy(c.point), normal: V().copy(c.normal || Y), id: c.id, bridge: c.bridge || null, whole: !c.bridge?.broken, hand: V().copy(h.pos), t: 0, y0: pos.y, k: 0, at: null }; if (c.bridge?.at) { const o = M.holds[s], b = c.bridge; let bd = 1e9; for (let i = 0; i <= 40; i++) { const e = b.at(i / 40, t).distanceToSquared(c.point); if (e < bd) { bd = e; o.k = i / 40; } } o.at = V().copy(b.at(o.k, t)); } if (P.mode === 'swim') sv.multiplyScalar(.4); if (P.mode !== 'climb') { P.mode = 'climb'; vy = 0; hv.set(0, 0, 0); } M.mantle = null; bal *= .4;
     pulse(s, .55, 35); G.audio?.play?.('grab', { pos: c.point, gain: .5 }); if (P.skill('climb') < .7) P.noise(.05, c.point); return true;
   };
+  /** A closed empty hand in the air takes hold of whatever it passes: bark, a beam, a rope, or the edge of anything that can be stood on. Past about 9 m/s it only slows the fall. */
+  M.catch = (s, p) => {
+    if (P.mode !== 'air' || vy > -.5 || G.time < tore || P.arm(s) < .12) return false; let c = G.world?.climb?.(p, .3) || null;
+    if (!c) for (let i = 0; i < 9 && !c; i++) { const x = p.x + (i ? Math.cos(i * .785) * .28 : 0), z = p.z + (i ? Math.sin(i * .785) * .28 : 0), y = groundAt(x, p.y - .3, z); if (y > pos.y + .8 && y > p.y - .3) c = { point: V().set(x, y, z), normal: Y, id: -1 }; }
+    if (!c) return false; P.spend(cl(-vy * .025 * (1.3 - P.skill('climb')))); if (vy < -9 - 2 * P.skill('climb')) { tore = G.time + .25; vy *= .6; pulse(s, 1, 90); return false; }
+    M.grab(s, c); pulse(s, cl(-vy / 8, .4), 90); return true; };
   M.place = (p, yaw) => {
     if (Math.hypot(p.x - pos.x, p.z - pos.z) > 1.5) P.view?.cut?.(); M.releaseAll(); M.sit.cancel(); if (yaw !== undefined) { rig.rotation.set(0, 0, 0); head(); cam.getWorldQuaternion(q); d.set(0, 0, -1).applyQuaternion(q); rig.rotation.y = yaw - (G.input.xr ? Math.atan2(-d.x, -d.z) : 0); if (!G.input.xr) { G.input.look?.(0, 0); cam.rotation.set(0, 0, 0); } }
     head(); rig.position.x += p.x - H.x; rig.position.z += p.z - H.z; pos.set(p.x, p.y ?? 0, p.z); const g = groundAt(pos.x, pos.y + .4, pos.z); if (g > -1e8 && Math.abs(g - pos.y) < 1.2) pos.y = g; setRigY(); rig.updateMatrixWorld(true); settle(); };
   const settle = () => { M.sit.cancel(); vy = 0; hv.set(0, 0, 0); sv.set(0, 0, 0); P.mode = 'ground'; fallFrom = pos.y; bal = balV = 0; M.mantle = null; last.copy(rig.position); lastYaw = rig.rotation.y; P.torsoYaw = P.yaw; };
   M.shove = v => { if (P.mode === 'swim') sv.addScaledVector(v, .6); else { hv.x += v.x; hv.z += v.z; if (v.y > 1) { vy = v.y; P.mode = 'air'; airT = 0; } balV += v.length() * .25 * side; } };
-  M.reset = () => { M.holds.left = M.holds.right = null; P.mode = 'ground'; settle(); A.breath = 1; stepAcc = 0; gasp = 0; jump = warned = -9; sprint = false; M.vel.set(0, 0, 0); M.slip = M.drownT = 0; };
+  M.reset = () => { M.holds.left = M.holds.right = null; P.mode = 'ground'; settle(); A.breath = 1; stepAcc = 0; gasp = 0; jump = warned = E.t = -9; tore = 0; E.told = 0; E.toldT = -99; E.over = E.fresh = false; sprint = false; M.vel.set(0, 0, 0); M.slip = M.drownT = 0; };
   /** Something underfoot (a raft) carries the player along without stopping them. */
   M.ride = (x, y, z) => { rig.position.x += x; rig.position.y += y; rig.position.z += z; pos.x += x; pos.y += y; pos.z += z; last.x += x; last.y += y; last.z += z; };
 
@@ -48,6 +54,38 @@ export function createMove(G, P) {
       const el = Math.hypot(ex, ez), k = el > l * 1.05 ? l * 1.05 / el : 1; rig.position.x += ex * k; rig.position.z += ez * k; gone += el * k; }
     return gone;
   }
+  // ---- edges ----
+  // Walking never ends in a fall nobody asked for: the feet stop or slide along at a real drop. The ways over it are a jump, a run or a held push where the landing is harmless, and
+  // where it is not, letting go of the stick at the edge and pushing again. E.over is that decision; it ends with the landing or when the stick is let go.
+  const DROP = 1.2, E = { t: -9, hold: 0, far: 0, fresh: false, over: false, close: false, overT: 0, buzz: 0, told: 0, toldT: -99, want: V() };
+  /** Metres down to whatever is under this place, 0 when the feet can simply walk there. Water counts as the landing. */
+  const dropAt = (x, z) => { const g = groundAt(x, pos.y, z); return g >= pos.y - .5 ? 0 : pos.y - Math.max(g, G.water ? G.water.at?.(x, z) ?? -1e9 : -1e9); };
+  const dropTo = (x, z, l) => { const a = dropAt(pos.x + x * l, pos.z + z * l); return a ? Math.max(a, dropAt(pos.x + x * (l + .25), pos.z + z * (l + .25))) : 0; };
+  /** How hard a landing is at this speed in water this deep; above HARD it leaves a wound. HARD is a drop of 3 m for somebody who can't climb. */
+  const HARD = 7.7, jolt = (speed, deep) => speed * (1 - cl(deep / 1.4) * .75) - P.skill('climb') * 1.2;
+  /** Follows the feet of somebody walking off here at the speed they want, and says whether they land unhurt: a narrow branch just below may be stepped over, and then it is a long way down. */
+  const harmless = (x, z, m) => { const v = m > 0 ? E.want : hv, l = v.length(), slow = l > 1.4 ? 1.4 / l : 1; return lands(x, z, v.x, v.z) && (slow === 1 || lands(x, z, v.x * slow, v.z * slow)); };
+  function lands(x, z, vx, vz) {
+    for (let i = 1; i < 24; i++) { const f = i * .06, ax = x + vx * f, az = z + vz * f, y = pos.y - 4.905 * f * f, wl = G.water?.at?.(ax, az) ?? -1e9, g = groundAt(ax, y, az); if (y <= Math.max(g, wl)) return jolt(9.81 * f, wl - g) < HARD; if (9.81 * f > 13) return false; } return false;
+  }
+  /** Stopped at an edge: say so in the hands, and count how long the player goes on pushing. */
+  function halt(dt, m, safe) {
+    hv.set(0, 0, 0); if (m < .1) return; if (E.t < G.time - .4) { pulse('left', .4, 45); pulse('right', .4, 45); E.hold = 0; } E.t = G.time; E.far = 0;
+    if (!safe && !E.fresh && E.told < 3 && G.time - E.toldT > 30) { E.told++; E.toldT = G.time; G.events.emit('toast', { text: `Long drop. Jump with ${G.input.xr ? 'A' : 'Space'}, or let go and push again to step off.` }); }
+    if (m < .6 || !safe && !E.fresh) return; E.hold += dt; if ((E.buzz -= dt) < 0) { E.buzz = .1; pulse('left', .15 + E.hold * .6, 25); pulse('right', .15 + E.hold * .6, 25); }
+    if (E.hold > (safe ? .4 : .6)) { E.over = true; E.close = !safe; E.overT = G.time; E.fresh = false; E.hold = 0; }
+  }
+  function brink(dt, m, run) {
+    if (m < .1) { if (E.t > G.time - .3) E.fresh = true; if (E.t < G.time - 3) E.fresh = false; E.over = false; E.hold = E.far = 0; } if (E.over && G.time - E.overT > .7) E.over = false; /* still on their feet: that edge is behind them */
+    const s = Math.hypot(hv.x, hv.z); if (s < .01 || E.over) return; const x = hv.x / s, z = hv.z / s, l = s * dt + .15, deep = dropTo(x, z, l);
+    let safe = false; if (!deep || (safe = harmless(pos.x + x * l, pos.z + z * l, m)) && deep < DROP) { if ((E.far += s * dt) > .5) { E.fresh = false; E.hold = 0; } return; }
+    if (run && safe) return;
+    // walking along an edge goes on along it; walking straight at it stops
+    const wl = m > 0 ? E.want.length() : 0; for (const a of [.3, .65, 1.05]) for (const e of [side, -side]) { const c = Math.cos(a), n = Math.sin(a) * e, u = x * c - z * n, v = x * n + z * c; if (wl && u * E.want.x + v * E.want.z < wl * .5 || dropTo(u, v, l)) continue; hv.x = u * s * c; hv.z = v * s * c; E.far += s * c * dt; return; }
+    halt(dt, m, safe);
+  }
+  /** After the step: a wall or a corner can turn it, so what it came to is looked at once more, and taken back if there is nothing underfoot. */
+  function takeBack(dt, m, run, x0, y0, z0) { if (E.over) return; const deep = dropAt(pos.x, pos.z); if (!deep) return; const safe = harmless(pos.x, pos.z, m), y = pos.y; if (safe && (run || deep < DROP)) return; pos.y = y0; if (dropAt(x0, z0)) { pos.y = y; return; } rig.position.x -= pos.x - x0; rig.position.z -= pos.z - z0; pos.x = x0; pos.z = z0; halt(dt, m, safe); }
   const surface = () => { t.copy(pos); t.y += .3; const h = G.world?.ray?.(t, u.set(0, -1, 0), 1); return h && h.kind !== 'ground' ? h.kind : (M.depth > .05 ? 'water' : G.arena?.cold ? pos.y < .2 ? 'ice' : 'snow' : 'soil'); };
   function footfall(dist, speed, dt) {
     stepAcc += dist; const len = speed > 3 ? 1.05 : P.crouch > .4 ? .5 : .72; if (stepAcc < len) return; stepAcc = 0; side = -side; const kind = P.bridge ? 'wood' : surface(), q = P.skill('stealth');
@@ -56,8 +94,9 @@ export function createMove(G, P) {
   }
   function hurt(part, amount, kind = 'blunt') { G.combat?.damage?.(A, { part, kind, amount, point: V().copy(pos), dir: V().set(0, 1, 0), by: null }); }
   function land(speed) {
-    P.mode = 'ground'; M.turnFall = 0; const deep = M.depth, soft = cl(deep / 1.4) * .75, v = speed * (1 - soft) - P.skill('climb') * 1.2; if (deep > .15) G.water?.splash?.(pos, cl(speed / 8)); if (speed > 2) { pulse('left', cl(speed / 10), 60); pulse('right', cl(speed / 10), 60); P.noise(cl(speed / 14) * .8); G.audio?.play?.('land', { pos, gain: cl(speed / 9) }); }
-    if (v > 6.4) { const k = (v - 6.4) / 7, a = G.rng() < .5 ? 'L' : 'R', b = a === 'L' ? 'R' : 'L'; hurt('leg' + a, cl(.25 + k * .8)); if (k > .25) hurt('leg' + b, cl(k * .8)); if (k > .7) hurt('chest', cl(k * .7)); if (k > 1) hurt('head', cl(k * .85)); P.flash(.5, .3); }
+    P.mode = 'ground'; M.turnFall = 0; const deep = M.depth, v = jolt(speed, deep); E.over = false; E.t = -9; if (deep > .15) G.water?.splash?.(pos, cl(speed / 8)); if (speed > 2) { pulse('left', cl(speed / 10), 60); pulse('right', cl(speed / 10), 60); P.noise(cl(speed / 14) * .8); G.audio?.play?.('land', { pos, gain: cl(speed / 9) }); }
+    // about 3 m is the most anybody lands without harm; from there a hurt leg, above 5 m both, above 9 m the ribs, above 12 m the head
+    if (v > HARD) { const k = (v - HARD) / 7, a = G.rng() < .5 ? 'L' : 'R', b = a === 'L' ? 'R' : 'L'; hurt('leg' + a, cl(.12 + k * .8)); if (k > .25) hurt('leg' + b, cl(k * .8)); if (k > .75) hurt('chest', cl(k * .7)); if (k > 1) hurt('head', cl(k * .85)); P.flash(.5, .3); }
     hv.multiplyScalar(.3); vy = 0;
   }
 
@@ -142,26 +181,26 @@ export function createMove(G, P) {
     else if (M.holds.left || M.holds.right) climb(dt);
     else {
       // real steps: the body walks to where the head is, except out over a drop, so peering over an edge is safe
-      let dx = H.x - pos.x, dz = H.z - pos.z, D = Math.hypot(dx, dz); M.lean = D; let step = 0;
-      if (D > .004) { const edge = P.mode === 'ground' && D < .42 && groundAt(H.x, pos.y, H.z) < pos.y - .5 && g > pos.y - .5; if (!edge) { const N = Math.max(1, Math.ceil(D / .18)); old.copy(pos); for (let i = 0; i < N; i++) { const x0 = pos.x, z0 = pos.z, y0 = pos.y; pos.x += dx / N; pos.z += dz / N; const hh = G.world?.height ? G.world.height(pos.x, pos.z) : -1e9; if (P.mode === 'ground' && hh > pos.y + .6) { pos.x = x0; pos.z = z0; break; } G.world?.collide?.(pos, R, tall()); pos.y = y0; if (D < .5 && Math.hypot(pos.x - x0, pos.z - z0) > D / N * 1.6) { pos.x = x0; pos.z = z0; break; } } step = Math.hypot(pos.x - old.x, pos.z - old.z); if (step > .5) step = 0; } M.lean = Math.hypot(H.x - pos.x, H.z - pos.z); }
-      P.realStep = step;
+      let dx = H.x - pos.x, dz = H.z - pos.z, D = Math.hypot(dx, dz); M.lean = D; let step = 0, peer = false;
+      if (D > .004) { const out = P.mode === 'ground' && g > pos.y - .5 ? dropAt(H.x, H.z) : 0, edge = out > 0 && D < (out > DROP ? .6 : .42); peer = edge; if (!edge) { const N = Math.max(1, Math.ceil(D / .18)); old.copy(pos); for (let i = 0; i < N; i++) { const x0 = pos.x, z0 = pos.z, y0 = pos.y; pos.x += dx / N; pos.z += dz / N; const hh = G.world?.height ? G.world.height(pos.x, pos.z) : -1e9; if (P.mode === 'ground' && hh > pos.y + .6) { pos.x = x0; pos.z = z0; break; } G.world?.collide?.(pos, R, tall()); pos.y = y0; if (D < .5 && Math.hypot(pos.x - x0, pos.z - z0) > D / N * 1.6) { pos.x = x0; pos.z = z0; break; } } step = Math.hypot(pos.x - old.x, pos.z - old.z); if (step > .5) step = 0; } M.lean = Math.hypot(H.x - pos.x, H.z - pos.z); }
+      P.realStep = step; M.peer = peer;
       // stick
       let sx = L.stick.x, sy = L.stick.y; const m0 = Math.hypot(sx, sy), m = m0 > .12 ? cl((m0 - .12) / .83) ** 1.25 : 0; if (m0) { sx *= m / m0; sy *= m / m0; } if (L.pressed.stick && I.xr) sprint = !sprint; if (!I.xr) sprint = !!L.down.stick; if (m < .3) sprint = sprint && !I.xr; let sp = 0; if (!G.settings.stickMove) sx = sy = 0;
       if (P.mode !== 'swim') {
         if (wl - g > eyeH * .84 && pos.y < wl - eyeH * .78) { if (P.mode === 'air') { const v = -vy; G.water?.splash?.(t.copy(pos).setY(wl), cl(v / 9)); P.noise(cl(v / 12)); G.audio?.play?.('splash', { pos, gain: cl(v / 8) }); if (v > 13) hurt('chest', cl((v - 13) / 12)); sv.set(hv.x, vy * .55, hv.z); } else sv.set(M.vel.x, Math.min(0, vy), M.vel.z).multiplyScalar(.7); P.mode = 'swim'; vy = 0; hv.set(0, 0, 0); }
         else if (P.mode === 'ground') {
-          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .45; let v = run ? 4.7 + .5 * P.skill('stamina') : G.state === 'practice' ? 2.2 : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() * (A.fit?.load ?? 1) - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
-          if (m > 0) { const fx = P.lookDir.x, fz = P.lookDir.z, fl = Math.hypot(fx, fz) || 1, c = fx / fl, s = fz / fl; dx = (c * -sy - s * sx); dz = (s * -sy + c * sx); const l = Math.max(1, Math.hypot(dx, dz)); pick(dx / l * v, dz / l * v, dt * 15); if (run) { P.spend(.062 * dt / Math.max(.4, wade)); P.exertion = 1; } } else pick(0, 0, dt * (15 + hv.length() * 2)); crowd();
+          const wade = cl(1 - M.depth / 1.25, .3, 1), st = A.vitals.stamina ?? 1, run = sprint && sy < .3 && st > .04 && P.crouch < .35 && P.legs() > .55; let v = run ? 4.7 + .5 * P.skill('stamina') : G.state === 'practice' ? 2.2 : 1.85; v *= P.legs() * wade * (1 - .45 * P.crouch) * (1 - cl(P.hands.load() * (A.fit?.load ?? 1) - 3, 0, 8) * .03); if (P.legs() < .75) v *= 1 + .28 * Math.sin(G.time * 6.5); if (P.bridge) v *= .72 + .28 * P.skill('climb'); if (A.tangled > 0) v *= .12; if (!free || A.grabbed?.hold) v *= .1; if (menu) v = 0;
+          if (m > 0) { const fx = P.lookDir.x, fz = P.lookDir.z, fl = Math.hypot(fx, fz) || 1, c = fx / fl, s = fz / fl; dx = (c * -sy - s * sx); dz = (s * -sy + c * sx); const l = Math.max(1, Math.hypot(dx, dz)); pick(dx / l * v, dz / l * v, dt * 15); E.want.set(dx / l * v, 0, dz / l * v); if (run) { P.spend(.062 * dt / Math.max(.4, wade)); P.exertion = 1; } } else pick(0, 0, dt * (15 + hv.length() * 2)); crowd(); brink(dt, m, run);
           if (M.depth > .35) { const f = G.water?.flow?.(pos.x, pos.z); if (f) { const k = cl(M.depth - .35) * .5 * dt; carry((f.x || 0) * k, (f.z ?? f.y ?? 0) * k); } }
-          if (hv.x || hv.z) { const x0 = pos.x, z0 = pos.z; sp = carry(hv.x * dt, hv.z * dt) / dt; if (M.blocked) { /* lose only the part of the speed that went into the wall, so walking along it stays smooth */ const ex = (pos.x - x0) / dt - hv.x, ez = (pos.z - z0) / dt - hv.z, e = Math.hypot(ex, ez); if (e > .02) { const into = -(hv.x * ex + hv.z * ez) / e; if (into > 0) { hv.x += ex / e * into; hv.z += ez / e * into; } } } }
-          const seat = Rr.pressed.a && free && !menu ? M.sit.near() : null; if (!menu) M.sit.hint(dt); if (seat) M.sit.sit(seat); else if (Rr.pressed.a && free && !menu && G.time - jump > .5 && st > .06) { jump = G.time; vy = 3.3 * Math.sqrt(P.legs()); P.mode = 'air'; airT = 0; fallFrom = pos.y; P.spend(.04); balV += .6 * side; }
+          if (hv.x || hv.z) { const x0 = pos.x, z0 = pos.z, y0 = pos.y; sp = carry(hv.x * dt, hv.z * dt) / dt; takeBack(dt, m, run, x0, y0, z0); if (M.blocked) { /* lose only the part of the speed that went into the wall, so walking along it stays smooth */ const ex = (pos.x - x0) / dt - hv.x, ez = (pos.z - z0) / dt - hv.z, e = Math.hypot(ex, ez); if (e > .02) { const into = -(hv.x * ex + hv.z * ez) / e; if (into > 0) { hv.x += ex / e * into; hv.z += ez / e * into; } } } }
+          const seat = Rr.pressed.a && free && !menu ? M.sit.near() : null; if (!menu) M.sit.hint(dt); if (seat) M.sit.sit(seat); else if (Rr.pressed.a && free && !menu && G.time - jump > .5 && st > .06) { jump = G.time; vy = 3.3 * Math.sqrt(P.legs()); P.mode = 'air'; airT = 0; fallFrom = pos.y; P.spend(.04); balV += .6 * side; if (m > 0 && E.t > G.time - .25) hv.copy(E.want); /* a jump takes the player over the edge they were stopped at */ }
         }
       }
       g = groundAt(pos.x, pos.y, pos.z);
       if (P.mode === 'swim') swim(dt, wl, g);
       else if (P.mode === 'air') { airT += dt; vy -= 9.81 * dt; M.slip = Math.max(0, (M.slip || 0) - dt); if (hv.x || hv.z) carry(hv.x * dt, hv.z * dt); if (m > 0) { hv.x += P.lookDir.x * -sy * 1.2 * dt; hv.z += P.lookDir.z * -sy * 1.2 * dt; } const y0 = pos.y; pos.y += vy * dt; g = groundAt(pos.x, Math.max(pos.y, y0 - .55), pos.z); const hill = soil(pos.x, pos.z); if (vy <= 0 && (pos.y <= g && !M.slip || pos.y <= hill)) { pos.y = Math.max(M.slip ? hill : g, hill); land(-vy); } else if (pos.y < hill) pos.y = hill; /* still rising: the slope carries the feet up */ setRigY(); M.vel.set(hv.x, vy, hv.z); }
       else if (P.mode === 'ground') {
-        if (g < pos.y - .5) { P.mode = 'air'; airT = 0; vy = 0; fallFrom = pos.y; } else { const dy = g - pos.y; pos.y = Math.abs(dy) < .004 ? g : pos.y + dy * Math.min(1, dt * 16); if (pos.y < g - .45) pos.y = g - .45; } setRigY();
+        if (g < pos.y - .5) { P.mode = 'air'; airT = 0; vy = 0; fallFrom = pos.y; if (E.over && E.close) hv.clampLength(0, .6); /* let down close to the edge, within reach of the hands */ } else { const dy = g - pos.y; pos.y = Math.abs(dy) < .004 ? g : pos.y + dy * Math.min(1, dt * 16); if (pos.y < g - .45) pos.y = g - .45; } setRigY();
         const speed = Math.max(sp, step / dt); footfall(step + sp * dt, speed, dt); balance(dt, speed); P.speed = speed; M.vel.set(hv.x, 0, hv.z);
       }
     }
@@ -170,7 +209,7 @@ export function createMove(G, P) {
     P.onGround = P.mode === 'ground'; P.climbing = P.mode === 'climb'; A.vel.copy(M.vel); A.mode = P.mode; breathe(dt, wl);
     if (!G.survival) A.vitals.stamina = cl((A.vitals.stamina ?? 1) + (P.exertion < .4 ? .07 : 0) * dt);
     M.moving = Math.hypot(rig.position.x - rigPrev.x, rig.position.y - rigPrev.y, rig.position.z - rigPrev.z) / dt;
-    if (M.moving > .02) rig.updateMatrixWorld(true); M.inSolid = M.lean > .3 && P.mode === 'ground';
+    if (M.moving > .02) rig.updateMatrixWorld(true); M.inSolid = M.lean > .3 && P.mode === 'ground' && !M.peer; /* leaning out over a drop is not leaning into a wall */
     if (A.down > 0) A.down = Math.max(0, A.down - dt); if (A.stunned > 0) A.stunned -= dt; last.copy(rig.position); lastYaw = rig.rotation.y;
   };
   function dead(dt) { M.releaseAll(); M.moving = 0; const g = Math.max(groundAt(pos.x, pos.y, pos.z), soil(pos.x, pos.z)), want = Math.max(g, -40) - Math.max(0, cam.position.y - .28); rig.position.y += (want - rig.position.y) * Math.min(1, dt * 2.2); pos.y = g > -1e8 ? g : pos.y; head(); A.eye.copy(H); }

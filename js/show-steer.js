@@ -68,7 +68,8 @@ export function createSteer(G, S) {
       if (early && foes(a).filter(r => flat(r.pos, a.pos) < 45).length > 2) { const k = place('clear', clear, k => k.t - 5 > clock - 40 && flat(k.pos, a.pos) > 5); if (k) return step('clear', 'run', 'Get out of here', 'Too many of them here. Get away from the others and out of sight.', '', k.pos); }
       let n = 0; for (const id in a.inv || {}) if (SUPPLY.test(G.items?.defs?.[id]?.type)) n++; if (n < 3) { const k = go('supplies', (id, d) => SUPPLY.test(d.type) && !d.raw && !d.wild && !have(a, i => i === id), 60); if (k) return step('supplies', 'crate', 'Take supplies', `Take what you can carry. There is ${/s$/.test(k.item.def.name) ? 'some' : /^[aeiou]/i.test(k.item.def.name) ? 'an' : 'a'} ${k.item.def.name.toLowerCase()}.`, 'Close your hand on it, and let go beside your body to keep it.', k.pos); } }
     if (left > 6) return step('hide', 'hidden', 'Stay out of sight', `You have what you need for now. ${left} others are still in there. Keep moving, keep low, and let them find each other.`);
-    return step('last', 'target', left === 1 ? 'One left' : `${left} left`, left === 1 ? 'One more, and you go home.' : `Only ${left} others. You win when nobody else is left.`, 'Find a place they must come through and wait there, or go and find them.');
+    if (left < 3) return step('ready', 'siren', 'Get ready', `${left === 1 ? 'One more, and you go home' : 'Only two others'}. Soon you will all be called to one place.`, 'Drink, bind your wounds and get your weapon ready.');
+    return step('last', 'target', `${left} left`, `Only ${left} others. You win when nobody else is left.`, 'Find a place they must come through and wait there, or go and find them.');
   }
 
   // --- saying it
@@ -80,7 +81,7 @@ export function createSteer(G, S) {
   const say = (key, s) => { said.add(key); last = clock; S.draw?.say?.(s); };
   const X = { side, turn, get now() { return now; }, get said() { return said; }, /** metres to it, or null */ get dist() { if (!now?.at || !me()) return null; toward(now.at); const d = flat(now.at, me().pos); return leg.p === now.at && leg.long < 400 && d > 9 ? Math.max(d, leg.long) : d; }, /** the point to walk toward first */ get toward() { return now?.at ? toward(now.at) : null; },
     /** Everything there is to say about it, and roughly where the nearest of them is when nothing else is pressing. */
-    answer() { const a = me(); now = think(a); let t = tell(now, true); if (['hide', 'last', 'supplies', 'weapon'].includes(now.id)) { const r = foes(a).sort((x, y) => flat(x.pos, a.pos) - flat(y.pos, a.pos))[0], d = r && flat(r.pos, a.pos); if (r) t += d < 45 ? ` Somebody is close, ${side(r.pos)}.` : ` The nearest of them is far off, ${side(r.pos)}.`; } said.add(now.id); last = clock; did('ask'); S.draw?.say?.(t); return now; },
+    answer() { const a = me(); now = think(a); let t = tell(now, true); if (['hide', 'last', 'ready', 'supplies', 'weapon'].includes(now.id)) { const r = foes(a).sort((x, y) => flat(x.pos, a.pos) - flat(y.pos, a.pos))[0], d = r && flat(r.pos, a.pos); if (r) t += d < 45 ? ` Somebody is close, ${side(r.pos)}.` : ` The nearest of them is far off, ${side(r.pos)}.`; } said.add(now.id); last = clock; did('ask'); S.draw?.say?.(t); return now; },
     reset() { said = new Set(); now = null; poll = clock = asked = looked = 0; last = -99; keep = {}; },
     update(dt) { if (G.paused) return; clock += dt; const a = me(), M = G.match; if (G.state !== 'play' || M?.phase === 'spar' || !a?.alive || !S.draw?.coach) { now = null; return; }
       if (M.locked) { if (quick && M.clock > -13 && !said.has('plan')) say('plan', S.draw.plan()); return; }
