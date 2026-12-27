@@ -10,7 +10,7 @@ import { createClockLook } from './clock-look.js';
 export const RIM = 52;
 export const NAMES = ['lightning', 'rain', 'mist', 'pack', 'voices', 'fire', 'snakes', 'trees', 'wasps', 'heat', 'wave', 'thorns'];
 /** Seconds in the open before somebody dies of it, where it is the air itself that kills. */
-const LAST = { rain: 38, mist: 24, fire: 20, heat: 75 }, CAUSE = { rain: 'burn', mist: 'burn', fire: 'burn', heat: 'heat' }, WAKE = 7;
+const LAST = { rain: 28, mist: 19, fire: 16, heat: 60 }, CAUSE = { rain: 'burn', mist: 'burn', fire: 'burn', heat: 'heat' }, WAKE = 7;
 const TELL = { rain: ['The rain is scalding', 'fire'], mist: ['The mist burns. Salt water washes it off', 'fire'], fire: ['The jungle is on fire. Get to the lake', 'fire'], heat: ['The air is like an oven here', 'fire'], voices: ['It sounds like someone you know', 'no'], thorns: ['The thorns are poisoned. Slowly', 'no'], wave: ['The wave carried you down to the lake', 'water'], lightning: ['The lightning keeps coming back here', 'no'], trees: ['The trees are coming down', 'no'] };
 const TAU = Math.PI * 2, { hypot, min, max, floor, sin, cos } = Math, PARTS = ['chest', 'armL', 'armR', 'legL', 'legR', 'head'];
 export function create(G) {
@@ -32,7 +32,7 @@ export function create(G) {
       if (tolls > 0 && (tollT -= dt) <= 0) { tolls--; tollT = 1.1; play('bell', null, .8, .6); }
       if (K.hour < 0) { look.update(dt, K, extra); return; } const s = t % len(), left = len() - s; K.power = min(1, max(0, (s - WAKE) / 9), max(0, left / 5)); DO[K.name](dt, s, K.power); look.update(dt, K, extra);
       if ((tick -= dt) <= 0) { tick += .5; for (const [a, d] of dose) { if (a.alive === false) { dose.delete(a); continue; } const sea = (G.water?.depth(a.pos.x, a.pos.y, a.pos.z) ?? 0) > .5; const n = d - (sea ? .06 : .008) * .5; if (n <= 0) dose.delete(a); else dose.set(a, n); } } } };
-  const shun = () => { const N = G.world?.nav; if (N) N.shun = on() ? (x, z) => { v.set(x, 0, z); return K.bad(v, 1); } : null; };
+  const shun = () => { const N = G.world?.nav; if (N) N.shun = on() ? (x, z) => { v.set(x, 0, z); return turn >= 3 && K.bad(v, 1); } : null; }; // the first hours are news to everybody
   function begin(fresh) {
     look.clear(); for (const c of brought) G.creatures?.leave?.(c); brought.length = 0; extra = null; beat = 0; K.power = 0; K.hour = turn < 0 ? -1 : turn % 12; K.next = turn < 0 ? 0 : (K.hour + 1) % 12; shun(); if (K.hour < 0) return; extra = { t: 0, r: EDGE, hit: new Set(), list: [], n: 0 }; look.begin(K.hour, K.name); if (!fresh) { extra.old = true; return; }
     tolls = K.hour ? 1 : 12; tollT = .1; G.events.emit('hour', { hour: K.hour, name: K.name }); const S = START[K.name]; S?.(); }
