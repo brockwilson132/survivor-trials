@@ -22,3 +22,10 @@ export async function loadSky(renderer, base = new URL('../art/', import.meta.ur
   } catch (e) { console.warn('Drawn sky is used: ' + e.message); } return skies;
 }
 export const sky = () => skies;
+// Photographed ferns, needles and leaves with their cut-outs: the leaf array's two layers one above the other. Made by tools/look-leaf.py; js/look-tex.js lays them over the drawn ones.
+let leaves = null;
+export async function loadLeaves(base = new URL('../art/', import.meta.url)) {
+  if (new URLSearchParams(globalThis.location?.search || '').has('drawn')) return null;
+  try { const r = await fetch(new URL('leaf.webp', base), { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw Error(r.status); leaves = await createImageBitmap(await r.blob()); } catch (e) { console.warn('Drawn leaves are used: ' + e.message); } return leaves;
+}
+export const leafPhoto = () => leaves;
