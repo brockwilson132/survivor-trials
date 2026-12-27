@@ -29,7 +29,7 @@ export function createMove(G, R, X) {
   /** One frame of motion. near: collide and stand on real ground. */
   V.step = (r, dt, near) => { move(r, dt, near); surface(r); };
   const move = (r, dt, near) => {
-    const m = r.mind, p = r.pos; if (m.held || r.down > 0 || m.fight?.phase === 'stagger' || r.flinch > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; if (r.shoved) reel(r, dt, near); getUp(r, dt, near); V.stand(r, dt, near); return; } r.up = 0;
+    const m = r.mind, p = r.pos; const feet = m.fight?.foe?.isPlayer ? .05 + .35 * r.skill.steady : 0; /* the better ones find their feet, and get out of your reach, before they are over the blow */ if (m.held || r.down > 0 || m.fight?.phase === 'stagger' && m.fight.t > feet || r.flinch - feet > R.now && !r.swimming && !r.climbing) { r.vel.set(0, 0, 0); r.exertion = .4; if (r.shoved) reel(r, dt, near); getUp(r, dt, near); V.stand(r, dt, near); return; } r.up = 0;
     r.shoved = null; let tx, tz, ty = null, sp, rung = false, q;
     if (m.direct) { tx = m.sx; tz = m.sz; sp = m.sv * (r.fx?.speed ?? 1) * (r.tangled > 0 ? .15 : 1); if ((r.vitals.stamina ?? 1) < .15) sp *= .7; }
     else { if (!m.path || !m.hasDest) { r.vel.set(0, 0, 0); r.exertion = m.act ? .3 : .05; V.stand(r, dt, near); return; }
