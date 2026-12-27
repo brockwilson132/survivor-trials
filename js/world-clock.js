@@ -7,6 +7,7 @@ import { mulberry, cl, sm, L, noise, fbm } from './world-util.js';
 import { boxMat, spanMat } from './world-geo.js';
 import { HALF, STEP, GN, DAM_Z, SPILL, DOORS, RINGS, trunkR, V } from './world-layout.js';
 import { openGround } from './world-open.js';
+import { crates } from './look-shape.js';
 /** The lake never rises or falls. */
 export const SEA = -.35;
 export const KINDS = [{ name: 'jungle clock' }];
@@ -44,7 +45,7 @@ export function layout(seed, attempt = 0) {
   // The lines gifts travel on, from rim to rim, high over the crowns
   const CABLES = [0, 1, 2, 3].map(id => { const h = [1.6, 3.4, 8.5, 10.3][id] + rr(-.2, .2), p = at(h, EDGE + 3), q = at(h + 6 + rr(-.5, .5), EDGE + 3), posts = [V(p.x, 45, p.z), V(q.x, 45, q.z)], l = posts[0].distanceTo(posts[1]), n = Math.ceil(l / 4), points = []; for (let k = 0; k <= n; k++) { const t = k / n, v = posts[0].clone().lerp(posts[1], t); v.y -= l * .02 * 4 * t * (1 - t); points.push(v); } return { id, points, posts, rim: true }; });
   const Y = { arena: 'clock', rim: -7, /* the last metres under the rim are too steep to walk */ bare: true, open: true, deep: true, wide: true, still: SEA, lake: { x: 0, z: 0, r: SHORE }, start: { x: 0, z: 0, r: PLATE, heap: 9.6, dry: SAND - .5, out: .52, plates: PLATES }, room: { x: EDGE, z: EDGE }, board: boxMat(0, 34, -EDGE + 1), wells, seed, attempt, kind: 0, K, R, H, terrainY, height, HUBS: [], BRIDGES: [], TOWERS, RUINS, RAMPS: [], CABLES, TREES, LOGS: [], ROCKS, ferns: (x, z) => sm(SAND, SAND + 8, Math.hypot(x, z)) * cl(.34 + (fbm(x * .06 + ox, z * .06 + oz, 3) - .4) * 1.5), noise, fbm, RINGS, trunkR, DOORS, SPILL, DAM_Z, ox, oz,
-    shape: (g, S, spots) => shape(g, S, spots, Y), walk: N => walk(N), paint: (x, z, h) => paint(x, z, h, Y), crown };
+    shape: (g, S, spots, at) => shape(g, S, spots, Y, at), walk: N => walk(N), paint: (x, z, h) => paint(x, z, h, Y), crown };
   return Y;
 }
 // Pale sand round the lake and on the island, wet and darker at the water's edge; dark wet soil and moss under the trees; bare rock on the cliff. Weights: mud, rock, moss; then a brightness and a tint.
@@ -69,7 +70,7 @@ function crown({ t, c, S, b, layer, R, trunk, spots, height }) {
   c.leafHi.soft = true; for (let i = 0; i < 7; i++) { const a = R() * 6.28, l = i < 3 ? r * 1.05 : rr(2, 5), hh = i < 3 ? rr(2, 5) : rr(4, 9); if (Math.cos(a - a0) > .75 && i < 3) continue; const top = i < 3 ? y + 3 + hh + R() * 4 : y + h * .8; c.leafHi.card(x + Math.cos(a) * l, top, z + Math.sin(a) * l, -Math.sin(a), Math.cos(a), i < 3 ? 1.2 : .8, -hh, { cell: 2, sway: i < 3 ? .06 : .3, shade: .66, col: [.8, 1, .6] }); }
   c.leafHi.soft = false;
 }
-function shape(g, S, spots, Y) {
+function shape(g, S, spots, Y, near) {
   const R = mulberry(Y.seed ^ 77411), rr = (a, b) => a + R() * (b - a), stone = { layer: L.ROCK, uv: .35, moss: 0 }, walkOn = { kind: 'stone', climb: true, walk: true };
   // Spokes: rough blocks laid end to end, a little uneven to look at, flat to walk on
   for (let h = 0; h < 12; h++) { const u = hourDir(h), yaw = Math.atan2(u.x, u.z), n = 13, l = (SPOKE.to - SPOKE.from) / n; for (let i = 0; i < n; i++) { const d = SPOKE.from + l * (i + .5), k = rr(1.15, 1.45), y0 = d < ISLE + 3 || d > SHORE - 4 ? -1.4 : BED - .4; g.box(boxMat(u.x * d, (SPOKE.top + y0) / 2 + rr(-.03, .005), u.z * d, yaw + rr(-.025, .025)), SPOKE.half + rr(-.06, .07), (SPOKE.top - y0) / 2, l / 2 - .035, { ...stone, div: 2, col: [k * 1.02, k, k * .92], skip: 'B', tint: (x, y) => y < SEA + .15 ? .5 : 1 }); } const d = (SPOKE.from + SPOKE.to) / 2; S.box(boxMat(u.x * d, (SPOKE.top + BED - .4) / 2, u.z * d, yaw), SPOKE.half, (SPOKE.top - BED + .4) / 2, (SPOKE.to - SPOKE.from) / 2, walkOn); }
@@ -78,11 +79,11 @@ function shape(g, S, spots, Y) {
   // The great shell over the gear: a golden horn lying on its side, open to the south
   { const y0 = Y.height(0, 0) - .15, N = 9, M = 16, P = []; for (let i = 0; i <= N; i++) { const q = i / N, w = 3.5 * (1 - q) ** .7 + .22, z = 3.4 - q * 9.4, x = 2.2 * q ** 2.4, lift = 2.6 * q ** 3; P.push({ q, w, x, z, lift, hh: w * 1.12 }); }
     const pt = (p, j, e = 0) => { const a = (-.12 + 1.24 * j / M) * Math.PI, c = Math.cos(a), s = Math.sin(a), rib = 1 + .02 * Math.cos(j * Math.PI); return [p.x + c * (p.w * rib + e), Math.max(y0 - .3, y0 + p.lift + s * (p.hh * rib + e)), p.z, c, s]; };
-    for (const side of [1, -1]) { const f = g.count; for (const p of P) for (let j = 0; j <= M; j++) { const v = pt(p, j, side > 0 ? .1 : 0), k = side > 0 ? .8 + .3 * v[4] : .42; g.vert(v[0], v[1], v[2], v[3] * side, v[4] * side, -.15 * side, j * .3, p.q * 5, .60 * k, .35 * k, .075 * k, L.BRUSH, 0); } for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = f + i * (M + 1) + j, b = a + 1, c = a + M + 1, d = c + 1; if (side > 0) g.quad(a, c, d, b); else g.quad(a, b, d, c); } }
+    for (const side of [1, -1]) { const f = g.count, M = 48; for (const p of P) for (let i = 0; i <= M; i++) { const j = i / 3, v = pt(p, j, side > 0 ? .1 : 0), a = Math.sin(j * Math.PI) * .22, k = side > 0 ? .8 + .3 * v[4] : .42; g.vert(v[0], v[1], v[2], (v[3] - v[4] * a) * side, (v[4] + v[3] * a) * side, -.15 * side, j * .3, p.q * 5, .60 * k, .35 * k, .075 * k, L.BRUSH, 0); } for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = f + i * (M + 1) + j, b = a + 1, c = a + M + 1, d = c + 1; if (side > 0) g.quad(a, c, d, b); else g.quad(a, b, d, c); } }
     const gold = { layer: L.BRUSH, uv: .6, moss: 0 }, line = (list, r, col) => g.tube(list.flatMap(v => [v[0], v[1], v[2], r]), 5, { ...gold, col }); // hoops and seams: hammered sheets on a frame
-    P.forEach((p, i) => { if (i < N) line(Array.from({ length: M + 1 }, (_, j) => pt(p, j, .1)), i ? .045 : .13, i ? [.40, .22, .05] : [.78, .47, .11]); }); for (const j of [2, 5, 8, 11, 14]) line(P.map(p => pt(p, j, .11)), .032, [.36, .20, .045]);
+    P.forEach((p, i) => { if (i < N) line(Array.from({ length: M * 2 + 1 }, (_, j) => pt(p, j / 2, .1)), i ? .045 : .13, i ? [.40, .22, .05] : [.78, .47, .11]); }); for (const j of [2, 5, 8, 11, 14]) line(P.map(p => pt(p, j, .11)), .032, [.36, .20, .045]);
     for (let i = 0; i < N; i++) { const p = P[i], q = P[i + 1]; for (let j = 0; j < M; j += 2) { const a = pt(p, j), b = pt(p, j + 2), c = pt(q, j), d = pt(q, j + 2), m = [0, 1, 2].map(k => (a[k] + b[k] + c[k] + d[k]) / 4), an = Math.atan2(b[1] - a[1], b[0] - a[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1], ) / 2; if (l < .05) continue; S.box(boxMat(m[0], m[1], m[2], 0, 0, an), l + .03, .1, Math.abs(q.z - p.z) / 2 + .03, { kind: 'metal', climb: true }); } } }
-  for (const [x, z, y, hx, hy, hz, yaw] of HEAP) { const k = rr(.8, 1.05), m = boxMat(x, Y.height(x, z) - .04 + y + hy, z, yaw); g.box(m, hx, hy, hz, { layer: L.PLANK, uv: .6, moss: 0, col: [k, k * .95, k * .86], skip: 'B' }); S.box(m, hx, hy, hz, { kind: 'wood', climb: true, walk: true }); }
+  for (const [x, z, y, hx, hy, hz, yaw] of HEAP) { const k = rr(.8, 1.05), m = boxMat(x, Y.height(x, z) - .04 + y + hy, z, yaw); crates(near(x, z), m, hx, hy, hz, 'crate', x * 7 + z * 3 + 50, [k, k, k]); S.box(m, hx, hy, hz, { kind: 'wood', climb: true, walk: true }); }
   // Spouts in the weeping trees, with a basin worn into the ground under each
   for (const w of Y.wells) { const c = Math.cos(w.a), s = Math.sin(w.a); g.tube([w.x - c * .3, w.y + .07, w.z - s * .3, .035, w.x, w.y + .05, w.z, .03, w.x + c * .14, w.y, w.z + s * .14, .026], 6, { layer: L.STEEL, col: [1.3, 1, .5] }); const bx = w.x + c * .16, bz = w.z + s * .16, y = Y.height(bx, bz); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .4; g.box(boxMat(bx + Math.cos(a) * .36, y + .04, bz + Math.sin(a) * .36, a, rr(-.2, .2)), .11, .09, .14, { ...stone, moss: .6, col: [.8, .82, .74] }); } }
   // The big screen on the rim, over the twelve

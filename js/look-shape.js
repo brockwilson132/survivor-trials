@@ -1,0 +1,38 @@
+// Look: scanned rocks, crates, chests and barriers, cut down for the headset. Pure maths on a Geo, safe in a worker. The shapes: look-shape-data.js; their pictures: layers 14 and 15 of the landscape's surfaces.
+//   shape(g, name, m, [sx, sy, sz], { far, col, moss, layer, tint })   writes one shape at the matrix m. Made things reach from -1 to 1 on every side, rocks stand on 0 and are 1 wide on average from the middle.
+//   scanRock(g, q, far)        the boulder of a layout: { x, y, z, r, s }, as wide and high as its solid cone
+//   rubble(g, x, y, z, r, s, o)  one broken lump with sharp sides, of any surface: o.layer
+//   crates(put, m, hx, hy, hz, name, seed)   fills the space of one solid box with crates of a natural size, side by side and stacked, all standing on its floor and level at its top
+//   sandbags(put, m, l, seed)  a wall of sagging bags as long as its solid box.   put: { hi, lo }, the near and the far geometry of that place
+import * as THREE from '../vendor/three.core.js';
+import { DATA } from './look-shape-data.js';
+import { L, cl, sm, noise, mulberry } from './world-util.js';
+const got = {}, m3 = new THREE.Matrix3(), at = new THREE.Matrix4(), v = new THREE.Vector3(), n = new THREE.Vector3(), WHITE = [1, 1, 1];
+function read(name, far) {
+  const k = name + (far ? 1 : 0); if (got[k]) return got[k]; const s = atob(DATA[name].lods[far ? 1 : 0]), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+  const d = new DataView(b.buffer), N = d.getUint16(0, true), T = d.getUint16(2, true), q = d.getFloat32(4, true) / 32767, P = new Float32Array(N * 3), U = new Float32Array(N * 2), D = new Float32Array(N * 3), I = new Uint16Array(T); let o = 8; for (let i = 0; i < N * 3; i++, o += 2) P[i] = d.getInt16(o, true) * q; for (let i = 0; i < N * 2; i++, o += 2) U[i] = d.getUint16(o, true) / 65535; for (let i = 0; i < N * 3; i++) D[i] = d.getInt8(o++) / 127; for (let i = 0; i < T; i++, o += 2) I[i] = d.getUint16(o, true); return got[k] = { P, U, D, I };
+}
+export const ROCKS = Object.keys(DATA).filter(k => k.startsWith('rock'));
+export function shape(g, name, m, [sx, sy, sz], { far = false, col = WHITE, moss = 0, layer, tint, sharp = false, uv = .5 } = {}) {
+  const S = read(name, far), { P, U, D, I } = S, lay = layer ?? DATA[name].layer; m3.setFromMatrix4(m); const e = m.elements;
+  if (!sharp) { const f = g.count; for (let i = 0; i < P.length / 3; i++) { v.set(P[i * 3] * sx, P[i * 3 + 1] * sy, P[i * 3 + 2] * sz).applyMatrix4(m); n.set(D[i * 3] / sx, D[i * 3 + 1] / sy, D[i * 3 + 2] / sz).applyMatrix3(m3).normalize(); const k = tint ? tint(v.x, v.y, v.z, P[i * 3 + 1]) : 1; g.vert(v.x, v.y, v.z, n.x, n.y, n.z, U[i * 2], U[i * 2 + 1], col[0] * k, col[1] * k, col[2] * k, lay, moss * (n.y > .4 ? 1.5 : .8)); } for (let i = 0; i < I.length; i += 3) g.tri(f + I[i], f + I[i + 1], f + I[i + 2]); return; }
+  const c = [0, 1, 2].map(() => new THREE.Vector3()); for (let i = 0; i < I.length; i += 3) { c.forEach((w, j) => { const q = I[i + j] * 3; w.set(P[q] * sx, P[q + 1] * sy, P[q + 2] * sz); }); n.subVectors(c[1], c[0]).cross(v.subVectors(c[2], c[0])).normalize(); const X = Math.abs(n.x), Y = Math.abs(n.y), Z = Math.abs(n.z), T = c.map(w => Y > X && Y > Z ? [w.x, w.z] : X > Z ? [w.z, w.y] : [w.x, w.y]); n.applyMatrix3(m3).normalize(); const f = g.count; c.forEach((w, j) => { const h = w.y; w.applyMatrix4(m); const k = (tint ? tint(w.x, w.y, w.z, h) : 1) * (.94 + .12 * ((i * 7 % 5) / 5)); g.vert(w.x, w.y, w.z, n.x, n.y, n.z, T[j][0] * uv + e[12] * .13, T[j][1] * uv + e[14] * .17, col[0] * k, col[1] * k, col[2] * k, lay, moss * (n.y > .4 ? 1.5 : .8)); }); g.tri(f, f + 1, f + 2); }
+}
+const spin = (x, y, z, yaw, tx = 0, tz = 0) => at.makeRotationFromEuler(new THREE.Euler(tx, yaw, tz, 'YXZ')).setPosition(x, y, z);
+export function scanRock(g, q, far = false) {
+  const s = q.s || q.x * .37, k = Math.floor(Math.abs(s) * 7.3) % ROCKS.length, d = DATA[ROCKS[k]], up = cl(.86 / d.top, .72, 1.5), w = q.r * 1.04;
+  shape(g, ROCKS[k], spin(q.x, q.y - q.r * .16, q.z, s * 2.4), [w, q.r * up, w], { far, moss: q.moss ?? .22, col: q.col, tint: (x, y) => .52 + .5 * sm(-.15, .5, (y - q.y) / q.r) });
+}
+export function rubble(g, x, y, z, r, s, { layer = L.CONCRETE, col, moss = .05, far = false, flat = .8 } = {}) {
+  const k = Math.floor(Math.abs(s) * 13.7) % ROCKS.length, t = Math.sin(s * 5.1) * .45; shape(g, ROCKS[k], spin(x, y - r * .1, z, s * 2.4, t, -t * .7), [r, r * flat * cl(.9 / DATA[ROCKS[k]].top, .8, 1.6), r], { far: far || r < .45, sharp: true, layer, col, moss, tint: (a, b) => .55 + .45 * sm(y - .1, y + r * .5, b) });
+}
+export function crates(put, m, hx, hy, hz, name, seed, col = WHITE, grow = 1.25) { // grow: how much larger than life one may be before there are two
+  const R = mulberry(seed * 977 | 0), [a, b, c] = DATA[name].size, turn = hx < hz !== a < c, A = turn ? c : a, C = turn ? a : c, nx = Math.max(1, Math.round(hx / (A * grow))), ny = Math.max(1, Math.round(hy / (b * grow))), nz = Math.max(1, Math.round(hz / (C * grow))), X = hx / nx, Y = hy / ny, Z = hz / nz, q = new THREE.Matrix4();
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { if (ny > 1 && nx > 2 && nz > 2 && i && k && i < nx - 1 && k < nz - 1) continue; const f = .985 - R() * .03, w = R() < .5 ? 0 : Math.PI, u = .82 + R() * .3, lean = (R() - .5) * .05 / Math.max(X, Z); q.makeRotationY(lean + w + (turn ? Math.PI / 2 : 0)).setPosition((i * 2 + 1) * X - hx, (j * 2 + 1) * Y - hy, (k * 2 + 1) * Z - hz).premultiply(m); const o = { col: col.map(v => v * u), tint: (x, y, z, h) => .8 + .2 * sm(-1, -.3, h) }, size = turn ? [Z * f, Y, X * f] : [X * f, Y, Z * f]; shape(put.hi, name, q, size, o); shape(put.lo, name, q, size, { ...o, far: true }); }
+}
+const CLOTH = [.507, .394, .235, .1]; // the piece of canvas in layer 15
+// A filled bag: a cushion that is flat below, sags at its sides and is tied off at one end.
+function bag(g, m, hx, hy, hz, s, U, V, col) { const f = g.count; for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { const a = i / U * 6.28318, p = -1.5708 + j / V * 3.14159, P = (t, e) => Math.sign(t) * Math.pow(Math.abs(t), e), cp = P(Math.cos(p), .5), x = P(Math.sin(p), .75), y = P(Math.sin(a), .7) * cp, z = P(Math.cos(a), .7) * cp, w = 1 + (noise(x * 2.3 + s, z * 2 + y * 1.7 + s * 3) - .5) * .28, sag = 1 - .12 * Math.cos(x * 1.5708) * (y > 0 ? 1 : 0); v.set(x * hx, y * hy * w * sag, z * hz * w).applyMatrix4(m); n.set(x * .5 / hx, y / hy, z / hz).transformDirection(m); const k = .62 + .38 * sm(-1, .5, y); g.vert(v.x, v.y, v.z, n.x, n.y, n.z, CLOTH[0] + CLOTH[2] * j / V, CLOTH[1] + CLOTH[3] * Math.abs(((a / 6.28318 * 2 + s) % 2) - 1), col[0] * k, col[1] * k, col[2] * k, 15, 0); } for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = f + j * (U + 1) + i, b = a + 1, c = b + U + 1, d = a + U + 1; g.quad(a, d, c, b); } }
+export function sandbags(put, m, l, seed) {
+  const R = mulberry(seed * 991 | 0), q = new THREE.Matrix4(), rows = 4, H = 1.02 / rows; for (let r = 0; r < rows; r++) { const N = Math.max(1, Math.round(l * 2 / .66)), off = r % 2 ? .5 : 0, c = N - (r % 2 ? 1 : 0); for (let i = 0; i < c; i++) { if (r === rows - 1 && R() < .16) continue; const w = l / N, k = .82 + R() * .34, col = [1.35 * k, 1.24 * k, 1.0 * k], yaw = (R() - .5) * .22, y = -.5 + H * (r + .5) + (R() - .5) * .015; q.makeRotationFromEuler(new THREE.Euler((R() - .5) * .1, yaw, (R() - .5) * .08, 'YXZ')).setPosition(((i + off) * 2 + 1) * w - l, y, (R() - .5) * .05).premultiply(m); const s = R() * 9; bag(put.hi, q, w * 1.1, H * .62, .25 - r * .012, s, 10, 6, col); bag(put.lo, q, w * 1.06, H * .6, .24 - r * .012, s, 4, 2, col); } }
+}
