@@ -13,6 +13,12 @@ const natural = (name, sp) => sqrt(max(.16, sp / CLIPS[name].sp));
 export const strideOf = (way, sp, back, legL) => { const n = back ? 'walk_back' : way.walk; return CLIPS[n].L * legL * natural(n, sp); };
 /** A walk, on top of the plain one already in v. Backwards has its own clip; sideways keeps the plain step. */
 export function walkOn(v, c) { const w = c.way, back = c.df < -.3, n = back ? 'walk_back' : w.walk, k = cl(c.sp / .4) * cl((abs(c.df) - .3) / .4) * (1 - cl(c.limp * 2.5)); if (k <= 0) return; const g = natural(n, c.sp), low = v[I.sp] - .03; mix(v, n, c.ph * CLIPS[n].n, k); const e = 1 + (g - 1) * k; v[I.RF + 2] *= e; v[I.LF + 2] *= e; v[I.hy] -= max(0, e - 1) * .05; const a = 1 + (min(g, 1.5) - 1) * .5 * k; v[I.sw] *= a; v[I.RH + 2] = .1 + (v[I.RH + 2] - .1) * a; v[I.LH + 2] = .1 + (v[I.LH + 2] - .1) * a; v[I.sp] += low * .6 * k; }
+/** Creeping along bent over, hands ready, setting each foot down with care. Recorded very slow; here the steps are longer, and somebody hiding goes lower. */
+const creep = sp => 1.2 * sqrt(max(.2, sp / CLIPS.walk_sneak.sp));
+export const sneakStride = (sp, legL) => CLIPS.walk_sneak.L * legL * creep(sp);
+export function sneakOn(v, c) { const C = CLIPS.walk_sneak, k = cl(c.sp / .4) * cl((c.df - .1) / .4) * (1 - cl(c.limp * 2)); if (!C || k <= 0) return; const g = creep(c.sp); mix(v, 'walk_sneak', c.ph * C.n, k); const q = 1 + (g - 1) * k; for (const f of [I.RF, I.LF]) { v[f + 2] *= q; v[f + 1] *= 1 + 2 * k; } v[I.hy] -= .17 * k; v[I.dp] -= .06 * k; }
+/** Getting up off the ground, u from 0 to 1. */
+export function riseOn(v, u) { mix(v, 'rise', cl(u) * (CLIPS.rise.n - 1), 1, true); /* whoever was recorded threw their arms out for balance; that reads as waving */ for (const h of [I.RH, I.LH]) { v[h] = min(v[h], .30); v[h + 1] = min(v[h + 1], -.42); } }
 /** The length of one full stride at a run. */
 export const runStride = (way, sp, legL) => { const C = CLIPS[way.run]; return C.L * legL * sqrt(max(.35, sp / C.sp)); };
 /** A run, on top of the one made by code. Faster is longer and higher: the legs reach farther, the heel comes up, the arms drive and the body leans. */

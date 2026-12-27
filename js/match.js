@@ -59,11 +59,13 @@ export function create(G) {
     const m = new THREE.Matrix4(); flags.count = Math.min(40, used.length); used.slice(0, 40).forEach((b, i) => flags.setMatrixAt(i, m.makeRotationY(i * 1.7 % .9 - .45).setPosition(b[0] + .22, b[1], b[2] + .2))); flags.instanceMatrix.needsUpdate = true; flags.visible = true; }
   function open() { M.locked = false; M.clock = 0; openAt = G.time; G.world?.openDoors?.(); if (!G.world?.start?.ring) G.audio?.play('door', { pos: held?.pos }); G.audio?.play('horn'); E.emit('match-start', {}); set('hunt'); ns.at = PLAN.surges[0].at; ns.of = ns.at; }
 
+  /** Which side of the coming line you stand on, in the same metres. */
+  const stand = l => { const y = me()?.alive ? me().pos.y : null; return y === null ? '' : `. You are at ${Math.max(0, Math.round(y))} m`; };
   function water(dt) {
     const s = PLAN.surges[surge]; M.rising = Math.max(0, M.rising - dt); if (!s) { ns.in = Infinity; ns.level = undefined; } else {
       // With almost nobody left there is no reason to wait: bring the next rise forward, but never without the full warning.
       if (!warned && M.clock > 4 * MIN && M.alive <= (surge === 2 ? 4 : surge === 1 ? 5 : 6)) ns.at = Math.min(ns.at, M.clock + (G.days?.long ? M.alive <= 3 ? 8 * MIN : 1e9 : M.alive <= 3 ? 100 : 180)); ns.in = ns.at - M.clock; ns.level = s.level; ns.index = surge;
-      if (!warned && ns.in <= PLAN.warn) { warned = true; E.emit('siren', { surge: surge + 1, level: s.level, in: ns.in }); G.ui?.toast(word().siren.replace('{m}', s.level), { icon: 'siren', col: '#5cc0d6', seconds: 5 }); }
+      if (!warned && ns.in <= PLAN.warn) { warned = true; E.emit('siren', { surge: surge + 1, level: s.level, in: ns.in }); G.ui?.toast(word().siren.replace('{m}', s.level) + stand(s.level), { icon: 'siren', col: '#5cc0d6', seconds: 7 }); }
       if (ns.in <= 0) { const l = s.level; surge++; warned = false; M.rising = PLAN.rise; if (flags) flags.visible = false; press(l, PLAN.rise); E.emit('surge', { surge, level: l }); const n = PLAN.surges[surge], base = ns.at; if (n) { ns.at = Math.max(n.at - (PLAN.surges[surge - 1].at - base), base + 4.5 * MIN); ns.of = ns.at - base; } if (surge === 3) set('finale'); } }
     if (surge >= 3 && !creeping && M.clock > Math.max(G.days?.long && M.alive <= 3 ? 0 : PLAN.creepAt, ns.at + 3.6 * MIN)) { creeping = M.closing = true; closeAt = M.clock; press(PLAN.creepTo, PLAN.creepFor); E.emit('siren', { surge: 4, level: PLAN.creepTo }); G.ui?.toast(word().last, { icon: 'siren', col: '#e2503a', seconds: 5 }); }
   }
