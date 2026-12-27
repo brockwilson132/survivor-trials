@@ -1,5 +1,5 @@
 {
- "version": "4c5561afb5b8a0e6",
+ "version": "636346f81521190c",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -187,12 +187,12 @@
   "js/rivals-late.js": "58f5b793b2437cca2789aa9f09958861d052f10b37117f19cfbe7fd46ca3f36b",
   "js/rivals-lives.js": "fe1ff13ed133b4e6acc04b8a2e28a80fba4303146e666bdc3a88495a87b4fd60",
   "js/rivals-look.js": "71d617ee3059e63d241284cdc2fb06423a7ec4b07e89e556339c7f2b34f5b7eb",
-  "js/rivals-mind.js": "16f99ba625dec31d4bfb4cd9704fa490b68387cfa2961a7c18f6aab33c196588",
+  "js/rivals-mind.js": "2fdd75fcab1c6cc124daa31a49cfddb0c9880919ced9556dc55e7df3735ec9c3",
   "js/rivals-move.js": "9d35ee70a394968ff8a1a991ca8cab66d61e33ebf8efcc7fdf1b69e516daf213",
   "js/rivals-pack.js": "6f9c14f9363b1084c4ab62867b56730473f3c3d38d802c73d30aa19438fbd852",
   "js/rivals-pact.js": "38f1e22f9a864e93ec1af37989ca5e9c0751cfeafd82a96c90ef15d2382a1d58",
   "js/rivals-plan.js": "dbc8bd25da8524e1b8b21fefb194d2275f116c0ddcce5457327f1b762627e93f",
-  "js/rivals-roster.js": "b65c84945dd5b553937dd364bbc5f7c8e7efbe3cb7a8b448f050669603ab559b",
+  "js/rivals-roster.js": "a4da6ac9f03032ebf619550cbeb1424f35d3c9626ed44b699e5dcbbe97ec5da9",
   "js/rivals-search.js": "2a20442a57de9e100058fe56302830aeb292c8b564f4a77f2b7fb69dd317940a",
   "js/rivals-speech.js": "f1dd3b9c9963712ea9ace3bb8b3e1085fad6a1cc1c1355eed15e02abaaf45804",
   "js/rivals-store.js": "bf9ecc475dfd96d7db09e8bdd7aa93a6f240addc2745068de05aad86afbd19df",
