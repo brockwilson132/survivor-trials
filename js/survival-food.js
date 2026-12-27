@@ -58,6 +58,8 @@ export function createFood(G, S, props) {
   const shoal = (p, r) => { let b = null, bd = r; for (const g of G.creatures?.groups || []) if (g.kind === 'fish') { const d = hyp(g.pos.x - p.x, g.pos.z - p.z); if (d < bd && g.m.some(m => m.alive)) { bd = d; b = g; } } return b; };
   F.shoal = shoal;
   const reel = s => { const L = lines[s]; if (L) { props?.remove?.(L.mesh); lines[s] = null; } };
+  /** What the line in this hand is doing, for the label: [icon, words]. */
+  F.line = it => { const a = me(), s = SIDES.find(s => a?.held?.[s] === it); if (!s) return null; const L = lines[s]; return !L ? ['water', 'Hold it over deep water'] : L.bite > 0 ? ['up', 'A bite! Pull up!'] : !L.school ? ['no', 'No fish near. Try another place'] : G.input.hands[s].vel.length() > .8 ? ['no', 'Keep still, you scare them'] : ['food', 'Fish are near. Keep still']; };
   function fishing(dt) { const a = me(), P = G.player; for (const s of SIDES) { const it = a?.held?.[s]; if (!it || !is(idOf(it), 'fishline') || a.alive === false || G.state !== 'play') { reel(s); continue; }
       const h = G.input.hands[s], p = P.hands?.palm?.(s) || h.pos, lv = level(p.x, p.z), over = p.y - lv, auto = !G.input.xr && G.input.keys?.has?.('KeyG'); if (deep(p.x, p.z) < .3 || over < -.05 || over > 1.9) { reel(s); continue; }
       const L = lines[s] ||= { mesh: props?.add?.('line', p, 0, new THREE.Vector3(.12, 1, .12)), t: 0, need: 0, bite: 0, school: null, look: 0 }, len = over + .3 + (L.bite > 0 ? .12 : 0); if (L.mesh) { L.mesh.pos.copy(p); L.mesh.scale.set(.12, Math.max(.1, len), .12); props.sync(L.mesh); }
