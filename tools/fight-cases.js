@@ -55,3 +55,6 @@ ok(both < any * .15, `two blows at once ${both} of ${any} frames, ${blows} blows
 // == first blow
 // A first blow from a rival to the head of somebody who is whole hurts badly but does not kill; a second one does.
 start(); const r = G.rivals.list.find(x => x.alive), hit = () => G.combat.damage(A, { part: 'head', kind: 'cut', amount: 1, dir: V(0, 0, 1), by: r }); hit(); ok(A.alive, `head ${A.health.parts.head.toFixed(2)}, dazed ${(A.vitals.daze || 0).toFixed(2)}`); A.down = 0; hit(); ok(!A.alive, 'the second one kills');
+// == struck again after a match
+// Whoever fell limp in one match can be hit in the next one: bodies are used again.
+let P = start(); const foe = stand(floor(0, -83)); frozen = false; stood.clear(); G.combat.kill(foe, 'test', A); P.secs(3); ok(foe.body?.rag, 'they fall limp'); P = start(); G.player.place(floor(0, -75), 0); let missed = []; for (const r of G.rivals.list.slice(0, 23)) { if (!r.body) continue; const c = r.body.mesh.boundingSphere.center; if (Math.hypot(c.x, c.z) > .3 || c.y < .5) missed.push(r.short); } ok(!missed.length, 'everybody can be hit again: ' + (missed.join(', ') || 'nobody left out'));
