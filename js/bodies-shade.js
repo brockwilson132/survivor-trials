@@ -4,7 +4,12 @@ import { bodyUniforms, BODY_VP, BODY_VB, BODY_FP, bodyColor, SKIN_NORMAL, SKIN_L
 import { quality } from './look-props.js';
 import { ready as photo, use, photoHead } from './people.js';
 import { lockTexture } from './look-hair.js';
+import { ready as folk, fit, donors, wholeOf } from './folk.js';
+import { loadFolk, headPics, bodyPics, pictured as arrived, fetchHeads, sendOne, FOLK_VARS } from './folk-shade.js';
 export const MAXW = 10;
+/** Whether somebody's pictures have all arrived. */
+export const pictured = S => { if (!folk()) return true; const h = fit(S); return arrived(h.id, h.body); };
+export { fetchHeads, sendOne, donors };
 const { floor, max, min } = Math;
 // One tiling noise texture shared by bodies, items and effects. R soft, G fine, B creases, A thread.
 let NT; export function noiseTex() {
@@ -59,21 +64,24 @@ varying vec3 vR; varying vec3 vH; varying vec4 vA; varying vec3 vRN; varying flo
 #ifdef PHOTO
 varying vec2 vU; varying float vE; uniform sampler2D uSkinT,uBrowT; uniform vec3 uTint; uniform vec4 uPh;
 #endif
+#ifdef FOLK
+${FOLK_VARS} vec2 gFolk=vec2(0.),gFA,gFB;
+#endif
 uniform sampler2D uN,uDig; uniform vec4 uHead,uMouth,uFx,uEx,uGeo,uSh,uSt,uEye,uFeat; uniform vec3 uTopC,uLayC,uLegC,uBootC,uSkin,uHairC,uIris; uniform vec4 uW[${MAXW}]; uniform vec4 uWd[${MAXW}]; uniform vec4 uWk[${MAXW}]; uniform int uWn; uniform vec4 uCond; uniform vec4 uMark; uniform mat3 uHM; uniform float uNum; uniform vec4 uFace,uKit; uniform vec3 uTrimC,uBadgeC,uNumC,uPut;
 float gRough=.85,gGloss=0.,gAO=1.,gSkin=0.,gH=0.,gEye=0.; vec3 gEN=vec3(0.);
 ${PARS}` + BODY_FP;
 // Clothes, skin, eyes and wounds: look-cloth.js and look-skin.js.
-const FC = bodyColor(MAXW), FCP = bodyColor(MAXW, true);
+const FC = bodyColor(MAXW), FCP = bodyColor(MAXW, true), FCF = bodyColor(MAXW, true, true);
 // ---- Pictures for the real heads: loaded once, before anybody is made
 const ART = new URL('../art/', import.meta.url), pics = new Map(), pic = (n, color) => { if (!pics.has(n)) { const t = new THREE.Texture(); t.flipY = false; t.anisotropy = 4; if (color) t.colorSpace = THREE.SRGBColorSpace; pics.set(n, t); } return pics.get(n); };
 /** One file, tried twice. Everything together may take 30 seconds; after that the game opens with the sculpted faces. */
 const file = async (name, stop, as) => { for (let i = 0; ; i++) try { const r = await fetch(new URL(name, ART), { signal: stop }); if (!r.ok) throw new Error(name + ' ' + r.status); return await r[as](); } catch (e) { if (i || stop.aborted) throw e; } };
 const fetchPic = async (n, name, color, stop) => { const b = await file(name, stop, 'blob'), t = pic(n, color); t.image = await createImageBitmap(b, { colorSpaceConversion: 'none' }); t.needsUpdate = true; };
 /** Loads the heads and their pictures. False when anything is missing: then everybody keeps the sculpted face. */
-export async function loadPeople(ms = 30000) { if (photo()) return true; const stop = AbortSignal.timeout(ms); try { const buf = await file('people.bin', stop, 'arrayBuffer'), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+export async function loadPeople(ms = 30000) { if (await loadFolk(ms)) return true; if (photo()) return true; const stop = AbortSignal.timeout(ms); try { const buf = await file('people.bin', stop, 'arrayBuffer'), n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
   await Promise.all([...Object.keys(h.skins).map(k => k.replace('young_', '')).map(k => fetchPic('skin-' + k, 'skin-' + k + '.jpg', true, stop)), ...['brows', 'lash'].map(k => fetchPic(k, k + '.png', false, stop))]); use(buf); return true; } catch (e) { console.warn('real heads not loaded: ' + e.message); return false; } }
 /** Hands the pictures to the graphics card ahead of time, so that nobody's first sight costs a frame. */
-export const sendPictures = renderer => { if (photo()) for (const t of pics.values()) renderer.initTexture(t); renderer.initTexture(lockTexture()); };
+export const sendPictures = renderer => { if (folk()) { bodyPics('uniform-f'); bodyPics('uniform-m'); } else if (photo()) for (const t of pics.values()) renderer.initTexture(t); renderer.initTexture(lockTexture()); };
 const col = h => new THREE.Color(h);
 /** What turns the skin of the picture into somebody's own. Half of a pale picture's warmth stays, or the skin turns to chalk; dark pictures are red enough to turn brick red, so they keep little. */
 export const tintOf = (c, m) => { const l = v => v[0] * .3 + v[1] * .59 + v[2] * .11, k = l(c) / l(m), e = l(m) < .2 ? .88 : .55; return c.map((v, i) => Math.min(l(m) < .2 ? 4 : 1.7, Math.max(.25, k * (v / m[i] / k) ** e))); };
@@ -95,16 +103,18 @@ export function bodyMaterial(S, self = false) {
     uTopC: { value: col(P.topColor) }, uLayC: { value: col(P.layerColor) }, uLegC: { value: col(P.legs) }, uBootC: { value: col(P.boots) }, uSkin: { value: skinColor(P.skin) }, uHairC: { value: hc }, uIris: { value: col(P.eyes) },
     uW: { value: Array.from({ length: MAXW }, () => V4()) }, uWd: { value: Array.from({ length: MAXW }, () => V4()) }, uWk: { value: Array.from({ length: MAXW }, () => V4()) }, uWn: { value: 0 }, uCond: { value: V4(0, 0, 0, -.3) }, uMark: { value: V4(P.marks.includes('freckles') ? 1 : 0, P.marks.includes('sunburn') ? .9 : P.marks.includes('weathered') ? .4 : 0, SCAR[P.marks.find(m => SCAR[m])] || 0, P.f ? .72 : .85) }, uHM: { value: new THREE.Matrix3() }, uNum: { value: 0 }, uKit: { value: V4(0, 0, 0, 0) }, uTrimC: { value: col(0) }, uBadgeC: { value: col(0) }, uNumC: { value: col(0) }, uPut: { value: new THREE.Vector3() }, uFace: { value: V4((P.f ? .0031 : .0044) * (1 + P.K.bt * .42), P.K.ba, P.K.hd, .0152 + (P.f ? .0006 : 0) + P.K.es * .0011) } }; void has;
   if (self) { u.uNear = { value: new THREE.Vector2(.13, .20) }; u.uStrap = { value: [V4(), V4()] }; }
-  const real = !self && photo(); if (real) { const h = photoHead(S), t = u.uSkin.value; Object.assign(u, { uSkinT: { value: pic('skin-' + h.skin, true) }, uBrowT: { value: pic('brows') }, uTint: { value: new THREE.Color().setRGB(...tintOf([t.r, t.g, t.b], h.mean), THREE.LinearSRGBColorSpace) }, uPh: { value: V4(h.ball / hs, 0, (P.f ? .44 : .24) - (P.K.bt || 0) * .16, has || P.hair.style === 'shaved' ? .9 : .9) } }); }
-  Object.assign(u, bodyUniforms(S)); const m = std((self ? 'st-self' : real ? 'st-real' : 'st-body') + quality(), { ...(self ? { side: THREE.DoubleSide } : {}), ...(real || quality() === 'low' ? { defines: { STANDARD: '', ...(quality() === 'low' ? { LOW: '' } : {}), ...(real ? { PHOTO: '' } : {}) } } : {}) }); m.userData.u = u;
+  const people = !self && folk(), real = people || !self && photo();
+  if (people) { const h = fit(S), t = u.uSkin.value, c = headPics(h.id), b = bodyPics(h.body), T = m => new THREE.Color().setRGB(...tintOf([t.r, t.g, t.b], m), THREE.LinearSRGBColorSpace); Object.assign(u, { uSkinT: c.skin, uSkinN: c.relief, uClothT: b.cloth, uClothN: b.relief, uTint: { value: h.whole || h.id === S.P.id ? new THREE.Color(1, 1, 1).lerp(T(h.mean), .5) : T(h.mean) }, uHandT: { value: new THREE.Color(1, 1, 1) }, uEyeM: { value: new THREE.Vector3(...h.iris) }, uWhole: { value: h.whole ? 1 : 0 }, uPh: { value: V4(h.ball, h.mean[0] * .3 + h.mean[1] * .59 + h.mean[2] * .11, 0, 0) } }); u.uEye.value.x = h.ex; if (!h.whole) { const f = u.uTint.value, [r, g, b] = h.mean; u.uHandT.value = new THREE.Color().setRGB(...tintOf([f.r * r, f.g * g, f.b * b], h.hand), THREE.LinearSRGBColorSpace); } /* hands as light as the face */ }
+  else if (real) { const h = photoHead(S), t = u.uSkin.value; Object.assign(u, { uSkinT: { value: pic('skin-' + h.skin, true) }, uBrowT: { value: pic('brows') }, uTint: { value: new THREE.Color().setRGB(...tintOf([t.r, t.g, t.b], h.mean), THREE.LinearSRGBColorSpace) }, uPh: { value: V4(h.ball / hs, 0, (P.f ? .44 : .24) - (P.K.bt || 0) * .16, has || P.hair.style === 'shaved' ? .9 : .9) } }); }
+  Object.assign(u, bodyUniforms(S)); const m = std((self ? 'st-self' : people ? 'st-folk' : real ? 'st-real' : 'st-body') + quality(), { ...(self ? { side: THREE.DoubleSide } : {}), ...(real || quality() === 'low' ? { defines: { STANDARD: '', ...(quality() === 'low' ? { LOW: '' } : {}), ...(real ? { PHOTO: '' } : {}), ...(people ? { FOLK: '' } : {}) } } : {}) }); m.userData.u = u;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + VP).replace('#include <begin_vertex>', VB);
-    s.fragmentShader = light(s.fragmentShader.replace('#include <common>', '#include <common>' + FP + (self ? SELF_P : '')).replace('#include <color_fragment>', self ? SELF_0 + FC + SELF_1 : real ? FCP : FC).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;').replace('#include <normal_fragment_maps>', SKIN_NORMAL).replace('#include <aomap_fragment>', 'reflectedLight.directSpecular*=mix(mix(.28,1.,min(1.,max(0.,gGloss-.30)*2.5+gEye)),1.,gSkin); /* dry cloth does not shine white in the sun */\n' + SKIN_LATE)); };
+    s.fragmentShader = light(s.fragmentShader.replace('#include <common>', '#include <common>' + FP + (self ? SELF_P : '')).replace('#include <color_fragment>', self ? SELF_0 + FC + SELF_1 : people ? FCF : real ? FCP : FC).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;').replace('#include <normal_fragment_maps>', SKIN_NORMAL).replace('#include <aomap_fragment>', 'reflectedLight.directSpecular*=mix(mix(.28,1.,min(1.,max(0.,gGloss-.30)*2.5+gEye)),1.,gSkin); /* dry cloth does not shine white in the sun */\n' + SKIN_LATE)); };
   return m;
 }
 /** The numbers that follow the cut of the clothes, for a body that changes into another uniform. */
 export function recut(u, S) { const { P } = S; u.uGeo.value.set(S.hem, S.sleeveEnd, S.hp[1], S.H); u.uSt.value.set(TOP[P.top] || 2, LAY[P.layer] || 0, S.open, S.layerSleeve ? 1 : 0); u.uFeat.value.z = P.top === 'rashguard' ? 0 : P.f ? 2 : 1; }
 export function hairMaterial(S, body) {
   const { P } = S, st = P.hair.style, u = { uN: { value: noiseTex() }, uHairC: { value: col(P.hair.color) }, uCurl: { value: { curly: 1, 'locs-short': .3, wavy: .4, fade: .8 }[st] || .05 }, uGrey: { value: P.age > 44 ? .16 : .04 }, uHatC: { value: col(P.layerColor) }, uCond: body.userData.u.uCond, uSoak: { value: 0 }, uLockT: { value: lockTexture() } };
-  const real = photo(); if (real) Object.assign(u, { uFx: body.userData.u.uFx, uLashT: { value: pic('lash') } });
-  const m = std('st-hair' + (real ? 'real' : '') + quality(), { side: THREE.DoubleSide, alphaToCoverage: true, ...(real ? { defines: { STANDARD: '', PHOTO: '' } } : {}) }); return hairHooks(m, u);
+  const people = folk(), real = people || photo(); if (people) Object.assign(u, { uFx: body.userData.u.uFx, uLashT: { value: null }, uLockF: headPics(fit(S).id).hair }); else if (real) Object.assign(u, { uFx: body.userData.u.uFx, uLashT: { value: pic('lash') } });
+  const m = std('st-hair' + (people ? 'folk' : real ? 'real' : '') + quality(), { side: THREE.DoubleSide, alphaToCoverage: true, ...(real ? { defines: { STANDARD: '', PHOTO: '', ...(people ? { FOLK: '' } : {}) } } : {}) }); return hairHooks(m, u);
 }
