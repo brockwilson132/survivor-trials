@@ -57,3 +57,10 @@ It never throws; `o` is `{ ok, text, value, why, ms, usd, tokens }`. `keep` (0 t
 - Cost with 23 rivals (stand-in): all Haiku 5 to 10 cents a match, two people on Sonnet 16 to 37 cents, free models with Haiku filling gaps about 1 cent. Everybody on Sonnet about $2.
 - Claude costs about 2.5 characters a token. Sonnet cannot turn thinking off. The cached part must be at least 512 tokens.
 - Everybody is limited per minute, so tests advance the clock between requests.
+
+## Talking to people (2026-12-27)
+- What an AI is told when the player speaks is in `js/minds-talk.js`: its own rules, who stands in front of them, what they want from that person, the last ten exchanges, and the words exactly as heard, marked when heard badly. Decisions about where to go still use `js/minds-note.js`.
+- `Q.hear` tries the best model for 4 s (5.5 s before the match), then a second model for 3.5 s. After 1.9 s they say "Hm." so it is not silence. A yes counts even when the model leaves the deal out: `wants()` reads it from the player's words.
+- Without AI, `js/voice-answer.js` answers first: exact patterns (`ON`), then likeness to the examples in `js/voice-near.js`. To teach a new subject, add examples there, lines in `LINES` and a case in `answer`.
+- An unanswered question to an AI shows as "Name (no AI)" in the subtitle, with the reason once in a message. `Q.silent()` and `Q.fault` hold the reason. Nothing is marked when AI is switched off on purpose or during a fight.
+- Tests: `tools/voice-answer.mjs` (98 things to say), `tools/minds-test.mjs`, `tools/talk-noai.mjs` (a page).

@@ -50,6 +50,7 @@ The game also stops Claude by itself at 50 cents a match, $2 a day and $15 a mon
 - **Who sees what you say:** what you say to people in the game goes as text to whichever company answers. People at Google may read what is sent on its free plan, so keep private things out of it.
 - **Where the keys are:** in that browser only. Any page on the same github.io address could read them, so use keys made just for this game.
 - **How the keys travel:** they are scrambled on your computer, and only somebody with the code can unscramble them. They pass through ppng.io and piping.onrender.com, two free public servers made for sending things between devices. They run the open program Piping Server, which stores nothing, and they never get the code.
+- **Is an AI answering?** When you talk to somebody and no AI answered, their name in the subtitle says **(no AI)**, and a message gives the reason the first time, such as no key or free use finished for today.
 - **To turn it off:** choose **AI minds on**, then **Remove all keys**. Do it on the computer as well if you do not play there.
 
 Companies change their pages. Checked on 26 December 2026 in the help pages of Google, OpenRouter and Claude, and in the source of Piping Server. Groq's help only links to its keys page. Sending was tested between two browsers on one machine with made-up keys, through the same server program, but not yet through the two public servers or on a real headset.

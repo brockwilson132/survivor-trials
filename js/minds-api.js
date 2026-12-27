@@ -118,9 +118,9 @@ export const line = {
   /** Is there room this minute? `keep` leaves a part of the day's allowance for things that matter more. */
   room(m, tokens = SIZE, keep = 0) { if (now() < state(m).until || globalThis.navigator?.onLine === false || line.left(m) <= whole(m) * keep) return false; const L = minute(m); return L.length < m.rpm && (!m.tpm || L.reduce((n, x) => n + x.n, 0) + tokens <= m.tpm); },
   /** Who should answer: the person's own model if it can, otherwise the one with most to spare. Free before paid. */
-  choose(own, talk, keep = 0) { const L = line.models(talk).filter(m => line.room(m, SIZE, keep)); if (own && L.includes(own)) return own; return L.filter(m => !m.few).sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / whole(b) - line.left(a) / whole(a))[0] || null; },
+  choose(own, talk, keep = 0, not = null) { const L = line.models(talk).filter(m => m !== not && line.room(m, SIZE, keep)); if (own && L.includes(own)) return own; return L.filter(m => !m.few).sort((a, b) => (a.price ? 1 : 0) - (b.price ? 1 : 0) || line.left(b) / whole(b) - line.left(a) / whole(a))[0] || null; },
   /** Who should answer the player: Claude Haiku when there is a key for it, because it is quick and good at talking and the free companies give few answers a day. Otherwise as above. */
-  speaker(own) { return line.models(true).includes(HAIKU) && line.room(HAIKU) ? HAIKU : line.choose(own, true); },
+  speaker(own, not = null) { return not !== HAIKU && line.models(true).includes(HAIKU) && line.room(HAIKU) ? HAIKU : line.choose(own, true, 0, not); },
   /** Requests left today over everything there is a key for, without the part that is kept back. */
   spare: keep => { const seen = new Set(); let n = 0; for (const m of line.models(false)) { if (seen.has(pool(m))) continue; seen.add(pool(m)); n += Math.max(0, line.left(m) - whole(m) * keep); } return n; },
   /** Why nobody is getting an answer, when that is so for every key there is; otherwise nothing. Being out of free use is not trouble. */
