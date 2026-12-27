@@ -4,6 +4,7 @@
 import { tidy, names } from './voice-sense.js';
 import { heard } from './voice-host.js';
 import { OWN, ownAsked } from './voice-own.js';
+import { LINES, mend, meant, answer } from './voice-answer.js';
 
 // --- what kinds of things people ask for
 export const THINGS = [
@@ -237,24 +238,26 @@ const L = {
   xdead: { any: ['{x} is dead. I’d rather not.', 'Don’t. {x} is gone.'] },
   xself: { any: ['That’s me. You’re talking to me.', 'What about me?'] },
   // when nothing else fits
-  q_where: { any: ['I don’t know where. I’ve been turned round since the start.', 'I couldn’t tell you. I’m half lost myself.'] },
-  q_when: { any: ['I don’t know when. Nobody tells us anything.', 'Soon, probably. Everything here is soon.'] },
-  q_who: { any: ['I don’t know who. I don’t know everyone’s name yet.', 'Honestly, I couldn’t tell you.'] },
-  q_why: { any: ['I ask myself that all the time.', 'I don’t know why. I don’t think there’s a good reason for any of it.', 'Because that’s how they built it, I suppose.'] },
-  q_how: { any: ['I don’t know how. I’m learning as I go.', 'Carefully, I’d say. That’s how I do everything now.'] },
-  q_can: { any: ['I think so. I’d try, for you.', 'Yes. Probably. Ask me when it matters.', 'I can try.'], hard: ['Depends what’s in it for me.', 'Maybe.'], low: ['No. Not for you.', 'I don’t think so.'] },
-  q_yes: { any: ['Yes. Why, don’t you?', 'I think so. Yes.', 'Yes, actually. Nobody’s asked me that before.', 'Sometimes. Not in here.'] },
-  q_no: { any: ['No. Should I?', 'Not really. Do you?', 'No. I never have.', 'No, but I like that you asked.'] },
+  q_where: { any: ['I don’t know where. If I did, I’d be there already.', 'I couldn’t tell you. I’d only be guessing, and that gets people killed.', 'No idea. I haven’t seen it.'] },
+  q_when: { any: ['I don’t know when. Nobody tells us anything.', 'I haven’t heard. You’d know as much as I do.', 'Soon, I think. But that’s a guess.'] },
+  q_who: { any: ['I don’t know who. I’d tell you if I did.', 'Honestly, I couldn’t tell you. Who do you think?', 'I’m not sure. I haven’t heard any name.'] },
+  q_why: { any: ['I don’t know why. Do you?', 'I haven’t got an answer to that. Not a good one.', 'I couldn’t tell you why. I’ve wondered too.'] },
+  q_how: { any: ['I don’t know how. I’d have to see it done.', 'No idea. If you find out, tell me.', 'I couldn’t tell you how. Nobody ever showed me.'] },
+  q_can: { any: ['I think so. What do you need?', 'Maybe. What for?', 'I can try.'], hard: ['Depends what’s in it for me.', 'Maybe.'], low: ['No. Not for you.', 'I don’t think so.'] },
+  q_yes: { any: ['Yes, I think so. Why?', 'I think so, yes.', 'Yeah. Don’t you?', 'Sometimes.'] },
+  q_no: { any: ['No, I don’t think so.', 'Not really. Why do you ask?', 'No. Should I?', 'Not that I know of.'] },
   q_like: { any: ['{o}? I do, yes. I miss it.', '{o}? I used to. Before all this.', '{o}. Ha. I haven’t thought about that in days.', 'Not really. What is it with you and {o}?'] },
-  q_what: { any: ['I don’t know. What do you think?', 'I wish I knew. Really.', 'That’s a good question. I haven’t got a good answer.'] },
+  q_what: { any: ['I’m not sure what you want to hear. Ask me another way?', 'I don’t know. Nobody’s told me anything about that.', 'I haven’t thought about it. What made you ask?', 'I can’t tell you that. I really don’t know.'] },
   can_yes: { any: ['I can {o}. I’m not bad at it, either.', 'Yes. It’s about the only thing I’m good at in here.', 'I can. Keep that to yourself.'] }, can_no: { any: ['Not well. Don’t tell anyone.', 'I can’t {o} to save my life. That’s a bad joke, isn’t it?', 'Barely. I’m learning.'] },
-  stmt: { any: ['What makes you say that?', 'Go on. I’m listening.', 'Is that what you really think?', 'I hadn’t thought of it like that.', 'You’re an odd one. I don’t mind it.', 'Maybe so. It’s good to hear somebody talk, anyway.', 'I don’t know what to say to that. But I heard you.'], hard: ['And?', 'Why are you telling me this?', 'If you say so.'], sly: ['Interesting. Tell me more.'], quiet: ['Mm. Go on.', 'Maybe.'], scared: ['Can we talk about that later? I keep listening for things.'] },
+  stmt: { any: ['What makes you say that?', 'Go on. I’m listening.', 'I hadn’t thought of it like that.', 'Maybe so. It’s good to hear somebody talk, anyway.', 'I don’t know what to say to that. But I heard you.', 'All right. And what do you want to do about it?', 'You’ve thought about this more than I have.', 'Okay. Is that all, or is there more?'], hard: ['And?', 'Why are you telling me this?', 'If you say so.'], sly: ['Interesting. Tell me more.'], quiet: ['Mm. Go on.', 'Maybe.'], scared: ['Can we talk about that later? I keep listening for things.'] },
   huh: { any: ['Sorry, say that again? I didn’t catch it.', 'What? You’re mumbling.', 'I didn’t hear you. Come closer.'] },
   still: { any: ['...Are you going to say something?', 'You came all the way over here to look at me?', 'What? You’re just standing there.'] },
+  thinking: { any: ['Hm.', 'Wait. Let me think.', 'Hang on.'], hard: ['Hm.'], quiet: ['Hm.'], scared: ['Um. Wait.'] },
   busy: { any: ['Not now!', 'I can’t talk! Not now!'] },
   far: { any: ['What? Come closer!', 'I can’t hear you!'] },
   enough: { any: ['I don’t want to talk any more. Not now.', 'That’s enough. I need to think.', 'Let’s stop there. We’ve been standing here too long.'] },
 };
+Object.assign(L, LINES);
 // Everyday subjects. Whatever you bring up, they have something of their own to say about it, and often want to know about you.
 const T = [
   ['dog', /\b(dogs?|cats?|pets?|puppy|horses?)\b/, ['We had a dog that ate a whole boot once. The whole boot.', 'I miss having an animal about. They don’t want anything from you.'], 'Have you got a dog at home?'],
@@ -295,33 +298,36 @@ const SKIP = new Set('the a an it that this them him her you me us your my any s
 export function createFree({ rng = Math.random, chat = null } = {}) {
   const said = new Map(), told = new Map(), F = {}; let clock = 0; const low = s => s;
   const pick = l => { let b = l[0], bu = 1e9; const o = rng() * l.length | 0; for (let i = 0; i < l.length; i++) { const x = l[(i + o) % l.length], u = said.get(x) || 0; if (u < bu) { bu = u; b = x; } } said.set(b, ++clock); return b; };
-  const pro = (x, s = {}) => x ? { ...s, x: x.short, xhim: x.sex === 'f' ? 'her' : 'him', xhe: x.sex === 'f' ? 'she' : 'he', Xhe: x.sex === 'f' ? 'She' : 'He', xself: x.sex === 'f' ? 'herself' : 'himself' } : s;
+  const pro = (x, s = {}) => x ? { ...s, x: x.short, xhim: x.sex === 'f' ? 'her' : 'him', xhe: x.sex === 'f' ? 'she' : 'he', Xhe: x.sex === 'f' ? 'She' : 'He', xself: x.sex === 'f' ? 'herself' : 'himself', xhis: x.sex === 'f' ? 'her' : 'his' } : s;
   /** One line of a kind, in this person's manner. */
   const say = (k, c, s = {}) => { const S = L[k], own = S[c.tone], l = own && (!S.any || rng() < .62) ? own : S.any || own; return pick(l).replace(/\{(\w+)\}/g, (m, n) => s[n] ?? m).replace(/^./, a => a.toUpperCase()).replace(/([.!?] )([a-z])/g, (m, a, b) => a + b.toUpperCase()); };
   F.line = (k, tone, s) => say(k, { tone }, s); F.has = k => !!L[k];
   const best = x => Object.entries(x.skill || {}).filter(([k]) => SK[k]).sort((a, b) => b[1] - a[1])[0]?.[0];
   /** What the words are for: {id, x: person meant, thing, dir, q: is it a question, t: tidied words}. */
-  F.intent = (text, { self, about, conv = {}, asked } = {}) => { const t = tidy(text).t.replace(/\blet's\b/g, 'let us').replace(/\b(i do not know|i mean) ?,? ?/g, (m, a, i, z) => z.trim() === m.trim() ? m : ''), p = ' ' + t + ' ', ids = names(p, { self, about: null }).map(n => n.id), him = /\b(he|she|him|her|them|they)\b/.test(t); let x = ids[0] || (him ? conv.x || null : null); const o = { id: null, x, ids, thing: thing(t), dir: where(t), q: isQ(t) || /\?\s*$/.test(String(text)), t, words: t.split(' ').filter(Boolean).length };
+  F.intent = (text, { self, about, conv = {}, asked } = {}) => { const t = tidy(text).t.replace(/\blet's\b/g, 'let us').replace(/\b(how|what|where|why|who)'d\b/g, '$1 did').replace(/\b(someone|somebody|something|nobody|everyone|everybody)'s\b/g, '$1 is').replace(/\b(i do not know|i mean) ?,? ?/g, (m, a, i, z) => z.trim() === m.trim() ? m : ''), p = ' ' + t + ' ', ids = names(p, { self, about: null }).map(n => n.id), him = /\b(he|she|him|her|them|they)\b/.test(t); let x = ids[0] || (him ? conv.x || null : null); const o = { id: null, x, ids, thing: thing(t), dir: where(t), q: isQ(t) || /\?\s*$/.test(String(text)), t, words: t.split(' ').filter(Boolean).length };
     if (!t) { o.id = 'silent'; return o; }
     // news about somebody else comes before everything: "Clive is dead", "I saw Josie by the dam", "Clive wants to kill you"
     if (x && !o.q) { if (/\b(is|are|was|got|has been) (\w+ )?(dead|gone|killed)\b|\b(died|did not make it)\b/.test(t) && !/\bnot (dead|gone)\b/.test(t)) { o.id = 'news_dead'; return o; } if (/\b(is|are|was) (going to|planning to|trying to|about to|coming to|after|hunting|looking for|talking about|plotting)\b.{0,24}\b(you|kill|betray|attack|get|us)\b|\b(wants|plans|said|told me)\b.{0,40}\b(you|kill|betray)\b|\bdo not trust (him|her|them|\w+)\b/.test(t)) { o.id = 'news_bad'; return o; } if (/\b(i|we) (just )?(saw|seen|have seen|passed|spotted|met|ran into)\b|\b(is|was|are) (\w+ )?(over|near|by|at|up|down|in|behind|toward|towards|close|hiding|coming|here|there|east|west|north|south)\b|\bwent\b/.test(t)) { o.id = 'news_seen'; return o; } }
     for (const [id, re] of INTENT) if (re.test(p) || re.test(t)) { if (/^(wait|follow|hide|run|goto|guard|ally)$/.test(id) && /\b(i|we) (do not|can not|cannot|will not|did not|never|am not|are not)\b/.test(t) && id !== 'run') { if (id === 'ally') continue; continue; } if (id === 'seen' && /\b(you from|do you live|water|food|we go)\b/.test(t)) continue; if (id === 'seen' && /\b(hear|heard) (something|that|anything)\b/.test(t)) continue; if (id === 'rob' && /\b(can|could|may|would) (you|i)\b/.test(t)) continue; if (id === 'need' && !o.thing) continue; if (id === 'here' && /\b(can|could|may) i (have|get|take|borrow)\b/.test(t)) continue; if (id === 'here' && !o.thing && !/\b(here|this|these|take it)\b/.test(t)) continue; if (id === 'hide' && /\b(where|good at|you hid)\b/.test(t)) continue; if (id === 'is_dead' && !x) continue; if (id === 'hunt' && !x && !/\b(him|her|them|someone|somebody|everyone|people|others)\b/.test(t)) continue; if (id === 'whatnow' && x) continue; if (id === 'warn' && o.q) continue; if (id === 'trustme' && o.q) continue; if (id === 'nice' && o.q) continue; if (id === 'bye' && o.words > 14) continue; if (id === 'flood' && /\bfloodgate\b/.test(t)) continue; o.id = id; if (asked && !o.q && /^(sorry|thanks|imhurt|flood|time|people|pack|sleepq|nice|seen|here|need|love|tellme|hungryq)$/.test(id) || asked && /^(follow|goto|run|hide|wait)$/.test(id) && /^( ?(well|um|so|,|maybe|probably|just))* ?(i|we|to)\b/.test(t)) o.soft = true; if (id === 'hello' && o.words > 3) { const rest = F.intent(t.replace(/^( ?(oh|,|well))* ?(hi|hello|hey|hiya|good (morning|evening|afternoon)|yo|excuse me|psst|what is up|howdy)\b( ?,| there)?/, '').trim(), { self, about, conv, asked }); if (rest.id && rest.id !== 'silent' || rest.q || rest.words > 2) return { ...rest, hi: true }; } return o; }
     if (x) o.id = 'person'; return o; };
+  const sense = F.intent; F.intent = (...a) => mend(sense(...a));
 
   /**
    * The whole of one reply. r: the person, rd: the reading from voice-sense.read, conv: what the two of you have talked about so far
    * ({n, x, last, asked, topics}), w: the world. Returns { say, ask, end, id }.
    */
   F.reply = (text, rd, r, conv, w) => {
-    const c = { tone: w.tone || 'warm' }, asked = conv.asked || null, o = F.intent(text, { self: w.self, about: r.id, conv, asked }), x = o.x ? w.person(o.x) : null, live = w.live, out = { id: o.id, say: '', ask: null, end: false, x: o.x }; conv.n = (conv.n || 0) + 1; conv.asked = null; if (o.x) conv.x = o.x; const S = (k, s) => say(k, c, pro(x, { town: w.town?.name || 'home', me: r.short, you: w.you || 'you', a: r.age, ...s }));
-    const fin = s => { out.say = s; if (s) conv.last = s; return out; }, warmth = r.temper?.warmth ?? .5, tr = () => w.trust(), foe = () => w.foe?.() || false;
-    if (o.id === 'silent') return fin(S('still')); if (rd && !rd.clear && o.words < 7 && !o.id) { conv.asked = asked; return fin(S('huh')); }
+    const c = { tone: w.tone || 'warm' }, asked = conv.asked || null, o = F.intent(text, { self: w.self, about: r.id, conv, asked }), x = o.x ? w.person(o.x) : null, live = w.live, out = { id: o.id, say: '', ask: null, end: false, x: o.x }; conv.n = (conv.n || 0) + 1; conv.asked = null; if (o.x) conv.x = o.x; const S = (k, s, y = x) => { conv.kind = k; return say(k, c, pro(y, { town: w.town?.name || 'home', me: r.short, you: w.you || 'you', a: r.age, ...s })); };
+    const fin = s => { out.say = s; conv.id = out.id; if (s) { conv.last = s; const n = !o.x && names(' ' + s.toLowerCase().replace(/[^a-z' ]/g, ' ') + ' ', { self: w.self, about: null }).filter(a => a.id !== r.id && !a.loose)[0]; /* 'him' in what you say next is whoever they have just named */ if (out.x || n) conv.x = out.x || n.id; } return out; }, warmth = r.temper?.warmth ?? .5, tr = () => w.trust(), foe = () => w.foe?.() || false;
+    if (o.id === 'silent') return fin(S('still')); if (rd && !rd.clear && o.words < 7 && !o.id && !meant(o.t, o.q)) { conv.asked = asked; return fin(S('huh')); }
     // somebody fighting you hears only a few things
     if (w.fighting?.()) { if (/^(giveup|truce|sorry|ally|trustme)$/.test(o.id)) { const d = w.deal(o.id === 'giveup' ? 'surrender' : 'truce'); return fin(d.ok ? S('truceyes') : S('truceno')); } if (o.id === 'here') { const d = w.gift?.(); if (d?.ok) return fin(S('gotit')); } if (o.id === 'rob' || rd?.threats?.length) { const d = w.deal('threat'); return fin(d.line || S('truceno')); } return fin(rng() < .5 ? S('busy') : S('truceno')); }
     // where they grew up and why they are alone: nobody gives anybody else's answer
     const own = !/^(split|warn|wait|here|imhurt)$/.test(o.id) && OWN[r.id] && ownAsked(o.t), n = own ? told.get(r.id + own) || 0 : 0; if (own) { told.set(r.id + own, n + 1); w.trustBy(n ? 0 : .04, 'asked about them'); out.id = own; }
     if (own === 'grew') return fin(OWN[r.id].grew[n] || n === 2 && tr() > .1 && w.chat?.story?.('home') || S('grewdone'));
     if (own === 'alone') { const pal = w.with?.(), m = w.home2?.(); if (w.ally()) return fin(S(live ? 'notalone' : 'allied')); if (pal) return fin(S('alonewith', pro(pal))); if (!live) return fin(m ? S('alonepre', pro(m)) : S('tellalone')); return fin(n ? S('alonedone') : (m && w.dead(m.id) ? S('aloneone', pro(m)) + ' ' : '') + OWN[r.id].alone); }
+    // a straight answer to a straight question, from what is true of this person
+    if (!(asked && !o.q && (!o.id || o.soft) && (rd?.said || o.words > 4))) { const a = answer(o, r, conv, w, S, out, y => SK[best(y)]); if (a) return fin(a); }
     // answering what they asked you
     if (asked && (!o.id || o.soft || o.id === 'person') && !o.q) { const h = HEARD[asked.subj], yn = rd?.said || (/\b(no|not|never|nothing|nobody)\b/.test(o.t) ? 'no' : /\b(yes|yeah|yep|sure|a bit|little)\b/.test(o.t) ? 'yes' : ''); w.trustBy(rd?.top === 'cold' || rd?.top === 'evasive' ? -.02 : .05, 'talked'); if (asked.subj === 'rival' && x && live && w.dead(o.x)) return fin(S('xdead')); if (h && yn) return fin(h[yn]); if (chat && rd) { const m = chat.more?.(rd, asked), said_ = chat.react(rd, asked, r); if (m && (conv.asks || 0) < 6) { out.ask = m; conv.asks = (conv.asks || 0) + 1; } return fin(said_); } }
     const order = (kind, k) => { if (!live) return S('orderpre'); if (!w.ally()) return S(kind === 'run' || kind === 'hide' ? 'behind' : 'notyours'); w.order(kind, o); return S(k); };
@@ -384,7 +390,7 @@ export function createFree({ rng = Math.random, chat = null } = {}) {
     // everyday subjects
     for (const [id, re, lines, back] of T) if (re.test(o.t)) { if (conv.topics?.has(id) && lines.every(l => said.has(l))) break; (conv.topics ||= new Set()).add(id); w.trustBy(.02, 'talked'); if (back && !o.q && rng() < .6) out.ask = q('t-' + id, 'talk', 'open', back, null); return fin(pick(lines)); }
     if (o.q) { const like = o.t.match(/\b(?:do|did) you (?:like|love|enjoy|miss|hate) (?:the |a |an |your |my )?([a-z']+(?: [a-z']+)?)/), obj = like?.[1].split(' ').filter(z => !SKIP.has(z)).join(' '); if (obj) return fin(S('q_like', { o: obj })); const h = [...o.t].reduce((n, z) => n * 31 + z.charCodeAt(0) >>> 0, r.id?.length || 1); const a = o.t.match(/\b(where|when|who|why|how|what|which|can|could|will|would|should)\b/)?.[1]; if (/^(can|could|will|would)$/.test(a) && /\byou\b/.test(o.t)) return fin(tr() < -.12 ? pick(L.q_can.low) : S('q_can')); if (a && L['q_' + a]) return fin(S('q_' + a)); if (/^( ?\w+ ?,)? ?(do|did|are|is|have|has|was|were|does)\b/.test(o.t)) return fin(S(h % 3 ? 'q_yes' : 'q_no')); return fin(S('q_what')); }
-    if (rd && chat) { w.trustBy({ warm: .06, funny: .06, honest: .06, humble: .04, plain: .02, boastful: -.02, cold: -.05, defiant: -.02 }[rd.top] || 0, 'talked'); return fin(!asked && /plain|evasive/.test(rd.top) || !rd.clear ? S('stmt') : chat.react(rd, asked, r)); }
+    if (rd && chat) { w.trustBy({ warm: .06, funny: .06, honest: .06, humble: .04, plain: .02, boastful: -.02, cold: -.05, defiant: -.02 }[rd.top] || 0, 'talked'); return fin(!asked || !rd.clear ? S('stmt') : chat.react(rd, asked, r)); }
     return fin(S('stmt'));
   };
   /** Something they want to know from you, to keep it going. Not after every line, and not twice. */
