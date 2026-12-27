@@ -1,6 +1,6 @@
 // Everyday things that are not for the match but lie about before it: crockery, food, coats, chairs, boxes. Same models, batch and hands as everything else.
 // Every one of these is y-up, is held the way it was found (def.free), stands on whichever flat side is nearest, can carry others (def.top) and may break (def.brk, m/s).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.core.js';
 import { DEFS } from './items-defs.js';
 import { M, mat, box, rod, tube } from './items-models.js';
 const { PI, cos, sin } = Math;

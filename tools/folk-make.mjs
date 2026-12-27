@@ -1,7 +1,7 @@
 // Turns people from the Microsoft Rocketbox library (MIT) into art/folk.bin, the shapes js/folk.js reads. Their pictures are made by tools/folk-pictures.py.
 //   node tools/folk-make.mjs <library>/Assets/Avatars <folder with node_modules: three and meshoptimizer>
 // Get the library with: git clone --filter=blob:none --no-checkout --depth 1 https://github.com/microsoft/microsoft-rocketbox, then a sparse checkout of the people named in tools/folk-people.json.
-import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+import { gzipSync } from 'zlib'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const [, , LIB, MODS] = process.argv, need = f => import(pathToFileURL(path.resolve(MODS, 'node_modules', f)).href);
 globalThis.window = globalThis.self = globalThis; globalThis.document = { createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }) }; // the loader wants to make pictures; nobody looks at them
 const T = await need('three/build/three.module.js'), { FBXLoader } = await need('three/examples/jsm/loaders/FBXLoader.js'), { MeshoptSimplifier: M } = await need('meshoptimizer/meshopt_simplifier.js'); await M.ready;
@@ -66,4 +66,4 @@ for (const [id, name] of Object.entries(PEOPLE.heads)) {
   if (PEOPLE.whole[id]) head.bodies[id] = { sex, ...store(parts.body, part(parts.body, bodyKind(parts.body)), [1, .6, .3, .14], { moves: false }) };
 }
 for (const [id, name] of Object.entries(PEOPLE.uniforms)) { const { parts, J } = read(name), sex = id.slice(-1); void J; head.bodies[id] = { sex, ...store(parts.body, part(parts.body, bodyKind(parts.body)), [1, .6, .3, .14], { moves: false }) }; console.log(id, 'triangles', head.bodies[id].lods.map(l => l[1] / 3).join('/')); }
-const js = Buffer.from(JSON.stringify(head)), pad = -(js.length + 4) & 3, H4 = Buffer.alloc(4); H4.writeUInt32LE(js.length + pad); fs.writeFileSync(OUT, Buffer.concat([H4, js, Buffer.alloc(pad, 32), ...chunks])); console.log('art/folk.bin', (fs.statSync(OUT).size / 1e6).toFixed(2), 'MB');
+const js = Buffer.from(JSON.stringify(head)), pad = -(js.length + 4) & 3, H4 = Buffer.alloc(4); H4.writeUInt32LE(js.length + pad); fs.writeFileSync(OUT, gzipSync(Buffer.concat([H4, js, Buffer.alloc(pad, 32), ...chunks]), { level: 9 })); console.log('art/folk.bin', (fs.statSync(OUT).size / 1e6).toFixed(2), 'MB');

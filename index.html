@@ -40,6 +40,7 @@ const box = wire({ aiKey, NAMES, saved: got => got.length ? tryOut(got) : msg('T
 $('aipaste').onclick = async () => { try { await take(await navigator.clipboard.readText()); } catch { msg('This browser will not paste from a button. Hold the trigger on the box and choose Paste, then Save.'); $('aikey').focus(); } };
 $('aibox').onsubmit = e => { e.preventDefault(); take($('aikey').value); }; $('aitest').onclick = async () => { $('aitest').disabled = true; try { await tryOut(aiKey.on); } finally { $('aitest').disabled = false; } }; $('aidel').onclick = () => { aiKey.remove(); msg('Every key is gone from this browser.'); };
 }).catch(() => {});</script>
-<script type="module">import('./js/main.js').catch(e=>{console.error(e);boot.fail();document.getElementById('err').textContent='Could not start. Reload the page. ('+e.message+')'}).finally(()=>{
+<script type="module">window.itemShapes=new Promise(ok=>{try{const w=new Worker('./js/items-worker.js',{type:'module'}),end=d=>{ok(d);w.terminate()};w.onmessage=e=>end(e.data);w.onerror=e=>{e.preventDefault();end(null)};setTimeout(end,20000,null)}catch{ok(null)}});
+import('./js/main.js').catch(e=>{console.error(e);boot.fail();document.getElementById('err').textContent='Could not start. Reload the page. ('+e.message+')'}).finally(()=>{
 // Keep the game on the device (sw.js), but not while developing
-if('serviceWorker'in navigator&&!/^(127\.|\[::1\])|(^|\.)localhost$/.test(location.hostname))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>console.warn('Offline copy not set up: '+e.message))})</script></body></html>
+if('serviceWorker'in navigator&&!/^(127\.|\[::1\])|(^|\.)localhost$/.test(location.hostname))Promise.resolve(window.stored).then(()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})).catch(e=>console.warn('Offline copy not set up: '+e.message))})</script></body></html>

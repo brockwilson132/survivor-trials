@@ -4,12 +4,13 @@
 //   pictured(id, body)    whether everything somebody needs has arrived; fetchHeads(ids) asks for more
 import * as THREE from 'three';
 import { use, ready } from './folk.js';
+import { unpack } from './folk-unpack.js';
 const ART = new URL('../art/', import.meta.url), heads = new Map(), bodies = new Map(); let info = null;
 const get = async (name, stop, as) => { for (let i = 0; ; i++) try { const r = await fetch(new URL(name, ART), { signal: stop }); if (!r.ok) throw new Error(name + ' ' + r.status); return await r[as](); } catch (e) { if (i || stop?.aborted) throw e; } };
 const astc = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('webgl2'), ok = !!g?.getExtension('WEBGL_compressed_texture_astc'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; } };
 export async function loadFolk(ms = 30000) {
   if (ready()) return true; if (new URLSearchParams(globalThis.location?.search || '').has('sculpted') || !astc()) return false;
-  try { const stop = AbortSignal.timeout(ms), [b, i] = await Promise.all([get('folk.bin', stop, 'arrayBuffer'), get('folk/people.json', stop, 'json')]); info = i; use(b, i); return true; } catch (e) { console.warn('photographed people not loaded: ' + e.message); return false; }
+  try { const stop = AbortSignal.timeout(ms), [b, i] = await Promise.all([get('folk.bin', stop, 'arrayBuffer').then(unpack), get('folk/people.json', stop, 'json')]); info = i; use(b, i); return true; } catch (e) { console.warn('photographed people not loaded: ' + e.message); return false; }
 }
 const plain = (r, g, b, a = 255) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, a]), 1, 1); t.needsUpdate = true; return t; }; let FLAT, NONE, GREY; const s8 = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
 function picture(d, at, size, block, color, wrap) { const mips = []; for (let w = size; w >= 1; w >>= 1) { const n = Math.ceil(w / block) ** 2 * 16; mips.push({ data: d.subarray(at, at + n), width: w, height: w }); at += n; }

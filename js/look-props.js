@@ -6,7 +6,7 @@
 //   convex(), shade()   worn edges and soft shade, baked into the spare bytes of the gear vertex format
 //   wear(mesh, state)   { blood, age, mud, wet, nicks }, each 0..1, for one held thing. Without it blood dries by itself and rain wets everything
 //   quality()           'high' or 'low' (?quality=low, or settings.quality), read once at load so nothing compiles later
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.core.js';
 import { fbm as noiseField, cells as cellField, cl, sm, rand, finish } from './look-bake.js';
 const { min, max, abs, floor, sin, cos, sqrt, hypot, PI, exp, round } = Math;
 let Q; export const quality = () => { if (Q) return Q; let q; try { q = new URLSearchParams(location.search).get('quality') || JSON.parse(localStorage.getItem('survivortrials.settings') || '{}').quality; } catch {} return Q = q === 'high' ? 'high' : 'low'; };

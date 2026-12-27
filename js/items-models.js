@@ -1,7 +1,7 @@
 // Models for every item, built from a few shapes and baked to one vertex format so all of them share a material and loose ones share a draw call.
 // The origin is where the hand closes. Blades run to -z with the edge at -y; bows shoot to -z with the limbs along y.
-import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/merge';
+import * as THREE from '../vendor/three.core.js'; // the core, so that items-worker.js can read this too: a worker knows no import map
+import { mergeGeometries, mergeVertices } from '../vendor/BufferGeometryUtils.js';
 import { itemHooks, code, convex, shade } from './look-props.js';
 const { PI, sin, cos, max, min, abs, sqrt } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // Surface: colour, roughness, metalness, then a layer name from look-props.js (or 0 plastic, .33 wood, .66 cloth, 1 worn metal)
@@ -102,7 +102,9 @@ const sprig = (leaf, fruit, r, bunch, stem, far = 0) => { const g = [tube([[0, 0
 const shrooms = (cap, stem) => [[0, 0, 1], [.034, .012, .72], [-.026, -.022, .6]].flatMap(([x, y, k]) => [rod([[.010, .0001], [.010, .0085 * k], [-.045 * k, .0068 * k], [-.062 * k, .006 * k]], 9, stem, { x, y }), rod([[-.052 * k, .0001], [-.050 * k, .030 * k], [-.060 * k, .034 * k], [-.078 * k, .024 * k], [-.086 * k, .0001]], 14, cap, { x, y })]);
 const plant = (leaf, fl, L) => { const g = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, e = [cos(a) * .035, sin(a) * .03, -L * .75]; g.push(tube([[0, 0, .05], [e[0] * .3, e[1] * .3, -L * .3], e], .0014, leaf, { n: 5, sides: 4 }), ball(.013, fl, { d: 0, sc: [1.3, 1.3, .4], x: e[0], y: e[1], z: e[2] })); for (let k = 0; k < 3; k++) g.push(plate([[0, -.003], [.018, -.008], [.034, 0], [.018, .006]], .0008, leaf, { rx: a, ry: k * 2 + i, z: -.01 - k * .035, x: e[0] * .3 * k, y: e[1] * .3 * k })); } return g; };
 
-const cache = {}; export const TRIS = {};
+const cache = {}, far = {}; export const TRIS = {};
+/** Shapes that items-worker.js made: [id, [close, middle, far]]. What is here already stays. */
+export function take(list) { for (const [id, L] of list) { if (cache[id]) continue; const made = L.map(x => { if (typeof x === 'number') return x; const g = new THREE.BufferGeometry(); for (const [k, a, n, norm] of x.at) g.setAttribute(k, new THREE.BufferAttribute(a, n, norm)); if (x.ix) g.setIndex(new THREE.BufferAttribute(x.ix, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }).map((g, i, all) => typeof g === 'number' ? all[g] : g); cache[id] = made[0]; far[id] = made.slice(1); TRIS[id] = (made[0].index || made[0].attributes.position).count / 3; } }
 export { mat, box, rod, tube, ball, S as SURFACES };
 export function geometry(id) { return cache[id] ||= bake((M[id] || M.rock)(0), id); }
 /** Joins parts made with the shapes above, then bakes worn edges and shade. */
@@ -114,7 +116,6 @@ const mats = {};
 /** Shared material (see look-props.js). blood 0..3 picks how much is on it; lens lights the glass of a torch that is switched on. */
 export function material(blood = 0, lens = 0) { const key = blood * 2 + lens; return mats[key] ||= itemHooks(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, side: THREE.DoubleSide }), { uB: { value: [0, .28, .55, .85][blood] }, uL: { value: lens } }); }
 
-const far = {};
 /** The same thing for when it is metres away, twice: for across a room, and for the far end of a hall. The outline stays: a corner only goes if nothing moves more than e metres, and far less on thin parts. Berry twigs are made again with less, because a patch of them stands behind every other tree. */
 export function farGeometry(id) { return far[id] ||= /berries$/.test(id) ? [1, 2].map(k => bake(M[id](k))) : /^(rope|net|cordage|wire|tinder)$/.test(id) ? [loose(geometry(id), [.6, .8, 1], 300, .4), loose(geometry(id), [2.2, 3.2, 4.5], 200, .16)] : careful(sleeves(geometry(id)), geometry(id).boundingBox, /^(recurve|compound|slingshot|chair)$/.test(id) ? .006 : .0035); }
 // If the whole came out more than 4 mm shorter or narrower, once more with less taken away.

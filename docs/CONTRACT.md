@@ -56,6 +56,13 @@ Violence is graphic, realistic and has weight: bleeding, failing limbs, limping,
 ### Loading
 The script in `index.html` gives every title button its press at once: until `boot.done` a press is remembered and a bar shows how far loading is (`boot.at(0 to 1)` from main.js). A browser only opens VR on a fresh press, so in a headset the page asks for a second one. Never hang a title button's `onclick` on something that loads late, and give a new button in `#go` an entry in the `boot.done` call.
 
+The buttons work before everything is there, and that wait should stay short (about 4 to 5 s on the cloud machine, 16 to 21 s before December 27). So keep these out of the way of `boot.done`:
+- **Pictures.** `loadLand` and `loadSky` return at once with each picture's average color, and `landed()` fills them in later, one layer a frame. After changing the pictures run `node tools/look-average.mjs`. People's pictures load in the background too. `LATER` in `sw.js` lists the files a new version does not wait for; add to it only what the game can do without for a while.
+- **First drawing.** `G.warm.first()` puts everything in the scene in line, and `warm.js` then compiles and draws it in small pieces: a person and a weapon first, then the hall, then the arena. `G.warm.left` is 0 when that is done. Wait for it before measuring frames or draw calls. Somebody who gets to the arena earlier waits there for the rest (`finish()`).
+- **Shapes of loose items.** `items-worker.js` makes them while the page loads. Whatever it imports must not import `three` by name, because a worker has no import map: use `../vendor/three.core.js`.
+
+`art/folk.bin` is stored gzipped (`folk-unpack.js`).
+
 ## G
 `scene, camera, rig` (player's feet; move the rig, never the camera), `input, events, rng, time, settings, state` ('menu'|'practice'|'showcase'|'play'|'dead'|'won'), `reset(seed), step(dt), draw(), paused`.
 `G.input.hands.left|right`: `pos, quat, vel, angVel` (world), `obj` (parent held things here), `aim` (-z ray), `trigger, squeeze, stick{x,y}`, `down|pressed|released.{trigger,squeeze,stick,a,b}`, `pulse(strength, ms)`. Tests set `G.input.script = (input, raw, dt) => {}`.

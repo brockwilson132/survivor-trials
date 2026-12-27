@@ -3,12 +3,14 @@
 // state: 'ground' resting, 'falling', 'float', or whatever a holder sets ('held', 'flying', 'stuck', 'holstered').
 import * as THREE from 'three';
 import { DEFS } from './items-defs.js';
-import { farGeometry, geometry, material, M as MODELS } from './items-models.js';
+import { farGeometry, geometry, material, take, M as MODELS } from './items-models.js';
 import './items-props.js';
 import { createPhysics } from './items-physics.js';
 import { createRoomThings } from './items-rooms.js';
 import { createReact } from './items-react.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, UP = new V(0, 1, 0);
+// The shapes are made in items-worker.js. index.html starts it before anything else, because a worker only gets going while the page is not busy.
+const made = globalThis.itemShapes;
 export function create(G) {
   const all = new Set(), home = new THREE.Group(), geo = {}, a = new V(), b = new V(), q = new Q(), m = new THREE.Matrix4(), cam = new V(), MAX = 760; home.name = 'loose items'; G.scene.add(home); let batch, spot, uid = 0, tick = 0, order = [];
   for (const k in DEFS) DEFS[k].lie = null;
@@ -28,7 +30,7 @@ export function create(G) {
   let F = null, things = null, react = null; const api = {
     get physics() { return F; }, get things() { return things; }, get react() { return react; },
     defs: DEFS, all, mesh, geometry, far: farGeometry, material, models: Object.keys(MODELS),
-    init() { const ids = Object.keys(DEFS).filter(i => !DEFS[i].fixed); let v = 0, n = 0; for (const i of ids) for (const g of new Set([geometry(i), ...farGeometry(i)])) { v += g.attributes.position.count; n += g.index.count; } batch = new THREE.BatchedMesh(MAX, v, n, material(0)); batch.name = 'loose items'; batch.sortObjects = false; batch.perObjectFrustumCulled = true; batch.frustumCulled = false; batch.castShadow = false; batch.receiveShadow = true; for (const i of ids) { const put = new Map(); geo[i] = [geometry(i), ...farGeometry(i)].map(g => { if (!put.has(g)) put.set(g, batch.addGeometry(g)); return put.get(g); }); } home.add(batch);
+    async init() { const done = await made; if (done) take(done); const ids = Object.keys(DEFS).filter(i => !DEFS[i].fixed); let v = 0, n = 0; for (const i of ids) for (const g of new Set([geometry(i), ...farGeometry(i)])) { v += g.attributes.position.count; n += g.index.count; } batch = new THREE.BatchedMesh(MAX, v, n, material(0)); batch.name = 'loose items'; batch.sortObjects = false; batch.perObjectFrustumCulled = true; batch.frustumCulled = false; batch.castShadow = false; batch.receiveShadow = true; for (const i of ids) { const put = new Map(); geo[i] = [geometry(i), ...farGeometry(i)].map(g => { if (!put.has(g)) put.set(g, batch.addGeometry(g)); return put.get(g); }); } home.add(batch);
       spot = new THREE.SpotLight(0xfff1d6, 0, 26, .42, .55, 1.6); spot.name = 'flashlight'; G.scene.add(spot, spot.target); this.batch = batch; F.init(); things.init(); react.init();
       G.events.on('hit', ({ by, kind, amount }) => { if (by && (kind === 'cut' || kind === 'pierce' || kind === 'blunt' && amount > .5)) { const h = by.held, it = h && (h.right?.mesh ? h.right : h.left); if (it?.def?.type === 'melee' || it?.def?.id === 'throwknife') api.stain(it, amount * .8); } }); G.events.on('match-start', () => { let n = 0; for (const it of all) if (!it.holder && it.pos.z > -125 && Math.abs(it.pos.x) < 135) n++; if (n < 12) api.scatter(); }); },
     spawn(id, pos, quat, n = 1) { const def = DEFS[id]; if (!def) return null; const it = { uid: ++uid, id, def, mesh: mesh(id), holder: null, state: 'falling', pos: new V(), n, blood: 0, vy: 0 }; it.mesh.position.copy(pos); home.add(it.mesh); if (quat) { it.mesh.quaternion.copy(quat); it.state = 'ground'; it.placed = true; it.floor = pos.y; } else if (def.free) it.mesh.quaternion.setFromAxisAngle(UP, Math.random() * 6.283); else flat(it, G.rng() * 6.283); it.pos.copy(it.mesh.position); all.add(it); show(it, true); return it; },
