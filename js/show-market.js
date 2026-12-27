@@ -22,7 +22,7 @@ export function createMarket(G, S) {
   const B = { news: null, list: [], get favourite() { let b = null; for (const a of all()) if (known(a) && (!b || a.odds < b.odds)) b = a; return b; },
     /** What the public has of somebody: { kills, rev, seen, trend, open ... }. Read it, do not change it. */ of: rec,
     /** Is anybody watching them right now? With no lenses anywhere everything counts as filmed. */
-    filmed(a) { if (!live()) return true; if (!a?.pos) return false; const L = S.cameras?.list; if (!L?.length || a.pos.z < DAM) return true; for (const t of G.world?.spots?.towers || []) if ((t.x - a.pos.x) ** 2 + (t.z - a.pos.z) ** 2 < TOWER * TOWER) return true; for (const c of L) if (S.cameras.sees(c, a) > 0) return true; return false; },
+    filmed(a) { if (!live()) return true; if (!a?.pos) return false; const L = S.cameras?.list; if (!L?.length || G.world.start.has(a.pos.x, a.pos.z, DAM)) return true; for (const t of G.world?.spots?.towers || []) if ((t.x - a.pos.x) ** 2 + (t.z - a.pos.z) ** 2 < TOWER * TOWER) return true; for (const c of L) if (S.cameras.sees(c, a) > 0) return true; return false; },
     see(a) { const p = rec(a); p.seen = look(a); p.at = now(); p.fav = S.social?.favour(a) ?? 50; return p; },
     /** Money comes in on somebody, or goes. n about .03 is a small bet. */
     bet(a, n, why) { const p = rec(a); p.bets = cl(p.bets + n, -.3, .35); if (n > 0 && why) p.say.bets = why; },
@@ -76,7 +76,7 @@ export function createMarket(G, S) {
     if ((betT -= dt) <= 0) { betT = on ? 1.2 + luck() * 1.6 : .5 + luck() * .7; wager(); }
     if ((tick -= dt) > 0) return; tick = TICK; for (const p of book.values()) { p.bets *= .972; p.fight *= .996; p.gift *= .996; } if (!on) for (const a of L) rec(a).fav = S.social?.favour(a) ?? 50; for (const a of B.settle(.22)) E.emit('odds', { actor: a }); report(t);
     // Whoever stands under a screen sees who the favourite is.
-    if (on && (told -= TICK) <= 0) { told = 2; const R = G.rivals?.list || [], r = R[tellN = (tellN + 1) % (R.length || 1)]; if (r?.alive && r.mind && !r.sleeping && r.pos && (r.pos.z < DAM || (G.world?.spots?.towers || []).some(q => (q.x - r.pos.x) ** 2 + (q.z - r.pos.z) ** 2 < TOWER * TOWER))) { const f = B.favourite; if (f && f !== r) r.mind.fav = f; } } };
+    if (on && (told -= TICK) <= 0) { told = 2; const R = G.rivals?.list || [], r = R[tellN = (tellN + 1) % (R.length || 1)]; if (r?.alive && r.mind && !r.sleeping && r.pos && (G.world.start.has(r.pos.x, r.pos.z, DAM) || (G.world?.spots?.towers || []).some(q => (q.x - r.pos.x) ** 2 + (q.z - r.pos.z) ** 2 < TOWER * TOWER))) { const f = B.favourite; if (f && f !== r) r.mind.fav = f; } } };
 
   const KEEP = 'rev form face score fav stage spoke bets kills fight gift at odds open paid trend from low left'.split(' ');
   B.save = io => ({ who: [...book].filter(([a]) => all().includes(a)).map(([a, p]) => { const o = io.take(p, KEEP); return [io.ref(a), { ...o, seen: p.seen && { ...p.seen }, was: { ...p.was }, say: { ...p.say }, line: p.line && [...p.line] }]; }), notes: [...notes], kills: kills.map(k => [io.ref(k.a), io.ref(k.v), k.film]), dice, news: B.list.map(n => ({ ...n, a: io.ref(n.a) })) });

@@ -78,7 +78,7 @@ export function createMove(G, R, X) {
       else if (m.path && (!R.player || R.player.pos.distanceToSquared(r.pos) > 1600)) { const q = m.path[m.pi]; r.pos.copy(q); V.warps++; m.jam = 0; } else m.jam = 0; } };
   V.face = (r, x, z, dt, most = 0) => { const want = Math.atan2(-x, -z); let a = want - r.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); a *= Math.min(1, dt * 7); r.yaw += most ? Math.max(-most * dt, Math.min(most * dt, a)) : a; };
   // footfalls make noise and leave a trail that others can really follow
-  const steps = (r, sp, dt, near) => { const m = r.mind; m.stepD += sp * dt; if (m.stepD > (near ? .78 : 2.4)) { m.stepD = 0; const quiet = r.skill.stealth; const loud = (sp > 3.4 ? .42 : sp > 2.2 ? .24 : sp > 1.2 ? .12 : .045) * (1.15 - quiet * .75); if (near) { if (!r.swimming) G.events.emit('step', { actor: r, surface: X.depth(r.pos.x, r.pos.y, r.pos.z) > .05 ? 'water' : X.cold() ? r.pos.y < .2 ? 'ice' : 'snow' : 'leaf' }); } R.stepNoise(r, loud); }
+  const steps = (r, sp, dt, near) => { const m = r.mind; m.stepD += sp * dt; if (m.stepD > (near ? .78 : 2.4)) { m.stepD = 0; const quiet = r.skill.stealth; const loud = (sp > 3.4 ? .42 : sp > 2.2 ? .24 : sp > 1.2 ? .12 : .045) * (1.15 - quiet * .75); if (near) { if (!r.swimming) G.events.emit('step', { actor: r, surface: X.depth(r.pos.x, r.pos.y, r.pos.z) > .05 ? 'water' : X.cold() ? r.pos.y < .2 ? 'ice' : 'snow' : G.world?.surface?.(r.pos.x, r.pos.y, r.pos.z) || 'leaf' }); } R.stepNoise(r, loud); }
     if (r.pos.distanceToSquared(m.lastPrint) > 16) { m.lastPrint.copy(r.pos); if (!r.swimming && !r.climbing) R.trail.add(r, (r.health.bleeding || 0) > .0008 ? 1 : 0); } };
   return V;
 }
