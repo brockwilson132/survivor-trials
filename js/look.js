@@ -12,12 +12,13 @@ import { createWheat } from './look-wheat.js';
 import { createFx } from './look-fx.js';
 import { createCull } from './look-cull.js';
 import { createShadow } from './look-shadow.js';
+import { createShade } from './look-shade.js';
 import { land, SAND } from './look-land.js';
 import { waterMaterial, createFlowMap, createMirror, WATER } from './look-water.js';
 export function create(G) {
   const mats = G.world?.mats; if (!mats?.leafA) { console.warn('look: world.js still uses its old materials'); return {}; }
   const high = mats.high, o = { high }, eye = new THREE.Vector3(), fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), c = new THREE.Color(), R = G.renderer, group = new THREE.Group(); group.name = 'look'; G.scene.add(group);
-  const trees = createForest(R, mats, o), ground = createGround(G, mats, o), fx = createFx(G, mats, o), cull = createCull(G, mats, o), wheat = createWheat(G); group.add(cull.group, trees.group, ground.group, wheat.group, fx.group); G.events.on('fireball', ({ pos }) => wheat.burn(pos));
+  const trees = createForest(R, mats, o), ground = createGround(G, mats, o), fx = createFx(G, mats, o), cull = createCull(G, mats, o), wheat = createWheat(G), shade = createShade(G); group.add(cull.group, trees.group, ground.group, wheat.group, fx.group); G.events.on('fireball', ({ pos }) => wheat.burn(pos));
   // Take over the water surface, keep its motion. The old rain and spray stay hidden: the particle system draws both.
   let surf = null, rainMesh = null, dome = null, spray = null; G.scene.traverse(m => { if (m.parent?.name === 'water' && m.renderOrder === 5) surf = m; if (m.parent?.name === 'water' && m.isPoints) spray = m; if (m.parent?.name === 'weather' && m.renderOrder === 4) dome = m; if (m.parent?.name === 'weather' && m.renderOrder === 9) rainMesh = m; });
   if (surf) { const old = surf.material; surf.material = waterMaterial(old.uniforms, mats, o); old.dispose(); cull.water(surf); } const flow = createFlowMap((x, z) => { const y = G.world.height(x, z); return y > -900 ? y : -5; }), mirror = high && dome ? createMirror(G, trees, dome) : null;
@@ -35,9 +36,9 @@ export function create(G) {
   let swaps = -1, wasHall = null, placed = false, todo = []; G.events.on('map', () => { if (placed) L.later(); });
   const L = { high, mats, trees, ground, wheat, cull, shadow, patch: () => ({ on: LOOK.patch.value[0] < 1e5, x: LOOK.patch.value[0], z: LOOK.patch.value[1], r: LOOK.patch.value[2] }), fx, flow, mirror, contact: fx.contact, glow: fx.glow, burst: fx.burst, memory: () => [...mats.tex, mats.ripple, mats.treeline].reduce((a, t) => a + bytes(t), flow.tex.image.data.byteLength) + trees.bytes + (mirror ? 640 * 512 * 8 : 0),
     /** Call after a new forest stands. reset() does it; also safe on its own. */
-    place() { cull.place(G.world); trees.place(G.world); ground.place(); wheat.place(G.world); shadow.now(); fx.place(G.world); flow.set(G.water?.level ?? 0); mirror?.place(); for (const b of bits) b.x = 1e9; placed = true; },
+    place() { shade.place(G.world); cull.place(G.world); trees.place(G.world); ground.place(); wheat.place(G.world); shadow.now(); fx.place(G.world); flow.set(G.water?.level ?? 0); mirror?.place(); for (const b of bits) b.x = 1e9; placed = true; },
     /** The same work, one piece per frame: a new forest stands while people are still in the hall. */
-    later() { LOOK.patch.value[0] = 1e6; todo = [...cull.steps(G.world), () => trees.place(G.world), () => ground.place(), () => wheat.place(G.world), ...fx.placeSteps(G.world), () => flow.start(G.water?.level ?? 0), () => mirror?.place(), () => { for (const b of bits) b.x = 1e9; shadow.now(); }]; placed = true; },
+    later() { LOOK.patch.value[0] = 1e6; todo = [...shade.steps(G.world), ...cull.steps(G.world), () => trees.place(G.world), () => ground.place(), () => wheat.place(G.world), ...fx.placeSteps(G.world), () => flow.start(G.water?.level ?? 0), () => mirror?.place(), () => { for (const b of bits) b.x = 1e9; shadow.now(); }]; placed = true; },
     reset() { todo = []; fx.reset(); light(); L.place(); L.update(0); },
     update(dt) { if (!placed) return; if (todo.length) todo.shift()(); const hall = G.rig.position.x > 500, W = G.weather, S = G.water; if (hall !== wasHall) { wasHall = hall; group.visible = !hall; if (hall && lamps.length) for (const l of lamps) if (l.halo) l.halo.power = 0; } if (hall) { flow.update(G.water?.level ?? 0); return; } eye.setFromMatrixPosition(G.camera.matrixWorld); G.camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); const now = dt === 0, dark = W?.dark ?? 0, rain = W?.rain ?? 0, under = !!S?.under, lv = S?.level ?? 0;
       lights(); trees.update(eye, fwd, now); ground.update(eye, fwd, now); wheat.update(eye, dt); if (swaps !== ground.swaps) { swaps = ground.swaps; cull.update(eye, true, G.camera); } else cull.update(eye, now, G.camera); flow.update(lv); float(dt); if (spray) spray.visible = false;
