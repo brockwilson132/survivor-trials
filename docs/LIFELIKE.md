@@ -60,3 +60,10 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 ## People in a real match
 
 `node tools/match-film.mjs count [alive=6] [seed=5] [arena=horn]` plays the match with the player running after whoever is nearest, lists what everybody's arms do in each pose, and fails if anybody stays in the falling pose for more than three seconds. `node tools/match-film.mjs <folder> flee,chase,fight,fall` films it. Until 2026-12-27 `r.falling` was never cleared after a drop of more than 1.4 m, so people ran on with their arms out, more and more of them as a match went on. A fall now lasts until they land (`fall` and `afoot` in js/rivals-move.js), somebody half way up a trunk climbs down instead of letting go, and nobody steps off an edge by mistake.
+
+`count` also measures how far feet slide while they are on the ground (for people within 8 m; running is about 40 to 80 cm/s) and lists abrupt moves: a head, hip, hand or foot that gets somewhere faster than a body can. Any pose can be filmed by its name, such as `sneak`, `climb`, `limp`, `rise` or `guard`.
+
+- Recorded: walking, standing, running, sneaking (`walk_sneak`), getting up off the ground (`rise`), sitting, talking. Made in code: climbing, crawling, swimming, limping, falling and everything in fights. The one good recorded limp swings its arms so much that it reads as waving, so limping stays in code. The CMU library has no ladder.
+- Getting up: the last 1.3 s of `r.down` (`getUp` in js/rivals-move.js). `r.up` goes from 0 to 1 and the root moves half a metre, from under the hips to under the feet. How long somebody is down has not changed.
+- Climbing: `cling` in js/rivals.js draws a climber against the trunk or ladder, facing it. Where they are for the rules stays on the path beside it.
+- Slopes: somebody near follows the height of a slope at once and only steps are softened; before, runners sank up to 25 cm into a hill and their feet slid. Leaning and turning build up over a tenth of a second.
