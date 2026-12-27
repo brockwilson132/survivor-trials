@@ -42,7 +42,7 @@ uniform vec4 uHead,uMouth,uFx,uEx;` + BODY_VP;
 const VB = `#include <begin_vertex>
 vR=position; vA=aR; vRN=normal; vJ=0.; vK=aR.w*255./32.; vec3 h0=(position-uHead.xyz)/uHead.w; vH=h0;
 #ifdef PHOTO
-vU=aU; vE=0.; if(vK>4.9){ vE=vK>6.3?3.:vK>5.8?2.:vK>5.3?1.:0.; vK=vE>2.5?2.:1.; float bl=clamp(uFx.x+uEx.z*.30+uEx.y*.10-uEx.x*.10,-.12,1.); transformed+=m0.xyz*.014*bl-vec3(0.,0.,length(m0.xyz)*.0022*sin(3.1416*clamp(bl,0.,1.)))+m1.xyz*.040*uFx.w*.62+m2.xyz*.014*uEx.z*.55; transformed.y+=m0.w*.012*uEx.x+m1.w*.012*uEx.y; transformed.x+=m2.w*.012*uEx.y; }
+vU=aU; vE=0.; if(vK>4.9){ vE=vK>6.3?3.:vK>5.8?2.:vK>5.3?1.:0.; vK=vE>2.5?2.:1.; float mo=1.-smoothstep(.008,.030,h0.y-uMouth.x),gr=uEx.z; vec3 gd=m2.xyz*.014*gr*vec3(1.05,mix(.9,-.42,mo),1.); /* pain pulls the mouth wide and its corners down, and the cheeks up: never a smile */ float bl=clamp(uFx.x+uEx.z*.52+uEx.y*.10-uEx.x*.10,-.12,1.); transformed+=m0.xyz*.014*bl-vec3(0.,0.,length(m0.xyz)*.0022*sin(3.1416*clamp(bl,0.,1.)))+m1.xyz*.040*uFx.w*.62+gd; transformed.y+=m0.w*.012*uEx.x+m1.w*.012*uEx.y*1.5+gr*.0022*step(uMouth.x,h0.y)*exp(-pow((h0.y-uMouth.x-.004)/.007,2.)-pow(h0.x/(uMouth.y*.9),2.))*step(vK,1.2)*step(.03,-h0.z); transformed.x+=m2.w*.012*uEx.y*1.5; }
 #else
 if(vK>.5&&vK<1.6){ float ax=abs(h0.x), f=-h0.z, my=uMouth.x, mw=uMouth.y; vec3 d=vec3(0.);
   float sp=smoothstep(mw*.75,mw*1.7,ax); float jf=smoothstep(my+.0007+sp*.016,my-.0013-sp*.030,h0.y)*smoothstep(-.035,.030,f+(my-h0.y)*.2)*smoothstep(-.155,-.118,h0.y-f*.12)*step(vK,1.2); vJ=jf; float J=uFx.w;
