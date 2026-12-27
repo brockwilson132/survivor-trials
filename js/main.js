@@ -22,7 +22,7 @@ G.seed.now = () => seed;
 G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.uniform = createUniform(G); G.build = createBuild(G);
 await Promise.all([loadLand(renderer), loadSky(renderer), loadLeaves()]);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
-export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'fireballs', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'eruption', 'creatures', 'clock', 'rivals', 'show', 'match', 'ui'];
+export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'fireballs', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'eruption', 'creatures', 'clock', 'rivals', 'show', 'match', 'spar', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 registerParts(G); live.push(['save', G.save], ['warm', createWarm(G)]);
@@ -43,8 +43,9 @@ const size = () => { if (renderer.xr.isPresenting) return; renderer.setSize(inne
 // Sharper edges in the headset while there is time to spare. 1 is the softest and cheapest; any run of late frames goes back toward it, and it then stays there for a minute.
 const fov = { v: .5, n: 0, late: 0, wait: 6 }, sharp = s => { if (!renderer.xr.isPresenting || s > .25) return; fov.n += s; if (s > .021) fov.late++; if (fov.n < 2) return; fov.wait -= fov.n; const v = fov.late > 5 ? Math.min(1, fov.v + .25) : fov.late || fov.wait > 0 ? fov.v : Math.max(.25, fov.v - .25); if (fov.late > 5) fov.wait = 60; else if (v < fov.v) fov.wait = 12; if (v !== fov.v) renderer.xr.setFoveation(fov.v = v); fov.n = fov.late = 0; };
 let last = 0; if (!params.has('still')) renderer.setAnimationLoop(t => { const raw = (t - last) / 1000 || 0, dt = Math.min(.05, raw); last = t; sharp(raw); G.step(dt); G.draw(); });
-const begin = () => { $('intro').hidden = true; G.audio?.unlock?.(); events.emit('start', { xr: G.input.xr }); };
-$('play').onclick = begin;
-$('vr').onclick = async () => { try { G.audio?.unlock?.(); const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'layers', 'hand-tracking'] }); await renderer.xr.setSession(s); renderer.xr.setFoveation(fov.v); try { await s.updateTargetFrameRate?.(72); } catch {} begin(); s.addEventListener('end', () => { size(); $('intro').hidden = false; events.emit('leave'); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState === 'visible') G.audio?.unlock?.(); else events.emit('leave'); }); /* headset off or system menu up: pause */ } catch (e) { $('err').textContent = 'VR did not start: ' + e.message; } };
-navigator.xr?.isSessionSupported?.('immersive-vr').then(y => { $('vr').hidden = !y; }).catch(() => {});
+const begin = spar => { $('intro').hidden = true; G.audio?.unlock?.(); events.emit('start', { xr: G.input.xr, spar: spar === true }); };
+$('play').onclick = begin; let vr = false;
+const enter = async spar => { try { G.audio?.unlock?.(); const s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'], optionalFeatures: ['bounded-floor', 'layers', 'hand-tracking'] }); await renderer.xr.setSession(s); renderer.xr.setFoveation(fov.v); try { await s.updateTargetFrameRate?.(72); } catch {} begin(spar); s.addEventListener('end', () => { size(); $('intro').hidden = false; events.emit('leave'); }); s.addEventListener('visibilitychange', () => { if (s.visibilityState === 'visible') G.audio?.unlock?.(); else events.emit('leave'); }); /* headset off or system menu up: pause */ } catch (e) { $('err').textContent = 'VR did not start: ' + e.message; } };
+$('vr').onclick = () => enter(); /* straight into fight practice, in the headset where there is one */ $('spar').onclick = () => vr ? enter(true) : begin(true);
+navigator.xr?.isSessionSupported?.('immersive-vr').then(y => { vr = y; $('vr').hidden = !y; }).catch(() => {});
 window.G = G; window.ready = true;

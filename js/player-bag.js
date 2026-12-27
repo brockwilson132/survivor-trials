@@ -7,7 +7,7 @@ const V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), SIDES = ['
 export const PLACES = ['Back', 'Left hip', 'Right hip', 'Chest', 'Chest', 'Chest', 'On pack'], WORN = [['head', 'Head'], ['coat', 'Coat'], ['chest', 'Chest'], ['arms', 'Arms'], ['legs', 'Legs']];
 
 /** A picture of a thing, worked out from its own shape, so that it can be read in the dark and costs nothing to draw. */
-function picture(items, id) {
+export function picture(items, id) {
   const cv = document.createElement('canvas'); cv.width = cv.height = TH; const g = items?.geometry?.(id), A = g?.attributes; if (!A?.position || !A.aC || !g.index) return null; g.boundingBox || g.computeBoundingBox();
   const c = cv.getContext('2d'), im = c.createImageData(TH, TH), D = im.data, Z = new Float32Array(TH * TH).fill(-1e9), mid = g.boundingBox.getCenter(V()), s = g.boundingBox.getSize(V()), d = items.defs[id], q = new THREE.Quaternion(), e = new THREE.Euler();
   // flat things are seen from their broad side and laid across the corner; everyday things a little from above
