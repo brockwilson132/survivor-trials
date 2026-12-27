@@ -1,5 +1,5 @@
 {
- "version": "7209f45f0f93a94e",
+ "version": "b65b6c99e4202dd9",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -167,9 +167,9 @@
   "js/player-body.js": "b2ad99008511764d62f45e66adacdb4f042418a98ecd59a38936b279ef1699f4",
   "js/player-gear.js": "0df84d54360e8a81f4a462c46916c19faf02fc8d3248e5fe8f3606c3d3af5a75",
   "js/player-handmesh.js": "58df0108e917936cc7fe8355181f163fcc0b78aaba1c2039a23a7c8d84f03b62",
-  "js/player-hands.js": "d36f81c2dc147783ea376756def8e9947bc6187718756b27e67fa148a886ab18",
+  "js/player-hands.js": "e009438d61b678d5346587be25e0cb16692f01b65984d112e58cf03f27ac8b9c",
   "js/player-lesson.js": "db896ef8036b0b341bf46171ab74e444588a2806948beef9c41407f7fa02bc16",
-  "js/player-move.js": "7d5ac7451dc96c6c1165a4dc580dc6e708005df1de43afb048e3065bd619c0c6",
+  "js/player-move.js": "a4d461a8cde50484bc5c985cb25aab68f8a5a7c2f0efd72a07a6d6a8146d491b",
   "js/player-ring.js": "0b0b00d0d0a00e548e884d4e59d96c30169e03dc8b389c988e21ce78c091c875",
   "js/player-sit.js": "dc5a872f9561775f13c97d8ec64295f74ab199d7dd6217d68beeb4ea094053c9",
   "js/player-view.js": "c6982b57362cfd338e0b32fe64a1d6d39408b2a4099f756bee68ce5bde1e4404",
