@@ -36,7 +36,7 @@ export function createProducers(G) {
   const stop = e => { for (const f of e.fires) f?.stop?.(); e.fires.length = 0; };
   const siren = () => G.match?.nextSurge?.in < 90 || G.match?.rising > 40, fair = a => !!a?.alive && (a.health?.blood ?? 5) > 3.4 && (a.vitals?.warmth ?? 1) > .22 && !a.sleeping;
   /** Nobody is swinging at you, the gates are not about to open, and you are awake: a fair moment to ask you something. */
-  const calm = a => !!a?.alive && !a.sleeping && !siren() && G.match.clock > 200 && !G.match.closing && told <= 0 && hush > 12 && !G.ui?.choosing && !near(a.pos, 16).some(r => !a.allies?.has(r));
+  const calm = a => !!a?.alive && !a.sleeping && !siren() && G.match.clock > 200 && !G.match.closing && !G.match.calling && told <= 0 && hush > 12 && !G.ui?.choosing && !near(a.pos, 16).some(r => !a.allies?.has(r));
   const g = V(); function burns(e, x, z, y0, size) { const y = G.world?.ground?.(x, y0 + 1.5, z); g.set(x, Number.isFinite(y) ? y : y0, z); return wet(g) > 0 ? null : G.fx?.fire?.(g.clone(), size); }
   function scorch(e, hit) { if ((e.burn = (e.burn || 0) - 0) > 0) return; e.burn = 1; G.events.emit('noise', { pos: e.pos, loudness: .35, by: null }); for (const a of G.match?.actors || []) if (a.alive && a.pos && hit(a.pos) && (G.water?.depth?.(a.pos.x, a.pos.y, a.pos.z) ?? 0) < .3) { const n = (e.hurt.get(a) || 0) + 1; e.hurt.set(a, n); if (n > 1) G.combat?.damage?.(a, { part: n % 2 ? 'legL' : 'legR', kind: 'burn', amount: .07, point: a.pos, by: null }); } }
   function step(e, dt) {
@@ -60,6 +60,8 @@ export function createProducers(G) {
   function close(a) {
     if (cool > 0) return; const L = (G.match.actors || []).filter(x => x.alive && x.pos); if (L.length < 2) return; let T = high(); const ice = G.arena?.falls && (G.world?.lake || { x: 0, z: -32 }); if (ice) { T = []; if (!X.gather) { X.stage = stage = null; X.gather = V().set(ice.x, 0, ice.z); X.gather.y = G.world?.height?.(ice.x, ice.z) ?? 0; G.match.gather = X.gather; if (a?.alive && !spoke.has('last')) { spoke.add('last'); queue.push({ t: 5, key: G.arena.words.final }); } } } else if (!T.length) return; else if (!stage || !T.includes(stage)) { let bs = 1e9; for (const b of T) { mid(b); let n = 0; for (const x of L) n += Math.hypot(x.pos.x - v.x, x.pos.z - v.z); if (n < bs) { bs = n; stage = b; } } X.stage = stage; X.gather = V().copy(mid(stage)); G.match.gather = X.gather; if (a?.alive && !spoke.has('last')) { spoke.add('last'); queue.push({ t: 5, key: 'last' }); } }
     const H = X.gather, far = p => Math.hypot(p.x - H.x, p.z - H.z); cool = 26; turn++; G.audio?.play('horn', { pos: H }); G.fx?.spark?.(H); G.events.emit('noise', { pos: H, loudness: 1, by: null }); G.rivals?.hear?.(H, 1, null);
+    // Two or three left: the one nearest to you is given away in words, a direction and no more, as you are to them.
+    if (a?.alive && G.match.alive <= 3 && turn > 1 && turn % 2 === 0) { const r = rivals().filter(r => !a.allies?.has(r)).sort((x, y) => flat(x.pos, a.pos) - flat(y.pos, a.pos))[0]; if (r && flat(r.pos, a.pos) > 22) { voice.say(flat(r.pos, a.pos) < 70 ? 'foundnear' : 'found', { x: r, way: way(a.pos, r.pos) }); hush = 0; } }
     if (turn % 2) { T = T.filter(b => b !== stage).sort((x, y) => far(mid(y)) - far(mid(x))); const b = T.find(b => !a?.alive || mid(b).distanceTo(a.pos) > 9); if (b && T.length > 3) { X.provoke('bridge', V().copy(mid(b))); return; } }
     const out = L.filter(x => far(x.pos) > 9).sort((x, y) => far(y.pos) - far(x.pos))[0]; if (!out) return; const an = Math.atan2(out.pos.z - H.z, out.pos.x - H.x), r = out.isPlayer ? 13 : 1.5, p = V().set(out.pos.x + Math.cos(an) * r, out.pos.y + .2, out.pos.z + Math.sin(an) * r); X.provoke('fire', p, { warn: 8 }); }
   // --- pushes
@@ -75,7 +77,7 @@ export function createProducers(G) {
     let kind = kindFor(pos); if (kind === 'bridge' && a?.pos && (G.world.bridges).some(b => b.hp > 0 && mid(b).distanceTo(a.pos) < 9)) return false; if (kind === 'wall' && !o) kind = 'fire'; if (!X.provoke(kind, pos, { toward: o?.pos })) return false; if (o) for (const x of [r, o]) D.lure(x, { pos: V().lerpVectors(r.pos, o.pos, .5), until: G.time + 60, w: .58, near: 5 }); if (a?.alive && voice.since > 60 && G.rng() < .5) { voice.say(kind === 'bridge' ? 'bridge' : 'pushother'); hush = 0; } return true; }
   function punish(a) { warned = G.time; if (pushMe(a, wet(a.pos) > .05 || rain() > .7 ? 'animals' : 'wall')) { cool = 90 * pace(); dull *= .35; still = 0; } }
   function plan(a) {
-    if (G.match?.closing) return close(a); if (!G.match || G.match.clock < 150 || siren()) return; const k = pace(), press = G.match.pressure || 0;
+    if (G.match?.closing || G.match?.calling) return close(a); if (!G.match || G.match.clock < 150 || siren()) return; const k = pace(), press = G.match.pressure || 0;
     // Sitting in one place: told once, given twenty-five seconds, then moved.
     if (a && told <= 0 && fair(a) && still > 125 && G.time - warned > 230 * k && !offers.now && !live.length && !near(a.pos, 18).length) { told = 25; warned = G.time; voice.say('still'); hush = 0; G.ui?.toast?.('Move. 25 seconds', { icon: 'clock', col: '#e2503a', seconds: 8 }); G.audio?.play('buzzer', { pos: a.pos, gain: .5 }); return; }
     // Nobody has come within twenty-five metres of you for a good while: that is dull whatever the others are doing.
