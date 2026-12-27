@@ -1,5 +1,5 @@
 {
- "version": "4760fe975373ff8b",
+ "version": "50974693eb077dc3",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -93,7 +93,7 @@
   "js/clock.js": "262d813d0de89c89e8fd938bb9af864079cdea43691edb3aa7a0259ca3439961",
   "js/combat-armor.js": "3406eb82fe624ed062b773af2c0550fe04b9ff5a04aab336ac70f9b8cfbc5838",
   "js/combat-bind.js": "028b87be729a24137762dc72d6b8773247d61f9e049968785f3efd222d26b520",
-  "js/combat-blade.js": "f06f6c31eaf5251b673226a20aeb7a3483b737ccae91d3fdbc20f47b1afbb3d6",
+  "js/combat-blade.js": "daf6f0aa0a07b3d8c043ce78cb5a2101eb1b8fe959e0b97cde7c32e3836efae8",
   "js/combat-bow.js": "35744f3bb896c464021b1bfb027d52db07166366cc904093dc8c68a58dfc0983",
   "js/combat-contact.js": "56f7e8b1508bafa2c523e562d40451655bc761b503881c01c6b06074ea9f9012",
   "js/combat-grapple.js": "08b2dc190128167e5fef714657c4b4c3c010785f7d95558778f55e5d2210adf5",
