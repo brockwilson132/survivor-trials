@@ -1,5 +1,5 @@
 {
- "version": "e22d96a99f185d73",
+ "version": "ee71f414e30640d0",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
@@ -125,7 +125,7 @@
   "js/rivals-clock.js": "9eb430e7b2c8c5125b850de8630c9e695f174a84a8623b869f85f08a2d6fb1af",
   "js/rivals-deals.js": "703cc5ba9e37bae394cc81838d690477d8c9bbc057b03c95da1f775a9d52efe3",
   "js/rivals-drill.js": "3fbc69f336e3b5a33b447db797e9eda97a531eba9da10dd63b6e8ff46a14429b",
-  "js/rivals-fight.js": "f4702b10a41b10358e1b1c92c0c1755a9f3075b4e641c1a764f51c154fe7fbd1",
+  "js/rivals-fight.js": "1ff9d901e4ccf9013027d0ff1888ed7339cc06bb454592f8e8106e20e41156bd",
   "js/rivals-kin.js": "d17badb989795c843d4b2f800e7f33303f6d1dad5122d48e6fc9625255c12083",
   "js/rivals-lives.js": "fe1ff13ed133b4e6acc04b8a2e28a80fba4303146e666bdc3a88495a87b4fd60",
   "js/rivals-mind.js": "98f4b2c27d3dd3cd2a5b46546464564402c3be20de5d8d576bb9e4c08fc6fb0c",
@@ -141,7 +141,7 @@
   "js/rivals-until.js": "ba1e5eeb2dea0546b849e9c954abb3fb0bcaa5ad568d87731a8dfd7a4d658081",
   "js/rivals-walk.js": "033b810646165c868e6458dbcb6c6b39e7611d8ce61cab30221c26c97135e75c",
   "js/rivals-watch.js": "afa46ea83ba6bf1a24795439d54782ac0dbb834bc0015dd54f3bc2019c8fe4a4",
-  "js/rivals.js": "06609f73a83d3db62ad06240edd4e2c2eb083f2c07e27ac283edbd3d1dd1f4f4",
+  "js/rivals.js": "5de3af4d95585168cb080acdd62e6eba839b618e8c72bf7ab2e42321c6ea662a",
   "js/save-parts.js": "d803ecf195d0466cb1793083c00a962915d39d6cf35010277085898902a838f3",
   "js/save.js": "f3aa68e6995903fdc6a584e0223c21266dd69f66d87dc3d6d190827129e4fe9f",
   "js/show-after.js": "a0716a6ff475f5066a909988ffac938e96d2288a8e90875a95623d6f075fad8b",
@@ -188,7 +188,7 @@
   "js/show-trial.js": "82c8f6ea86c4b83284fa83e6824faef9dd508a4c029d37599e373508df8c04d1",
   "js/show-wild.js": "4c483b3b8f93ed61bdc0d69898eff0176b4858dcaa6d934da553876c2ea35937",
   "js/show.js": "5249f9fd539b09bab591cde21b1cd75f4ce0c75a08985cdb108c871680c78dd0",
-  "js/spar.js": "b7d0d6e7a15cdd81d188ea0496cef60ff0b91f8cde4ab814c27022c68769bb6d",
+  "js/spar.js": "76024a7ed4c1e444241eeed94baa13d4c8df50a6b94259d59c3d128c1dde8c3c",
   "js/survival-build.js": "6a970600d49281d739ffbeffb265ccd215be44816e45404fde154c30f3c3099d",
   "js/survival-food.js": "59a74e1e54eea142d8771082f510aafff83d48586372d646ad614a0ed866bda7",
   "js/survival-hands.js": "a66695f03031d026dc85fec09fc761fb0fc396a10ec62ef6b08c53590fa022df",
