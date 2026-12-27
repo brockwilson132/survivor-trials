@@ -13,7 +13,7 @@ export function createLook(G, R) {
   L.settle = (r, p, sp) => { const s = of(r), m = r.mind, was = r.poseNow;
     if (was === 'cower' && STAND[p] && m.fear > .42) p = 'cower';
     if (p === 'walk' && sp > .15 && (m.gait === 'run' || m.gait === 'jog') && m.hasDest && !(r.fx?.limp > .3) && (was === 'run' || was === 'walk' || was === 'guard' || STAND[was]) && sp > .4) p = 'run'; /* no stroll on the way into a run */
-    let wait = 0; if (p !== was) { if (GAIT[was] && GAIT[p]) wait = p === 'run' ? sp > 2.7 ? 0 : .3 : was === 'run' ? sp > 1.6 ? .5 : .2 : .8; else if (GAIT[was] && STAND[p]) wait = p === 'cower' ? .7 : was === 'run' ? .3 : .4; else if (STAND[was] && GAIT[p]) wait = sp > .6 ? 0 : .15; else if (STAND[was] && STAND[p]) wait = p === 'talk' ? .1 : p === 'cower' ? .6 : .45; }
+    let wait = 0; if (p !== was) { if (GAIT[was] && GAIT[p]) wait = p === 'run' ? sp > 2.7 ? 0 : .3 : was === 'run' ? sp > 1.6 ? .5 : .2 : .8; else if (GAIT[was] && STAND[p]) wait = p === 'cower' ? .7 : was === 'run' ? .45 : .4; else if (STAND[was] && GAIT[p]) wait = sp > .6 ? 0 : .15; else if (STAND[was] && STAND[p]) wait = p === 'talk' ? .1 : p === 'cower' ? .6 : .45; }
     if (was === 'sleep' && STAND[p] && sp < .15) wait = 1.4; else if (was === 'kneelWork' && p === 'idle') wait = .4; // half awake, or only reaching for the next thing
     if (!wait) { s.want = null; return p; } if (s.want !== p) { if (!(s.want && STAND[s.want] && STAND[p] || s.want && GAIT[s.want] && GAIT[p])) s.wantT = R.now; s.want = p; } if (R.now - s.wantT < wait) return was; s.want = null; return p; };
 
