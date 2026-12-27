@@ -20,7 +20,7 @@ export function createPack(G, R, X, V, M) {
     for (const r of K.list) { r.mind.opening = 'grab'; r.mind.grabber = true; for (const o of K.list) if (o !== r) { r.mind.trust[o.ix] = Math.max(r.mind.trust[o.ix], .35); r.mind.turn[o.ix] = 0; } } };
   /** Where people have to go: water, the towers, wild food, crates, high ground. Least recently searched first, and near before far. */
   function next(r) {
-    const lv = X.level(), L = []; for (const n of ['towers', 'herb', 'crates', 'high', 'loot']) for (const s of X.spots(n)) { const p = X.at(s?.base || s); if (p && p.y > lv - .3 && X.under(p.y) && p.z > -66) L.push(p); } const s = M.shore(r); if (s) L.push(s);
+    const lv = X.level(), L = []; for (const n of ['towers', 'herb', 'crates', 'high', 'loot']) for (const s of X.spots(n)) { const p = X.at(s?.base || s); if (p && p.y > lv - .3 && X.under(p.y) && !X.start().has(p.x, p.z, -66)) L.push(p); } const s = M.shore(r); if (s) L.push(s);
     let b = null, bs = -1e9; for (const p of L) { const d = flat(p, r.pos); if (d < 18 || d > 130) continue; let q = -d * .45 - Math.max(0, p.y - r.pos.y) * 2.5 + rnd() * 34; for (const e of been) { const o = flat(e, p); if (o < 34) q -= (34 - o) * 2.4; } if (q > bs) { bs = q; b = p; } } return b; }
   const store = createStore(G, R, X, V, M, K);
   M.addGoal('raid', { hold: 9, want: (r, m) => {

@@ -9,7 +9,7 @@ export function createWasps(G) {
   const X = { nests,
     reset() { nests.length = 0; if (mesh) mesh.visible = mounds.visible = false; },
     /** Holes away from the doors and from each other. */
-    place() { X.reset(); const L = G.world?.spots?.damp?.length ? G.world.spots.damp : G.world?.spots?.herb || []; for (let i = 0; i < 160 && nests.length < NESTS && L.length; i++) { const s = L[G.rng() * L.length | 0], x = s.x + (G.rng() - .5) * 9, z = s.z + (G.rng() - .5) * 9, y = G.world.ground(x, (s.y || 0) + 1.5, z); if (!Number.isFinite(y) || z < -55 || wet({ y }) || nests.some(n => Math.hypot(n.pos.x - x, n.pos.z - z) < 26)) continue; nests.push({ pos: new THREE.Vector3(x, y, z), mood: 0, angry: 0, on: null, swarm: new THREE.Vector3(x, y + .3, z), sting: 0, dead: false }); } build(); },
+    place() { X.reset(); const L = G.world?.spots?.damp?.length ? G.world.spots.damp : G.world?.spots?.herb || []; for (let i = 0; i < 160 && nests.length < NESTS && L.length; i++) { const s = L[G.rng() * L.length | 0], x = s.x + (G.rng() - .5) * 9, z = s.z + (G.rng() - .5) * 9, y = G.world.ground(x, (s.y || 0) + 1.5, z); if (!Number.isFinite(y) || G.world.start.has(x, z, -55) || !G.world.start.inside(x, z, 3) || wet({ y }) || nests.some(n => Math.hypot(n.pos.x - x, n.pos.z - z) < 26)) continue; nests.push({ pos: new THREE.Vector3(x, y, z), mood: 0, angry: 0, on: null, swarm: new THREE.Vector3(x, y + .3, z), sting: 0, dead: false }); } build(); },
     /** Something loud or heavy happened here. */
     stir(pos, k, by) { for (const n of nests) { if (n.dead || n.angry > 0) continue; const d = n.pos.distanceTo(pos); if (d > WAKE + k * 3) continue; n.mood += k * (1.2 - d / (WAKE + k * 3)); if (n.mood > 1) wake(n, by); } },
     update(dt) {
