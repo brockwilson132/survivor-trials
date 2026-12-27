@@ -56,3 +56,7 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 - Remake: `node tools/folk-make.mjs <library>/Assets/Avatars <folder with three and meshoptimizer>` (35 s), then `python3 -I tools/folk-pictures.py <library>/Assets/Avatars <folder with the Python packages> [ids]` (45 s).
 - Look: `node tools/people-close.mjs <folder> 6 face,body [first]`, `node tools/people-face.mjs <folder> [id]` (blink, talk, smile, frown, wounds).
 - Never put a `//` comment inside a shader string that continues on the same line, and never let a triangle join two kinds of surface: the kind is blended across it and turns into a third one.
+
+## People in a real match
+
+`node tools/match-film.mjs count [alive=6] [seed=5] [arena=horn]` plays the match with the player running after whoever is nearest, lists what everybody's arms do in each pose, and fails if anybody stays in the falling pose for more than three seconds. `node tools/match-film.mjs <folder> flee,chase,fight,fall` films it. Until 2026-12-27 `r.falling` was never cleared after a drop of more than 1.4 m, so people ran on with their arms out, more and more of them as a match went on. A fall now lasts until they land (`fall` and `afoot` in js/rivals-move.js), somebody half way up a trunk climbs down instead of letting go, and nobody steps off an edge by mistake.
