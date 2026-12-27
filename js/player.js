@@ -58,7 +58,7 @@ export function create(G) {
 
   P.reset = () => {
     actor.alive = true; actor.health.blood = 5; actor.health.wounds.length = 0; actor.health.strips = 0; for (const p of PART_NAMES) actor.health.parts[p] = 1; actor.vitals = { water: .92, food: .9, warmth: .85, stamina: 1 }; actor.fx = undefined; actor.inv = {}; actor.held.left = actor.held.right = null; actor.allies.clear(); actor.shock = 0; actor.breath = 1; actor.down = 0; actor.tangled = 0; actor.grabbed = null; actor.mortal = 0; actor.health.lastBy = null; actor.health.bleeding = 0;
-    for (const k of ['drowned', 'stunned', 'choked', 'held_under', 'snared', 'cause', 'killer', 'hitBy', 'hitT', 'mortalBy', 'push', 'wet', 'searched', 'looted', 'spilled']) delete actor[k];
+    for (const k of ['drowned', 'stunned', 'choked', 'held_under', 'snared', 'cause', 'killer', 'hitBy', 'hitT', 'mortalBy', 'mortalBlow', 'beaten', 'beatenT', 'dizzy', 'dizzyT', 'push', 'wet', 'searched', 'looted', 'spilled']) delete actor[k];
     for (const k of Object.keys(actor)) if (k[0] === '_') delete actor[k];
     hands.reset(); gear.reset(); view.reset(); move.reset(); body.reset(); P.torsoYaw = P.yaw = 0;
     const s = G.world?.spots?.doors?.[0]; P.place(s?.pos || s || { x: 0, y: 0, z: 0 });
