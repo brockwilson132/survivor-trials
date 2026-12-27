@@ -1,4 +1,4 @@
-import { walkOn, runOn, sneakOn, riseOn, standOn, talkOn, seatOn } from './bodies-motion.js';
+import { walkOn, runOn, sneakOn, riseOn, standOn, talkOn, seatOn, foldOn } from './bodies-motion.js';
 // Poses as flat vectors. Side values mirror: x is outward, f is forward, units are arm or leg lengths.
 export const I = { hx: 0, hy: 1, hf: 2, hp: 3, hw: 4, hr: 5, sp: 6, sw: 7, sr: 8, dp: 9, dw: 10, dr: 11, RH: 12, LH: 15, RE: 18, LE: 21, RT: 24, LT: 27, RF: 30, LF: 35, RK: 40, LK: 43, RG: 46, LG: 47, gnd: 48, aim: 49, two: 50, shr: 51, bow: 52, N: 53 };
 const { sin, cos, PI, max, min, abs, exp } = Math, TAU = PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
@@ -111,6 +111,12 @@ export const ACT = {
     else if (w === 4 || w === 5) { const R = w === 4, H = R ? I.RH : I.LH; v[I.sw] += (R ? 1 : -1) * -.34 * a0; v[I.sp] += .12 * a0; v[I.sr] += (R ? .14 : -.14) * a0; set3(v, H, .10, -.92, .06); if (R) set3(v, I.LH, -.34, -.42, .34); }
     else if (w === 6) { v[I.dw] += .34 * (s[0] < 0 ? 1 : -1) * a0; v[I.dr] += .22 * (s[0] < 0 ? -1 : 1) * a0; v[I.sw] += .22 * (s[0] < 0 ? 1 : -1) * a0; set3(v, I.LH, -.02, .24, .34); set3(v, I.LT, -.4, .8, .2); } } },
   block: { dur: 0, f(v) { v[I.sp] -= .02; v[I.hy] -= .07; v[I.sw] = .10; set3(v, I.RH, -.06, .16, .60); set3(v, I.RE, .8, -.8, 0); set3(v, I.RT, -.92, .35, .18); set3(v, I.LH, -.02, .10, .50); set3(v, I.LE, .6, -1, 0); set3(v, I.LT, -.5, .9, .1); v[I.dp] += .12; v[I.shr] = .35; v[I.RG] = .95; v[I.LG] = .85; } },
+  // While they stand about: bent over with their hands on their knees, arms round themselves in the cold, a forearm across the brow, a look at what they carry, a stiff neck.
+  pant: { dur: 0, f(v, c) { const w = sin(c.t * 2.1) * .012; v[I.hp] = .52; v[I.hf] = -.13; v[I.hy] = -.115; v[I.sp] = .34 + w; v[I.sw] = v[I.hw] = 0; v[I.dp] = -.42 - w * 2; v[I.dw] *= .4; v[I.shr] = .35; foot(v, I.RF, .17, 0, .03, 0, .22); foot(v, I.LF, .17, 0, .0, 0, .22); set3(v, I.RH, -.05, -.40, .74); set3(v, I.LH, -.05, -.40, .74); set3(v, I.RE, .9, .1, -.5); set3(v, I.LE, .9, .1, -.5); set3(v, I.RT, -.8, .3, .4); set3(v, I.LT, -.8, .3, .4); v[I.RG] = v[I.LG] = .3; } },
+  hug: { dur: 0, f(v, c) { const r = max(0, sin(c.t * .8 + c.seed)) * sin(c.t * 38) * .010; foldOn(v, c); v[I.sp] += .12 + r; v[I.dp] += .10; v[I.shr] = .8; v[I.RH + 1] += r; v[I.LH + 1] -= r; } },
+  brow: { dur: 0, f(v, c, t) { const u = ss(.1, .6, t), w = sin(c.t * 4) * .04; v[I.dp] += .12 * u; v[I.sp] += .03; set3(v, I.LH, -.36 - w, .24, .30); set3(v, I.LE, 1, -.35, .1); set3(v, I.LT, -.8, .1, .3); v[I.LG] = .4; } },
+  check: { dur: 0, f(v, c) { const w = sin(c.t * 1.3 + c.seed); v[I.dp] += .34; v[I.sp] += .05; v[I.dw] = -.10; set3(v, I.RH, -.12, -.44 + w * .03, .50); set3(v, I.RE, .7, -1, -.2); set3(v, I.RT, -.45 + w * .25, .7, .5); v[I.RG] = .95; set3(v, I.LH, -.12, -.46, .52); set3(v, I.LE, .7, -1, -.2); set3(v, I.LT, -.8, .4, .3); v[I.LG] = .45; } },
+  roll: { dur: 0, f(v, c) { const w = c.t * 2.4 + c.seed; v[I.dr] += .26 * sin(w); v[I.dp] += .10 * cos(w); v[I.shr] += .5 * max(0, sin(w * .8)); v[I.sp] -= .04; } },
   aim: { dur: 0, f(v, c) { bowPose(v, c, .12); } },
   draw: { dur: 0, f(v, c, t) { bowPose(v, c, c.drawn ?? ss(0, 1, t)); } },
   blow: { dur: 0, f(v) { v[I.dp] = 0; v[I.aim] = 1; set3(v, I.RH, -.34, .24, .34); set3(v, I.LH, -.26, .22, .50); set3(v, I.RE, 1, -.5, 0); set3(v, I.LE, 1, -.5, 0); set3(v, I.RT, -.05, .1, 1); set3(v, I.LT, -.05, .1, 1); v[I.RG] = v[I.LG] = .9; } },

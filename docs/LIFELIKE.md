@@ -72,3 +72,14 @@ Goal: people that look super lifelike, for the fourth update. This branch owns h
 - Footwork on guard (`shuffle`): the foot on the side they are going steps first and the other closes up, so the feet never cross. Step length and timing follow the boxers in the CMU recordings. Above 2.6 m/s, or lame, they walk or run.
 - Anything that repeats at a changing pace needs a phase that is added up frame by frame (`ph`, `swim`, `air`), never `c.t * pace`: after a few minutes a small change of pace makes that jump.
 - Slopes: somebody near follows the height of a slope at once and only steps are softened; before, runners sank up to 25 cm into a hill and their feet slid. Leaning and turning build up over a tenth of a second.
+
+## Between fights: eyes, waiting, passing from one movement to the next
+
+`node tools/life-film.mjs <folder> [arena=stadium] [seed=5] [rows=30] [secs=2400]` plays a whole match with an observer nobody notices and films people from eye height, near and at middle distance. It prints what people spend their time on, how much of it they stand there looking at nothing, how many changes of pose last under half a second, and any hand near shoulder height without a reason.
+
+- `js/rivals-look.js` only reads what somebody knows and wants (goals, threat, sounds, plan). It never changes a choice, a road, a speed or a sound, and uses `Math.random`, so a seed still plays the same match.
+- `settle`: a change of pose counts only once it has lasted a moment. People stop for a few frames whenever they change their mind; before, 55% of all poses lasted under half a second.
+- `eyes`: a person they see, a sound just heard, the one who chases them (over the shoulder, as far as a neck goes), the way ahead, the ground when searching. At work they look at their hands, with a glance up now and then, more often when afraid. `glance` breaks a stare in a talk.
+- `idle`: `pant`, `hug`, `brow`, `check`, `roll` in js/bodies-poses.js. `feel` sets how hard somebody breathes and shivers (`b.mood.effort`, `b.mood.cold`); until 2026-12-27 nobody set these for rivals.
+- `low`: people are drawn creeping only when they know of somebody near, heard something, or steal up on someone.
+- A wound of the body is held only below 2.1 m/s, only where a hand can reach, and not all the time. People used to run on with one hand at their shoulder.
