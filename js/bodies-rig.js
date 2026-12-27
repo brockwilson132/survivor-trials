@@ -50,10 +50,10 @@ export class Rig {
     b.subVectors(J[up], J[2]).applyQuaternion(q[2]).add(p[2]); t.set(hx * s, hh, -hf).multiplyScalar(armL).applyQuaternion(q[2]).add(b); rod.set(v[T] * s, v[T + 1], -v[T + 2]).applyQuaternion(q[2]).normalize();
     if (!R && v[I.two] > .01) { this.gripQ(1, q3); this.gripP(1, e); d.set(0, 0, 1).applyQuaternion(q3).multiplyScalar(o.blow && (o.twoLen || 0) > .4 ? (o.twoLen + (-.40 - o.twoLen) * o.blow.w) /* a long shaft is guided by the hand in front */ : o.twoLen || .22).add(e); d.addScaledVector(c.set(0, 1, 0).applyQuaternion(q3), S.hl * .55); t.lerp(d, v[I.two]); rod.lerp(c.set(0, 0, -1).applyQuaternion(q3), v[I.two]).normalize(); }
     if (o.reach && o.reach[R ? 'r' : 'l']) t.lerp(o.reach[R ? 'r' : 'l'], o.reach.w);
-    if (R && o.blow) { t.lerp(o.blow.hand, o.blow.w); rod.lerp(o.blow.rod, o.blow.w).normalize(); } // a stroke in the air goes where it was aimed
+    const B = R ? o.blow : o.blowL; if (B) { t.lerp(B.hand, B.w); rod.lerp(B.rod, B.w).normalize(); } // a stroke in the air goes where it was aimed
     const kn = o.knock?.[R ? 'right' : 'left']; if (kn?.on) { t.add(kn.x); const l = kn.th.length(); if (l > 1e-4) rod.applyQuaternion(q1.setFromAxisAngle(c.copy(kn.th).divideScalar(l), l)); } // their weapon was knocked aside (combat-bind.js)
     // Keep hands out of the chest.
-    pole.set(v[E] * s, v[E + 1], -v[E + 2]); if (R && o.blow) pole.lerp(o.blow.pole, o.blow.w); pole.applyQuaternion(q[2]); this.limb(up, fo, ha, t, pole, S.ul, S.fl, this.rest['a' + s]);
+    pole.set(v[E] * s, v[E + 1], -v[E + 2]); if (B) pole.lerp(B.pole, B.w); pole.applyQuaternion(q[2]); this.limb(up, fo, ha, t, pole, S.ul, S.fl, this.rest['a' + s]);
     a.subVectors(p[ha], p[fo]).normalize(); const fd = this.fd ||= new V(), k = a.dot(rod); fd.copy(a); if (abs(k) > .25) { fd.addScaledVector(rod, -(k - Math.sign(k) * .25)).normalize(); } this.handQ(q[ha], fd, rod, s).multiply(this.rest['h' + s]);
     // Share the twist with the forearm.
     q2.copy(q[fo]).invert().multiply(q[ha]); const ax = c.set(sin(ARM_ANGLE) * s, -cos(ARM_ANGLE), 0), tw = 2 * Math.atan2(q2.x * ax.x + q2.y * ax.y + q2.z * ax.z, q2.w); let w = tw; if (w > Math.PI) w -= 2 * Math.PI; if (w < -Math.PI) w += 2 * Math.PI; q[fo].multiply(q1.setFromAxisAngle(ax, w * .55));
