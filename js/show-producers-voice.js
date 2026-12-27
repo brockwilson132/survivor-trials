@@ -1,7 +1,7 @@
 // The voice on the towers. One of the five who sat behind the glass picks you out at the start of a match and keeps talking to you:
 // what you said in the interview, who you killed, who you ate with, what you are running out of. Text only, no scene access.
 import { PRODUCERS } from './show-judge.js';
-// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} a compass direction, {place} a place, {rank} your place among the twenty-four scores.
+// {me} your short name, {x} {he} {him} {his} somebody else, {need} the thing you lack, {n} metres, {way} where it is from the way you face ('behind you, to the left'), {place} a place, {rank} your place among the twenty-four scores.
 // any: all five may say it. The rest belong to one person, and are preferred when that person is yours.
 const L = {
   sheet: { orla: ['{me}. I read your number twice. I have money on you, so stay upright until I sell.'], desmond: ['{me}. You have a good face for the end of things. I asked for you.'], ingrid: ['{me}. I have your door number and your water. I will be watching both.'], tariq: ['{me}! We are going to be such good friends. You will not enjoy it.'], wren: ['Eat something, {me}. The last one I looked after did not, and I had to write to his mother.'] },
@@ -21,7 +21,7 @@ const L = {
   allydead: { any: ['That was {x}, {me}. {He} was calling for you. We could all hear it.', '{x} is dead, {me}. You were {n} metres away. I measured.', 'Just you now, {me}. I did say I would miss it.'] },
   still: { any: ['You have made yourself comfortable, {me}. You have until I finish this coffee.', 'Nobody pays to watch you sit, {me}. Get up. I am counting to twenty.', 'I know which tree, {me}. Move, or I will make you.'], orla: ['Sitting still costs me four thousand a minute, {me}. I am about to stop paying.'], ingrid: ['I am going to turn something on behind you, {me}. It takes me about twenty seconds.'], wren: ['Up you get, love. If you sit there I have to send something, and I do not like what they send.'] },
   moved: { any: ['Good. You do listen.', 'See? That was not hard. You will do harder things for me.', 'Good dog.'] },
-  push: { any: ['Run {way}, {me}. {x} is that way. So is everything that is not on fire.', 'You and {x} have not spoken, {me}. I am going to introduce you.', 'It is behind you, {me}. {x} is in front of you. I would choose quickly.'], orla: ['I am moving you {way}, {me}. {x} is waiting there and does not know it yet.'], desmond: ['Both of you in one picture, please. {way}, {me}. Quick as you can.'] },
+  push: { any: ['Run, {me}. {x} is {way}. So is everything that is not on fire.', 'You and {x} have not spoken, {me}. I am going to introduce you.', 'It is coming, {me}. {x} is {way}. I would choose quickly.'], orla: ['I am moving you, {me}. {x} is waiting {way} and does not know it yet.'], desmond: ['Both of you in one picture, please. {x} is {way}, {me}. Quick as you can.'] },
   pushother: { any: ['Leave them a minute. Those two have been avoiding each other.', 'Somebody is about to have company. It is not you, {me}. Not yet.'] },
   bridge: { any: ['I am taking one of the bridges, {me}. I will not say which.', 'You were not using that bridge, were you?'] },
   animals: { any: ['Something is hungry over there, {me}. You will have that in common.', 'We have not fed them since Tuesday.'] },
@@ -48,8 +48,8 @@ const L = {
   lastfield: { any: ['Come out onto the field, {me}. The middle, please, where everybody can see you.'], wren: ['Nearly done, {me}. The middle of the field, love. One way or the other, you can stop after that.'] },
   lastisland: { any: ['Come out to the island, {me}. All those stones lead to it. I would like to see everybody at once.'], wren: ['Nearly done, {me}. The island, love. One way or the other, you can stop after that.'] },
   lastmeadow: { any: ['Come out to the golden bowl, {me}. Among the flowers, please, where everybody can see you.'], wren: ['Nearly done, {me}. The golden bowl, love. One way or the other, you can stop after that.'] },
-  found: { any: ['{x} is {way} of you, {me}, a good way off, and knows you are here.', 'A camera has {x}, {me}. {way} of you. {He} is looking for you too.', 'Go {way}, {me}. {x} is out there and has nobody else left to look for.'] },
-  foundnear: { any: ['{x} is close now, {me}. {way} of you.', 'Listen, {me}. {x} is {way}, and not far.', 'You two are nearly in one picture. {x} is coming from the {way}, {me}.'] },
+  found: { any: ['{x} knows you are here, {me}, and has nobody else left to look for.', 'A camera has {x}, {me}. {He} is looking for you too.'] },
+  foundnear: { any: ['{x} is close now, {me}.', 'Listen, {me}. {x} is not far.', 'You two are nearly in one picture, {me}.'] },
   last: { any: ['Come to the lit bridge, {me}. I have waited all this time to see your face when you get there.'], wren: ['Nearly done, {me}. The lit bridge, love. One way or the other, you can stop after that.'] },
   day: { any: ['Good morning, {me}. {left} of you woke up. I had you down as one of the others.', 'Morning, {me}. It is day {n}. Your odds went out while you slept. So did two of my candles.'] },
 };
