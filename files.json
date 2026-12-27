@@ -1,5 +1,5 @@
 {
- "version": "019e06116b6c4b7d",
+ "version": "62e98d9b42dad338",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -43,7 +43,7 @@
   "art/folk/whitlock.bin": "336aabf8be549b56eecea8de7e98b5c705f3b6a8ea99169f51f6814ea3c186aa",
   "art/folk/wielgosz.bin": "8c5239d0aec22d45d672831513c87eeaa7bccf5b4e88b431e1fa5921d22f8e05",
   "art/folk/zabaleta.bin": "e4667708ade6ecf236ab4a4cfb70ae91f3bc45dc92561f8e6b0d04ded51d1575",
-  "art/folk.bin": "c355926c375d52070ad2ed688668bb6e2e5346534019f51f917ddc5ad4e6d167",
+  "art/folk.bin": "5d767b6c78d3da41225e44d3e8c4e3dbf7dcc4c99f6c6ced19ebc8d2a0252460",
   "art/land/0.bin": "fa7465d264aaef8bbd6ded12f24fa6fd4d5559e12e9f68c5353053e63f28b743",
   "art/land/1.bin": "aafc3e9eda9d9e02114d3bd1524e63bedf0f3f6472d09135b8578d4e64980795",
   "art/land/10.bin": "dccc8aaf4dbe887c4803f13089bfd7426f05e146f5746ea4fa4eb61facb2faab",
@@ -111,7 +111,7 @@
   "js/eruption.js": "2393b43bd6bf8e693ddfe3fd98fe643f88d73e68b1d2e1127ce4ad1dc18aa8d5",
   "js/facility-kit.js": "8f36677f9bf28daf5a1fa2cf05dc13ffd57b7d3d7690bd72db582825588aa97b",
   "js/fireballs.js": "d3afde1633b1bd9d95140316fd2660d4914dc27d34e819d289b859cfa8672ceb",
-  "js/folk-shade.js": "7945086b0a73da875800a78315cda52f6686724f6253d556ab1888c9efbcc0f1",
+  "js/folk-shade.js": "de0e29a9eb3ecc03cdf00827e010b25ecc258aa0b93fd98bd6111b148cb001c5",
   "js/folk.js": "b5ec34fb697d26fd9f9becadb90a0e19a7430327f707b43c81d31dce1b8b4e4b",
   "js/frost.js": "40bd3250e5584bbfef2e2a485ea0df04cb8ca15bf46048a2fc7d7b7d288f453a",
   "js/fx.js": "21fef8a97404665698f1cb02bad0fcc5b79f67452763a3c1f40d1d2fd374faa2",
