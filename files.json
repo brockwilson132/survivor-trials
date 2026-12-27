@@ -1,5 +1,5 @@
 {
- "version": "b65b6c99e4202dd9",
+ "version": "2e7578046948ea98",
  "files": {
   "art/brows.png": "87ef666ddae8148d97b62d6001a0a5d452eb0f08bd5c8b93d74cedba463bb988",
   "art/folk/achterberg.bin": "20c4ae3453a61acaf759d0de2f1246a65ef684ec9cf8225960ebed7d36607fe6",
@@ -237,7 +237,7 @@
   "js/show-screens.js": "f2d8828b5ac2a6c77adf5b98c33250e202b234cf431a2da7a8ad4979491febf7",
   "js/show-social.js": "e79fe52b7f294f149c78898c92f304b0b7378b71b0e2d751409d4ad0370b9f7a",
   "js/show-sponsors.js": "fb31cf9d1f48d4f5822eed1e320d146896995491bafa3b2cdc9b8be628e67efe",
-  "js/show-steer.js": "005a2b321c7627f39312a3a6852433f36bef372728e262ef29407f6f13544aac",
+  "js/show-steer.js": "a4bd1933b18ad32326a3228d77f1194843dc5aa68a3a97cafa1c08bf90a49042",
   "js/show-supper.js": "c8e17f9ee733496735da5a4fbffb689086bbf83d81d25556ff7ff14fe5472453",
   "js/show-talk.js": "cc5c7629776a384fa71086097823f972e5471e754ecffb0d04d01cbcb1df50eb",
   "js/show-tests.js": "fb5f59a66dfe7066e4ae003f2f51baa9f77801dde3cf8ed07815a6539870b800",
