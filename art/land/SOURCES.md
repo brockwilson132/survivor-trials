@@ -13,10 +13,11 @@ Every photograph is from Poly Haven (polyhaven.com) and is CC0: free for any use
 | 7 | rock | mossy_rock | aframe-enviropacks |
 | 8 | old walls | blocks cut from rock_05 and mossy_rock | aframe-enviropacks |
 | 6 | rusty steel | drawn, with the grain of rock_05 | aframe-enviropacks |
+| 13 | beach sand | coast_sand_01 | polyhaven.com itself |
 | 10, 11 | rope, panels | drawn in js/look-tex.js | |
 
 To make them again: put the package's 2k pictures and the concrete's colour picture (as `concrete.webp`) in one folder, then
-`node tools/look-bake.mjs /tmp/bake` and `python3 tools/look-photo.py <pictures> /tmp/bake`.
+`node tools/look-bake.mjs /tmp/bake` and `python3 tools/look-photo.py <pictures> /tmp/bake`. The sand alone: the same with ` 13` at the end; it needs no bake.
 
 # The skies in art/sky.bin
 

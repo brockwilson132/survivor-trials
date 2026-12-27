@@ -22,7 +22,7 @@ G.seed.now = () => seed;
 G.input = createInput(G); G.save = createSave(G); G.days = createDays(G); G.arena = createArena(G); G.uniform = createUniform(G); G.build = createBuild(G);
 await Promise.all([loadLand(renderer), loadSky(renderer), loadLeaves()]);
 // Order matters: later systems may read earlier ones in init(); everything may talk through events.
-export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'creatures', 'clock', 'rivals', 'show', 'match', 'ui'];
+export const ORDER = ['audio', 'world', 'water', 'frost', 'weather', 'fx', 'fireballs', 'look', 'items', 'bodies', 'player', 'combat', 'survival', 'eruption', 'creatures', 'clock', 'rivals', 'show', 'match', 'ui'];
 const only = params.get('only')?.split(','), live = [['days', G.days], ['arena', G.arena], ['uniform', G.uniform]];
 for (const n of ORDER) { if (only && !only.includes(n)) continue; let m; try { m = await import(`./${n}.js`); } catch (e) { if (!/fetch|import|404|resolve/i.test(e.message)) throw e; console.warn('no system yet: ' + n); continue; } G[n] = m.create(G); live.push([n, G[n]]); }
 registerParts(G); live.push(['save', G.save], ['warm', createWarm(G)]);
