@@ -2,9 +2,9 @@
 import { AIR } from './show-facility.js';
 import * as THREE from 'three';
 import { FOG, FOG_GLSL, U } from './world-mat.js';
-import { KEYS, WINTER, DUST } from './look-light.js';
+import { KEYS, WINTER, DUST, SUMMER } from './look-light.js';
 import { sky as skyPhoto, SUNS } from './look-land.js';
-const on = K => [...K, [1.15, ...K[0].slice(1)]], SKIES = { flood: on(KEYS), frost: on(WINTER), dust: on(DUST) }; let SKY = SKIES.flood; // a morning that runs on into the next day
+const on = K => [...K, [1.15, ...K[0].slice(1)]], SKIES = { flood: on(KEYS), frost: on(WINTER), dust: on(DUST), summer: on(SUMMER) }; let SKY = SKIES.flood; // a morning that runs on into the next day
 const V = THREE.Vector3, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // t, sun elevation, sun azimuth, sun rgb+power, sky rgb, ground rgb, hemi power, fog rgb (display), fog density, mist, zenith rgb (display), glow rgb, glow strength, rain, wind, cold, dark
 export function create(G) {
@@ -44,7 +44,7 @@ export function create(G) {
       time.value += dt; eye.setFromMatrixPosition(G.camera.matrixWorld); const hall = G.rig.position.x > 500, under = !!G.water?.under && !hall; /* three hides only on a strict false */ if (W.auto && G.state === 'play') W.clock = G.days ? G.days.sky() : cl(W.clock + dt / (G.match?.length || W.length)); sample(cl(W.clock, 0, 1.15));
       W.rain = K[26]; const gust = Math.sin(time.value * .37) * Math.sin(time.value * .13 + 1); W.wind = K[27] * (1 + gust * .35); W.cold = K[28]; W.dark = K[29]; W.fog = cl((K[14 + 3] - .009) / .008); wet += ((W.rain > .1 ? 1 : .16) - wet) * cl(dt * (W.rain > .1 ? .05 : .008)); if (dt === 0) wet = .16; if (SKY === SKIES.frost) wet = 0; W.wet = wet; { const s = U.snow.value, k = SKY === SKIES.frost && G.world?.lake; s[0] = k && !hall ? 1 : 0; if (k) { s[1] = k.x; s[2] = k.z; s[3] = k.r; } }
       if (hall) W.rain = W.snow = 0; ft += dt; const fl = ft < .7 ? (Math.exp(-ft * 16) + .75 * Math.exp(-Math.abs(ft - .16) * 26) + .3 * Math.exp(-Math.abs(ft - .34) * 14)) * (W.power || 1) : 0; W.flash = fl; flash.value = fl; if (boltT > 0) { boltT -= dt; bolt.visible = boltT > 0 && !hall; } if (K[26] > .6 && !hall && G.state !== 'menu' && (next -= dt) < 0) { next = 7 + Math.random() * 15; W.lightning(); }
-      const e = K[1] * .01745, a = K[2] * .01745; dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); U.env.value[1] = hall ? 0 : SKY === SKIES.dust ? wet * 1.2 - .32 : wet; /* under nothing means bone dry: no puddles at all until it has rained */ U.env.value[3] = hall ? 0 : W.wind;
+      const e = K[1] * .01745, a = K[2] * .01745; dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); U.env.value[1] = hall ? 0 : SKY === SKIES.dust || SKY === SKIES.summer ? wet * 1.2 - .32 : wet; /* under nothing means bone dry: no puddles at all until it has rained */ U.env.value[3] = hall ? 0 : W.wind;
       if (hall) { const A = G.show?.rooms?.air || AIR.hall; sun.color.setRGB(...A.sun); sun.intensity = A.k; hemi.color.setRGB(...A.sky); hemi.groundColor.setRGB(...A.ground); hemi.intensity = A.hemi; fogC.color.setRGB(...A.fog, THREE.SRGBColorSpace); fogC.density = A.dens; tmp.set(...(A.dir || [.25, 1, .35])).normalize(); sun.position.copy(G.rig.position).addScaledVector(tmp, 60); sun.target.position.copy(G.rig.position); FOG.layer.value[2] = 0; FOG.sun.value[3] = 0; U.sky.value.set([.4, .42, .42, 0]); dome.visible = rain.visible = shafts.visible = false; sun.target.updateMatrixWorld(); if (wasHall !== true) { wasHall = true; sun.castShadow = false; } return; }
       if (wasHall !== false) { wasHall = false; sun.castShadow = true; at.x = 1e9; }
       sun.color.setRGB(K[3], K[4], K[5]); sun.intensity = K[6] + fl * 3; hemi.color.setRGB(K[7], K[8], K[9]); hemi.groundColor.setRGB(K[10], K[11], K[12]); hemi.intensity = K[13] * 1.18 + fl * 2.6; const lv = G.water?.level ?? 0;

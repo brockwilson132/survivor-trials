@@ -5,13 +5,14 @@ import { L, cl, noise, fbm } from './world-util.js';
 import { layout, KINDS, GN, STEP, SPILL } from './world-layout.js';
 import { layout as frost, HOLE } from './world-frost.js';
 import { layout as stadium } from './world-stadium.js';
+import { layout as horn } from './world-horn.js';
 import { build } from './world-build.js';
 import { Solids } from './world-grid.js';
 import { Geo, boxMat } from './world-geo.js';
 import { buildGraph, createNav } from './world-nav.js';
-const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8], CEILINGS = [15, 9, 4, 1.6], LANDS = { flood: layout, frost, stadium };
+const V = THREE.Vector3, LEVELS = [0, 4, 9, 15, 16.8], CEILINGS = [15, 9, 4, 1.6], LANDS = { flood: layout, frost, stadium, horn };
 // Ground for an arena whose danger comes down from above is judged by judgeDown, the rest by judge. room: how many ground places there must be under each of CEILINGS.
-const DOWN = { frost: { room: [1100, 600, 260, 120], bridges: 8 }, stadium: { room: [900, 600, 450, 380], bridges: 0 } };
+const DOWN = { frost: { room: [1100, 600, 260, 120], bridges: 8 }, stadium: { room: [900, 600, 450, 380], bridges: 0 }, horn: { room: [1500, 1000, 600, 260], bridges: 0 } };
 function terrain(Y) {
   const n = GN, P = new Float32Array(n * n * 3), N = new Int8Array(n * n * 4), C = new Uint8Array(n * n * 4), S = new Float32Array(n * n * 4), U2 = new Float32Array(n * n * 2), j0 = Y.open ? 0 : 5, I = new Uint16Array((n - 1 - j0) * (n - 1) * 6), near = Y.TREES.filter(t => !t.mid), ao = new Float32Array(n * n); let m = 0, hi = 0;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) ao[j * n + i] = .5 + noise((i * STEP - 130) * .06 + Y.ox, (j * STEP - 130) * .06) * .45;

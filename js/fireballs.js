@@ -1,0 +1,31 @@
+// Fire out of the sky, for the arenas that ask for it (arena.js, pressure.balls). A volley starts behind somebody who has gone far out and walks them back toward the middle.
+// The first ball always lands well behind them, and every ball can be seen and heard for more than two seconds. Whoever keeps walking inward is never hit; whoever stands still is.
+//   volley(actor, n)   starts one at a person; true if it could        live   balls in the air        next   seconds until the next is thought about
+import * as THREE from 'three';
+const FLY = 2.5, GAP = 1.15, BACK = [9, 6.5, 4.6, 3, 1.6, .8], BURN = 13, KEEP = 5, UP = new THREE.Vector3(0, 1, 0), hyp = Math.hypot;
+export function create(G) {
+  const air = [], ground = [], due = [], v = new THREE.Vector3(); let next = 90, told = false, waves = 0;
+  const on = () => G.arena?.def.pressure.balls, me = () => G.player?.actor, wet = p => (G.water?.depth?.(p.x, p.y, p.z) ?? 0) > .5, stop = f => { f.fire?.stop(); f.glow?.stop(); };
+  /** Out in the woods, on dry ground, awake, not badly hurt and not in a fight: only then does it come for somebody. */
+  const fair = a => a?.alive && a.pos && a.pos.x < 500 && !a.sleeping && hyp(a.pos.x, a.pos.z) > 46 && !wet(a.pos) && (a.health?.blood ?? 5) > 3.4 && !(G.match?.actors || []).some(b => b !== a && b.alive && b.pos && !a.allies?.has?.(b) && b.pos.distanceToSquared(a.pos) < 49);
+  const pulse = (k, ms) => { for (const s of ['left', 'right']) G.input?.hands?.[s]?.pulse?.(k, ms); };
+  function launch(a, i) { const p = a.pos, d = hyp(p.x, p.z) || 1, ox = p.x / d, oz = p.z / d, b = BACK[Math.min(i, BACK.length - 1)], side = (G.rng() - .5) * 3.2 * (i ? 1 : 2), x = p.x + ox * b - oz * side, z = p.z + oz * b + ox * side, g = G.world?.ground?.(x, p.y + 4, z), y = Number.isFinite(g) ? g : G.world.height(x, z);
+    const f = { t: 0, to: new THREE.Vector3(x, y, z), from: new THREE.Vector3(x + ox * 62 - oz * side * 4, y + 44, z + oz * 62 + ox * side * 4), fire: null, glow: null, by: a }; f.fire = G.fx?.fire?.(f.from, 1.5); f.glow = G.fx?.halo?.(f.from, 5, 0); air.push(f); G.audio?.play?.('whoosh_heavy', { pos: f.from, gain: 2.4, rate: .55 }); G.audio?.play?.('ignite', { pos: f.from, gain: 1.6, rate: .7 }); }
+  function land(f) { const p = f.to; stop(f); const sunk = (G.water?.at?.(p.x, p.z) ?? -9) > p.y + .1; G.fx?.spark?.(p); G.fx?.smoke?.(p); G.events.emit('noise', { pos: p, loudness: .8, by: null }); G.events.emit('fireball', { pos: p }); if (sunk) { G.water?.splash?.(p, 1); G.audio?.play?.('burn', { pos: p }); return; }
+    G.audio?.play?.('ignite', { pos: p, gain: 1.8, rate: .8 }); G.audio?.play?.('hit_stone', { pos: p, gain: 1.4, rate: .5 }); G.world?.decal?.(v.copy(p).setY(p.y + .02).clone(), UP, 'scorch', 2.4);
+    for (const a of G.match?.actors || []) { if (!a.alive || !a.pos || Math.abs(a.pos.y - p.y) > 2.4 || wet(a.pos)) continue; const d = hyp(a.pos.x - p.x, a.pos.z - p.z); if (a.isPlayer && d < 14) pulse(1 - d / 16, 160); if (d < 2.6) G.combat?.damage?.(a, { part: d < 1.2 ? 'belly' : G.rng() < .5 ? 'legL' : 'legR', kind: 'burn', amount: d < 1.2 ? .3 : .16 * (1.4 - d / 2.6), point: a.pos, by: null }); }
+    if (ground.length >= KEEP) stop(ground.shift()); ground.push({ pos: p, t: 0, bite: .8, fire: G.fx?.fire?.(v.copy(p).setY(p.y + .05), 1.05) }); }
+  const F = { get live() { return air.length; }, get waiting() { return due.length; }, get next() { return next; }, ground,
+    volley(a, n = 4) { if (!a?.alive || !a.pos || due.length > 11 || (G.fx?.fires?.length || 0) > 15) return false; for (let i = 0; i < n; i++) due.push({ a, i, t: i * GAP + G.rng() * .25 }); waves++; const p = a.pos, d = hyp(p.x, p.z) || 1; G.audio?.play?.('thunder', { pos: v.set(p.x / d * 100, 30, p.z / d * 100), gain: .7, rate: 1.4 });
+      if (a.isPlayer) { if (!told) { told = true; G.ui?.toast?.(G.arena.words.balls || 'Fire from above. Run inward', { icon: 'warm', col: '#ff8c4a', seconds: 5 }); } } else { G.rivals?.say?.(a, 'blazesiren', null, .5); G.show?.producers?.draw?.(a, { pos: new THREE.Vector3(p.x * .45, 0, p.z * .45), until: G.time + 26, w: .92, near: 6, gait: 'run' }); } return true; },
+    reset() { for (const f of [...air, ...ground]) stop(f); air.length = ground.length = due.length = 0; next = 90; told = false; waves = 0; },
+    update(dt) { if (!on() || G.state !== 'play' || G.match?.locked) return; const M = G.match;
+      for (let i = air.length - 1; i >= 0; i--) { const f = air[i]; f.t += dt; const k = Math.min(1, f.t / FLY); v.lerpVectors(f.from, f.to, k); v.y += Math.sin(k * Math.PI) * 9; f.fire?.pos.copy(v); f.glow?.pos.copy(v); if (k >= 1) { air.splice(i, 1); land(f); } }
+      for (let i = due.length - 1; i >= 0; i--) if ((due[i].t -= dt) <= 0) { const { a, i: n } = due.splice(i, 1)[0]; if (a.alive && a.pos && !wet(a.pos) && !M?.closing) launch(a, n); }
+      const rain = +G.weather?.rain || 0; for (let i = ground.length - 1; i >= 0; i--) { const f = ground[i]; f.t += dt * (1 + rain * 2); if ((f.bite -= dt) <= 0) { f.bite = 1; for (const a of M?.actors || []) if (a.alive && a.pos && Math.abs(a.pos.y - f.pos.y) < 1.6 && hyp(a.pos.x - f.pos.x, a.pos.z - f.pos.z) < 1) G.combat?.damage?.(a, { part: 'legR', kind: 'burn', amount: .05, point: a.pos, by: null }); } if (f.t > BURN) { stop(f); ground.splice(i, 1); } }
+      if (!M || M.closing || M.clock < 150 || (next -= dt) > 0) return; next = 6; if (due.length || air.length || M.nextSurge?.in < 40) return; const p = me(), L = (G.rivals?.list || []).filter(fair), mine = fair(p) && G.rng() < .5; const a = mine ? p : L[G.rng() * L.length | 0]; if (a && F.volley(a, 3 + (G.rng() * 3 | 0) + (M.clock > 1100 ? 1 : 0))) next = (68 + G.rng() * 46) * (G.days?.pick?.(1, 2) ?? 1); } };
+  // When the fire comes down the hill, whoever is still above it is chased
+  G.events.on('surge', ({ level }) => { if (!on() || !Number.isFinite(level)) return; let n = 0; for (const a of G.match?.actors || []) if (n < 2 && a.alive && a.pos && a.pos.y + 1 > level && fair(a) && F.volley(a, 4)) n++; });
+  G.save?.register('fireballs', { version: 1, save: () => on() ? { next, told } : undefined, load(d) { F.reset(); next = Math.max(10, d.next || 0); told = !!d.told; } });
+  void waves; return F;
+}
